@@ -9,6 +9,7 @@ import {useAppState, useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import Button from "@/ui/reuse/Button";
 
+import {addMissingStatement, type MissingStatement} from "./missingStatements";
 import ValidationIssueView from "./ValidationIssueView";
 
 const errorMessage = (error: unknown): string =>
@@ -44,12 +45,12 @@ export default () => {
     const transportError = validation.transportError;
     const validating = validation.validating;
 
-    const validate = async () => {
+    const validate = async (keepResult = false) => {
         const connectionClient = connections.connectionClient();
         if (!connectionClient || validating()) return;
 
         validation.setValidating(true);
-        validation.setResult(undefined);
+        if (!keepResult) validation.setResult(undefined);
         validation.setTransportError(undefined);
 
         try {
@@ -68,6 +69,29 @@ export default () => {
             if (connections.connectionClient() === connectionClient) {
                 validation.setValidating(false);
             }
+        }
+    };
+
+    const addStatement = async (statement: MissingStatement) => {
+        const connectionClient = connections.connectionClient();
+        if (!connectionClient) return;
+
+        try {
+            await addMissingStatement(connectionClient, statement);
+        } catch (error) {
+            console.error("failed to add the missing statement", error);
+
+            if (connections.connectionClient() === connectionClient) {
+                validation.setTransportError(errorMessage(error));
+            }
+
+            throw error;
+        }
+
+        // The diagnostic belonged to the previous knowledge, so replace it
+        // with a fresh validation instead of leaving a stale issue behind.
+        if (connections.connectionClient() === connectionClient) {
+            await validate(true);
         }
     };
 
@@ -175,6 +199,7 @@ export default () => {
                                     </div>
                                     <ValidationIssueView
                                         issue={invalid().error}
+                                        addStatement={addStatement}
                                     />
                                 </div>
                             )}

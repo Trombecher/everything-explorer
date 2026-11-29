@@ -1,3 +1,5 @@
+import LoaderCircleIcon from "lucide-solid/icons/loader-circle";
+import PlusIcon from "lucide-solid/icons/plus";
 import TriangleExclamationPointIcon from "lucide-solid/icons/triangle-exclamation-point";
 import {createMemo, createSignal, For, Show, type JSXElement} from "solid-js";
 
@@ -9,6 +11,12 @@ import {Atom} from "@/model/atoms";
 import ObjectPreview from "@/ui/clipboard/ObjectPreview";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
+import {
+    baseAtomPropertyConstructorStatement,
+    type MissingStatement,
+    nonConstructedPropertyStatement,
+    propertyConstructorStatement,
+} from "./missingStatements";
 import {requiredBaseConstraint} from "./requiredBaseConstraints";
 
 /**
@@ -105,7 +113,57 @@ const IssueCard = (props: {title: Phrase; children?: JSXElement}) => {
     );
 };
 
-const ObjectIssueView = (props: {issue: ObjectIssue}) => {
+type AddMissingStatement = (statement: MissingStatement) => Promise<void>;
+
+/**
+ * The button that adds the statement a validation issue is missing.
+ */
+const RepairButton = (props: {
+    statement: MissingStatement;
+    addStatement: AddMissingStatement;
+}) => {
+    const preferences = usePreferences();
+    const [adding, setAdding] = createSignal(false);
+
+    const add = async () => {
+        if (adding()) return;
+
+        setAdding(true);
+        try {
+            await props.addStatement(props.statement);
+        } catch (error) {
+            console.error("failed to add the missing statement", error);
+        } finally {
+            setAdding(false);
+        }
+    };
+
+    return (
+        <Button
+            severity={ButtonSeverity.Secondary}
+            class="flex w-fit items-center gap-0.5 px-2"
+            disabled={adding()}
+            onClick={() => void add()}
+        >
+            <Show when={adding()} fallback={<PlusIcon />}>
+                <LoaderCircleIcon class="animate-spin" />
+            </Show>
+            <span class="px-1">
+                {preferences.translate(
+                    adding()
+                        ? Phrase.ValidationAddingStatement
+                        : Phrase.ValidationAddMissingStatement,
+                    undefined,
+                )}
+            </span>
+        </Button>
+    );
+};
+
+const ObjectIssueView = (props: {
+    issue: ObjectIssue;
+    addStatement: AddMissingStatement;
+}) => {
     switch (props.issue.kind) {
         case ObjectIssue.NotAPropertyConstructor:
             return (
@@ -114,6 +172,19 @@ const ObjectIssueView = (props: {issue: ObjectIssue}) => {
                         label={Phrase.ValidationConstructor}
                         object={props.issue.constructor}
                     />
+                    <Show
+                        when={propertyConstructorStatement(
+                            props.issue.constructor,
+                        )}
+                        keyed
+                    >
+                        {statement => (
+                            <RepairButton
+                                statement={statement}
+                                addStatement={props.addStatement}
+                            />
+                        )}
+                    </Show>
                 </IssueCard>
             );
         case ObjectIssue.InvalidConstructor:
@@ -150,7 +221,10 @@ const ObjectIssueView = (props: {issue: ObjectIssue}) => {
     }
 };
 
-const PropertyIssueView = (props: {issue: PropertyIssue}) => {
+const PropertyIssueView = (props: {
+    issue: PropertyIssue;
+    addStatement: AddMissingStatement;
+}) => {
     switch (props.issue.kind) {
         case PropertyIssue.InvalidObject:
             return (
@@ -183,6 +257,19 @@ const PropertyIssueView = (props: {issue: PropertyIssue}) => {
                         label={Phrase.ValidationProperty}
                         object={props.issue.property}
                     />
+                    <Show
+                        when={nonConstructedPropertyStatement(
+                            props.issue.property,
+                        )}
+                        keyed
+                    >
+                        {statement => (
+                            <RepairButton
+                                statement={statement}
+                                addStatement={props.addStatement}
+                            />
+                        )}
+                    </Show>
                 </IssueCard>
             );
         case PropertyIssue.RejectedByConstraint:
@@ -240,7 +327,10 @@ const baseAtomConstraintIssueTitle = (atom: Atom): Phrase => {
     }
 };
 
-const KnowledgeIssueView = (props: {issue: KnowledgeIssue}) => {
+const KnowledgeIssueView = (props: {
+    issue: KnowledgeIssue;
+    addStatement: AddMissingStatement;
+}) => {
     switch (props.issue.kind) {
         case KnowledgeIssue.BaseAtomNotPropertyConstructor:
             return (
@@ -248,6 +338,12 @@ const KnowledgeIssueView = (props: {issue: KnowledgeIssue}) => {
                     <Field
                         label={Phrase.ValidationAtom}
                         object={props.issue.atom}
+                    />
+                    <RepairButton
+                        statement={baseAtomPropertyConstructorStatement(
+                            props.issue.atom,
+                        )}
+                        addStatement={props.addStatement}
                     />
                 </IssueCard>
             );
@@ -286,18 +382,39 @@ const KnowledgeIssueView = (props: {issue: KnowledgeIssue}) => {
     }
 };
 
-const DiagnosticStepView = (props: {step: DiagnosticStep}) => {
+const DiagnosticStepView = (props: {
+    step: DiagnosticStep;
+    addStatement: AddMissingStatement;
+}) => {
     switch (props.step.kind) {
         case "knowledge":
-            return <KnowledgeIssueView issue={props.step.issue} />;
+            return (
+                <KnowledgeIssueView
+                    issue={props.step.issue}
+                    addStatement={props.addStatement}
+                />
+            );
         case "object":
-            return <ObjectIssueView issue={props.step.issue} />;
+            return (
+                <ObjectIssueView
+                    issue={props.step.issue}
+                    addStatement={props.addStatement}
+                />
+            );
         case "property":
-            return <PropertyIssueView issue={props.step.issue} />;
+            return (
+                <PropertyIssueView
+                    issue={props.step.issue}
+                    addStatement={props.addStatement}
+                />
+            );
     }
 };
 
-export default (props: {issue: KnowledgeIssue}) => {
+export default (props: {
+    issue: KnowledgeIssue;
+    addStatement: AddMissingStatement;
+}) => {
     const preferences = usePreferences();
 
     const steps = createMemo(() => diagnosticSteps(props.issue));
@@ -320,7 +437,10 @@ export default (props: {issue: KnowledgeIssue}) => {
                             </Show>
                         </div>
                         <div class="min-w-0 grow">
-                            <DiagnosticStepView step={step} />
+                            <DiagnosticStepView
+                                step={step}
+                                addStatement={props.addStatement}
+                            />
                         </div>
                     </div>
                 )}

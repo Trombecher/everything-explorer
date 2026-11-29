@@ -7,6 +7,8 @@ const KnowledgeIsValid = Symbol();
 const KnowledgeIsInvalid = Symbol();
 const ValidationStatementCount = Symbol();
 const ValidationShowMore = Symbol();
+const ValidationAddMissingStatement = Symbol();
+const ValidationAddingStatement = Symbol();
 
 const ValidationSubject = Symbol();
 const ValidationProperty = Symbol();
@@ -44,6 +46,8 @@ export const validationPhrases = {
     KnowledgeIsInvalid,
     ValidationStatementCount,
     ValidationShowMore,
+    ValidationAddMissingStatement,
+    ValidationAddingStatement,
     ValidationSubject,
     ValidationProperty,
     ValidationObject,
@@ -80,6 +84,8 @@ export type ValidationTranslationArguments = {
     [KnowledgeIsInvalid]: undefined;
     [ValidationStatementCount]: {count: number};
     [ValidationShowMore]: {count: number};
+    [ValidationAddMissingStatement]: undefined;
+    [ValidationAddingStatement]: undefined;
     [ValidationSubject]: undefined;
     [ValidationProperty]: undefined;
     [ValidationObject]: undefined;

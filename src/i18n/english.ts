@@ -173,6 +173,8 @@ export const english = {
         `Statements in knowledge: ${count}`,
     [Phrase.ValidationShowMore]: ({count}) =>
         `Show ${count} more reason${count === 1 ? "" : "s"}`,
+    [Phrase.ValidationAddMissingStatement]: () => "Add missing statement",
+    [Phrase.ValidationAddingStatement]: () => "Adding statement...",
     [Phrase.ValidationSubject]: () => "Subject",
     [Phrase.ValidationProperty]: () => "Property",
     [Phrase.ValidationObject]: () => "Object",

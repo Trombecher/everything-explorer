@@ -179,6 +179,8 @@ export const german = {
         `Aussagen in der Wissensbasis: ${count}`,
     [Phrase.ValidationShowMore]: ({count}) =>
         `Weitere ${count} ${count === 1 ? "Grund" : "Gründe"} anzeigen`,
+    [Phrase.ValidationAddMissingStatement]: () => "Fehlende Aussage hinzufügen",
+    [Phrase.ValidationAddingStatement]: () => "Aussage wird hinzugefügt...",
     [Phrase.ValidationSubject]: () => "Subjekt",
     [Phrase.ValidationProperty]: () => "Eigenschaft",
     [Phrase.ValidationObject]: () => "Objekt",
