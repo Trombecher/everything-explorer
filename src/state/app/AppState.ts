@@ -17,6 +17,7 @@ import {
     createPreferencesState,
 } from "./preferencesState";
 import {defaultAppStateData, type InternalAppState} from "./types";
+import {type ValidationState, createValidationState} from "./validation";
 
 /**
  * The application state.
@@ -85,6 +86,14 @@ export class AppState {
     public readonly atomsSearchText: Accessor<string>;
     public readonly setAtomsSearchText: Setter<string>;
 
+    /**
+     * The result and progress of the last knowledge validation.
+     *
+     * This is runtime state, not part of the persisted app state. It lives here
+     * so that it survives tab changes.
+     */
+    public readonly validation: ValidationState;
+
     constructor(initial: InternalAppState) {
         enforceInvariants(initial);
 
@@ -117,11 +126,18 @@ export class AppState {
         this.atomsSearchText = atomsSearchText;
         this.setAtomsSearchText = setAtomsSearchText;
 
+        // Validation result
+        this.validation = createValidationState();
+
         this.connections = createConnectionState(store, {
             onConnectionChanged: client => {
                 // The atom search belongs to a specific knowledge base, so
                 // drop it when the client changes.
                 setAtomsSearchText("");
+
+                // The validation result belongs to the previous knowledge
+                // base, so it cannot be reused for the new one.
+                this.validation.clear();
 
                 // Tabs that show knowledge base contents do not make sense
                 // while disconnected.

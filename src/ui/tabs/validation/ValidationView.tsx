@@ -2,10 +2,10 @@ import CircleCheckBigIcon from "lucide-solid/icons/circle-check-big";
 import LoaderCircleIcon from "lucide-solid/icons/loader-circle";
 import ShieldCheckIcon from "lucide-solid/icons/shield-check";
 import TriangleExclamationPointIcon from "lucide-solid/icons/triangle-exclamation-point";
-import {createSignal, Show} from "solid-js";
+import {Show} from "solid-js";
 
 import {KnowledgeValidationResult} from "@/connect";
-import {useConnections, usePreferences} from "@/context";
+import {useAppState, useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import Button from "@/ui/reuse/Button";
 
@@ -35,32 +35,39 @@ const invalidResult = (
     result?.kind === KnowledgeValidationResult.Invalid ? result : undefined;
 
 export default () => {
+    const appState = useAppState();
     const connections = useConnections();
     const preferences = usePreferences();
 
-    const [result, setResult] = createSignal<
-        KnowledgeValidationResult | undefined
-    >();
-    const [transportError, setTransportError] = createSignal<
-        string | undefined
-    >();
-    const [validating, setValidating] = createSignal(false);
+    const validation = appState.validation;
+    const result = validation.result;
+    const transportError = validation.transportError;
+    const validating = validation.validating;
 
     const validate = async () => {
         const connectionClient = connections.connectionClient();
         if (!connectionClient || validating()) return;
 
-        setValidating(true);
-        setResult(undefined);
-        setTransportError(undefined);
+        validation.setValidating(true);
+        validation.setResult(undefined);
+        validation.setTransportError(undefined);
 
         try {
-            setResult(await connectionClient.validateKnowledge());
+            const validated = await connectionClient.validateKnowledge();
+
+            if (connections.connectionClient() === connectionClient) {
+                validation.setResult(validated);
+            }
         } catch (error) {
             console.error("failed to validate knowledge", error);
-            setTransportError(errorMessage(error));
+
+            if (connections.connectionClient() === connectionClient) {
+                validation.setTransportError(errorMessage(error));
+            }
         } finally {
-            setValidating(false);
+            if (connections.connectionClient() === connectionClient) {
+                validation.setValidating(false);
+            }
         }
     };
 
