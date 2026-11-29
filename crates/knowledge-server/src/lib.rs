@@ -6,7 +6,7 @@ mod routes_v1;
 mod tests;
 mod wire;
 
-use std::{collections::BTreeSet, path::PathBuf, sync::Arc};
+use std::{collections::BTreeSet, net::SocketAddr, path::PathBuf, sync::Arc};
 
 use axum::{
     Router,
@@ -14,26 +14,39 @@ use axum::{
 };
 use cors::cors_layer;
 use everything::{
+    base::BASE,
     compute::LazySetItems,
     knowledge::{Knowledge, Properties, Statement},
     model::{Atom, Object},
 };
 use everything_db::{PersistentKnowledge, StatementChange};
 use iterators::{LazyIteratorPage, LazyIterators};
-use tauri::async_runtime::JoinHandle;
-use tokio::sync::{Mutex, oneshot};
+use tokio::{
+    sync::{Mutex, oneshot},
+    task::JoinHandle,
+};
 
 /// The port the knowledge server listens on in development, so that a UI running
 /// in a regular browser (e.g. the Vite dev server) can connect to a known URL.
 const DEV_SERVER_PORT: u16 = 3000;
 
-/// The address the knowledge server binds to: a fixed localhost port in
-/// development, an OS-assigned one otherwise.
-fn bind_address() -> String {
-    if cfg!(debug_assertions) {
-        format!("127.0.0.1:{DEV_SERVER_PORT}")
-    } else {
-        "127.0.0.1:0".to_owned()
+/// Options for starting the knowledge server.
+pub struct ServerOptions {
+    pub bind_address: SocketAddr,
+    pub allow_localhost_origins: bool,
+}
+
+impl Default for ServerOptions {
+    fn default() -> Self {
+        Self {
+            // A fixed localhost port in development, an OS-assigned one otherwise.
+            bind_address: if cfg!(debug_assertions) {
+                SocketAddr::from(([127, 0, 0, 1], DEV_SERVER_PORT))
+            } else {
+                SocketAddr::from(([127, 0, 0, 1], 0))
+            },
+            allow_localhost_origins: cfg!(debug_assertions),
+        }
     }
 }
 
@@ -153,18 +166,53 @@ fn pending_statement_changes(
     (adds, removes)
 }
 
-pub struct PrivateKnowledgeServer {
-    shutdown_trigger: Option<oneshot::Sender<()>>,
-    task: JoinHandle<Result<(), std::io::Error>>,
-    pub state: Arc<WebServerState>,
-    pub port: u16,
+/// Writes the base knowledge into an empty persistent knowledge base.
+///
+/// Does nothing if the knowledge base is not empty.
+pub fn seed_base_knowledge(
+    knowledge: &mut PersistentKnowledge,
+) -> Result<(), everything_db::Error> {
+    if knowledge.knowledge().clone().known_atoms().next().is_some() {
+        return Ok(());
+    }
+
+    // Collect before borrowing `knowledge` mutably for `store`.
+    let statements = BASE
+        .clone()
+        .known_atoms()
+        .flat_map(|atom| {
+            BASE.properties_of_atom(&atom)
+                .into_iter()
+                .map(move |object| Statement { atom, object })
+        })
+        .collect::<Vec<_>>();
+
+    knowledge.store(statements.iter().map(StatementChange::Add))
 }
 
-impl PrivateKnowledgeServer {
-    pub async fn serve(persistant_knowledge: PersistentKnowledge) -> std::io::Result<Self> {
-        let cors = cors_layer();
+pub struct KnowledgeServer {
+    shutdown_trigger: Option<oneshot::Sender<()>>,
+    task: JoinHandle<Result<(), std::io::Error>>,
+    state: Arc<WebServerState>,
+    port: u16,
+}
 
-        let state = Arc::new(WebServerState::new(persistant_knowledge));
+impl KnowledgeServer {
+    /// Starts the knowledge server with the default options.
+    ///
+    /// Debug builds bind `127.0.0.1:3000`, release builds use an OS-assigned
+    /// port.
+    pub async fn serve(knowledge: PersistentKnowledge) -> std::io::Result<Self> {
+        Self::serve_with_options(knowledge, ServerOptions::default()).await
+    }
+
+    pub async fn serve_with_options(
+        knowledge: PersistentKnowledge,
+        options: ServerOptions,
+    ) -> std::io::Result<Self> {
+        let cors = cors_layer(options.allow_localhost_origins);
+
+        let state = Arc::new(WebServerState::new(knowledge));
 
         let app = Router::new()
             .route(
@@ -189,12 +237,12 @@ impl PrivateKnowledgeServer {
             .layer(cors)
             .with_state(Arc::clone(&state));
 
-        let listener = tokio::net::TcpListener::bind(bind_address()).await?;
+        let listener = tokio::net::TcpListener::bind(options.bind_address).await?;
         let bound_to_port = listener.local_addr()?.port();
 
         let (shutdown_trigger, shutdown_reader) = oneshot::channel();
 
-        let task = tauri::async_runtime::spawn(async move {
+        let task = tokio::spawn(async move {
             axum::serve(listener, app)
                 .with_graceful_shutdown(async {
                     let _ = shutdown_reader.await;
@@ -210,12 +258,26 @@ impl PrivateKnowledgeServer {
         })
     }
 
-    pub async fn shutdown(mut self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    /// The port the server is listening on.
+    pub fn port(&self) -> u16 {
+        self.port
+    }
+
+    /// The path of the knowledge base the server is currently serving.
+    pub async fn path(&self) -> PathBuf {
+        self.state.path().await
+    }
+
+    /// Replaces the knowledge base the server is serving.
+    pub async fn set_knowledge(&self, knowledge: PersistentKnowledge) {
+        self.state.set_knowledge(knowledge).await;
+    }
+
+    pub async fn shutdown(mut self) -> std::io::Result<()> {
         if let Some(tx) = self.shutdown_trigger.take() {
             let _ = tx.send(());
         }
 
-        self.task.await??;
-        Ok(())
+        self.task.await.map_err(std::io::Error::other)?
     }
 }

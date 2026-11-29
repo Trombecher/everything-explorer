@@ -1026,6 +1026,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "everything-explorer-server"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "everything",
+ "everything_db",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tower-http 0.7.1",
+]
+
+[[package]]
 name = "everything_db"
 version = "0.1.0"
 dependencies = [
@@ -1041,8 +1056,7 @@ dependencies = [
 name = "everything_explorer2"
 version = "0.1.0"
 dependencies = [
- "axum",
- "everything",
+ "everything-explorer-server",
  "everything_db",
  "rfd",
  "serde",
@@ -1052,7 +1066,6 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tokio",
- "tower-http 0.7.1",
  "whoami",
 ]
 
@@ -4028,6 +4041,7 @@ dependencies = [
  "libc",
  "mio",
  "pin-project-lite",
+ "signal-hook-registry",
  "socket2",
  "tokio-macros",
  "windows-sys 0.61.2",

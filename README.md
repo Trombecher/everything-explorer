@@ -46,17 +46,33 @@ nub run dev
 
 Then open `http://localhost:1420`.
 
+### Headless server (without Tauri)
+
+The knowledge server is also available as `crates/knowledge-server` without
+Tauri. Start one against a temporary knowledge base:
+
+```sh
+cargo run -p everything-explorer-server -- \
+    /tmp/opencode/test.everything --create --base --port 3000
+```
+
+Then connect the frontend (running at `http://localhost:1420`) to
+`http://localhost:3000` with a new remote connection.
+
 ## Architecture
 
 The frontend is a SolidJS single-page app built with Vite and Tailwind CSS. The
-Tauri v2 backend embeds an Axum web server that serves local knowledge bases.
+Tauri v2 shell embeds the Tauri-free `knowledge-server` Axum server to serve
+local knowledge bases.
 
 All knowledge base traffic goes through the same HTTP API, whether the knowledge
 base is local or remote. In the desktop app, the frontend connects to the
 embedded local server instead of using Tauri IPC for data. This keeps a single
 protocol implementation shared by local and remote usage.
 
-- `src-tauri` – Tauri shell, local knowledge server, and API
+- `crates/everything-explorer` – Tauri app shell and Tauri commands
+- `crates/knowledge-server` – Tauri-free knowledge server library and headless
+  binary (HTTP API and wire types)
 - `src/connect` – HTTP client for knowledge servers
 - `src/model` – object model and wire encoding
 - `src/ui` – SolidJS views and components

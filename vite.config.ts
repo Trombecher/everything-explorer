@@ -25,8 +25,8 @@ export default defineConfig(() => ({
         host: host || false,
         hmr: host ? {protocol: "ws", host, port: 1421} : undefined,
         watch: {
-            // 3. tell Vite to ignore watching `src-tauri`
-            ignored: ["**/src-tauri/**"],
+            // 3. tell Vite to ignore watching `crates`
+            ignored: ["**/crates/**"],
         },
     },
     define: {APP_VERSION: JSON.stringify(packageJson.version)},

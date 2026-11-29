@@ -6,7 +6,7 @@ use everything::{
     model::{Atom, AtomOrComposite, Object},
 };
 
-use crate::server::{
+use crate::{
     WebServerState,
     evaluate::Evaluation,
     wire::{
@@ -76,7 +76,7 @@ pub async fn evaluate_object(
     let object = Object::from(json);
     let knowledge = state.knowledge().await;
 
-    let response = match crate::server::evaluate::evaluate_lazy(&object, &knowledge) {
+    let response = match crate::evaluate::evaluate_lazy(&object, &knowledge) {
         Evaluation::Object(object) => JsonEvaluateResponse::Object {
             object: object.into(),
         },

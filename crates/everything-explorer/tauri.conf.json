@@ -7,7 +7,7 @@
         "beforeDevCommand": "nub run dev",
         "devUrl": "http://localhost:1420",
         "beforeBuildCommand": "nub run build",
-        "frontendDist": "../dist"
+        "frontendDist": "../../dist"
     },
     "app": {
         "windows": [

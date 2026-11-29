@@ -61,10 +61,6 @@ other items stay valid.
 - (26) Auto-quote found objects that are not nodes where nodes are expected with
   literal nodes. Configurable, always on, or only on key / button action?
 
-- (27) Better headless testing without tauri for agents, by extracting the
-  knowledge server to a separate crate which can run the knowledge server
-  headlessly.
-
 - (30) Better UI for the if-node, maybe with arrows that adapt to the layout?
   (then we would need to measure height which I'd like to avoid).
 

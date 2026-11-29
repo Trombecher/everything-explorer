@@ -8,9 +8,9 @@ and docs) there.
 
 ### Project Setup
 
-This is a Tauri V2 application consisting of a Rust backend crate at `src-tauri`
-and a frontend single page application in this directory, with the source being
-in `src` (classic Vite setup).
+This is a Tauri V2 application consisting of a Rust backend crate at
+`crates/everything-explorer` and a frontend single page application in this
+directory, with the source being in `src` (classic Vite setup).
 
 The frontend uses SolidJS, Vite, and TailwindCSS. Formatting is done via rustfmt
 for the backend and the oxfmt / oxlint for the frontend.
@@ -26,17 +26,20 @@ frontend (when run in the app) starts a separate Rust webserver in the backend
 which then serves the knowledge. This communication is (must be) done over Tauri
 IPC.
 
-The local webserver is NOT exposed over LAN and always binds to localhost (with
-OS-assigned) port. So we can be a bit relaxive with authentication and stuff.
+The local webserver is NOT exposed over LAN and always binds to localhost: in
+debug builds it uses the fixed port 3000, and in release builds an OS-assigned
+port. So we can be a bit relaxive with authentication and stuff.
 
 ### API Management
 
-Tauri IPC relies on `src\backend\api.ts` and `src-tauri\src\lib.rs` having a
-synched api surface. The client side does not need Zod because the communication
-is trusted, but all endpoint names and shapes must be synched.
+Tauri IPC relies on `src\backend\api.ts` and
+`crates/everything-explorer/src/lib.rs` having a synched api surface. The client
+side does not need Zod because the communication is trusted, but all endpoint
+names and shapes must be synched.
 
 The general-purpose (remote) knowledge base adapter in `src\connect\index.ts`
-must also be synched with the backend in `src-tauri\src\server\mod.rs`. This is
+must also be synched with the backend in `crates/knowledge-server/src/lib.rs`
+(routes and wire types live alongside it in `routes_v1.rs` and `wire/`). This is
 the HTTP(s) / WebSocket traffic and the TypeScript client must not trust the
 data it receives (since the client is also used with untrusted remote
 connections).
@@ -96,6 +99,27 @@ imports must end with `Icon`. We debate about adding
 ## Testing
 
 Please do not add any frontend test **files**.
+
+### Headless knowledge server
+
+The knowledge server lives in `crates/knowledge-server` and has no Tauri
+dependency. Run its tests with:
+
+```sh
+cargo test -p everything-explorer-server
+```
+
+To start a real server against a temporary knowledge base without Tauri:
+
+```sh
+cargo run -p everything-explorer-server -- \
+    /tmp/opencode/test.everything --create --base --port 3000
+```
+
+Then run `nub run dev`, open `http://localhost:1420`, add a remote connection to
+`http://localhost:3000`, and test the UI. `--base` seeds base knowledge into a
+new or empty knowledge base, and `--port 0` assigns an OS port (the actual URL
+is printed).
 
 ### Testing via browser skill
 

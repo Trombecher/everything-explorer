@@ -1,12 +1,11 @@
 use std::path::PathBuf;
 
 use everything_db::PersistentKnowledge;
+use everything_explorer_server::KnowledgeServer;
 use tokio::sync::Mutex;
 
-use crate::server::PrivateKnowledgeServer;
-
 pub struct AppState {
-    pub server: Mutex<Option<PrivateKnowledgeServer>>,
+    pub server: Mutex<Option<KnowledgeServer>>,
 }
 
 impl AppState {
@@ -31,13 +30,13 @@ impl AppState {
 
         if let Some(server) = maybe_server.as_ref() {
             // Server already running.
-            let port = server.port;
+            let port = server.port();
 
-            if path != server.state.path().await {
+            if path != server.path().await {
                 // Create new db.
                 let new_pk = Self::create_db(path).await?;
 
-                server.state.set_knowledge(new_pk).await;
+                server.set_knowledge(new_pk).await;
             }
 
             Ok(port)
@@ -46,11 +45,11 @@ impl AppState {
 
             let pk = Self::create_db(path).await?;
 
-            let server = PrivateKnowledgeServer::serve(pk)
+            let server = KnowledgeServer::serve(pk)
                 .await
                 .map_err(|error| error.to_string())?;
 
-            let port = server.port;
+            let port = server.port();
 
             // Reuse the guard we already hold; locking again here would deadlock.
             *maybe_server = Some(server);

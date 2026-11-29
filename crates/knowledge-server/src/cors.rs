@@ -31,12 +31,12 @@ fn is_localhost_origin(origin: &HeaderValue) -> bool {
     )
 }
 
-pub(super) fn cors_layer() -> CorsLayer {
+pub(crate) fn cors_layer(allow_localhost_origins: bool) -> CorsLayer {
     let cors = CorsLayer::new()
         .allow_methods([Method::GET, Method::POST])
         .allow_headers([header::CONTENT_TYPE, header::CONTENT_LENGTH]);
 
-    if cfg!(debug_assertions) {
+    if allow_localhost_origins {
         // In development the UI can also be served from a regular browser on an
         // arbitrary local port, so accept every localhost origin.
         cors.allow_origin(AllowOrigin::predicate(|origin, _request_parts| {

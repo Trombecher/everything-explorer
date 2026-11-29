@@ -14,7 +14,12 @@ pub(crate) async fn serve_knowledge_base(
 pub(crate) async fn server_is_running_on_port(
     state: State<'_, AppState>,
 ) -> Result<Option<u16>, ()> {
-    Ok(state.server.lock().await.as_ref().map(|server| server.port))
+    Ok(state
+        .server
+        .lock()
+        .await
+        .as_ref()
+        .map(|server| server.port()))
 }
 
 #[tauri::command]
