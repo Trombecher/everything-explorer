@@ -496,6 +496,22 @@ export namespace Atom {
         value: 2148623964016728126166347458070520202n,
     } as const satisfies Atom;
 
+    /**
+     * The property constructor that declares a property constructor.
+     */
+    export const PropertyConstructor = {
+        type: ObjectType.Atom,
+        value: 2166698849805466203865788555426578088n,
+    } as const satisfies Atom;
+
+    /**
+     * The property constructor that declares a non-constructed property.
+     */
+    export const NonConstructedProperty = {
+        type: ObjectType.Atom,
+        value: 2166698849805927385476626148502402988n,
+    } as const satisfies Atom;
+
     export const Name = {
         type: ObjectType.Atom,
         value: 2168675532473521068209426099129078617n,

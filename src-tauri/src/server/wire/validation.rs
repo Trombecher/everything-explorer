@@ -33,6 +33,9 @@ pub enum JsonValidationResponse {
     rename_all_fields = "camelCase"
 )]
 pub enum JsonInvalidKnowledgeError {
+    BaseAtomNotPropertyConstructor {
+        atom: JsonAtom,
+    },
     BaseConstraintNotPinned {
         atom: JsonAtom,
     },
@@ -98,6 +101,11 @@ pub enum JsonInvalidPropertyError {
 impl From<InvalidKnowledgeError> for JsonInvalidKnowledgeError {
     fn from(value: InvalidKnowledgeError) -> Self {
         match value {
+            InvalidKnowledgeError::BaseAtomNotPropertyConstructor { atom } => {
+                Self::BaseAtomNotPropertyConstructor {
+                    atom: JsonAtom(atom.0),
+                }
+            }
             InvalidKnowledgeError::BaseConstraintNotPinned { atom } => {
                 Self::BaseConstraintNotPinned {
                     atom: JsonAtom(atom.0),

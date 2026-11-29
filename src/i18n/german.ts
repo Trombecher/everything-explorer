@@ -187,6 +187,17 @@ export const german = {
     [Phrase.ValidationConstructor]: () => "Konstruktor",
     [Phrase.ValidationComposite]: () => "Zusammengesetztes",
     [Phrase.ValidationConstraint]: () => "Bedingung",
+    [Phrase.ValidationRequiredConstraint]: () => "Erforderliche Bedingung",
+    [Phrase.IssueBaseAtomNotPropertyConstructor]: () =>
+        "Ein erforderliches Basis-Atom ist kein Eigenschaftskonstruktor.",
+    [Phrase.IssuePropertyConstructorNotAPropertyConstructor]: () =>
+        "property_constructor ist kein Eigenschaftskonstruktor.",
+    [Phrase.IssueNonConstructedPropertyNotAPropertyConstructor]: () =>
+        "non_constructed_property ist kein Eigenschaftskonstruktor.",
+    [Phrase.IssuePropertyConstructorConstraintNotPinned]: () =>
+        "property_constructor verwendet nicht seine Bedingung aus dem Basiswissen.",
+    [Phrase.IssueNonConstructedPropertyConstraintNotPinned]: () =>
+        "non_constructed_property verwendet nicht seine Bedingung aus dem Basiswissen.",
     [Phrase.IssueBaseConstraintNotPinned]: () =>
         "Ein Basis-Atom verwendet nicht seine Bedingung aus dem Basiswissen.",
     [Phrase.IssueInvalidStatement]: () => "Diese Aussage ist ungültig.",

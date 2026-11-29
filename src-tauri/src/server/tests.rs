@@ -1,4 +1,5 @@
 use everything::{
+    base::BASE,
     knowledge::{Knowledge, Properties, Statement},
     model::{Atom, Composite, Construction, Object},
 };
@@ -20,11 +21,11 @@ fn empty_knowledge_is_valid() {
 }
 
 #[test]
-fn validation_returns_the_structural_diagnostic_of_invalid_knowledge() {
+fn validation_reports_a_missing_base_property_constructor() {
     let mut knowledge = Knowledge::empty();
     knowledge.add_statement(Statement {
         atom: Atom(1),
-        object: Construction::new(Atom(2).into(), Object::Atom(Atom(3))).into(),
+        object: Object::Atom(Atom(2)),
     });
 
     let json =
@@ -32,6 +33,32 @@ fn validation_returns_the_structural_diagnostic_of_invalid_knowledge() {
 
     assert_eq!(json["kind"], "invalid");
     assert_eq!(json["statementCount"], 1);
+    assert_eq!(json["error"]["kind"], "baseAtomNotPropertyConstructor");
+    assert_eq!(
+        json["error"]["atom"],
+        Atom::PROPERTY_CONSTRUCTOR.0.to_string()
+    );
+}
+
+#[test]
+fn validation_returns_the_structural_diagnostic_of_invalid_knowledge() {
+    let mut knowledge = BASE.clone();
+    knowledge.add_statement(Statement {
+        atom: Atom(1),
+        object: Construction::new(Atom(2).into(), Object::Atom(Atom(3))).into(),
+    });
+
+    let statement_count = knowledge
+        .clone()
+        .known_atoms()
+        .map(|atom| knowledge.properties_of_atom(&atom).size())
+        .sum::<u64>();
+
+    let json =
+        serde_json::to_value(validation_response(&knowledge)).expect("the response serializes");
+
+    assert_eq!(json["kind"], "invalid");
+    assert_eq!(json["statementCount"], statement_count);
     assert_eq!(json["error"]["kind"], "invalidStatement");
     assert_eq!(json["error"]["atom"], "1");
     assert_eq!(json["error"]["property"]["type"], "construction");

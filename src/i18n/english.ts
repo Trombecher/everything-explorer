@@ -181,6 +181,17 @@ export const english = {
     [Phrase.ValidationConstructor]: () => "Constructor",
     [Phrase.ValidationComposite]: () => "Composite",
     [Phrase.ValidationConstraint]: () => "Constraint",
+    [Phrase.ValidationRequiredConstraint]: () => "Required constraint",
+    [Phrase.IssueBaseAtomNotPropertyConstructor]: () =>
+        "A required base atom is not a property constructor.",
+    [Phrase.IssuePropertyConstructorNotAPropertyConstructor]: () =>
+        "property_constructor is not a property constructor.",
+    [Phrase.IssueNonConstructedPropertyNotAPropertyConstructor]: () =>
+        "non_constructed_property is not a property constructor.",
+    [Phrase.IssuePropertyConstructorConstraintNotPinned]: () =>
+        "property_constructor does not use its constraint from the base knowledge.",
+    [Phrase.IssueNonConstructedPropertyConstraintNotPinned]: () =>
+        "non_constructed_property does not use its constraint from the base knowledge.",
     [Phrase.IssueBaseConstraintNotPinned]: () =>
         "A base atom does not use its constraint from the base knowledge.",
     [Phrase.IssueInvalidStatement]: () => "This statement is invalid.",

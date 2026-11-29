@@ -33,11 +33,16 @@ export type KnowledgeValidationResult =
  * A problem with the knowledge as a whole.
  */
 export namespace KnowledgeIssue {
+    export const BaseAtomNotPropertyConstructor = Symbol();
     export const BaseConstraintNotPinned = Symbol();
     export const InvalidStatement = Symbol();
 }
 
 export type KnowledgeIssue =
+    | {
+          readonly kind: typeof KnowledgeIssue.BaseAtomNotPropertyConstructor;
+          readonly atom: Atom;
+      }
     | {
           readonly kind: typeof KnowledgeIssue.BaseConstraintNotPinned;
           readonly atom: Atom;
@@ -182,6 +187,11 @@ const knowledgeIssueFromJson = (
     json: JsonInvalidKnowledgeError,
 ): KnowledgeIssue => {
     switch (json.kind) {
+        case "baseAtomNotPropertyConstructor":
+            return {
+                kind: KnowledgeIssue.BaseAtomNotPropertyConstructor,
+                atom: atomFromJson(json.atom),
+            };
         case "baseConstraintNotPinned":
             return {
                 kind: KnowledgeIssue.BaseConstraintNotPinned,

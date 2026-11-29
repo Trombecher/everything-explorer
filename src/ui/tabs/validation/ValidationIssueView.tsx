@@ -5,8 +5,11 @@ import {KnowledgeIssue, ObjectIssue, PropertyIssue} from "@/connect";
 import {usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
+import {Atom} from "@/model/atoms";
 import ObjectPreview from "@/ui/clipboard/ObjectPreview";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
+
+import {requiredBaseConstraint} from "./requiredBaseConstraints";
 
 /**
  * The number of diagnostic steps that are revealed per click.
@@ -75,7 +78,7 @@ const Field = (props: {label: Phrase; object: EverythingObject}) => {
                 {preferences.translate(props.label, undefined)}
             </span>
             <div class="min-w-0 scrollbar-none overflow-x-auto">
-                <div class="w-max min-w-full text-xs">
+                <div class="w-max min-w-full">
                     <ObjectPreview object={props.object} />
                 </div>
             </div>
@@ -202,15 +205,69 @@ const PropertyIssueView = (props: {issue: PropertyIssue}) => {
     }
 };
 
+/**
+ * Returns the title that names the base atom that is not a property
+ * constructor.
+ *
+ * Knowledge validation only checks `property_constructor` and
+ * `non_constructed_property`. The generic title is a fallback for future base
+ * atoms.
+ */
+const baseAtomIssueTitle = (atom: Atom): Phrase => {
+    switch (atom.value) {
+        case Atom.PropertyConstructor.value:
+            return Phrase.IssuePropertyConstructorNotAPropertyConstructor;
+        case Atom.NonConstructedProperty.value:
+            return Phrase.IssueNonConstructedPropertyNotAPropertyConstructor;
+        default:
+            return Phrase.IssueBaseAtomNotPropertyConstructor;
+    }
+};
+
+/**
+ * Returns the title that names the base atom whose constraint is not pinned.
+ *
+ * The generic title is a fallback for future base atoms.
+ */
+const baseAtomConstraintIssueTitle = (atom: Atom): Phrase => {
+    switch (atom.value) {
+        case Atom.PropertyConstructor.value:
+            return Phrase.IssuePropertyConstructorConstraintNotPinned;
+        case Atom.NonConstructedProperty.value:
+            return Phrase.IssueNonConstructedPropertyConstraintNotPinned;
+        default:
+            return Phrase.IssueBaseConstraintNotPinned;
+    }
+};
+
 const KnowledgeIssueView = (props: {issue: KnowledgeIssue}) => {
     switch (props.issue.kind) {
-        case KnowledgeIssue.BaseConstraintNotPinned:
+        case KnowledgeIssue.BaseAtomNotPropertyConstructor:
             return (
-                <IssueCard title={Phrase.IssueBaseConstraintNotPinned}>
+                <IssueCard title={baseAtomIssueTitle(props.issue.atom)}>
                     <Field
                         label={Phrase.ValidationAtom}
                         object={props.issue.atom}
                     />
+                </IssueCard>
+            );
+        case KnowledgeIssue.BaseConstraintNotPinned:
+            return (
+                <IssueCard
+                    title={baseAtomConstraintIssueTitle(props.issue.atom)}
+                >
+                    <Field
+                        label={Phrase.ValidationAtom}
+                        object={props.issue.atom}
+                    />
+                    <Show when={requiredBaseConstraint(props.issue.atom)} keyed>
+                        {constraint => (
+                            <Field
+                                label={Phrase.ValidationRequiredConstraint}
+                                object={constraint}
+                            />
+                        )}
+                    </Show>
                 </IssueCard>
             );
         case KnowledgeIssue.InvalidStatement:

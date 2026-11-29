@@ -87,6 +87,7 @@ export const jsonIteratorPageSchema: z.ZodType<JsonIteratorPage> = z.object({
  * `JsonInvalidKnowledgeError` in the Rust server's wire module.
  */
 export type JsonInvalidKnowledgeError =
+    | {readonly kind: "baseAtomNotPropertyConstructor"; readonly atom: string}
     | {readonly kind: "baseConstraintNotPinned"; readonly atom: string}
     | {
           readonly kind: "invalidStatement";
@@ -202,6 +203,10 @@ export const jsonInvalidPropertyErrorSchema: z.ZodType<JsonInvalidPropertyError>
 export const jsonInvalidKnowledgeErrorSchema: z.ZodType<JsonInvalidKnowledgeError> =
     z.lazy(() =>
         z.discriminatedUnion("kind", [
+            z.object({
+                kind: z.literal("baseAtomNotPropertyConstructor"),
+                atom: z.string(),
+            }),
             z.object({
                 kind: z.literal("baseConstraintNotPinned"),
                 atom: z.string(),

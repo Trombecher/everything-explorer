@@ -16,7 +16,13 @@ const ValidationConstruction = Symbol();
 const ValidationConstructor = Symbol();
 const ValidationComposite = Symbol();
 const ValidationConstraint = Symbol();
+const ValidationRequiredConstraint = Symbol();
 
+const IssueBaseAtomNotPropertyConstructor = Symbol();
+const IssuePropertyConstructorNotAPropertyConstructor = Symbol();
+const IssueNonConstructedPropertyNotAPropertyConstructor = Symbol();
+const IssuePropertyConstructorConstraintNotPinned = Symbol();
+const IssueNonConstructedPropertyConstraintNotPinned = Symbol();
 const IssueBaseConstraintNotPinned = Symbol();
 const IssueInvalidStatement = Symbol();
 const IssueNotAPropertyConstructor = Symbol();
@@ -46,6 +52,12 @@ export const validationPhrases = {
     ValidationConstructor,
     ValidationComposite,
     ValidationConstraint,
+    ValidationRequiredConstraint,
+    IssueBaseAtomNotPropertyConstructor,
+    IssuePropertyConstructorNotAPropertyConstructor,
+    IssueNonConstructedPropertyNotAPropertyConstructor,
+    IssuePropertyConstructorConstraintNotPinned,
+    IssueNonConstructedPropertyConstraintNotPinned,
     IssueBaseConstraintNotPinned,
     IssueInvalidStatement,
     IssueNotAPropertyConstructor,
@@ -76,6 +88,12 @@ export type ValidationTranslationArguments = {
     [ValidationConstructor]: undefined;
     [ValidationComposite]: undefined;
     [ValidationConstraint]: undefined;
+    [ValidationRequiredConstraint]: undefined;
+    [IssueBaseAtomNotPropertyConstructor]: undefined;
+    [IssuePropertyConstructorNotAPropertyConstructor]: undefined;
+    [IssueNonConstructedPropertyNotAPropertyConstructor]: undefined;
+    [IssuePropertyConstructorConstraintNotPinned]: undefined;
+    [IssueNonConstructedPropertyConstraintNotPinned]: undefined;
     [IssueBaseConstraintNotPinned]: undefined;
     [IssueInvalidStatement]: undefined;
     [IssueNotAPropertyConstructor]: undefined;
