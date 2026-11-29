@@ -1,4 +1,4 @@
-import {createMemo} from "solid-js";
+import {createContext, createMemo, useContext} from "solid-js";
 
 import {useClipboard} from "@/context";
 import type {EverythingObject} from "@/model";
@@ -17,6 +17,15 @@ import {
 import type {ObjectSelectionPath} from "./selection";
 import {useObjectSelection} from "./selection";
 import ObjectViewContent from "./views/ObjectViewContent";
+
+/**
+ * Whether the object view is rendered as a read-only preview.
+ *
+ * Previews allow native text selection. They are still focusable for keyboard
+ * navigation and clipboard shortcuts, but cannot edit because they receive no
+ * object setter. The context is inherited by nested object views.
+ */
+export const ObjectViewPreviewContext = createContext<boolean>();
 
 export const ObjectView = (props: {
     object: EverythingObject;
@@ -60,6 +69,8 @@ export const ObjectView = (props: {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();
     const clipboard = useClipboard();
+
+    const preview = useContext(ObjectViewPreviewContext) ?? false;
 
     /**
      * The object in its canonical display representation. Keyboard actions use
@@ -134,7 +145,7 @@ export const ObjectView = (props: {
                 gap: `${blockOptions().itemGapInPixels}px`,
                 padding: `4px ${blockOptions().blockPaddingRightInPixels}px 4px ${blockOptions().blockPaddingLeftInPixels}px`,
             }}
-            class={`flex rounded-xl border-solid border-line-emphasis text-fg outline-none select-none ${objectViewBackgroundClass(block().type)} ${layoutMode() === LayoutMode.Column ? `flex-col ${blockInColumnModeIsItemsCenter(block().type) ? "items-center" : "items-start"}` : "items-center"}`}
+            class={`flex rounded-xl border-solid border-line-emphasis text-fg outline-none ${preview ? "select-text" : "select-none"} ${objectViewBackgroundClass(block().type)} ${layoutMode() === LayoutMode.Column ? `flex-col ${blockInColumnModeIsItemsCenter(block().type) ? "items-center" : "items-start"}` : "items-center"}`}
         >
             <ObjectViewContent
                 block={block()}

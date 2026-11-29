@@ -21,12 +21,16 @@ const slotIndexFromKey = (event: KeyboardEvent): number | undefined => {
 const isTextInputTarget = (target: EventTarget | null): boolean => {
     if (!(target instanceof HTMLElement)) return false;
 
-    return (
-        target.tagName === "INPUT"
-        || target.tagName === "TEXTAREA"
-        || target.tagName === "SELECT"
-        || target.isContentEditable
-    );
+    // Read-only fields cannot edit text, so clipboard shortcuts can still act
+    // on the object they display.
+    if (
+        target instanceof HTMLInputElement
+        || target instanceof HTMLTextAreaElement
+    ) {
+        return !target.readOnly;
+    }
+
+    return target.tagName === "SELECT" || target.isContentEditable;
 };
 
 const handled = (event: KeyboardEvent) => {

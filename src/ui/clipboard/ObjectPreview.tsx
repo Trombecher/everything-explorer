@@ -4,7 +4,7 @@ import type {EverythingObject} from "@/model";
 import type {DeepReadonly} from "@/util";
 
 import {LayoutMode} from "../objects/layout";
-import ObjectView from "../objects/ObjectView";
+import ObjectView, {ObjectViewPreviewContext} from "../objects/ObjectView";
 import {
     ObjectSelection,
     ObjectSelectionContext,
@@ -13,8 +13,9 @@ import {
 import WidthMeasurer from "../reuse/WidthMeasurer";
 
 /**
- * A selection that never matches a rendered path. Together with `inert`, this
- * keeps a preview from stealing focus or becoming an editable object.
+ * A selection that never matches a rendered path. Together with the
+ * non-interactive object views, this keeps a preview from becoming an editable
+ * object while still allowing its text to be selected.
  */
 const nonMatchingSelection: ObjectSelectionPathInfo = {
     path: [],
@@ -26,26 +27,23 @@ export default (props: {object: DeepReadonly<EverythingObject>}) => {
     const selection = new ObjectSelection(pathInfo, setPathInfo);
 
     return (
-        <div
-            class="overflow-hidden rounded-xl"
-            ref={element => {
-                element.inert = true;
-            }}
-        >
+        <div class="overflow-hidden rounded-xl">
             <WidthMeasurer class="min-w-0">
                 {widthBudgetInPixels => (
-                    <ObjectSelectionContext.Provider value={selection}>
-                        <ObjectView
-                            indentLeft={false}
-                            siblingCount={1}
-                            object={props.object}
-                            setObject={undefined}
-                            path={[]}
-                            widthBudgetInPixels={widthBudgetInPixels()}
-                            replaceParentWithThis={undefined}
-                            parentObjectLayoutMode={LayoutMode.Row}
-                        />
-                    </ObjectSelectionContext.Provider>
+                    <ObjectViewPreviewContext.Provider value={true}>
+                        <ObjectSelectionContext.Provider value={selection}>
+                            <ObjectView
+                                indentLeft={false}
+                                siblingCount={1}
+                                object={props.object}
+                                setObject={undefined}
+                                path={[]}
+                                widthBudgetInPixels={widthBudgetInPixels()}
+                                replaceParentWithThis={undefined}
+                                parentObjectLayoutMode={LayoutMode.Row}
+                            />
+                        </ObjectSelectionContext.Provider>
+                    </ObjectViewPreviewContext.Provider>
                 )}
             </WidthMeasurer>
         </div>
