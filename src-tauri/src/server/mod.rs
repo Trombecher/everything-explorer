@@ -184,6 +184,7 @@ impl PrivateKnowledgeServer {
                 "/api/v1/changeStatements",
                 post(routes_v1::change_statements),
             )
+            .route("/api/v1/validate", post(routes_v1::validate_knowledge))
             .route("/api/v1/compact", post(routes_v1::compact))
             .layer(cors)
             .with_state(Arc::clone(&state));

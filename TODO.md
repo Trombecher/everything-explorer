@@ -129,8 +129,6 @@ other items stay valid.
 
 - (114) Configurable hotkeys for actions.
 
-- (115) Knowledge validation (currently unimplemented in the backend).
-
 ## Tertiary
 
 - (10001) More views / plugins, like todo cards maybe. Or a calender. Or

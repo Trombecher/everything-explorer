@@ -1,9 +1,46 @@
 use everything::{
-    knowledge::{Properties, Statement},
-    model::{Atom, Composite, Object},
+    knowledge::{Knowledge, Properties, Statement},
+    model::{Atom, Composite, Construction, Object},
 };
 
-use super::{pending_statement_changes, wire::JsonObject};
+use super::{
+    pending_statement_changes,
+    routes_v1::validation_response,
+    wire::{JsonObject, JsonValidationResponse},
+};
+
+#[test]
+fn empty_knowledge_is_valid() {
+    let response = validation_response(&Knowledge::empty());
+
+    assert_eq!(
+        response,
+        JsonValidationResponse::Valid { statement_count: 0 }
+    );
+}
+
+#[test]
+fn validation_returns_the_structural_diagnostic_of_invalid_knowledge() {
+    let mut knowledge = Knowledge::empty();
+    knowledge.add_statement(Statement {
+        atom: Atom(1),
+        object: Construction::new(Atom(2).into(), Object::Atom(Atom(3))).into(),
+    });
+
+    let json =
+        serde_json::to_value(validation_response(&knowledge)).expect("the response serializes");
+
+    assert_eq!(json["kind"], "invalid");
+    assert_eq!(json["statementCount"], 1);
+    assert_eq!(json["error"]["kind"], "invalidStatement");
+    assert_eq!(json["error"]["atom"], "1");
+    assert_eq!(json["error"]["property"]["type"], "construction");
+    assert_eq!(json["error"]["cause"]["kind"], "invalidObject");
+    assert_eq!(
+        json["error"]["cause"]["cause"]["kind"],
+        "notAPropertyConstructor"
+    );
+}
 
 #[test]
 fn empty_text_and_empty_composite_are_the_same_statement() {

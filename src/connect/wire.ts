@@ -83,6 +83,164 @@ export const jsonIteratorPageSchema: z.ZodType<JsonIteratorPage> = z.object({
 });
 
 /**
+ * The diagnostic tree of an invalid knowledge, mirroring
+ * `JsonInvalidKnowledgeError` in the Rust server's wire module.
+ */
+export type JsonInvalidKnowledgeError =
+    | {readonly kind: "baseConstraintNotPinned"; readonly atom: string}
+    | {
+          readonly kind: "invalidStatement";
+          readonly atom: string;
+          readonly property: JsonObject;
+          readonly cause: JsonInvalidPropertyError;
+      };
+
+/**
+ * The diagnostic tree of an invalid object, mirroring `JsonInvalidObjectError`
+ * in the Rust server's wire module.
+ */
+export type JsonInvalidObjectError =
+    | {
+          readonly kind: "notAPropertyConstructor";
+          readonly constructor: JsonObject;
+      }
+    | {
+          readonly kind: "invalidConstructor";
+          readonly construction: JsonObject;
+          readonly cause: JsonInvalidObjectError;
+      }
+    | {
+          readonly kind: "invalidValue";
+          readonly construction: JsonObject;
+          readonly cause: JsonInvalidObjectError;
+      }
+    | {
+          readonly kind: "invalidCompositeProperty";
+          readonly composite: JsonObject;
+          readonly property: JsonObject;
+          readonly cause: JsonInvalidPropertyError;
+      };
+
+/**
+ * The diagnostic tree of an invalid property, mirroring
+ * `JsonInvalidPropertyError` in the Rust server's wire module.
+ */
+export type JsonInvalidPropertyError =
+    | {
+          readonly kind: "invalidObject";
+          readonly property: JsonObject;
+          readonly cause: JsonInvalidObjectError;
+      }
+    | {
+          readonly kind: "doesNotBelong";
+          readonly object: JsonObject;
+          readonly property: JsonObject;
+      }
+    | {
+          readonly kind: "missingNonConstructedPropertyConstraint";
+          readonly property: JsonObject;
+      }
+    | {
+          readonly kind: "rejectedByConstraint";
+          readonly object: JsonObject;
+          readonly property: JsonObject;
+          readonly constraint: JsonObject;
+      };
+
+export const jsonInvalidObjectErrorSchema: z.ZodType<JsonInvalidObjectError> =
+    z.lazy(() =>
+        z.discriminatedUnion("kind", [
+            z.object({
+                kind: z.literal("notAPropertyConstructor"),
+                constructor: jsonObjectSchema,
+            }),
+            z.object({
+                kind: z.literal("invalidConstructor"),
+                construction: jsonObjectSchema,
+                cause: jsonInvalidObjectErrorSchema,
+            }),
+            z.object({
+                kind: z.literal("invalidValue"),
+                construction: jsonObjectSchema,
+                cause: jsonInvalidObjectErrorSchema,
+            }),
+            z.object({
+                kind: z.literal("invalidCompositeProperty"),
+                composite: jsonObjectSchema,
+                property: jsonObjectSchema,
+                cause: jsonInvalidPropertyErrorSchema,
+            }),
+        ]),
+    );
+
+export const jsonInvalidPropertyErrorSchema: z.ZodType<JsonInvalidPropertyError> =
+    z.lazy(() =>
+        z.discriminatedUnion("kind", [
+            z.object({
+                kind: z.literal("invalidObject"),
+                property: jsonObjectSchema,
+                cause: jsonInvalidObjectErrorSchema,
+            }),
+            z.object({
+                kind: z.literal("doesNotBelong"),
+                object: jsonObjectSchema,
+                property: jsonObjectSchema,
+            }),
+            z.object({
+                kind: z.literal("missingNonConstructedPropertyConstraint"),
+                property: jsonObjectSchema,
+            }),
+            z.object({
+                kind: z.literal("rejectedByConstraint"),
+                object: jsonObjectSchema,
+                property: jsonObjectSchema,
+                constraint: jsonObjectSchema,
+            }),
+        ]),
+    );
+
+export const jsonInvalidKnowledgeErrorSchema: z.ZodType<JsonInvalidKnowledgeError> =
+    z.lazy(() =>
+        z.discriminatedUnion("kind", [
+            z.object({
+                kind: z.literal("baseConstraintNotPinned"),
+                atom: z.string(),
+            }),
+            z.object({
+                kind: z.literal("invalidStatement"),
+                atom: z.string(),
+                property: jsonObjectSchema,
+                cause: jsonInvalidPropertyErrorSchema,
+            }),
+        ]),
+    );
+
+/**
+ * The JSON response of a knowledge validation, mirroring
+ * `JsonValidationResponse` in the Rust server's wire module.
+ */
+export type JsonValidationResponse =
+    | {readonly kind: "valid"; readonly statementCount: number}
+    | {
+          readonly kind: "invalid";
+          readonly statementCount: number;
+          readonly error: JsonInvalidKnowledgeError;
+      };
+
+export const jsonValidationResponseSchema: z.ZodType<JsonValidationResponse> =
+    z.discriminatedUnion("kind", [
+        z.object({
+            kind: z.literal("valid"),
+            statementCount: z.number().int().nonnegative(),
+        }),
+        z.object({
+            kind: z.literal("invalid"),
+            statementCount: z.number().int().nonnegative(),
+            error: jsonInvalidKnowledgeErrorSchema,
+        }),
+    ]);
+
+/**
  * The JSON representation of a request to change the statements of one atom,
  * mirroring `JsonChangeStatementsRequest` in the Rust server's wire module.
  */

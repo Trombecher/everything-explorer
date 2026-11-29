@@ -21,6 +21,7 @@ export default () => {
                     "bg-surface-control-active",
                     "bg-primary-subtle",
                     "bg-danger-subtle",
+                    "bg-success-subtle",
                 ]}
             />
             <Strip
@@ -35,6 +36,11 @@ export default () => {
                     "bg-danger-active",
                     "bg-danger-fg",
                     "bg-on-danger",
+                    "bg-success",
+                    "bg-success-hover",
+                    "bg-success-active",
+                    "bg-success-fg",
+                    "bg-on-success",
                     "bg-scrim",
                 ]}
             />

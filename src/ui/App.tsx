@@ -27,6 +27,7 @@ import Home from "./tabs/HomeView";
 import InstancePropertiesView from "./tabs/InstancePropertiesView";
 import SettingsView from "./tabs/settings/SettingsView";
 import ThingsView from "./tabs/things/ThingsView";
+import ValidationView from "./tabs/validation/ValidationView";
 
 export default () => {
     const appState = useAppState();
@@ -86,6 +87,11 @@ export default () => {
                         </Match>
                         <Match when={navigation.currentTab() === Tab.Evaluate}>
                             <EvaluateView />
+                        </Match>
+                        <Match
+                            when={navigation.currentTab() === Tab.Validation}
+                        >
+                            <ValidationView />
                         </Match>
                         <Match
                             when={

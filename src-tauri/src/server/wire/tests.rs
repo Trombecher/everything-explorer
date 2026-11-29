@@ -1,5 +1,7 @@
+use super::validation::{JsonInvalidObjectError, JsonInvalidPropertyError};
 use super::*;
-use everything::model::{Atom, Object};
+use everything::knowledge::{InvalidKnowledgeError, InvalidObjectError, InvalidPropertyError};
+use everything::model::{Atom, AtomOrComposite, Construction, Object};
 
 fn integer(value: i32) -> Object {
     Object::new_integer(BigInt::from(value))
@@ -320,4 +322,81 @@ fn invalid_atom_ids_are_rejected() {
         serde_json::from_str::<JsonObject>(r#"{"type":"atom","value":"not an atom"}"#).is_err()
     );
     assert!(serde_json::from_str::<JsonObject>(r#"{"type":"atom","value":1}"#).is_err());
+}
+
+#[test]
+fn valid_validation_responses_are_tagged() {
+    let response = JsonValidationResponse::Valid { statement_count: 0 };
+
+    assert_eq!(
+        serde_json::to_value(response).expect("the response serializes"),
+        serde_json::json!({"kind": "valid", "statementCount": 0})
+    );
+}
+
+#[test]
+fn validation_responses_carry_the_complete_diagnostic_tree() {
+    let atom = Atom(1);
+    let property: Object = Construction::new(Atom(2).into(), Object::Atom(Atom(3))).into();
+    let error = InvalidKnowledgeError::InvalidStatement {
+        atom,
+        property: property.clone(),
+        source: Box::new(InvalidPropertyError::RejectedByConstraint {
+            object: AtomOrComposite::Atom(atom),
+            property,
+            constraint: Object::Atom(Atom(4)),
+        }),
+    };
+
+    let json = serde_json::to_value(JsonValidationResponse::Invalid {
+        statement_count: 5,
+        error: error.into(),
+    })
+    .expect("the response serializes");
+
+    assert_eq!(json["kind"], "invalid");
+    assert_eq!(json["statementCount"], 5);
+    assert_eq!(json["error"]["kind"], "invalidStatement");
+    assert_eq!(json["error"]["atom"], "1");
+    assert_eq!(json["error"]["property"]["type"], "construction");
+    assert_eq!(json["error"]["cause"]["kind"], "rejectedByConstraint");
+    assert_eq!(json["error"]["cause"]["object"]["type"], "atom");
+    assert_eq!(json["error"]["cause"]["constraint"]["type"], "atom");
+}
+
+#[test]
+fn validation_object_errors_keep_the_construction_context() {
+    let construction = Construction::new(Atom(1).into(), Object::Atom(Atom(2)));
+    let error = InvalidObjectError::InvalidValue {
+        construction,
+        source: Box::new(InvalidObjectError::NotAPropertyConstructor {
+            constructor: Object::Atom(Atom(3)),
+        }),
+    };
+
+    let json =
+        serde_json::to_value(JsonInvalidObjectError::from(error)).expect("the error serializes");
+
+    assert_eq!(json["kind"], "invalidValue");
+    assert_eq!(json["construction"]["type"], "construction");
+    assert_eq!(json["cause"]["kind"], "notAPropertyConstructor");
+    assert_eq!(json["cause"]["constructor"]["type"], "atom");
+}
+
+#[test]
+fn validation_property_errors_keep_the_subject() {
+    let object = AtomOrComposite::Atom(Atom(1));
+    let property = Object::Atom(Atom(2));
+    let error = InvalidPropertyError::DoesNotBelong {
+        object,
+        property: property.clone(),
+    };
+
+    let json =
+        serde_json::to_value(JsonInvalidPropertyError::from(error)).expect("the error serializes");
+
+    assert_eq!(json["kind"], "doesNotBelong");
+    assert_eq!(json["object"]["type"], "atom");
+    assert_eq!(json["property"]["type"], "atom");
+    assert_eq!(json["property"]["value"], "2");
 }

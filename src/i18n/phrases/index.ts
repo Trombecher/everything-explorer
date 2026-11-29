@@ -12,6 +12,10 @@ import {keybindPhrases, type KeybindTranslationArguments} from "./keybinds";
 import {objectsPhrases, type ObjectsTranslationArguments} from "./objects";
 import {settingsPhrases, type SettingsTranslationArguments} from "./settings";
 import {thingsPhrases, type ThingsTranslationArguments} from "./things";
+import {
+    validationPhrases,
+    type ValidationTranslationArguments,
+} from "./validation";
 
 const phrases = {
     ...commonPhrases,
@@ -22,6 +26,7 @@ const phrases = {
     ...objectsPhrases,
     ...clipboardPhrases,
     ...keybindPhrases,
+    ...validationPhrases,
 } as const;
 
 export const Phrase = phrases;
@@ -41,5 +46,6 @@ export namespace Phrase {
             & ObjectsTranslationArguments
             & ClipboardTranslationArguments
             & KeybindTranslationArguments
+            & ValidationTranslationArguments
     >;
 }

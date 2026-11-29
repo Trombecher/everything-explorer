@@ -132,6 +132,7 @@ export class AppState {
                         currentTab === Tab.InstanceProperties
                         || currentTab === Tab.Things
                         || currentTab === Tab.Evaluate
+                        || currentTab === Tab.Validation
                     ) {
                         navigation.setCurrentTab(Tab.Home);
                     }

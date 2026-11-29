@@ -161,4 +161,43 @@ export const english = {
     [Phrase.KeybindInsertText]: () => "Text",
     [Phrase.KeybindInsertCharacter]: () => "Character",
     [Phrase.KeybindInsertByte]: () => "Byte",
+    [Phrase.Validation]: () => "Validation",
+    [Phrase.ValidationDescription]: () =>
+        "Check that every statement in this knowledge base is consistent with its declarations.",
+    [Phrase.ValidateKnowledge]: () => "Validate knowledge",
+    [Phrase.ValidatingKnowledge]: () => "Validating knowledge...",
+    [Phrase.ValidationFailed]: () => "The knowledge could not be validated.",
+    [Phrase.KnowledgeIsValid]: () => "The knowledge is valid.",
+    [Phrase.KnowledgeIsInvalid]: () => "The knowledge is invalid.",
+    [Phrase.ValidationStatementCount]: ({count}) =>
+        `Statements in knowledge: ${count}`,
+    [Phrase.ValidationShowMore]: ({count}) =>
+        `Show ${count} more reason${count === 1 ? "" : "s"}`,
+    [Phrase.ValidationSubject]: () => "Subject",
+    [Phrase.ValidationProperty]: () => "Property",
+    [Phrase.ValidationObject]: () => "Object",
+    [Phrase.ValidationAtom]: () => "Atom",
+    [Phrase.ValidationConstruction]: () => "Construction",
+    [Phrase.ValidationConstructor]: () => "Constructor",
+    [Phrase.ValidationComposite]: () => "Composite",
+    [Phrase.ValidationConstraint]: () => "Constraint",
+    [Phrase.IssueBaseConstraintNotPinned]: () =>
+        "A base atom does not use its constraint from the base knowledge.",
+    [Phrase.IssueInvalidStatement]: () => "This statement is invalid.",
+    [Phrase.IssueNotAPropertyConstructor]: () =>
+        "The constructor is not a property constructor.",
+    [Phrase.IssueInvalidConstructor]: () =>
+        "The constructor of this construction is invalid.",
+    [Phrase.IssueInvalidValue]: () =>
+        "The value of this construction is invalid.",
+    [Phrase.IssueInvalidCompositeProperty]: () =>
+        "A member of this composite is not a valid property of it.",
+    [Phrase.IssuePropertyInvalidObject]: () =>
+        "This property is not a valid object.",
+    [Phrase.IssueDoesNotBelong]: () =>
+        "This property does not belong to the object.",
+    [Phrase.IssueMissingNonConstructedPropertyConstraint]: () =>
+        "This property has no unique constraint for non-constructed properties.",
+    [Phrase.IssueRejectedByConstraint]: () =>
+        "The constraint rejects this property for the object.",
 } as const satisfies TranslationTable;

@@ -166,4 +166,44 @@ export const german = {
     [Phrase.KeybindInsertText]: () => "Text",
     [Phrase.KeybindInsertCharacter]: () => "Zeichen",
     [Phrase.KeybindInsertByte]: () => "Byte",
+    [Phrase.Validation]: () => "Validierung",
+    [Phrase.ValidationDescription]: () =>
+        "Prüft, ob jede Aussage in dieser Wissensbasis mit ihren Deklarationen vereinbar ist.",
+    [Phrase.ValidateKnowledge]: () => "Wissen validieren",
+    [Phrase.ValidatingKnowledge]: () => "Wissen wird validiert...",
+    [Phrase.ValidationFailed]: () =>
+        "Die Wissensbasis konnte nicht validiert werden.",
+    [Phrase.KnowledgeIsValid]: () => "Die Wissensbasis ist gültig.",
+    [Phrase.KnowledgeIsInvalid]: () => "Die Wissensbasis ist ungültig.",
+    [Phrase.ValidationStatementCount]: ({count}) =>
+        `Aussagen in der Wissensbasis: ${count}`,
+    [Phrase.ValidationShowMore]: ({count}) =>
+        `Weitere ${count} ${count === 1 ? "Grund" : "Gründe"} anzeigen`,
+    [Phrase.ValidationSubject]: () => "Subjekt",
+    [Phrase.ValidationProperty]: () => "Eigenschaft",
+    [Phrase.ValidationObject]: () => "Objekt",
+    [Phrase.ValidationAtom]: () => "Atom",
+    [Phrase.ValidationConstruction]: () => "Konstruktion",
+    [Phrase.ValidationConstructor]: () => "Konstruktor",
+    [Phrase.ValidationComposite]: () => "Zusammengesetztes",
+    [Phrase.ValidationConstraint]: () => "Bedingung",
+    [Phrase.IssueBaseConstraintNotPinned]: () =>
+        "Ein Basis-Atom verwendet nicht seine Bedingung aus dem Basiswissen.",
+    [Phrase.IssueInvalidStatement]: () => "Diese Aussage ist ungültig.",
+    [Phrase.IssueNotAPropertyConstructor]: () =>
+        "Der Konstruktor ist kein Eigenschaftskonstruktor.",
+    [Phrase.IssueInvalidConstructor]: () =>
+        "Der Konstruktor dieser Konstruktion ist ungültig.",
+    [Phrase.IssueInvalidValue]: () =>
+        "Der Wert dieser Konstruktion ist ungültig.",
+    [Phrase.IssueInvalidCompositeProperty]: () =>
+        "Ein Mitglied dieses zusammengesetzten Objekts ist keine gültige Eigenschaft davon.",
+    [Phrase.IssuePropertyInvalidObject]: () =>
+        "Diese Eigenschaft ist kein gültiges Objekt.",
+    [Phrase.IssueDoesNotBelong]: () =>
+        "Diese Eigenschaft gehört nicht zum Objekt.",
+    [Phrase.IssueMissingNonConstructedPropertyConstraint]: () =>
+        "Diese Eigenschaft hat keine eindeutige Bedingung für nicht konstruierte Eigenschaften.",
+    [Phrase.IssueRejectedByConstraint]: () =>
+        "Die Bedingung lehnt diese Eigenschaft für das Objekt ab.",
 } as const satisfies TranslationTable;

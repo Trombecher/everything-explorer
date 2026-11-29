@@ -14,6 +14,8 @@ way to work with it.
 - **Editing** – add, change, and remove statements in the knowledge base.
 - **Evaluate** – evaluate objects with the Everything computation system,
   including paged lazy results.
+- **Validation** – validate the complete knowledge base and inspect structural
+  diagnostics for invalid statements.
 - **Connections** – create or open local knowledge bases, or connect to remote
   knowledge servers over HTTP.
 - **Theming & i18n** – light and dark mode with English and German UI.

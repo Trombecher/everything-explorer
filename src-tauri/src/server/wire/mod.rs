@@ -2,13 +2,14 @@ mod change;
 mod iterator;
 mod object;
 mod scalars;
+mod validation;
 
 #[cfg(test)]
 mod tests;
 
 #[cfg(test)]
 use everything::{
-    model::{ByteComposite, CharacterComposite, Composite, Construction, TextComposite},
+    model::{ByteComposite, CharacterComposite, Composite, TextComposite},
     num_bigint::BigInt,
 };
 #[cfg(test)]
@@ -20,3 +21,4 @@ pub use iterator::{
 };
 pub use object::{JsonConstructionValuesRequest, JsonObject};
 pub use scalars::{JsonAtom, JsonInteger};
+pub use validation::JsonValidationResponse;

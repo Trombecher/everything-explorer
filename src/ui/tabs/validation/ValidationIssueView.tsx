@@ -1,0 +1,291 @@
+import TriangleExclamationPointIcon from "lucide-solid/icons/triangle-exclamation-point";
+import {createMemo, createSignal, For, Show, type JSXElement} from "solid-js";
+
+import {KnowledgeIssue, ObjectIssue, PropertyIssue} from "@/connect";
+import {usePreferences} from "@/context";
+import {Phrase} from "@/i18n/phrases";
+import type {EverythingObject} from "@/model";
+import ObjectPreview from "@/ui/clipboard/ObjectPreview";
+import Button, {ButtonSeverity} from "@/ui/reuse/Button";
+
+/**
+ * The number of diagnostic steps that are revealed per click.
+ */
+const STEP_BATCH_SIZE = 20;
+
+type DiagnosticStep =
+    | {readonly kind: "knowledge"; readonly issue: KnowledgeIssue}
+    | {readonly kind: "object"; readonly issue: ObjectIssue}
+    | {readonly kind: "property"; readonly issue: PropertyIssue};
+
+/**
+ * Returns the next step of the diagnostic chain, if the current step has a
+ * cause.
+ *
+ * Diagnostic causes form a single chain: every issue has at most one cause.
+ * Keeping the traversal iterative avoids consuming call-stack depth for long
+ * chains such as a property that recursively contains its own predecessor.
+ */
+const nextDiagnosticStep = (
+    step: DiagnosticStep,
+): DiagnosticStep | undefined => {
+    switch (step.kind) {
+        case "knowledge":
+            return step.issue.kind === KnowledgeIssue.InvalidStatement
+                ? {kind: "property", issue: step.issue.cause}
+                : undefined;
+        case "object":
+            switch (step.issue.kind) {
+                case ObjectIssue.InvalidConstructor:
+                case ObjectIssue.InvalidValue:
+                    return {kind: "object", issue: step.issue.cause};
+                case ObjectIssue.InvalidCompositeProperty:
+                    return {kind: "property", issue: step.issue.cause};
+                case ObjectIssue.NotAPropertyConstructor:
+                    return undefined;
+            }
+        case "property":
+            return step.issue.kind === PropertyIssue.InvalidObject
+                ? {kind: "object", issue: step.issue.cause}
+                : undefined;
+    }
+};
+
+const diagnosticSteps = (issue: KnowledgeIssue): DiagnosticStep[] => {
+    const steps: DiagnosticStep[] = [];
+    let step: DiagnosticStep | undefined = {kind: "knowledge", issue};
+
+    while (step !== undefined) {
+        steps.push(step);
+        step = nextDiagnosticStep(step);
+    }
+
+    return steps;
+};
+
+/**
+ * A label above a rendered object in a diagnostic message.
+ */
+const Field = (props: {label: Phrase; object: EverythingObject}) => {
+    const preferences = usePreferences();
+
+    return (
+        <div class="flex min-w-0 flex-col gap-1">
+            <span class="text-xs font-semibold tracking-wide text-fg-subtle uppercase">
+                {preferences.translate(props.label, undefined)}
+            </span>
+            <div class="min-w-0 scrollbar-none overflow-x-auto">
+                <div class="w-max min-w-full text-xs">
+                    <ObjectPreview object={props.object} />
+                </div>
+            </div>
+        </div>
+    );
+};
+
+/**
+ * The common frame of one diagnostic step.
+ */
+const IssueCard = (props: {title: Phrase; children?: JSXElement}) => {
+    const preferences = usePreferences();
+
+    return (
+        <div class="flex min-w-0 gap-3 rounded-2xl border border-line-subtle bg-surface-panel p-3">
+            <TriangleExclamationPointIcon class="mt-0.5 size-5 shrink-0 text-danger-fg" />
+            <div class="flex min-w-0 grow flex-col gap-2">
+                <p class="font-medium text-fg-strong">
+                    {preferences.translate(props.title, undefined)}
+                </p>
+                {props.children}
+            </div>
+        </div>
+    );
+};
+
+const ObjectIssueView = (props: {issue: ObjectIssue}) => {
+    switch (props.issue.kind) {
+        case ObjectIssue.NotAPropertyConstructor:
+            return (
+                <IssueCard title={Phrase.IssueNotAPropertyConstructor}>
+                    <Field
+                        label={Phrase.ValidationConstructor}
+                        object={props.issue.constructor}
+                    />
+                </IssueCard>
+            );
+        case ObjectIssue.InvalidConstructor:
+            return (
+                <IssueCard title={Phrase.IssueInvalidConstructor}>
+                    <Field
+                        label={Phrase.ValidationConstruction}
+                        object={props.issue.construction}
+                    />
+                </IssueCard>
+            );
+        case ObjectIssue.InvalidValue:
+            return (
+                <IssueCard title={Phrase.IssueInvalidValue}>
+                    <Field
+                        label={Phrase.ValidationConstruction}
+                        object={props.issue.construction}
+                    />
+                </IssueCard>
+            );
+        case ObjectIssue.InvalidCompositeProperty:
+            return (
+                <IssueCard title={Phrase.IssueInvalidCompositeProperty}>
+                    <Field
+                        label={Phrase.ValidationComposite}
+                        object={props.issue.composite}
+                    />
+                    <Field
+                        label={Phrase.ValidationProperty}
+                        object={props.issue.property}
+                    />
+                </IssueCard>
+            );
+    }
+};
+
+const PropertyIssueView = (props: {issue: PropertyIssue}) => {
+    switch (props.issue.kind) {
+        case PropertyIssue.InvalidObject:
+            return (
+                <IssueCard title={Phrase.IssuePropertyInvalidObject}>
+                    <Field
+                        label={Phrase.ValidationProperty}
+                        object={props.issue.property}
+                    />
+                </IssueCard>
+            );
+        case PropertyIssue.DoesNotBelong:
+            return (
+                <IssueCard title={Phrase.IssueDoesNotBelong}>
+                    <Field
+                        label={Phrase.ValidationObject}
+                        object={props.issue.object}
+                    />
+                    <Field
+                        label={Phrase.ValidationProperty}
+                        object={props.issue.property}
+                    />
+                </IssueCard>
+            );
+        case PropertyIssue.MissingNonConstructedPropertyConstraint:
+            return (
+                <IssueCard
+                    title={Phrase.IssueMissingNonConstructedPropertyConstraint}
+                >
+                    <Field
+                        label={Phrase.ValidationProperty}
+                        object={props.issue.property}
+                    />
+                </IssueCard>
+            );
+        case PropertyIssue.RejectedByConstraint:
+            return (
+                <IssueCard title={Phrase.IssueRejectedByConstraint}>
+                    <Field
+                        label={Phrase.ValidationObject}
+                        object={props.issue.object}
+                    />
+                    <Field
+                        label={Phrase.ValidationProperty}
+                        object={props.issue.property}
+                    />
+                    <Field
+                        label={Phrase.ValidationConstraint}
+                        object={props.issue.constraint}
+                    />
+                </IssueCard>
+            );
+    }
+};
+
+const KnowledgeIssueView = (props: {issue: KnowledgeIssue}) => {
+    switch (props.issue.kind) {
+        case KnowledgeIssue.BaseConstraintNotPinned:
+            return (
+                <IssueCard title={Phrase.IssueBaseConstraintNotPinned}>
+                    <Field
+                        label={Phrase.ValidationAtom}
+                        object={props.issue.atom}
+                    />
+                </IssueCard>
+            );
+        case KnowledgeIssue.InvalidStatement:
+            return (
+                <IssueCard title={Phrase.IssueInvalidStatement}>
+                    <Field
+                        label={Phrase.ValidationSubject}
+                        object={props.issue.atom}
+                    />
+                    <Field
+                        label={Phrase.ValidationProperty}
+                        object={props.issue.property}
+                    />
+                </IssueCard>
+            );
+    }
+};
+
+const DiagnosticStepView = (props: {step: DiagnosticStep}) => {
+    switch (props.step.kind) {
+        case "knowledge":
+            return <KnowledgeIssueView issue={props.step.issue} />;
+        case "object":
+            return <ObjectIssueView issue={props.step.issue} />;
+        case "property":
+            return <PropertyIssueView issue={props.step.issue} />;
+    }
+};
+
+export default (props: {issue: KnowledgeIssue}) => {
+    const preferences = usePreferences();
+
+    const steps = createMemo(() => diagnosticSteps(props.issue));
+    const [visibleCount, setVisibleCount] = createSignal(STEP_BATCH_SIZE);
+
+    const visibleSteps = () => steps().slice(0, visibleCount());
+    const remainingCount = () => steps().length - visibleSteps().length;
+
+    return (
+        <div class="flex min-w-0 flex-col gap-2">
+            <For each={visibleSteps()}>
+                {(step, index) => (
+                    <div class="flex min-w-0 gap-2">
+                        <div class="flex shrink-0 flex-col items-center">
+                            <span class="flex size-5 items-center justify-center rounded-full bg-danger text-xs font-semibold text-on-danger">
+                                {index() + 1}
+                            </span>
+                            <Show when={index() < visibleSteps().length - 1}>
+                                <span class="mt-1 w-px grow bg-danger/40" />
+                            </Show>
+                        </div>
+                        <div class="min-w-0 grow">
+                            <DiagnosticStepView step={step} />
+                        </div>
+                    </div>
+                )}
+            </For>
+
+            <Show when={remainingCount() > 0}>
+                <Button
+                    severity={ButtonSeverity.Secondary}
+                    class="self-start px-2"
+                    onClick={() =>
+                        setVisibleCount(count =>
+                            Math.min(count + STEP_BATCH_SIZE, steps().length),
+                        )
+                    }
+                >
+                    <span class="px-1">
+                        {preferences.translate(Phrase.ValidationShowMore, {
+                            count: Math.min(STEP_BATCH_SIZE, remainingCount()),
+                        })}
+                    </span>
+                </Button>
+            </Show>
+        </div>
+    );
+};

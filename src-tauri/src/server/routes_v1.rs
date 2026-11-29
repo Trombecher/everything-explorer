@@ -1,7 +1,10 @@
 use std::sync::Arc;
 
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
-use everything::model::{Atom, AtomOrComposite, Object};
+use everything::{
+    knowledge::Knowledge,
+    model::{Atom, AtomOrComposite, Object},
+};
 
 use crate::server::{
     WebServerState,
@@ -9,6 +12,7 @@ use crate::server::{
     wire::{
         JsonChangeStatementsRequest, JsonConstructionValuesRequest, JsonEvaluateResponse,
         JsonIteratorPage, JsonIteratorRequest, JsonIteratorToken, JsonObject,
+        JsonValidationResponse,
     },
 };
 
@@ -146,6 +150,37 @@ pub async fn change_statements(
         .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
 
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// Validates the complete knowledge and returns every diagnostic detail of
+/// the first violation that was found.
+///
+/// Validation evaluates the constraints declared by the knowledge itself, so
+/// it can be as expensive as arbitrary computation. The response is still a
+/// regular `200 OK`: an invalid knowledge is a successful validation with a
+/// negative verdict, not a failed request.
+pub async fn validate_knowledge(
+    State(state): State<Arc<WebServerState>>,
+) -> Json<JsonValidationResponse> {
+    let knowledge = state.knowledge().await;
+
+    Json(validation_response(&knowledge))
+}
+
+pub(super) fn validation_response(knowledge: &Knowledge) -> JsonValidationResponse {
+    let statement_count = knowledge
+        .clone()
+        .known_atoms()
+        .map(|atom| knowledge.properties_of_atom(&atom).size())
+        .sum();
+
+    match knowledge.is_valid() {
+        Ok(()) => JsonValidationResponse::Valid { statement_count },
+        Err(error) => JsonValidationResponse::Invalid {
+            statement_count,
+            error: error.into(),
+        },
+    }
 }
 
 pub async fn compact(

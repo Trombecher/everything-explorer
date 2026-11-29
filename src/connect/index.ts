@@ -4,13 +4,25 @@ import {ObjectType, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 
 import {
+    knowledgeValidationResultFromJson,
+    type KnowledgeValidationResult,
+} from "./validation";
+import {
     jsonEvaluateResponseSchema,
     jsonIteratorPageSchema,
     jsonObjectToObject,
     jsonObjectsSchema,
+    jsonValidationResponseSchema,
     objectToJsonObject,
     type JsonChangeStatementsRequest,
 } from "./wire";
+
+export {
+    KnowledgeIssue,
+    KnowledgeValidationResult,
+    ObjectIssue,
+    PropertyIssue,
+} from "./validation";
 
 const knownAtomsEndpointResponse = z.array(z.string());
 
@@ -231,6 +243,29 @@ export class ConnectionClient {
                 `failed to change statements (${response.status}): ${await response.text()}`,
             );
         }
+    }
+
+    /**
+     * Validates that every statement is consistent with the declarations of the
+     * knowledge.
+     *
+     * An invalid knowledge is a successful validation with a negative verdict,
+     * so this only throws when the request itself fails.
+     */
+    public async validateKnowledge(): Promise<KnowledgeValidationResult> {
+        const response = await fetch(`${this.url}/api/v1/validate`, {
+            method: "POST",
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                `failed to validate knowledge (${response.status}): ${await response.text()}`,
+            );
+        }
+
+        return knowledgeValidationResultFromJson(
+            jsonValidationResponseSchema.parse(await response.json()),
+        );
     }
 
     /**
