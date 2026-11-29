@@ -5,6 +5,7 @@ import {
     ObjectType,
 } from "@/model";
 import {Atom} from "@/model/atoms";
+import {integerValueOf} from "@/model/integers";
 
 const canonicalObjectCache = new WeakMap<EverythingObject, EverythingObject>();
 
@@ -99,17 +100,17 @@ const singlePropertyOfComposite = (
     if (property.constructor.type !== ObjectType.Atom) return undefined;
 
     if (property.constructor.value === Atom.SuccessorOf.value) {
-        const value = parseInteger(property.value);
+        const value = integerValueOf(property.value);
         if (value !== undefined && value >= 0n) {
             return {type: ObjectType.Integer, value: value + 1n};
         }
     } else if (property.constructor.value === Atom.PredecessorOf.value) {
-        const value = parseInteger(property.value);
+        const value = integerValueOf(property.value);
         if (value !== undefined && value <= 0n) {
             return {type: ObjectType.Integer, value: value - 1n};
         }
     } else if (property.constructor.value === Atom.CodePoint.value) {
-        const codePoint = parseInteger(property.value);
+        const codePoint = integerValueOf(property.value);
         const character =
             codePoint === undefined
                 ? undefined
@@ -270,47 +271,6 @@ const bitOfAtomValue = (atomValue: bigint): number | undefined => {
     if (atomValue === Atom.BitOff.value) return 0;
 
     return undefined;
-};
-
-/**
- * Parses the canonical integer representation. This intentionally looks through
- * raw nested composites so that locally authored or remotely served
- * non-canonical integers are recognized as well.
- */
-const parseInteger = (object: EverythingObject): bigint | undefined => {
-    switch (object.type) {
-        case ObjectType.Atom:
-            return object.value === Atom.Zero.value ? 0n : undefined;
-        case ObjectType.Integer:
-            return object.value;
-        case ObjectType.Composite: {
-            if (object.properties.length !== 1) return undefined;
-
-            const property = object.properties[0];
-            if (property?.type !== ObjectType.Construction) return undefined;
-            if (property.constructor.type !== ObjectType.Atom) return undefined;
-
-            if (property.constructor.value === Atom.SuccessorOf.value) {
-                const value = parseInteger(property.value);
-
-                return value !== undefined && value >= 0n
-                    ? value + 1n
-                    : undefined;
-            }
-
-            if (property.constructor.value === Atom.PredecessorOf.value) {
-                const value = parseInteger(property.value);
-
-                return value !== undefined && value <= 0n
-                    ? value - 1n
-                    : undefined;
-            }
-
-            return undefined;
-        }
-        default:
-            return undefined;
-    }
 };
 
 /**

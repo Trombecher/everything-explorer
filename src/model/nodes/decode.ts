@@ -1,6 +1,7 @@
 import type {EverythingComposite} from "..";
 import {ObjectType, type EverythingObject} from "..";
 import {Atom} from "../atoms";
+import {integerValueOf} from "../integers";
 import {type Node, NodeType, NotANode} from "./types";
 
 const objectNodeCache = new WeakMap<EverythingObject, Node | typeof NotANode>();
@@ -778,11 +779,12 @@ const objectToNodeWithoutCache = (
     if (some) {
         if (finalNode) return NotANode;
 
-        if (some.type !== ObjectType.Integer) return NotANode;
+        const depth = integerValueOf(some);
+        if (depth === undefined) return NotANode;
 
         finalNode = {
             type: NodeType.FunctionSelf,
-            depth: some.value,
+            depth,
             rest: withoutAtomConstructors(object.properties, [
                 Atom.NodeFunctionSelf.value,
             ]),
@@ -793,11 +795,12 @@ const objectToNodeWithoutCache = (
     if (some) {
         if (finalNode) return NotANode;
 
-        if (some.type !== ObjectType.Integer) return NotANode;
+        const depth = integerValueOf(some);
+        if (depth === undefined) return NotANode;
 
         finalNode = {
             type: NodeType.Parameter,
-            depth: some.value,
+            depth,
             rest: withoutAtomConstructors(object.properties, [
                 Atom.NodeParameter.value,
             ]),

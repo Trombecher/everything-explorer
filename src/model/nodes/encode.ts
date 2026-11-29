@@ -1,5 +1,6 @@
 import {construction, ObjectType, type EverythingObject} from "..";
 import {Atom} from "../atoms";
+import {integerObject} from "../integers";
 import {type Node, NodeType} from "./types";
 
 export const nodeToObject = (node: Node): EverythingObject => {
@@ -381,10 +382,10 @@ export const nodeToObject = (node: Node): EverythingObject => {
             return {
                 type: ObjectType.Composite,
                 properties: [
-                    construction(Atom.NodeFunctionSelf, {
-                        type: ObjectType.Integer,
-                        value: node.depth,
-                    }),
+                    construction(
+                        Atom.NodeFunctionSelf,
+                        integerObject(node.depth),
+                    ),
                     ...node.rest,
                 ],
             };
@@ -392,10 +393,7 @@ export const nodeToObject = (node: Node): EverythingObject => {
             return {
                 type: ObjectType.Composite,
                 properties: [
-                    construction(Atom.NodeParameter, {
-                        type: ObjectType.Integer,
-                        value: node.depth,
-                    }),
+                    construction(Atom.NodeParameter, integerObject(node.depth)),
                     ...node.rest,
                 ],
             };
