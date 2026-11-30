@@ -7,7 +7,7 @@ use std::{
 };
 
 use everything::model::{Atom, KnownAtom};
-use everything_explorer_server::base_knowledge_atoms;
+use everything_explorer_server::{BaseKnowledge, base_knowledge_atoms};
 use serde_json::Value;
 
 /// The base knowledge module relative to the workspace root.
@@ -112,9 +112,13 @@ fn output_path(relative: &str) -> PathBuf {
 }
 
 fn base_knowledge_source() -> String {
-    let groups = match serde_json::to_value(base_knowledge_atoms()) {
+    let base = match serde_json::to_value(base_knowledge_atoms(BaseKnowledge::Base)) {
         Ok(groups) => groups,
         Err(error) => panic!("cannot serialize the base knowledge: {error}"),
+    };
+    let with_names = match serde_json::to_value(base_knowledge_atoms(BaseKnowledge::WithNames)) {
+        Ok(groups) => groups,
+        Err(error) => panic!("cannot serialize the base knowledge with names: {error}"),
     };
 
     let mut source = String::new();
@@ -126,7 +130,7 @@ fn base_knowledge_source() -> String {
          import type {JsonObject} from \"@/connect/wire\";\n\
          \n\
          /**\n\
-         \x20* One atom of the base knowledge and all objects it has as properties.\n\
+         \x20* One atom of a base knowledge and all objects it has as properties.\n\
          \x20*/\n\
          export type BaseKnowledgeAtom = {\n\
          \x20   readonly atom: string;\n\
@@ -138,7 +142,17 @@ fn base_knowledge_source() -> String {
          \x20*/\n\
          export const baseKnowledge: readonly BaseKnowledgeAtom[] = ",
     );
-    write_value(&groups, 0, &mut source);
+    write_value(&base, 0, &mut source);
+    source.push_str(
+        ";\n\
+         \n\
+         /**\n\
+         \x20* The base knowledge with names, a superset of `baseKnowledge`, grouped\n\
+         \x20* by subject atom.\n\
+         \x20*/\n\
+         export const baseKnowledgeWithNames: readonly BaseKnowledgeAtom[] = ",
+    );
+    write_value(&with_names, 0, &mut source);
     source.push_str(";\n");
     source
 }

@@ -57,7 +57,8 @@ cargo run -p everything_explorer_server -- \
 ```
 
 Then connect the frontend (running at `http://localhost:1420`) to
-`http://localhost:3000` with a new remote connection.
+`http://localhost:3000` with a new remote connection. Use `--base-with-names`
+instead of `--base` to also add names for the built-in atoms.
 
 ### Generated frontend modules
 

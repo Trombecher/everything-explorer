@@ -1,6 +1,12 @@
 const AppSettings = Symbol();
 const ToggleSidebar = Symbol();
 const Compact = Symbol();
+const AddBaseKnowledge = Symbol();
+const AddingBaseKnowledge = Symbol();
+const AddBaseKnowledgeWithNames = Symbol();
+const AddingBaseKnowledgeWithNames = Symbol();
+const ClearKnowledge = Symbol();
+const ClearingKnowledge = Symbol();
 const Greeting = Symbol();
 const InstanceProperties = Symbol();
 const Add = Symbol();
@@ -18,6 +24,12 @@ export const commonPhrases = {
     AppSettings,
     ToggleSidebar,
     Compact,
+    AddBaseKnowledge,
+    AddingBaseKnowledge,
+    AddBaseKnowledgeWithNames,
+    AddingBaseKnowledgeWithNames,
+    ClearKnowledge,
+    ClearingKnowledge,
     Greeting,
     InstanceProperties,
     Add,
@@ -36,6 +48,12 @@ export type CommonTranslationArguments = {
     [AppSettings]: undefined;
     [ToggleSidebar]: undefined;
     [Compact]: undefined;
+    [AddBaseKnowledge]: undefined;
+    [AddingBaseKnowledge]: undefined;
+    [AddBaseKnowledgeWithNames]: undefined;
+    [AddingBaseKnowledgeWithNames]: undefined;
+    [ClearKnowledge]: undefined;
+    [ClearingKnowledge]: undefined;
     [Greeting]: {forName: string};
     [InstanceProperties]: undefined;
     [Add]: undefined;

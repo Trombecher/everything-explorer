@@ -4,8 +4,6 @@ const SearchByAtomId = Symbol();
 const SearchThings = Symbol();
 const CloseSearch = Symbol();
 const AddThing = Symbol();
-const AddBaseKnowledge = Symbol();
-const AddingBaseKnowledge = Symbol();
 const LoadingProperties = Symbol();
 const ResizePropertiesPanel = Symbol();
 const PropertiesOf = Symbol();
@@ -22,8 +20,6 @@ export const thingsPhrases = {
     SearchThings,
     CloseSearch,
     AddThing,
-    AddBaseKnowledge,
-    AddingBaseKnowledge,
     LoadingProperties,
     ResizePropertiesPanel,
     PropertiesOf,
@@ -41,8 +37,6 @@ export type ThingsTranslationArguments = {
     [SearchThings]: undefined;
     [CloseSearch]: undefined;
     [AddThing]: undefined;
-    [AddBaseKnowledge]: undefined;
-    [AddingBaseKnowledge]: undefined;
     [LoadingProperties]: undefined;
     [ResizePropertiesPanel]: undefined;
     [PropertiesOf]: undefined;

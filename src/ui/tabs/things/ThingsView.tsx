@@ -5,7 +5,6 @@ import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 
-import {addBaseKnowledge} from "./addBaseKnowledge";
 import AtomCard from "./AtomCard";
 import {parseAtomId} from "./atomSearch";
 import {createAtomList} from "./createAtomList";
@@ -23,7 +22,7 @@ export default () => {
 
     const {setContainer, maximumPropertiesPanelWidth} =
         createPropertiesPanelResize();
-    const {atoms, displayedAtoms, refetchAtoms} = createAtomList();
+    const {atoms, displayedAtoms} = createAtomList();
 
     /**
      * The search field is the single source of truth for the selected atom: an
@@ -59,27 +58,6 @@ export default () => {
         setSearchValue(generateAtomId().toString());
     };
 
-    const [isAddingBaseKnowledge, setIsAddingBaseKnowledge] =
-        createSignal(false);
-
-    const addAllBaseKnowledge = async () => {
-        const connectionClient = connections.connectionClient();
-        if (!connectionClient || isAddingBaseKnowledge()) return;
-
-        setIsAddingBaseKnowledge(true);
-        try {
-            await addBaseKnowledge(connectionClient);
-
-            if (connections.connectionClient() === connectionClient) {
-                await refetchAtoms();
-            }
-        } catch (error) {
-            console.error("failed to add base knowledge", error);
-        } finally {
-            setIsAddingBaseKnowledge(false);
-        }
-    };
-
     return (
         <div
             class="flex min-h-0 min-w-0 grow gap-2 py-2"
@@ -95,12 +73,6 @@ export default () => {
                     addThingDisabled={
                         connections.connectionClient() === undefined
                     }
-                    onAddBaseKnowledge={() => void addAllBaseKnowledge()}
-                    addBaseKnowledgeDisabled={
-                        connections.connectionClient() === undefined
-                        || isAddingBaseKnowledge()
-                    }
-                    addingBaseKnowledge={isAddingBaseKnowledge()}
                 />
 
                 <div class="mt-4 min-h-0 flex-1 overflow-y-auto">

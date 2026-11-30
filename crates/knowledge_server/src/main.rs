@@ -6,12 +6,14 @@ use std::{
 };
 
 use everything_db::PersistentKnowledge;
-use everything_explorer_server::{KnowledgeServer, ServerOptions, seed_base_knowledge};
+use everything_explorer_server::{
+    BaseKnowledge, KnowledgeServer, ServerOptions, seed_base_knowledge,
+};
 
 const DEFAULT_PORT: u16 = 3000;
 
 const USAGE: &str = "\
-Usage: knowledge_server <PATH> [--port <PORT>] [--bind <IP>] [--create] [--base]
+Usage: knowledge_server <PATH> [--port <PORT>] [--bind <IP>] [--create] [--base | --base-with-names]
 
 Serve an Everything knowledge base over the HTTP API without Tauri.
 
@@ -24,6 +26,10 @@ Options:
   --create        Create the knowledge base file if it does not exist.
   --base          Seed the base knowledge when creating or opening an empty
                   knowledge base. Implies --create.
+  --base-with-names
+                  Seed the base knowledge with names, a superset of --base,
+                  when creating or opening an empty knowledge base. Implies
+                  --create.
   -h, --help      Show this help.
 ";
 
@@ -37,7 +43,7 @@ struct Options {
     port: u16,
     bind: IpAddr,
     create: bool,
-    base: bool,
+    base: Option<BaseKnowledge>,
 }
 
 #[tokio::main(flavor = "current_thread")]
@@ -75,7 +81,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Command, String>
     let mut port = DEFAULT_PORT;
     let mut bind = IpAddr::V4(Ipv4Addr::LOCALHOST);
     let mut create = false;
-    let mut base = false;
+    let mut base = None;
 
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -97,7 +103,8 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Command, String>
                     .map_err(|_| format!("invalid bind address: {value:?}"))?;
             }
             "--create" => create = true,
-            "--base" => base = true,
+            "--base" => set_base(&mut base, BaseKnowledge::Base)?,
+            "--base-with-names" => set_base(&mut base, BaseKnowledge::WithNames)?,
             _ if arg.starts_with('-') => {
                 return Err(format!("unknown option: {arg}"));
             }
@@ -111,7 +118,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Command, String>
     }
 
     let path = path.ok_or_else(|| String::from("missing <PATH>"))?;
-    let create = create || base;
+    let create = create || base.is_some();
 
     Ok(Command::Serve(Options {
         path,
@@ -120,6 +127,18 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Command, String>
         create,
         base,
     }))
+}
+
+/// Sets the base knowledge to seed, rejecting a second base option.
+fn set_base(base: &mut Option<BaseKnowledge>, value: BaseKnowledge) -> Result<(), String> {
+    if base.is_some() {
+        return Err(String::from(
+            "--base and --base-with-names are mutually exclusive",
+        ));
+    }
+
+    *base = Some(value);
+    Ok(())
 }
 
 async fn serve(options: Options) -> Result<(), Box<dyn std::error::Error>> {
@@ -134,8 +153,8 @@ async fn serve(options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // Opening (and possibly seeding) the knowledge base is blocking I/O.
     let knowledge = tokio::task::spawn_blocking(move || {
         let mut knowledge = PersistentKnowledge::load(&path, create)?;
-        if base {
-            seed_base_knowledge(&mut knowledge)?;
+        if let Some(base) = base {
+            seed_base_knowledge(&mut knowledge, base)?;
         }
         Ok::<_, everything_db::Error>(knowledge)
     })

@@ -193,3 +193,15 @@ pub async fn compact(
 
     Ok(StatusCode::NO_CONTENT)
 }
+
+/// Removes every statement from the knowledge.
+pub async fn clear(
+    State(state): State<Arc<WebServerState>>,
+) -> Result<StatusCode, (StatusCode, String)> {
+    state
+        .clear()
+        .await
+        .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;
+
+    Ok(StatusCode::NO_CONTENT)
+}

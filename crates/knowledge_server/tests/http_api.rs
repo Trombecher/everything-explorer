@@ -5,7 +5,9 @@ use everything::{
     model::{Atom, Composite, Construction, Object},
 };
 use everything_db::{PersistentKnowledge, StatementChange};
-use everything_explorer_server::{KnowledgeServer, ServerOptions, seed_base_knowledge};
+use everything_explorer_server::{
+    BaseKnowledge, KnowledgeServer, ServerOptions, seed_base_knowledge,
+};
 use reqwest::{
     Client, Method, Response, StatusCode,
     header::{ACCESS_CONTROL_ALLOW_METHODS, ACCESS_CONTROL_ALLOW_ORIGIN, ORIGIN},
@@ -216,6 +218,46 @@ async fn changes_statements_and_reads_the_values_back() {
         .await
         .expect("the response is JSON");
     assert_eq!(sorted_integer_values(&response), ["2"]);
+
+    server.shutdown().await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn clears_all_statements() {
+    let server = TestServer::start().await;
+    let atom = Atom(1);
+
+    let response = server
+        .post(
+            "/api/v1/changeStatements",
+            &json!({
+                "atom": atom.0.to_string(),
+                "add": [integer_object(1), integer_object(2)],
+                "remove": [],
+            }),
+        )
+        .await;
+    assert_eq!(response.status(), StatusCode::NO_CONTENT);
+
+    let response = server.post("/api/v1/clear", &json!({})).await;
+    assert_eq!(response.status(), StatusCode::NO_CONTENT);
+
+    let response = server.get("/api/v1/knownAtoms").await;
+    assert_eq!(
+        response
+            .json::<Value>()
+            .await
+            .expect("the response is JSON"),
+        json!([])
+    );
+
+    let response = server
+        .post("/api/v1/valuesOf", &atom_object(atom))
+        .await
+        .json::<Value>()
+        .await
+        .expect("the response is JSON");
+    assert_eq!(response, json!([]));
 
     server.shutdown().await;
 }
@@ -466,14 +508,14 @@ fn seeding_the_base_knowledge_is_idempotent() {
 
     assert_eq!(knowledge.knowledge().clone().known_atoms().count(), 0);
 
-    seed_base_knowledge(&mut knowledge).expect("the base knowledge is seeded");
+    seed_base_knowledge(&mut knowledge, BaseKnowledge::Base).expect("the base knowledge is seeded");
     let atoms_after_first = knowledge.knowledge().clone().known_atoms().count();
     let statements_after_first = statement_count(&knowledge);
 
     assert!(atoms_after_first > 0);
     assert!(statements_after_first > 0);
 
-    seed_base_knowledge(&mut knowledge).expect("seeding again succeeds");
+    seed_base_knowledge(&mut knowledge, BaseKnowledge::Base).expect("seeding again succeeds");
 
     assert_eq!(
         knowledge.knowledge().clone().known_atoms().count(),

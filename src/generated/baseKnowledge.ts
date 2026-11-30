@@ -4,7 +4,7 @@
 import type {JsonObject} from "@/connect/wire";
 
 /**
- * One atom of the base knowledge and all objects it has as properties.
+ * One atom of a base knowledge and all objects it has as properties.
  */
 export type BaseKnowledgeAtom = {
     readonly atom: string;
@@ -7209,6 +7209,8368 @@ export const baseKnowledge: readonly BaseKnowledgeAtom[] = [
                         },
                     ],
                     "type": "composite",
+                },
+            },
+        ],
+    },
+];
+
+/**
+ * The base knowledge with names, a superset of `baseKnowledge`, grouped
+ * by subject atom.
+ */
+export const baseKnowledgeWithNames: readonly BaseKnowledgeAtom[] = [
+    {
+        "atom": "2148566534810416742677953060919673357",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_add_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148566534810416742677953060919673358",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_add_second",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623498527692884679683682469014909",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "zero",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623541928107461725235547620677496",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "successor_of",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623561006058368074852138222840554",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "list_item",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623576528286069034804554905263388",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "list_tail",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623592788974381730175331142334217",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "code_point",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623606609578531456976446246481504",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_off",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623648901638714578593280489697845",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_on",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623657764931307024391951942698252",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623657764931307024391951942698252",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623991617605004082324671379584752",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623648901638714578593280489697845",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546471301176810351954476414010805",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623606609578531456976446246481504",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_slot_0",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623779289647569021414352435474390",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623779289647569021414352435474390",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623991617605004082324671379584752",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623648901638714578593280489697845",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546471301176810351954476414010805",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623606609578531456976446246481504",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_slot_1",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623793297509473303838197251962004",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623793297509473303838197251962004",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623991617605004082324671379584752",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623648901638714578593280489697845",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546471301176810351954476414010805",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623606609578531456976446246481504",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_slot_2",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623803164736660711697141897226232",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623803164736660711697141897226232",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623991617605004082324671379584752",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623648901638714578593280489697845",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546471301176810351954476414010805",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623606609578531456976446246481504",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_slot_3",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623819303808917979289470225598602",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623819303808917979289470225598602",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623991617605004082324671379584752",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623648901638714578593280489697845",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546471301176810351954476414010805",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623606609578531456976446246481504",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_slot_4",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623826522742854507738117057019657",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623826522742854507738117057019657",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623991617605004082324671379584752",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623648901638714578593280489697845",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546471301176810351954476414010805",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623606609578531456976446246481504",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_slot_5",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623834321554672547365012703956257",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623834321554672547365012703956257",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623991617605004082324671379584752",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623648901638714578593280489697845",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546471301176810351954476414010805",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623606609578531456976446246481504",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_slot_6",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623841265101367555509279336886325",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623841265101367555509279336886325",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623991617605004082324671379584752",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623648901638714578593280489697845",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546471301176810351954476414010805",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623984105467336671475554302291443",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623964016728126166347458070520202",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623498527692884679683682469014909",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2150546540588687321716707989954282134",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623946948209931514052368378168923",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2148623606609578531456976446246481504",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "bit_slot_7",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623901005465698003044719488417081",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_function",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623946948209931514052368378168923",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_literal",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623952614130968570357528352754483",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_and_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623964016728126166347458070520202",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_parameter",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623971839749022702961541901456532",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_count",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623984105467336671475554302291443",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_equal_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623991617605004082324671379584752",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_or_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148623998771243099015849175301884477",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_xor_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148624004488096373987985726200830300",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_not",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2148624013653182105587583289980365332",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_function_self",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150448436013648618415526635010123333",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "predecessor_of",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150546471301176810351954476414010805",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_or_second",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150546484857217536175129940420364334",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_and_second",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150546540588687321716707989954282134",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_equal_second",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150546556818362149014272809860190195",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_xor_second",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150546603789477801977750950892561896",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "undefined",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150602665196451232518504136866676495",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_union_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150602676477464422271577313769115263",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_union_second",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150755705084816915741037497738372617",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_map_set",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150755713297709286586583523030939076",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_map_mapper",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150755714608308122129968313720999578",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_filter_set",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150755715328094057860222292607728283",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_filter_filter",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150755802916608365774567517427204904",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_less_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150755809462832010701281576784730955",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_less_second",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150756911395278548780220055702389669",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_if_condition",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150756911395360151235546653103149781",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_if_then",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150756911395636855407117245584275797",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_if_else",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150860435707265317782695126754608091",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_unwrap_set",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150955291897679523990373018161137292",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_multiply_second",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150955291898078111384483788783842606",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_multiply_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150967257692538503396115970645049110",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_call_with",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2150967257692765401288058191156339282",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_call_callee",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166698849805453912896075884999506648",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_any_set",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166698849805466203865788555426578088",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2166698849805466203865788555426578088",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2171028566323798747218439132407824159",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623964016728126166347458070520202",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623498527692884679683682469014909",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "property_constructor",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166698849805704507867628297969608633",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_every_set",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166698849805816631718884425726665751",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_any_predicate",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166698849805927385476626148502402988",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623952614130968570357528352754483",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623984105467336671475554302291443",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623971839749022702961541901456532",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "properties": [
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953075944059533195652762751502",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623946948209931514052368378168923",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2166698849805927385476626148502402988",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                        "constructor": {
+                                                                                            "type": "atom",
+                                                                                            "value": "2166943953076489335344956167016992222",
+                                                                                        },
+                                                                                        "type": "construction",
+                                                                                        "value": {
+                                                                                            "properties": [
+                                                                                                {
+                                                                                                    "constructor": {
+                                                                                                        "type": "atom",
+                                                                                                        "value": "2148623964016728126166347458070520202",
+                                                                                                    },
+                                                                                                    "type": "construction",
+                                                                                                    "value": {
+                                                                                                        "type": "integer",
+                                                                                                        "value": "1",
+                                                                                                    },
+                                                                                                },
+                                                                                            ],
+                                                                                            "type": "composite",
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                                "type": "composite",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2150546540588687321716707989954282134",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623946948209931514052368378168923",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "integer",
+                                                                                "value": "1",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2150546484857217536175129940420364334",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2171028566323798747218439132407824159",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "properties": [
+                                                                        {
+                                                                            "constructor": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623964016728126166347458070520202",
+                                                                            },
+                                                                            "type": "construction",
+                                                                            "value": {
+                                                                                "type": "atom",
+                                                                                "value": "2148623498527692884679683682469014909",
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                    "type": "composite",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "non_constructed_property",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166698849806407199650439702292185631",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_every_predicate",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166698913622186896712941547852179611",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_is_atom",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166943953075778840020869770686077619",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_contains_element",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166943953075944059533195652762751502",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_construction_values_property_constructor",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166943953075978973796333008418190812",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_atoms_with_property",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166943953076020814661790508015684296",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_is_construction",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166943953076260545247311619503999088",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_contains_set",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166943953076489335344956167016992222",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_construction_values_object",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166944102906103538111212580396221266",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_fold_set",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166944102906490208705196484796567529",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_fold_initial",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166944102906490208705196484796567530",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "true",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166944102906650686418158228301455892",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_value_of_construction",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166944102906836737095248839738218859",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_new_construction_value",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166944102906855387534895944602332938",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_constructor_of_construction",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166944102906948913400158817641233982",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_fold_folder",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166944102907011869965838540132997515",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_is_composite",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2166944102907028846001820613799425787",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_new_construction_constructor",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2169866792562131836262938477060325203",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_properties_of",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2169868497815503720673833180838489269",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_has_a_set_item",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2169938654927554609243319010096537148",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "atom",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2169938676104045712632187346901831731",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "value",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2169938683744888441848469861984944275",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_query_constructions",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2169941030578384052544017889355444292",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_atoms_with_constructor",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2170291666543565065425670792797371702",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "false",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2170709517673194230291133647353683043",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "contains",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2170709897728466098635434080350968542",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "numerator",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2170709907418312990524200060941600479",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "denominator",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2170813895193454560979563081077252333",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_has_property_subject",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2170813895193711757727776628945663643",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_has_property_property",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2170872929671533249185501082459026776",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_new_composite_property",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2171028566323798747218439132407824159",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_is_node",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2171081097952192872480462959190472491",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_composite_from_set",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2171231728589270870423771885645239816",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "name",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "2171231728589690160699250613191029944",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2148623946948209931514052368378168923",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "type": "atom",
+                                                        "value": "2166944102906490208705196484796567530",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "parameter_name",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "6105450065514020261664789753451078433",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_intersection_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "90127457068241635743380726879163284651",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_difference_first",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "199021041172814012682334153578244309615",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_new_set_item",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "294371887698077017665747245360098400935",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_intersection_second",
+                    "type": "text",
+                },
+            },
+        ],
+    },
+    {
+        "atom": "316434225730040209152190202706977983551",
+        "objects": [
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2166698849805466203865788555426578088",
+                },
+                "type": "construction",
+                "value": {
+                    "properties": [
+                        {
+                            "constructor": {
+                                "type": "atom",
+                                "value": "2148623901005465698003044719488417081",
+                            },
+                            "type": "construction",
+                            "value": {
+                                "properties": [
+                                    {
+                                        "constructor": {
+                                            "type": "atom",
+                                            "value": "2148623901005465698003044719488417081",
+                                        },
+                                        "type": "construction",
+                                        "value": {
+                                            "properties": [
+                                                {
+                                                    "constructor": {
+                                                        "type": "atom",
+                                                        "value": "2171028566323798747218439132407824159",
+                                                    },
+                                                    "type": "construction",
+                                                    "value": {
+                                                        "properties": [
+                                                            {
+                                                                "constructor": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623964016728126166347458070520202",
+                                                                },
+                                                                "type": "construction",
+                                                                "value": {
+                                                                    "type": "atom",
+                                                                    "value": "2148623498527692884679683682469014909",
+                                                                },
+                                                            },
+                                                        ],
+                                                        "type": "composite",
+                                                    },
+                                                },
+                                            ],
+                                            "type": "composite",
+                                        },
+                                    },
+                                ],
+                                "type": "composite",
+                            },
+                        },
+                    ],
+                    "type": "composite",
+                },
+            },
+            {
+                "constructor": {
+                    "type": "atom",
+                    "value": "2171231728589270870423771885645239816",
+                },
+                "type": "construction",
+                "value": {
+                    "text": "node_set_difference_second",
+                    "type": "text",
                 },
             },
         ],

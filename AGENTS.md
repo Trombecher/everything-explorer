@@ -142,8 +142,9 @@ cargo run -p everything_explorer_server -- \
 
 Then run `nub run dev`, open `http://localhost:1420`, add a remote connection to
 `http://localhost:3000`, and test the UI. `--base` seeds base knowledge into a
-new or empty knowledge base, and `--port 0` assigns an OS port (the actual URL
-is printed).
+new or empty knowledge base, `--base-with-names` seeds the larger base that also
+names the built-in atoms, and `--port 0` assigns an OS port (the actual URL is
+printed).
 
 ### Testing via browser skill
 

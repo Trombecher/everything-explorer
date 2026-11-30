@@ -83,6 +83,20 @@ export const Atom = {
     BitSlot7: {type: ObjectType.Atom, value: 2148623841265101367555509279336886325n},
     NonConstructedProperty: {type: ObjectType.Atom, value: 2166698849805927385476626148502402988n},
     PropertyConstructor: {type: ObjectType.Atom, value: 2166698849805466203865788555426578088n},
+    /**
+     * The property constructor for an alias of an atom.
+     *
+     * Names are labels, not identity. An atom may have multiple names, and
+     * renaming an atom must not change its meaning.
+     */
+    Name: {type: ObjectType.Atom, value: 2171231728589270870423771885645239816n},
+    /**
+     * The property constructor for the display name of a function parameter.
+     *
+     * The name is attached to the function object that binds the
+     * parameter, not to `node_parameter` references.
+     */
+    ParameterName: {type: ObjectType.Atom, value: 2171231728589690160699250613191029944n},
     NodeFunction: {type: ObjectType.Atom, value: 2148623901005465698003044719488417081n},
     NodeLiteral: {type: ObjectType.Atom, value: 2148623946948209931514052368378168923n},
     NodeAndFirst: {type: ObjectType.Atom, value: 2148623952614130968570357528352754483n},

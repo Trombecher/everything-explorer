@@ -7,7 +7,7 @@ mod routes_v1;
 mod tests;
 mod wire;
 
-pub use base_knowledge::{BaseKnowledgeAtom, base_knowledge_atoms};
+pub use base_knowledge::{BaseKnowledge, BaseKnowledgeAtom, base_knowledge_atoms};
 
 use std::{collections::BTreeSet, net::SocketAddr, path::PathBuf, sync::Arc};
 
@@ -17,7 +17,6 @@ use axum::{
 };
 use cors::cors_layer;
 use everything::{
-    base::BASE,
     compute::LazySetItems,
     knowledge::{Knowledge, Properties, Statement},
     model::{Atom, Object},
@@ -137,6 +136,24 @@ impl WebServerState {
     pub async fn compact(&self) -> Result<(), everything_db::Error> {
         self.persistant_knowledge.lock().await.compact()
     }
+
+    /// Removes every statement from the knowledge base.
+    pub async fn clear(&self) -> Result<(), everything_db::Error> {
+        let mut persistant_knowledge = self.persistant_knowledge.lock().await;
+        let knowledge = persistant_knowledge.knowledge();
+        let statements = knowledge
+            .clone()
+            .known_atoms()
+            .flat_map(|atom| {
+                knowledge
+                    .properties_of_atom(&atom)
+                    .into_iter()
+                    .map(move |object| Statement { atom, object })
+            })
+            .collect::<Vec<_>>();
+
+        persistant_knowledge.store(statements.iter().map(StatementChange::Remove))
+    }
 }
 
 /// Computes the statements to add and remove for a batch change.
@@ -169,22 +186,25 @@ fn pending_statement_changes(
     (adds, removes)
 }
 
-/// Writes the base knowledge into an empty persistent knowledge base.
+/// Writes the given base knowledge into an empty persistent knowledge base.
 ///
 /// Does nothing if the knowledge base is not empty.
 pub fn seed_base_knowledge(
     knowledge: &mut PersistentKnowledge,
+    base: BaseKnowledge,
 ) -> Result<(), everything_db::Error> {
     if knowledge.knowledge().clone().known_atoms().next().is_some() {
         return Ok(());
     }
 
     // Collect before borrowing `knowledge` mutably for `store`.
-    let statements = BASE
+    let statements = base
+        .knowledge()
         .clone()
         .known_atoms()
         .flat_map(|atom| {
-            BASE.properties_of_atom(&atom)
+            base.knowledge()
+                .properties_of_atom(&atom)
                 .into_iter()
                 .map(move |object| Statement { atom, object })
         })
@@ -237,6 +257,7 @@ impl KnowledgeServer {
             )
             .route("/api/v1/validate", post(routes_v1::validate_knowledge))
             .route("/api/v1/compact", post(routes_v1::compact))
+            .route("/api/v1/clear", post(routes_v1::clear))
             .layer(cors)
             .with_state(Arc::clone(&state));
 

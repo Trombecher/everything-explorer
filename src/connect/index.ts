@@ -284,6 +284,21 @@ export class ConnectionClient {
     }
 
     /**
+     * Removes every statement from the knowledge base.
+     */
+    public async clearKnowledge(): Promise<void> {
+        const response = await fetch(`${this.url}/api/v1/clear`, {
+            method: "POST",
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                `failed to clear knowledge base (${response.status}): ${await response.text()}`,
+            );
+        }
+    }
+
+    /**
      * Returns the path of the knowledge base file the server is serving.
      */
     public async servingPath(): Promise<string> {

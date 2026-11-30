@@ -5,7 +5,7 @@ import {useConnections} from "@/context";
 export const createAtomList = () => {
     const connections = useConnections();
 
-    const [atoms, {refetch: refetchAtoms}] = createResource(
+    const [atoms] = createResource(
         () => connections.connectionClient(),
         client => client.knownAtoms(100),
     );
@@ -18,5 +18,5 @@ export const createAtomList = () => {
      */
     const displayedAtoms = () => atoms.latest ?? [];
 
-    return {atoms, displayedAtoms, refetchAtoms};
+    return {atoms, displayedAtoms};
 };

@@ -5,6 +5,14 @@ export const german = {
     [Phrase.AppSettings]: () => "App Einstellungen",
     [Phrase.ToggleSidebar]: () => "Seitenleiste umschalten",
     [Phrase.Compact]: () => "Kompakt",
+    [Phrase.AddBaseKnowledge]: () => "Basiswissen hinzufügen",
+    [Phrase.AddingBaseKnowledge]: () => "Basiswissen wird hinzugefügt...",
+    [Phrase.AddBaseKnowledgeWithNames]: () =>
+        "Basiswissen mit Namen hinzufügen",
+    [Phrase.AddingBaseKnowledgeWithNames]: () =>
+        "Basiswissen mit Namen wird hinzugefügt...",
+    [Phrase.ClearKnowledge]: () => "Wissen leeren",
+    [Phrase.ClearingKnowledge]: () => "Wissen wird geleert...",
     [Phrase.Greeting]: ({forName}) => `Hallo, ${forName}!`,
     [Phrase.InstanceProperties]: () => "Instanzeigenschaften",
     [Phrase.Connections]: () => "Verbindungen",
@@ -63,8 +71,6 @@ export const german = {
     [Phrase.SearchThings]: () => "Dinge durchsuchen",
     [Phrase.CloseSearch]: () => "Suche schließen",
     [Phrase.AddThing]: () => "Ding hinzufügen",
-    [Phrase.AddBaseKnowledge]: () => "Basiswissen hinzufügen",
-    [Phrase.AddingBaseKnowledge]: () => "Basiswissen wird hinzugefügt...",
     [Phrase.Loading]: () => "Wird geladen...",
     [Phrase.LoadingProperties]: () => "Eigenschaften werden geladen...",
     [Phrase.ResizePropertiesPanel]: () =>
