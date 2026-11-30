@@ -411,6 +411,50 @@ const calculateRowLayoutWidthOfBlockWithoutCache = (
                 ],
                 options,
             );
+        case NodeType.IsInteger:
+            return rowLayoutWidth(
+                [
+                    blockIconWidthInPixels.isInteger,
+                    calculateRowLayoutWidthOfBlock(
+                        objectToBlock(block.inner),
+                        options,
+                    ),
+                ],
+                options,
+            );
+        case NodeType.IsCharacter:
+            return rowLayoutWidth(
+                [
+                    blockIconWidthInPixels.isCharacter,
+                    calculateRowLayoutWidthOfBlock(
+                        objectToBlock(block.inner),
+                        options,
+                    ),
+                ],
+                options,
+            );
+        case NodeType.IsText:
+            return rowLayoutWidth(
+                [
+                    blockIconWidthInPixels.isText,
+                    calculateRowLayoutWidthOfBlock(
+                        objectToBlock(block.inner),
+                        options,
+                    ),
+                ],
+                options,
+            );
+        case NodeType.IsByte:
+            return rowLayoutWidth(
+                [
+                    blockIconWidthInPixels.isByte,
+                    calculateRowLayoutWidthOfBlock(
+                        objectToBlock(block.inner),
+                        options,
+                    ),
+                ],
+                options,
+            );
         case NodeType.IsNode:
             return rowLayoutWidth(
                 [

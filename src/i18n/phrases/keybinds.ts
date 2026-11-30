@@ -56,6 +56,10 @@ const KeybindInsertIsComposite = Symbol();
 const KeybindInsertIsNode = Symbol();
 const KeybindInsertIsAtom = Symbol();
 const KeybindInsertIsConstruction = Symbol();
+const KeybindInsertIsText = Symbol();
+const KeybindInsertIsCharacter = Symbol();
+const KeybindInsertIsInteger = Symbol();
+const KeybindInsertIsByte = Symbol();
 const KeybindInsertConstruction = Symbol();
 const KeybindInsertNewConstruction = Symbol();
 const KeybindInsertConstructor = Symbol();
@@ -129,6 +133,10 @@ export const keybindPhrases = {
     KeybindInsertIsNode,
     KeybindInsertIsAtom,
     KeybindInsertIsConstruction,
+    KeybindInsertIsText,
+    KeybindInsertIsCharacter,
+    KeybindInsertIsInteger,
+    KeybindInsertIsByte,
     KeybindInsertConstruction,
     KeybindInsertNewConstruction,
     KeybindInsertConstructor,
@@ -203,6 +211,10 @@ export type KeybindTranslationArguments = {
     [KeybindInsertIsNode]: undefined;
     [KeybindInsertIsAtom]: undefined;
     [KeybindInsertIsConstruction]: undefined;
+    [KeybindInsertIsText]: undefined;
+    [KeybindInsertIsCharacter]: undefined;
+    [KeybindInsertIsInteger]: undefined;
+    [KeybindInsertIsByte]: undefined;
     [KeybindInsertConstruction]: undefined;
     [KeybindInsertNewConstruction]: undefined;
     [KeybindInsertConstructor]: undefined;

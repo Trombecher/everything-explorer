@@ -159,6 +159,46 @@ export const calculateIsCompositeNodeOperandWidthBudgetInPixels = (
         blockIconWidthInPixels.isComposite,
     );
 
+export const calculateIsIntegerNodeOperandWidthBudgetInPixels = (
+    widthBudgetInPixels: number,
+    layoutOptions: LayoutOptions,
+): number =>
+    iconOperandWidthBudgetInPixels(
+        widthBudgetInPixels,
+        layoutOptions,
+        blockIconWidthInPixels.isInteger,
+    );
+
+export const calculateIsCharacterNodeOperandWidthBudgetInPixels = (
+    widthBudgetInPixels: number,
+    layoutOptions: LayoutOptions,
+): number =>
+    iconOperandWidthBudgetInPixels(
+        widthBudgetInPixels,
+        layoutOptions,
+        blockIconWidthInPixels.isCharacter,
+    );
+
+export const calculateIsTextNodeOperandWidthBudgetInPixels = (
+    widthBudgetInPixels: number,
+    layoutOptions: LayoutOptions,
+): number =>
+    iconOperandWidthBudgetInPixels(
+        widthBudgetInPixels,
+        layoutOptions,
+        blockIconWidthInPixels.isText,
+    );
+
+export const calculateIsByteNodeOperandWidthBudgetInPixels = (
+    widthBudgetInPixels: number,
+    layoutOptions: LayoutOptions,
+): number =>
+    iconOperandWidthBudgetInPixels(
+        widthBudgetInPixels,
+        layoutOptions,
+        blockIconWidthInPixels.isByte,
+    );
+
 export const calculateIsNodeNodeOperandWidthBudgetInPixels = (
     widthBudgetInPixels: number,
     layoutOptions: LayoutOptions,

@@ -579,6 +579,58 @@ const objectToNodeWithoutCache = (
         };
     }
 
+    some = singleAtomPropertyValue(object, Atom.NodeIsInteger.value);
+    if (some) {
+        if (finalNode) return NotANode;
+
+        finalNode = {
+            type: NodeType.IsInteger,
+            inner: some,
+            rest: withoutAtomConstructors(object.properties, [
+                Atom.NodeIsInteger.value,
+            ]),
+        };
+    }
+
+    some = singleAtomPropertyValue(object, Atom.NodeIsCharacter.value);
+    if (some) {
+        if (finalNode) return NotANode;
+
+        finalNode = {
+            type: NodeType.IsCharacter,
+            inner: some,
+            rest: withoutAtomConstructors(object.properties, [
+                Atom.NodeIsCharacter.value,
+            ]),
+        };
+    }
+
+    some = singleAtomPropertyValue(object, Atom.NodeIsText.value);
+    if (some) {
+        if (finalNode) return NotANode;
+
+        finalNode = {
+            type: NodeType.IsText,
+            inner: some,
+            rest: withoutAtomConstructors(object.properties, [
+                Atom.NodeIsText.value,
+            ]),
+        };
+    }
+
+    some = singleAtomPropertyValue(object, Atom.NodeIsByte.value);
+    if (some) {
+        if (finalNode) return NotANode;
+
+        finalNode = {
+            type: NodeType.IsByte,
+            inner: some,
+            rest: withoutAtomConstructors(object.properties, [
+                Atom.NodeIsByte.value,
+            ]),
+        };
+    }
+
     some = singleAtomPropertyValue(object, Atom.NodeIsNode.value);
     if (some) {
         if (finalNode) return NotANode;

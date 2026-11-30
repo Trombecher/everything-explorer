@@ -189,6 +189,14 @@ const insertions: Readonly<Record<string, Inserter | undefined>> = {
         inner: object,
         rest: [],
     })),
+    T: unary(object => ({type: NodeType.IsText, inner: object, rest: []})),
+    '"': unary(object => ({
+        type: NodeType.IsCharacter,
+        inner: object,
+        rest: [],
+    })),
+    Z: unary(object => ({type: NodeType.IsInteger, inner: object, rest: []})),
+    B: unary(object => ({type: NodeType.IsByte, inner: object, rest: []})),
     k: unary(object => ({
         type: NodeType.ConstructionConstructor,
         construction: object,

@@ -27,6 +27,10 @@ export const childCountOfBlock = (block: Block): number => {
         case NodeType.IsAtom:
         case NodeType.IsConstruction:
         case NodeType.IsComposite:
+        case NodeType.IsInteger:
+        case NodeType.IsCharacter:
+        case NodeType.IsText:
+        case NodeType.IsByte:
         case NodeType.IsNode:
         case NodeType.ConstructionConstructor:
         case NodeType.ConstructionValue:

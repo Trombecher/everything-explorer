@@ -131,6 +131,18 @@ export const createInitialObject2 = (): EverythingObject => ({
             rest: [],
         }),
         nodeToObject({type: NodeType.IsNode, inner: defaultObject, rest: []}),
+        nodeToObject({type: NodeType.IsText, inner: defaultObject, rest: []}),
+        nodeToObject({
+            type: NodeType.IsCharacter,
+            inner: defaultObject,
+            rest: [],
+        }),
+        nodeToObject({
+            type: NodeType.IsInteger,
+            inner: defaultObject,
+            rest: [],
+        }),
+        nodeToObject({type: NodeType.IsByte, inner: defaultObject, rest: []}),
         nodeToObject({
             type: NodeType.HasASetItem,
             inner: {type: ObjectType.Atom, value: 1n},

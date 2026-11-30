@@ -314,6 +314,38 @@ export const nodeToObject = (node: Node): EverythingObject => {
                     ...node.rest,
                 ],
             };
+        case NodeType.IsInteger:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeIsInteger, node.inner),
+                    ...node.rest,
+                ],
+            };
+        case NodeType.IsCharacter:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeIsCharacter, node.inner),
+                    ...node.rest,
+                ],
+            };
+        case NodeType.IsText:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeIsText, node.inner),
+                    ...node.rest,
+                ],
+            };
+        case NodeType.IsByte:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeIsByte, node.inner),
+                    ...node.rest,
+                ],
+            };
         case NodeType.QueryConstructionValues:
             return {
                 type: ObjectType.Composite,

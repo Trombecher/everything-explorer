@@ -65,6 +65,14 @@ export const replaceWithRetainedChild = (
             return node.inner;
         case NodeType.IsComposite:
             return node.inner;
+        case NodeType.IsInteger:
+            return node.inner;
+        case NodeType.IsCharacter:
+            return node.inner;
+        case NodeType.IsText:
+            return node.inner;
+        case NodeType.IsByte:
+            return node.inner;
         case NodeType.IsNode:
             return node.inner;
         case NodeType.ConstructionConstructor:

@@ -115,6 +115,10 @@ export const keybindGroups: readonly KeybindGroup[] = [
             {chords: [["J"]], label: Phrase.KeybindInsertIsNode},
             {chords: [["P"]], label: Phrase.KeybindInsertIsAtom},
             {chords: [["K"]], label: Phrase.KeybindInsertIsConstruction},
+            {chords: [["T"]], label: Phrase.KeybindInsertIsText},
+            {chords: [['"']], label: Phrase.KeybindInsertIsCharacter},
+            {chords: [["Z"]], label: Phrase.KeybindInsertIsInteger},
+            {chords: [["B"]], label: Phrase.KeybindInsertIsByte},
         ],
     },
     {

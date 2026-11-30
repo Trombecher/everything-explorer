@@ -11,6 +11,10 @@ import {
     type IsAtomNode,
     type IsConstructionNode,
     type IsCompositeNode,
+    type IsIntegerNode,
+    type IsCharacterNode,
+    type IsTextNode,
+    type IsByteNode,
     type IsNodeNode,
     type NotNode,
     type QueryAtomsWithConstructorNode,
@@ -34,6 +38,10 @@ import CompositeFromSetIcon from "../../../icons/sets/CompositeFromSetIcon";
 import IsCompositeIcon from "../../../icons/sets/IsCompositeIcon";
 import IsNodeIcon from "../../../icons/sets/IsNodeIcon";
 import UnwrapIcon from "../../../icons/sets/UnwrapIcon";
+import IsByteIcon from "../../../icons/types/IsByteIcon";
+import IsCharacterIcon from "../../../icons/types/IsCharacterIcon";
+import IsIntegerIcon from "../../../icons/types/IsIntegerIcon";
+import IsTextIcon from "../../../icons/types/IsTextIcon";
 import {useLayoutOptions} from "../../atomNames";
 import {
     calculateCompositeFromSetNodeOperandWidthBudgetInPixels,
@@ -44,6 +52,10 @@ import {
     calculateIsAtomNodeOperandWidthBudgetInPixels,
     calculateIsConstructionNodeOperandWidthBudgetInPixels,
     calculateIsCompositeNodeOperandWidthBudgetInPixels,
+    calculateIsIntegerNodeOperandWidthBudgetInPixels,
+    calculateIsCharacterNodeOperandWidthBudgetInPixels,
+    calculateIsTextNodeOperandWidthBudgetInPixels,
+    calculateIsByteNodeOperandWidthBudgetInPixels,
     calculateIsNodeNodeOperandWidthBudgetInPixels,
     calculateNotNodeOperandWidthBudgetInPixels,
     calculateQueryAtomsWithConstructorNodeOperandWidthBudgetInPixels,
@@ -63,6 +75,10 @@ export type UnaryOperationBlock =
     | IsAtomNode
     | IsConstructionNode
     | IsCompositeNode
+    | IsIntegerNode
+    | IsCharacterNode
+    | IsTextNode
+    | IsByteNode
     | IsNodeNode
     | NotNode
     | QueryAtomsWithConstructorNode
@@ -79,6 +95,10 @@ const BlockIcon = {
     [NodeType.IsAtom]: IsAtomIcon,
     [NodeType.IsConstruction]: IsConstructionIcon,
     [NodeType.IsComposite]: IsCompositeIcon,
+    [NodeType.IsInteger]: IsIntegerIcon,
+    [NodeType.IsCharacter]: IsCharacterIcon,
+    [NodeType.IsText]: IsTextIcon,
+    [NodeType.IsByte]: IsByteIcon,
     [NodeType.IsNode]: IsNodeIcon,
     [NodeType.Not]: NotIcon,
     [NodeType.QueryAtomsWithConstructor]: AtomsWithConstructorIcon,
@@ -103,6 +123,14 @@ const operandOf = (block: UnaryOperationBlock): EverythingObject => {
         case NodeType.IsConstruction:
             return block.inner;
         case NodeType.IsComposite:
+            return block.inner;
+        case NodeType.IsInteger:
+            return block.inner;
+        case NodeType.IsCharacter:
+            return block.inner;
+        case NodeType.IsText:
+            return block.inner;
+        case NodeType.IsByte:
             return block.inner;
         case NodeType.IsNode:
             return block.inner;
@@ -139,6 +167,14 @@ const withOperand = (
         case NodeType.IsConstruction:
             return nodeToObject({...block, inner: operand});
         case NodeType.IsComposite:
+            return nodeToObject({...block, inner: operand});
+        case NodeType.IsInteger:
+            return nodeToObject({...block, inner: operand});
+        case NodeType.IsCharacter:
+            return nodeToObject({...block, inner: operand});
+        case NodeType.IsText:
+            return nodeToObject({...block, inner: operand});
+        case NodeType.IsByte:
             return nodeToObject({...block, inner: operand});
         case NodeType.IsNode:
             return nodeToObject({...block, inner: operand});
@@ -209,6 +245,26 @@ export default (props: {
                 );
             case NodeType.IsComposite:
                 return calculateIsCompositeNodeOperandWidthBudgetInPixels(
+                    props.wholeWidthBudgetInPixels,
+                    layoutOptions,
+                );
+            case NodeType.IsInteger:
+                return calculateIsIntegerNodeOperandWidthBudgetInPixels(
+                    props.wholeWidthBudgetInPixels,
+                    layoutOptions,
+                );
+            case NodeType.IsCharacter:
+                return calculateIsCharacterNodeOperandWidthBudgetInPixels(
+                    props.wholeWidthBudgetInPixels,
+                    layoutOptions,
+                );
+            case NodeType.IsText:
+                return calculateIsTextNodeOperandWidthBudgetInPixels(
+                    props.wholeWidthBudgetInPixels,
+                    layoutOptions,
+                );
+            case NodeType.IsByte:
+                return calculateIsByteNodeOperandWidthBudgetInPixels(
                     props.wholeWidthBudgetInPixels,
                     layoutOptions,
                 );

@@ -390,6 +390,46 @@ export default (props: {
                     />
                 )}
             </Match>
+            <Match when={variant(props.block, NodeType.IsInteger)}>
+                {isIntegerNode => (
+                    <UnaryOperationView
+                        block={isIntegerNode()}
+                        path={props.path}
+                        wholeWidthBudgetInPixels={props.widthBudgetInPixels}
+                        setObject={props.setObject}
+                    />
+                )}
+            </Match>
+            <Match when={variant(props.block, NodeType.IsCharacter)}>
+                {isCharacterNode => (
+                    <UnaryOperationView
+                        block={isCharacterNode()}
+                        path={props.path}
+                        wholeWidthBudgetInPixels={props.widthBudgetInPixels}
+                        setObject={props.setObject}
+                    />
+                )}
+            </Match>
+            <Match when={variant(props.block, NodeType.IsText)}>
+                {isTextNode => (
+                    <UnaryOperationView
+                        block={isTextNode()}
+                        path={props.path}
+                        wholeWidthBudgetInPixels={props.widthBudgetInPixels}
+                        setObject={props.setObject}
+                    />
+                )}
+            </Match>
+            <Match when={variant(props.block, NodeType.IsByte)}>
+                {isByteNode => (
+                    <UnaryOperationView
+                        block={isByteNode()}
+                        path={props.path}
+                        wholeWidthBudgetInPixels={props.widthBudgetInPixels}
+                        setObject={props.setObject}
+                    />
+                )}
+            </Match>
             <Match when={variant(props.block, NodeType.IsNode)}>
                 {isNodeNode => (
                     <UnaryOperationView

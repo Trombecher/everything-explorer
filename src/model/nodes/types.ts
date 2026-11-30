@@ -39,6 +39,10 @@ export namespace NodeType {
     export const IsAtom = Symbol("NodeType.IsAtom");
     export const IsConstruction = Symbol("NodeType.IsConstruction");
     export const IsComposite = Symbol("NodeType.IsComposite");
+    export const IsInteger = Symbol("NodeType.IsInteger");
+    export const IsCharacter = Symbol("NodeType.IsCharacter");
+    export const IsText = Symbol("NodeType.IsText");
+    export const IsByte = Symbol("NodeType.IsByte");
     export const IsNode = Symbol("NodeType.IsNode");
     export const QueryConstructionValues = Symbol(
         "NodeType.QueryConstructionValues",
@@ -279,6 +283,30 @@ export type IsCompositeNode = {
     readonly rest: readonly EverythingObject[];
 };
 
+export type IsIntegerNode = {
+    readonly type: typeof NodeType.IsInteger;
+    readonly inner: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
+export type IsCharacterNode = {
+    readonly type: typeof NodeType.IsCharacter;
+    readonly inner: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
+export type IsTextNode = {
+    readonly type: typeof NodeType.IsText;
+    readonly inner: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
+export type IsByteNode = {
+    readonly type: typeof NodeType.IsByte;
+    readonly inner: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
 export type IsNodeNode = {
     readonly type: typeof NodeType.IsNode;
     readonly inner: EverythingObject;
@@ -366,6 +394,10 @@ export type Node =
     | IsAtomNode
     | IsConstructionNode
     | IsCompositeNode
+    | IsIntegerNode
+    | IsCharacterNode
+    | IsTextNode
+    | IsByteNode
     | IsNodeNode
     | QueryConstructionValuesNode
     | QueryConstructionsNode
