@@ -35,6 +35,8 @@ const DEV_SERVER_PORT: u16 = 3000;
 /// Options for starting the knowledge server.
 pub struct ServerOptions {
     pub bind_address: SocketAddr,
+    /// Whether to accept localhost origins in addition to the bundled app's
+    /// origins. This allows a UI served by the Vite dev server to connect.
     pub allow_localhost_origins: bool,
 }
 

@@ -1,7 +1,25 @@
 use axum::http::{HeaderValue, Method, header};
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
-const TAURI_DEV_URL: &str = "http://localhost:1420";
+/// The origins the bundled Tauri app's webview uses. Tauri serves the frontend
+/// from `tauri://localhost` on Linux, macOS and iOS, and from
+/// `http(s)://tauri.localhost` on Windows and Android.
+const TAURI_APP_ORIGINS: [&str; 3] = [
+    "tauri://localhost",
+    "http://tauri.localhost",
+    "https://tauri.localhost",
+];
+
+/// Whether an `Origin` header value belongs to the bundled Tauri app.
+fn is_bundled_app_origin(origin: &HeaderValue) -> bool {
+    let Ok(origin) = origin.to_str() else {
+        return false;
+    };
+
+    TAURI_APP_ORIGINS
+        .iter()
+        .any(|allowed| origin.eq_ignore_ascii_case(allowed))
+}
 
 /// Whether an `Origin` header value points at a localhost origin, on any port.
 fn is_localhost_origin(origin: &HeaderValue) -> bool {
@@ -32,26 +50,24 @@ fn is_localhost_origin(origin: &HeaderValue) -> bool {
 }
 
 pub(crate) fn cors_layer(allow_localhost_origins: bool) -> CorsLayer {
-    let cors = CorsLayer::new()
+    // The bundled app is always an accepted client, both when it talks to its
+    // embedded server and when it connects to a remote one. In development a UI
+    // served from a regular browser on an arbitrary local port is accepted as
+    // well.
+    CorsLayer::new()
         .allow_methods([Method::GET, Method::POST])
-        .allow_headers([header::CONTENT_TYPE, header::CONTENT_LENGTH]);
-
-    if allow_localhost_origins {
-        // In development the UI can also be served from a regular browser on an
-        // arbitrary local port, so accept every localhost origin.
-        cors.allow_origin(AllowOrigin::predicate(|origin, _request_parts| {
-            is_localhost_origin(origin)
+        .allow_headers([header::CONTENT_TYPE, header::CONTENT_LENGTH])
+        .allow_origin(AllowOrigin::predicate(move |origin, _request_parts| {
+            is_bundled_app_origin(origin)
+                || (allow_localhost_origins && is_localhost_origin(origin))
         }))
-    } else {
-        cors.allow_origin(TAURI_DEV_URL.parse::<HeaderValue>().unwrap())
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use axum::http::HeaderValue;
 
-    use super::is_localhost_origin;
+    use super::{is_bundled_app_origin, is_localhost_origin};
 
     #[test]
     fn accepts_localhost_origins_on_any_port() {
@@ -66,6 +82,35 @@ mod tests {
         ] {
             let origin = HeaderValue::from_str(origin).unwrap();
             assert!(is_localhost_origin(&origin), "{origin:?}");
+        }
+    }
+
+    #[test]
+    fn accepts_bundled_app_origins() {
+        for origin in [
+            "tauri://localhost",
+            "TAURI://LOCALHOST",
+            "http://tauri.localhost",
+            "https://tauri.localhost",
+        ] {
+            let origin = HeaderValue::from_str(origin).unwrap();
+            assert!(is_bundled_app_origin(&origin), "{origin:?}");
+        }
+    }
+
+    #[test]
+    fn rejects_non_app_origins() {
+        for origin in [
+            "http://localhost:1420",
+            "http://localhost:3000",
+            "http://tauri.localhost.example.com",
+            "https://example.com",
+            "tauri://example.com",
+            "null",
+            "not an origin",
+        ] {
+            let origin = HeaderValue::from_str(origin).unwrap();
+            assert!(!is_bundled_app_origin(&origin), "{origin:?}");
         }
     }
 

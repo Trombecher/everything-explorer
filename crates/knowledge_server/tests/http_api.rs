@@ -32,6 +32,15 @@ impl TestServer {
     /// Starts a server after `seed` has been applied to the freshly created
     /// knowledge base.
     async fn start_with(seed: impl FnOnce(&mut PersistentKnowledge)) -> Self {
+        Self::start_with_options(seed, true).await
+    }
+
+    /// Starts a server that either allows arbitrary localhost origins (as in
+    /// development) or only the bundled app's origin (as in production).
+    async fn start_with_options(
+        seed: impl FnOnce(&mut PersistentKnowledge),
+        allow_localhost_origins: bool,
+    ) -> Self {
         let directory = tempfile::tempdir().expect("the temporary directory is created");
         let path = directory.path().join("knowledge.everything");
 
@@ -43,7 +52,7 @@ impl TestServer {
             knowledge,
             ServerOptions {
                 bind_address: SocketAddr::from(([127, 0, 0, 1], 0)),
-                allow_localhost_origins: true,
+                allow_localhost_origins,
             },
         )
         .await
@@ -516,53 +525,119 @@ async fn compaction_keeps_the_knowledge_and_the_path() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn allows_localhost_origins_and_preflights() {
+async fn allows_localhost_and_bundled_app_origins_and_preflights() {
     let server = TestServer::start().await;
-    let origin = "http://localhost:5173";
 
+    for origin in ["http://localhost:5173", "tauri://localhost"] {
+        let response = server
+            .client
+            .get(server.url("/api/v1/knownAtoms"))
+            .header(ORIGIN, origin)
+            .send()
+            .await
+            .expect("the request succeeds");
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response
+                .headers()
+                .get(ACCESS_CONTROL_ALLOW_ORIGIN)
+                .and_then(|value| value.to_str().ok()),
+            Some(origin)
+        );
+
+        let response = server
+            .client
+            .request(Method::OPTIONS, server.url("/api/v1/changeStatements"))
+            .header(ORIGIN, origin)
+            .header("access-control-request-method", "POST")
+            .send()
+            .await
+            .expect("the request succeeds");
+        assert!(
+            response.status().is_success(),
+            "the preflight for {origin} returned {}",
+            response.status()
+        );
+        assert_eq!(
+            response
+                .headers()
+                .get(ACCESS_CONTROL_ALLOW_ORIGIN)
+                .and_then(|value| value.to_str().ok()),
+            Some(origin)
+        );
+        assert!(
+            response
+                .headers()
+                .get(ACCESS_CONTROL_ALLOW_METHODS)
+                .and_then(|value| value.to_str().ok())
+                .is_some_and(|methods| methods.contains("POST")),
+            "the preflight does not allow POST"
+        );
+    }
+
+    server.shutdown().await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn allows_bundled_app_origins_and_preflights() {
+    let server = TestServer::start_with_options(|_| {}, false).await;
+
+    for origin in [
+        "tauri://localhost",
+        "http://tauri.localhost",
+        "https://tauri.localhost",
+    ] {
+        let response = server
+            .client
+            .get(server.url("/api/v1/knownAtoms"))
+            .header(ORIGIN, origin)
+            .send()
+            .await
+            .expect("the request succeeds");
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response
+                .headers()
+                .get(ACCESS_CONTROL_ALLOW_ORIGIN)
+                .and_then(|value| value.to_str().ok()),
+            Some(origin)
+        );
+
+        let response = server
+            .client
+            .request(Method::OPTIONS, server.url("/api/v1/changeStatements"))
+            .header(ORIGIN, origin)
+            .header("access-control-request-method", "POST")
+            .send()
+            .await
+            .expect("the request succeeds");
+        assert!(
+            response.status().is_success(),
+            "the preflight for {origin} returned {}",
+            response.status()
+        );
+        assert_eq!(
+            response
+                .headers()
+                .get(ACCESS_CONTROL_ALLOW_ORIGIN)
+                .and_then(|value| value.to_str().ok()),
+            Some(origin)
+        );
+    }
+
+    // The Vite dev server origin is not the bundled app's origin.
     let response = server
         .client
         .get(server.url("/api/v1/knownAtoms"))
-        .header(ORIGIN, origin)
-        .send()
-        .await
-        .expect("the request succeeds");
-    assert_eq!(response.status(), StatusCode::OK);
-    assert_eq!(
-        response
-            .headers()
-            .get(ACCESS_CONTROL_ALLOW_ORIGIN)
-            .and_then(|value| value.to_str().ok()),
-        Some(origin)
-    );
-
-    let response = server
-        .client
-        .request(Method::OPTIONS, server.url("/api/v1/changeStatements"))
-        .header(ORIGIN, origin)
-        .header("access-control-request-method", "POST")
+        .header(ORIGIN, "http://localhost:1420")
         .send()
         .await
         .expect("the request succeeds");
     assert!(
-        response.status().is_success(),
-        "the preflight returned {}",
-        response.status()
-    );
-    assert_eq!(
         response
             .headers()
             .get(ACCESS_CONTROL_ALLOW_ORIGIN)
-            .and_then(|value| value.to_str().ok()),
-        Some(origin)
-    );
-    assert!(
-        response
-            .headers()
-            .get(ACCESS_CONTROL_ALLOW_METHODS)
-            .and_then(|value| value.to_str().ok())
-            .is_some_and(|methods| methods.contains("POST")),
-        "the preflight does not allow POST"
+            .is_none()
     );
 
     server.shutdown().await;
