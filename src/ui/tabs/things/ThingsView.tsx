@@ -63,38 +63,38 @@ export default () => {
             class="flex min-h-0 min-w-0 grow gap-2 py-2"
             ref={el => setContainer(el)}
         >
-            <div class="flex min-h-0 min-w-0 grow flex-col rounded-4xl border border-line-subtle bg-surface-panel p-2">
-                <ThingsToolbar
-                    searchValue={searchValue()}
-                    onSearchValueChange={setSearchValue}
-                    isSearchExpanded={isSearchExpanded()}
-                    onSearchExpandedChange={setIsSearchExpanded}
-                    onAddThing={generateAndSearchNewAtom}
-                    addThingDisabled={
-                        connections.connectionClient() === undefined
-                    }
-                />
+            <div class="flex min-h-0 min-w-0 grow flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel px-2 pb-2">
+                <div class="sticky top-0 z-10 -mx-2 shrink-0 bg-surface-panel px-2 pt-2 pb-4">
+                    <ThingsToolbar
+                        searchValue={searchValue()}
+                        onSearchValueChange={setSearchValue}
+                        isSearchExpanded={isSearchExpanded()}
+                        onSearchExpandedChange={setIsSearchExpanded}
+                        onAddThing={generateAndSearchNewAtom}
+                        addThingDisabled={
+                            connections.connectionClient() === undefined
+                        }
+                    />
+                </div>
 
-                <div class="mt-4 min-h-0 flex-1 overflow-y-auto">
-                    <div class="flex flex-wrap content-start gap-2">
-                        <Show
-                            when={!atoms.loading}
-                            fallback={preferences.translate(
-                                Phrase.Loading,
-                                undefined,
+                <div class="flex shrink-0 flex-wrap content-start gap-2">
+                    <Show
+                        when={!atoms.loading}
+                        fallback={preferences.translate(
+                            Phrase.Loading,
+                            undefined,
+                        )}
+                    >
+                        <For each={displayedAtoms()}>
+                            {atom => (
+                                <AtomCard
+                                    atom={atom}
+                                    selectedAtom={selectedAtom()}
+                                    setSelectedAtom={selectAtom}
+                                />
                             )}
-                        >
-                            <For each={displayedAtoms()}>
-                                {atom => (
-                                    <AtomCard
-                                        atom={atom}
-                                        selectedAtom={selectedAtom()}
-                                        setSelectedAtom={selectAtom}
-                                    />
-                                )}
-                            </For>
-                        </Show>
-                    </div>
+                        </For>
+                    </Show>
                 </div>
             </div>
             <Show when={selectedAtom()} keyed>
