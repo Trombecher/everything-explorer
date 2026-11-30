@@ -90,7 +90,7 @@ export default () => {
 
     return (
         <div class="flex size-full min-h-0 flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel px-2 pb-2">
-            <div class="sticky top-0 z-10 -mx-2 shrink-0 bg-surface-panel px-2 py-2">
+            <div class="sticky top-0 z-10 -mx-2 shrink-0 bg-surface-panel p-2">
                 <div class="flex items-center gap-2 p-2">
                     <KeyboardIcon class="shrink-0" />
                     <h2 class="text-xl font-semibold text-fg-strong">
