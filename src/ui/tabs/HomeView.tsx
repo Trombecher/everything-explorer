@@ -12,7 +12,7 @@ export default () => {
     });
 
     return (
-        <div class="mx-auto my-2 max-w-3xl grow rounded-4xl border border-line-subtle bg-surface-panel p-4">
+        <div class="mx-auto my-2 min-h-0 max-w-3xl grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4">
             <h2 class="mb-4 text-2xl font-semibold tracking-tight text-fg-strong">
                 {preferences.translate(Phrase.WelcomeBack, undefined)}
                 <Suspense>{userName() && `, ${userName()}`}</Suspense>!

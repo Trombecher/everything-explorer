@@ -81,8 +81,11 @@ export default () => {
     };
 
     return (
-        <div class="flex grow gap-2 py-2" ref={el => setContainer(el)}>
-            <div class="min-w-0 grow rounded-4xl border border-line-subtle bg-surface-panel p-2">
+        <div
+            class="flex min-h-0 min-w-0 grow gap-2 py-2"
+            ref={el => setContainer(el)}
+        >
+            <div class="flex min-h-0 min-w-0 grow flex-col rounded-4xl border border-line-subtle bg-surface-panel p-2">
                 <ThingsToolbar
                     searchValue={searchValue()}
                     onSearchValueChange={setSearchValue}
@@ -100,24 +103,26 @@ export default () => {
                     addingBaseKnowledge={isAddingBaseKnowledge()}
                 />
 
-                <div class="mt-4 flex flex-wrap gap-2">
-                    <Show
-                        when={!atoms.loading}
-                        fallback={preferences.translate(
-                            Phrase.Loading,
-                            undefined,
-                        )}
-                    >
-                        <For each={displayedAtoms()}>
-                            {atom => (
-                                <AtomCard
-                                    atom={atom}
-                                    selectedAtom={selectedAtom()}
-                                    setSelectedAtom={selectAtom}
-                                />
+                <div class="mt-4 min-h-0 flex-1 overflow-y-auto">
+                    <div class="flex flex-wrap content-start gap-2">
+                        <Show
+                            when={!atoms.loading}
+                            fallback={preferences.translate(
+                                Phrase.Loading,
+                                undefined,
                             )}
-                        </For>
-                    </Show>
+                        >
+                            <For each={displayedAtoms()}>
+                                {atom => (
+                                    <AtomCard
+                                        atom={atom}
+                                        selectedAtom={selectedAtom()}
+                                        setSelectedAtom={selectAtom}
+                                    />
+                                )}
+                            </For>
+                        </Show>
+                    </div>
                 </div>
             </div>
             <Show when={selectedAtom()} keyed>
@@ -140,7 +145,7 @@ export default () => {
                             class="-mx-2"
                         />
                         <div
-                            class="shrink-0 self-stretch"
+                            class="min-h-0 shrink-0 self-stretch overflow-hidden"
                             style={{
                                 width: `${appState.propertiesPanelWidth()}px`,
                             }}

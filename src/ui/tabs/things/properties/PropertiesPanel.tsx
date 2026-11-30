@@ -48,7 +48,7 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
 
     return (
         <div
-            class="relative flex size-full flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2"
+            class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2"
             ref={element => (focusContainer = element)}
             tabIndex={0}
             onKeyDown={event => {
@@ -116,66 +116,72 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                 <CopyAtomIdButton atom={props.selectedAtom} />
             </div>
 
-            <WidthMeasurer class="mt-2 flex flex-col gap-2 px-2">
-                {widthBudgetInPixels => (
-                    <ObjectSelectionContext.Provider
-                        value={history.objectSelection}
-                    >
-                        <Show
-                            when={properties()}
-                            fallback={
-                                <>
-                                    {preferences.translate(
-                                        Phrase.LoadingProperties,
-                                        undefined,
-                                    )}
-                                </>
-                            }
+            <div class="mt-2 min-h-0 flex-1 overflow-y-auto">
+                <WidthMeasurer class="flex flex-col gap-2 px-2">
+                    {widthBudgetInPixels => (
+                        <ObjectSelectionContext.Provider
+                            value={history.objectSelection}
                         >
                             <Show
-                                when={history.objects().length > 0}
+                                when={properties()}
                                 fallback={
-                                    <p class="rounded-2xl border border-line-subtle bg-surface-sunken p-3 text-sm text-fg-muted">
+                                    <>
                                         {preferences.translate(
-                                            Phrase.NoProperties,
+                                            Phrase.LoadingProperties,
                                             undefined,
                                         )}
-                                    </p>
+                                    </>
                                 }
                             >
-                                <Index each={history.objects()}>
-                                    {(object, index) => (
-                                        <PropertyRow
-                                            object={object()}
-                                            index={index}
-                                            siblingCount={
-                                                history.objects().length
-                                            }
-                                            widthBudgetInPixels={Math.max(
-                                                widthBudgetInPixels()
-                                                    - REMOVE_BUTTON_SPACE,
-                                                0,
+                                <Show
+                                    when={history.objects().length > 0}
+                                    fallback={
+                                        <p class="rounded-2xl border border-line-subtle bg-surface-sunken p-3 text-sm text-fg-muted">
+                                            {preferences.translate(
+                                                Phrase.NoProperties,
+                                                undefined,
                                             )}
-                                            setObject={newObject => {
-                                                if (newObject === undefined) {
-                                                    removeProperty(index);
-                                                    return;
+                                        </p>
+                                    }
+                                >
+                                    <Index each={history.objects()}>
+                                        {(object, index) => (
+                                            <PropertyRow
+                                                object={object()}
+                                                index={index}
+                                                siblingCount={
+                                                    history.objects().length
                                                 }
+                                                widthBudgetInPixels={Math.max(
+                                                    widthBudgetInPixels()
+                                                        - REMOVE_BUTTON_SPACE,
+                                                    0,
+                                                )}
+                                                setObject={newObject => {
+                                                    if (
+                                                        newObject === undefined
+                                                    ) {
+                                                        removeProperty(index);
+                                                        return;
+                                                    }
 
-                                                history.pushObject(
-                                                    index,
-                                                    newObject,
-                                                );
-                                            }}
-                                            remove={() => removeProperty(index)}
-                                        />
-                                    )}
-                                </Index>
+                                                    history.pushObject(
+                                                        index,
+                                                        newObject,
+                                                    );
+                                                }}
+                                                remove={() =>
+                                                    removeProperty(index)
+                                                }
+                                            />
+                                        )}
+                                    </Index>
+                                </Show>
                             </Show>
-                        </Show>
-                    </ObjectSelectionContext.Provider>
-                )}
-            </WidthMeasurer>
+                        </ObjectSelectionContext.Provider>
+                    )}
+                </WidthMeasurer>
+            </div>
         </div>
     );
 };

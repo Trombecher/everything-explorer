@@ -77,10 +77,10 @@ export default () => {
         <>
             <SideBar />
             <div
-                class="flex min-w-0 grow gap-2"
+                class="flex min-h-0 min-w-0 grow gap-2"
                 ref={element => setContainer(element)}
             >
-                <div class="flex min-w-0 grow">
+                <div class="flex min-h-0 min-w-0 grow">
                     <Switch>
                         <Match when={navigation.currentTab() === Tab.Things}>
                             <ThingsView />
@@ -134,7 +134,7 @@ export default () => {
                 />
 
                 <aside
-                    class="sticky top-0 flex h-screen shrink-0 flex-col gap-2 py-2"
+                    class="flex min-h-0 shrink-0 flex-col gap-2 py-2"
                     aria-label={preferences.translate(
                         Phrase.SidePanel,
                         undefined,

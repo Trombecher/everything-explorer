@@ -22,7 +22,7 @@ export default () => {
 
     return (
         <div
-            class="mx-auto my-2 max-w-3xl min-w-0 grow rounded-4xl border border-line-subtle bg-surface-panel p-4"
+            class="mx-auto my-2 min-h-0 max-w-3xl min-w-0 grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4"
             ref={element => (focusContainer = element)}
             tabIndex={0}
             onKeyDown={event => handleHistoryKeyDown(event, objectHistory)}

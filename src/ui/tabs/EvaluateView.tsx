@@ -180,9 +180,9 @@ export default () => {
     createObjectSelectionFocus(resultSelection, () => resultContainer);
 
     return (
-        <div class="flex min-w-0 grow py-2">
+        <div class="flex min-h-0 min-w-0 grow py-2">
             <div
-                class="mx-auto flex w-full max-w-3xl min-w-0 grow flex-col gap-3 self-start rounded-4xl border border-line-subtle bg-surface-panel p-4"
+                class="mx-auto flex min-h-0 w-full max-w-3xl min-w-0 grow flex-col gap-3 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4"
                 tabIndex={0}
                 onKeyDown={event => handleHistoryKeyDown(event, history)}
             >

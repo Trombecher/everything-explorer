@@ -50,8 +50,6 @@ other items stay valid.
 - (21) Legal text info with all MIT licenses used in the project from libraries.
   (Is this required?). Maybe show in app settings?
 
-- (22) fix scroll when multiple panels need scroll: independently.
-
 - (23) Incorporate the "cloud" maskot (icon) of the app, maybe in the loading
   screen or in the app title.
 
