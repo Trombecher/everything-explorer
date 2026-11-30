@@ -15,6 +15,20 @@ directory, with the source being in `src` (classic Vite setup).
 The frontend uses SolidJS, Vite, and TailwindCSS. Formatting is done via rustfmt
 for the backend and the oxfmt / oxlint for the frontend.
 
+### Codegen, Formatting, Typechecking, and Linting
+
+After changing frontend code, run:
+
+```sh
+nub run fix
+```
+
+This runs the code generator, formats with `oxfmt`, type-checks with
+`tsc --noEmit`, and applies lint fixes with `oxlint --fix`. Do not run these
+steps individually unless you have a reason to; `nub run fix` is the single
+command to regenerate, format, typecheck, and lint/fix your code. Backend code
+is formatted with `cargo fmt` (rustfmt).
+
 ### Connection Management
 
 The frontend app is also designed to be run without a tauri backend. The client
