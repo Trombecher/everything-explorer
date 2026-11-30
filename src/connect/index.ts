@@ -12,6 +12,7 @@ import {
     jsonIteratorPageSchema,
     jsonObjectToObject,
     jsonObjectsSchema,
+    jsonValidationEventSchema,
     jsonValidationResponseSchema,
     objectToJsonObject,
     type JsonChangeStatementsRequest,
@@ -249,10 +250,17 @@ export class ConnectionClient {
      * Validates that every statement is consistent with the declarations of the
      * knowledge.
      *
-     * An invalid knowledge is a successful validation with a negative verdict,
-     * so this only throws when the request itself fails.
+     * The server streams progress events followed by the result, so
+     * `onProgress` is called for every received progress event. An invalid
+     * knowledge is a successful validation with a negative verdict, so this
+     * only throws when the request itself fails or the stream ends early.
+     *
+     * Servers without streamed validation respond with a single JSON result,
+     * which is still supported.
      */
-    public async validateKnowledge(): Promise<KnowledgeValidationResult> {
+    public async validateKnowledge(
+        onProgress?: (validated: number, total: number) => void,
+    ): Promise<KnowledgeValidationResult> {
         const response = await fetch(`${this.url}/api/v1/validate`, {
             method: "POST",
         });
@@ -263,9 +271,65 @@ export class ConnectionClient {
             );
         }
 
-        return knowledgeValidationResultFromJson(
-            jsonValidationResponseSchema.parse(await response.json()),
-        );
+        const contentType = response.headers.get("content-type") ?? "";
+
+        if (!contentType.includes("application/x-ndjson")) {
+            return knowledgeValidationResultFromJson(
+                jsonValidationResponseSchema.parse(await response.json()),
+            );
+        }
+
+        if (!response.body) {
+            throw new Error("the validation response has no body");
+        }
+
+        const handleEvent = (
+            line: string,
+        ): KnowledgeValidationResult | undefined => {
+            if (line.length === 0) return undefined;
+
+            const event = jsonValidationEventSchema.parse(JSON.parse(line));
+
+            switch (event.kind) {
+                case "progress":
+                    onProgress?.(event.validated, event.total);
+                    return undefined;
+                case "finished":
+                    return knowledgeValidationResultFromJson(event.result);
+            }
+        };
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        for (;;) {
+            const {done, value} = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, {stream: true});
+
+            for (
+                let newline = buffer.indexOf("\n");
+                newline >= 0;
+                newline = buffer.indexOf("\n")
+            ) {
+                const result = handleEvent(buffer.slice(0, newline).trim());
+                buffer = buffer.slice(newline + 1);
+
+                if (result) {
+                    await reader.cancel();
+                    return result;
+                }
+            }
+        }
+
+        buffer += decoder.decode();
+
+        const result = handleEvent(buffer.trim());
+        if (result) return result;
+
+        throw new Error("the validation stream ended before the result");
     }
 
     /**

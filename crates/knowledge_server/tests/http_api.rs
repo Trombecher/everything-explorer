@@ -132,6 +132,28 @@ fn properties_of_node(atom: Atom) -> Value {
     object_json(&properties)
 }
 
+/// Reads a streamed validation response into its newline-delimited events.
+async fn validation_events(response: Response) -> Vec<Value> {
+    assert_eq!(response.status(), StatusCode::OK);
+
+    response
+        .text()
+        .await
+        .expect("the body is readable")
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("every line is a JSON event"))
+        .collect()
+}
+
+/// Returns the finished validation result of a streamed response.
+fn finished_result(events: &[Value]) -> &Value {
+    let finished = events.last().expect("the validation stream is not empty");
+
+    assert_eq!(finished["kind"], "finished");
+
+    &finished["result"]
+}
+
 fn sorted_integer_values(response: &Value) -> Vec<String> {
     let mut values = response
         .as_array()
@@ -358,15 +380,11 @@ async fn pages_lazy_iterators_and_deletes_them() {
 async fn validates_empty_knowledge() {
     let server = TestServer::start().await;
 
-    let response = server
-        .post("/api/v1/validate", &json!({}))
-        .await
-        .json::<Value>()
-        .await
-        .expect("the response is JSON");
+    let events = validation_events(server.post("/api/v1/validate", &json!({})).await).await;
+    let result = finished_result(&events);
 
-    assert_eq!(response["kind"], "valid");
-    assert_eq!(response["statementCount"], 0);
+    assert_eq!(result["kind"], "valid");
+    assert_eq!(result["statementCount"], 0);
 
     server.shutdown().await;
 }
@@ -385,16 +403,67 @@ async fn reports_invalid_knowledge() {
     })
     .await;
 
-    let response = server
-        .post("/api/v1/validate", &json!({}))
-        .await
-        .json::<Value>()
-        .await
-        .expect("the response is JSON");
+    let events = validation_events(server.post("/api/v1/validate", &json!({})).await).await;
+    let result = finished_result(&events);
 
-    assert_eq!(response["kind"], "invalid");
-    assert_eq!(response["statementCount"], 1);
-    assert_eq!(response["error"]["kind"], "baseAtomNotPropertyConstructor");
+    assert_eq!(result["kind"], "invalid");
+    assert_eq!(result["statementCount"], 1);
+    assert_eq!(result["error"]["kind"], "baseAtomNotPropertyConstructor");
+
+    server.shutdown().await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn streams_validation_progress_before_the_result() {
+    let base = everything::base::BASE.clone();
+    let statement_count = base.statement_count();
+
+    let server = TestServer::start_with(|knowledge| {
+        let statements = base
+            .clone()
+            .known_atoms()
+            .flat_map(|atom| {
+                base.properties_of_atom(&atom)
+                    .into_iter()
+                    .map(move |object| Statement { atom, object })
+            })
+            .collect::<Vec<_>>();
+
+        knowledge
+            .store(statements.iter().map(StatementChange::Add))
+            .expect("the base knowledge is stored");
+    })
+    .await;
+
+    let events = validation_events(server.post("/api/v1/validate", &json!({})).await).await;
+
+    assert!(events.len() >= 2);
+
+    let progress = events
+        .iter()
+        .filter(|event| event["kind"] == "progress")
+        .collect::<Vec<_>>();
+
+    assert_eq!(
+        progress.first().expect("progress is streamed")["validated"],
+        0
+    );
+    assert_eq!(
+        progress.first().expect("progress is streamed")["total"],
+        statement_count
+    );
+    assert_eq!(finished_result(&events)["statementCount"], statement_count);
+
+    let mut previous = 0;
+    for event in &progress {
+        let validated = event["validated"]
+            .as_u64()
+            .expect("the validated count is a number");
+
+        assert!(validated >= previous);
+        assert!(validated <= statement_count);
+        previous = validated;
+    }
 
     server.shutdown().await;
 }

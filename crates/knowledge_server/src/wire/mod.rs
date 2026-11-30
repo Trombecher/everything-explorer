@@ -21,4 +21,4 @@ pub use iterator::{
 };
 pub use object::{JsonConstructionValuesRequest, JsonObject};
 pub use scalars::{JsonAtom, JsonInteger};
-pub use validation::JsonValidationResponse;
+pub use validation::{JsonValidationEvent, JsonValidationResponse};

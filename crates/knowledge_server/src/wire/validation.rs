@@ -25,6 +25,22 @@ pub enum JsonValidationResponse {
     },
 }
 
+/// One line of the streamed knowledge validation response.
+///
+/// A validation streams zero or more progress events and terminates with the
+/// `finished` event, which carries the same response as the non-streamed
+/// validation.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum JsonValidationEvent {
+    Progress { validated: u64, total: u64 },
+    Finished { result: JsonValidationResponse },
+}
+
 /// The JSON representation of an [`InvalidKnowledgeError`].
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(

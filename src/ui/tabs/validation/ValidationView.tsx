@@ -7,6 +7,7 @@ import {Show} from "solid-js";
 import {KnowledgeValidationResult} from "@/connect";
 import {useAppState, useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
+import type {ValidationProgress} from "@/state/app/validation";
 import Button from "@/ui/reuse/Button";
 
 import {addMissingStatement, type MissingStatement} from "./missingStatements";
@@ -42,19 +43,31 @@ export default () => {
 
     const validation = appState.validation;
     const result = validation.result;
+    const progress = validation.progress;
     const transportError = validation.transportError;
     const validating = validation.validating;
+
+    const progressPercentage = (
+        progress: ValidationProgress | undefined,
+    ): number =>
+        progress && progress.total > 0
+            ? Math.min(100, (progress.validated / progress.total) * 100)
+            : 0;
 
     const validate = async (keepResult = false) => {
         const connectionClient = connections.connectionClient();
         if (!connectionClient || validating()) return;
 
         validation.setValidating(true);
+        validation.setProgress(undefined);
         if (!keepResult) validation.setResult(undefined);
         validation.setTransportError(undefined);
 
         try {
-            const validated = await connectionClient.validateKnowledge();
+            const validated = await connectionClient.validateKnowledge(
+                (validated, total) =>
+                    validation.setProgress({validated, total}),
+            );
 
             if (connections.connectionClient() === connectionClient) {
                 validation.setResult(validated);
@@ -127,6 +140,33 @@ export default () => {
                     </span>
                 </Button>
             </div>
+
+            <Show when={validating() ? progress() : undefined}>
+                {progress => (
+                    <div class="flex flex-col gap-1.5">
+                        <div
+                            class="h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={progress().total}
+                            aria-valuenow={progress().validated}
+                        >
+                            <div
+                                class="h-full rounded-full bg-primary transition-[width] duration-150"
+                                style={{
+                                    width: `${progressPercentage(progress())}%`,
+                                }}
+                            />
+                        </div>
+                        <p class="text-sm text-fg-muted">
+                            {preferences.translate(Phrase.ValidationProgress, {
+                                validated: progress().validated,
+                                total: progress().total,
+                            })}
+                        </p>
+                    </div>
+                )}
+            </Show>
 
             <Show when={transportError()}>
                 {error => (

@@ -179,6 +179,8 @@ export const english = {
     [Phrase.KnowledgeIsInvalid]: () => "The knowledge is invalid.",
     [Phrase.ValidationStatementCount]: ({count}) =>
         `Statements in knowledge: ${count}`,
+    [Phrase.ValidationProgress]: ({validated, total}) =>
+        `Statements validated: ${validated} of ${total}`,
     [Phrase.ValidationShowMore]: ({count}) =>
         `Show ${count} more reason${count === 1 ? "" : "s"}`,
     [Phrase.ValidationAddMissingStatement]: () => "Add missing statement",

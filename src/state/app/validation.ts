@@ -4,6 +4,14 @@ import {createSignal} from "solid-js";
 import type {KnowledgeValidationResult} from "@/connect";
 
 /**
+ * The progress of an ongoing knowledge validation.
+ */
+export type ValidationProgress = {
+    readonly validated: number;
+    readonly total: number;
+};
+
+/**
  * The result and progress of the last knowledge validation.
  *
  * This is runtime state, not part of the persisted app state. It lives in the
@@ -12,6 +20,9 @@ import type {KnowledgeValidationResult} from "@/connect";
 export type ValidationState = {
     readonly result: Accessor<KnowledgeValidationResult | undefined>;
     readonly setResult: Setter<KnowledgeValidationResult | undefined>;
+
+    readonly progress: Accessor<ValidationProgress | undefined>;
+    readonly setProgress: Setter<ValidationProgress | undefined>;
 
     readonly transportError: Accessor<string | undefined>;
     readonly setTransportError: Setter<string | undefined>;
@@ -30,6 +41,9 @@ export const createValidationState = (): ValidationState => {
     const [result, setResult] = createSignal<
         KnowledgeValidationResult | undefined
     >();
+    const [progress, setProgress] = createSignal<
+        ValidationProgress | undefined
+    >();
     const [transportError, setTransportError] = createSignal<
         string | undefined
     >();
@@ -37,6 +51,7 @@ export const createValidationState = (): ValidationState => {
 
     const clear = () => {
         setResult(undefined);
+        setProgress(undefined);
         setTransportError(undefined);
         setValidating(false);
     };
@@ -44,6 +59,8 @@ export const createValidationState = (): ValidationState => {
     return {
         result,
         setResult,
+        progress,
+        setProgress,
         transportError,
         setTransportError,
         validating,

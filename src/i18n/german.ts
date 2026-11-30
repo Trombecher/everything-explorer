@@ -186,6 +186,8 @@ export const german = {
     [Phrase.KnowledgeIsInvalid]: () => "Die Wissensbasis ist ungültig.",
     [Phrase.ValidationStatementCount]: ({count}) =>
         `Aussagen in der Wissensbasis: ${count}`,
+    [Phrase.ValidationProgress]: ({validated, total}) =>
+        `Validierte Aussagen: ${validated} von ${total}`,
     [Phrase.ValidationShowMore]: ({count}) =>
         `Weitere ${count} ${count === 1 ? "Grund" : "Gründe"} anzeigen`,
     [Phrase.ValidationAddMissingStatement]: () => "Fehlende Aussage hinzufügen",

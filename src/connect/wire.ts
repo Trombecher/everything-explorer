@@ -246,6 +246,34 @@ export const jsonValidationResponseSchema: z.ZodType<JsonValidationResponse> =
     ]);
 
 /**
+ * One line of a streamed knowledge validation, mirroring `JsonValidationEvent`
+ * in the Rust server's wire module.
+ *
+ * A validation streams zero or more progress events and terminates with the
+ * finished event that carries the result.
+ */
+export type JsonValidationEvent =
+    | {
+          readonly kind: "progress";
+          readonly validated: number;
+          readonly total: number;
+      }
+    | {readonly kind: "finished"; readonly result: JsonValidationResponse};
+
+export const jsonValidationEventSchema: z.ZodType<JsonValidationEvent> =
+    z.discriminatedUnion("kind", [
+        z.object({
+            kind: z.literal("progress"),
+            validated: z.number().int().nonnegative(),
+            total: z.number().int().nonnegative(),
+        }),
+        z.object({
+            kind: z.literal("finished"),
+            result: jsonValidationResponseSchema,
+        }),
+    ]);
+
+/**
  * The JSON representation of a request to change the statements of one atom,
  * mirroring `JsonChangeStatementsRequest` in the Rust server's wire module.
  */
