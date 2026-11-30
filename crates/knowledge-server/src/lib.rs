@@ -1,3 +1,4 @@
+mod base_knowledge;
 mod cors;
 mod evaluate;
 mod iterators;
@@ -5,6 +6,8 @@ mod routes_v1;
 #[cfg(test)]
 mod tests;
 mod wire;
+
+pub use base_knowledge::{BaseKnowledgeAtom, base_knowledge_atoms};
 
 use std::{collections::BTreeSet, net::SocketAddr, path::PathBuf, sync::Arc};
 

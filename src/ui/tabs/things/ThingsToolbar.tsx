@@ -1,4 +1,6 @@
+import DatabasePlusIcon from "lucide-solid/icons/database-plus";
 import LayoutGridIcon from "lucide-solid/icons/layout-grid";
+import LoaderCircleIcon from "lucide-solid/icons/loader-circle";
 import PlusIcon from "lucide-solid/icons/plus";
 import SearchIcon from "lucide-solid/icons/search";
 import XIcon from "lucide-solid/icons/x";
@@ -6,7 +8,7 @@ import {Show} from "solid-js";
 
 import {usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import Button from "@/ui/reuse/Button";
+import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
 export default (props: {
     searchValue: string;
@@ -15,6 +17,9 @@ export default (props: {
     onSearchExpandedChange: (expanded: boolean) => void;
     onAddThing: () => void;
     addThingDisabled: boolean;
+    onAddBaseKnowledge: () => void;
+    addBaseKnowledgeDisabled: boolean;
+    addingBaseKnowledge: boolean;
 }) => {
     const preferences = usePreferences();
 
@@ -61,6 +66,33 @@ export default (props: {
                         <XIcon />
                     </Show>
                 </button>
+                <Button
+                    severity={ButtonSeverity.Secondary}
+                    onClick={props.onAddBaseKnowledge}
+                    disabled={props.addBaseKnowledgeDisabled}
+                    aria-label={preferences.translate(
+                        props.addingBaseKnowledge
+                            ? Phrase.AddingBaseKnowledge
+                            : Phrase.AddBaseKnowledge,
+                        undefined,
+                    )}
+                    class="flex gap-0.5"
+                >
+                    <Show
+                        when={props.addingBaseKnowledge}
+                        fallback={<DatabasePlusIcon />}
+                    >
+                        <LoaderCircleIcon class="animate-spin" />
+                    </Show>
+                    <span class="pr-1 @max-xs:hidden">
+                        {preferences.translate(
+                            props.addingBaseKnowledge
+                                ? Phrase.AddingBaseKnowledge
+                                : Phrase.AddBaseKnowledge,
+                            undefined,
+                        )}
+                    </span>
+                </Button>
                 <Button
                     onClick={props.onAddThing}
                     disabled={props.addThingDisabled}

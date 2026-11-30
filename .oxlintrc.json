@@ -1,5 +1,6 @@
 {
     "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "ignorePatterns": ["src/generated/**"],
     "jsPlugins": ["oxlint-tailwindcss"],
     "settings": {"tailwindcss": {"entryPoint": "src/global.css"}},
     "rules": {

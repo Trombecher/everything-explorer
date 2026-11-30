@@ -12,6 +12,7 @@
         "build": "vite build",
         "serve": "vite preview",
         "tauri": "tauri",
+        "generate-base-knowledge": "cargo run -p base-knowledge-generator",
         "regenerate-icon": "tauri icon src/icon.svg"
     },
     "dependencies": {

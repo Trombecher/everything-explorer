@@ -1,0 +1,12 @@
+[package]
+name = "base-knowledge-generator"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "generate-base-knowledge"
+path = "src/main.rs"
+
+[dependencies]
+everything-explorer-server = { path = "../knowledge-server" }
+serde_json = { workspace = true }
