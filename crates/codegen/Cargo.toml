@@ -9,5 +9,5 @@ path = "src/main.rs"
 
 [dependencies]
 everything = { workspace = true }
-everything-explorer-server = { path = "../knowledge-server" }
+everything_explorer_server = { path = "../knowledge_server" }
 serde_json = { workspace = true }

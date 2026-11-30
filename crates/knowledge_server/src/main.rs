@@ -11,7 +11,7 @@ use everything_explorer_server::{KnowledgeServer, ServerOptions, seed_base_knowl
 const DEFAULT_PORT: u16 = 3000;
 
 const USAGE: &str = "\
-Usage: knowledge-server <PATH> [--port <PORT>] [--bind <IP>] [--create] [--base]
+Usage: knowledge_server <PATH> [--port <PORT>] [--bind <IP>] [--create] [--base]
 
 Serve an Everything knowledge base over the HTTP API without Tauri.
 
@@ -45,7 +45,7 @@ async fn main() -> ExitCode {
     let command = match parse_args(std::env::args().skip(1)) {
         Ok(command) => command,
         Err(message) => {
-            eprintln!("knowledge-server: {message}");
+            eprintln!("knowledge_server: {message}");
             eprintln!();
             eprint!("{USAGE}");
             return ExitCode::FAILURE;
@@ -64,7 +64,7 @@ async fn main() -> ExitCode {
     match serve(options).await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("knowledge-server: {error}");
+            eprintln!("knowledge_server: {error}");
             ExitCode::FAILURE
         }
     }

@@ -1,5 +1,5 @@
 [package]
-name = "everything-explorer-server"
+name = "everything_explorer_server"
 version = "0.1.0"
 edition = "2024"
 
@@ -7,7 +7,7 @@ edition = "2024"
 name = "everything_explorer_server"
 
 [[bin]]
-name = "knowledge-server"
+name = "knowledge_server"
 path = "src/main.rs"
 
 [dependencies]

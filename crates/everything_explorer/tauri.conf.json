@@ -1,6 +1,6 @@
 {
     "$schema": "https://schema.tauri.app/config/2",
-    "productName": "everything_explorer2",
+    "productName": "everything_explorer",
     "version": "0.1.0",
     "identifier": "net.hillemanns.tobias.everything.explorer",
     "build": {
