@@ -136,7 +136,7 @@ with general surface tokens.
    the utility after the layer, not after the CSS effect.
 7. Update `src/ui/tabs/debug/Swatch.tsx` so the new token is visible in the
    Debug tab.
-8. Run `nub run check` and `nub run build`.
+8. Run `nub run fix` and `nub run build`.
 9. Check both modes visually (see Verification).
 
 ## Design rules
@@ -227,7 +227,7 @@ files or open the remote-connection dialog) and use the primary hover.
 Run the static checks:
 
 ```sh
-nub run check
+nub run fix
 nub run build
 ```
 
@@ -247,10 +247,10 @@ For visual checks, the dev server is usually available at
 ### Formatting caveat
 
 The repository formats with `oxfmt` and lints with `oxlint-tailwindcss`. They
-can disagree about class order for custom color utilities. `nub run format` runs
-`oxfmt` and then `oxlint --fix`, so its final order is authoritative. If
-`nub run check` reports `tailwindcss(enforce-sort-order)` after running `oxfmt`
-alone, run `nub x oxlint --fix <files>` or `nub run format`.
+can disagree about class order for custom color utilities. `nub run fix` runs
+`oxfmt` and then `oxlint --fix` (after codegen and a type check), so its final
+order is authoritative. If `oxlint` reports `tailwindcss(enforce-sort-order)`
+after running `oxfmt` alone, run `nub x oxlint --fix <files>` or `nub run fix`.
 
 ## Review checklist
 

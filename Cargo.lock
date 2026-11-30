@@ -278,14 +278,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "base-knowledge-generator"
-version = "0.1.0"
-dependencies = [
- "everything-explorer-server",
- "serde_json",
-]
-
-[[package]]
 name = "base64"
 version = "0.21.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -536,6 +528,15 @@ dependencies = [
  "num-traits",
  "serde",
  "windows-link",
+]
+
+[[package]]
+name = "codegen"
+version = "0.1.0"
+dependencies = [
+ "everything",
+ "everything-explorer-server",
+ "serde_json",
 ]
 
 [[package]]

@@ -251,7 +251,7 @@ in the migration; they exist only because v1 lacks writable derivations.
 There are no frontend test files in this project (see `AGENTS.md`). Verify
 reactivity changes by:
 
-1. `nub run format` and `nub run check`.
+1. `nub run fix`.
 2. Exercising the affected flow in the running app: theme and language switch,
    connect/disconnect and reconnect, atom search and selection across tab
    switches, property add/remove/undo/redo, dialog open/close/cancel, and

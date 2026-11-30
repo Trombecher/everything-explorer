@@ -59,6 +59,17 @@ cargo run -p everything-explorer-server -- \
 Then connect the frontend (running at `http://localhost:1420`) to
 `http://localhost:3000` with a new remote connection.
 
+### Generated frontend modules
+
+Some frontend modules mirror data owned by the Rust backend: the base knowledge
+(`src/generated/baseKnowledge.ts`) and the built-in atoms
+(`src/model/atoms.ts`). `nub run fix` regenerates them, formats the code,
+type-checks it, and applies lint fixes. To only run the code generator, use:
+
+```sh
+cargo run -p codegen
+```
+
 ## Architecture
 
 The frontend is a SolidJS single-page app built with Vite and Tailwind CSS. The
@@ -73,6 +84,7 @@ protocol implementation shared by local and remote usage.
 - `crates/everything-explorer` – Tauri app shell and Tauri commands
 - `crates/knowledge-server` – Tauri-free knowledge server library and headless
   binary (HTTP API and wire types)
+- `crates/codegen` – generator for frontend modules that mirror backend data
 - `src/connect` – HTTP client for knowledge servers
 - `src/model` – object model and wire encoding
 - `src/ui` – SolidJS views and components

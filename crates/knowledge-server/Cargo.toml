@@ -14,7 +14,13 @@ path = "src/main.rs"
 everything = { workspace = true }
 everything_db = { workspace = true }
 axum = { workspace = true }
-tokio = { workspace = true, features = ["net", "sync", "rt", "macros", "signal"] }
+tokio = { workspace = true, features = [
+    "net",
+    "sync",
+    "rt",
+    "macros",
+    "signal",
+] }
 tower-http = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

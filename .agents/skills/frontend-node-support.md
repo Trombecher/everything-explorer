@@ -295,10 +295,9 @@ consumers.
 
 ## 8. Verify
 
-Run `nub run format`, then:
+Run `nub run fix`, then:
 
 ```sh
-nub run check
 nub run build
 git diff --check
 ```
