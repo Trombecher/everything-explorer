@@ -89,42 +89,44 @@ export default () => {
     });
 
     return (
-        <div class="flex size-full min-h-0 flex-col rounded-4xl border border-line-subtle bg-surface-panel p-2">
-            <div class="flex items-center gap-2 p-2">
-                <KeyboardIcon class="shrink-0" />
-                <h2 class="text-xl font-semibold text-fg-strong">
-                    {preferences.translate(Phrase.Keybinds, undefined)}
-                </h2>
+        <div class="flex size-full min-h-0 flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel px-2 pb-2">
+            <div class="sticky top-0 z-10 -mx-2 shrink-0 bg-surface-panel px-2 py-2">
+                <div class="flex items-center gap-2 p-2">
+                    <KeyboardIcon class="shrink-0" />
+                    <h2 class="text-xl font-semibold text-fg-strong">
+                        {preferences.translate(Phrase.Keybinds, undefined)}
+                    </h2>
+                </div>
+
+                <p class="px-2 pb-2 text-xs leading-relaxed text-fg-muted">
+                    {preferences.translate(Phrase.KeybindsHint, undefined)}
+                </p>
+
+                <label class="flex items-center gap-2 rounded-2xl border border-line-subtle bg-surface-sunken px-2 focus-within:outline-2">
+                    <SearchIcon class="shrink-0" />
+                    <input
+                        type="search"
+                        placeholder={preferences.translate(
+                            Phrase.SearchKeybinds,
+                            undefined,
+                        )}
+                        aria-label={preferences.translate(
+                            Phrase.SearchKeybinds,
+                            undefined,
+                        )}
+                        value={searchQuery()}
+                        onInput={event => {
+                            setSearchQuery(event.currentTarget.value);
+                        }}
+                        onKeyDown={event => {
+                            if (event.key === "Escape") setSearchQuery("");
+                        }}
+                        class="block w-0 grow py-1.5 text-sm outline-none"
+                    />
+                </label>
             </div>
 
-            <p class="px-2 pb-2 text-xs leading-relaxed text-fg-muted">
-                {preferences.translate(Phrase.KeybindsHint, undefined)}
-            </p>
-
-            <label class="mb-2 flex items-center gap-2 rounded-2xl border border-line-subtle bg-surface-sunken px-2 focus-within:outline-2">
-                <SearchIcon class="shrink-0" />
-                <input
-                    type="search"
-                    placeholder={preferences.translate(
-                        Phrase.SearchKeybinds,
-                        undefined,
-                    )}
-                    aria-label={preferences.translate(
-                        Phrase.SearchKeybinds,
-                        undefined,
-                    )}
-                    value={searchQuery()}
-                    onInput={event => {
-                        setSearchQuery(event.currentTarget.value);
-                    }}
-                    onKeyDown={event => {
-                        if (event.key === "Escape") setSearchQuery("");
-                    }}
-                    class="block w-0 grow py-1.5 text-sm outline-none"
-                />
-            </label>
-
-            <div class="min-h-0 flex-1 overflow-y-auto px-2 pb-1">
+            <div class="shrink-0 px-2 pb-1">
                 <Show
                     when={visibleGroups().length > 0}
                     fallback={
