@@ -7,7 +7,9 @@
     "scripts": {
         "start": "vite",
         "dev": "vite",
-        "fix": "cargo run -p codegen && oxfmt && tsc --noEmit && oxlint --fix",
+        "fix": "nub run fix:frontend && nub run fix:backend",
+        "fix:frontend": "cargo run -p codegen && oxfmt && tsc --noEmit && oxlint --fix",
+        "fix:backend": "cargo fmt --all && cargo clippy --workspace --all-targets --fix --allow-dirty && cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings",
         "build": "vite build",
         "serve": "vite preview",
         "tauri": "tauri",

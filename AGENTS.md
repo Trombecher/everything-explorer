@@ -23,11 +23,15 @@ After changing frontend code, run:
 nub run fix
 ```
 
-This runs the code generator, formats with `oxfmt`, type-checks with
-`tsc --noEmit`, and applies lint fixes with `oxlint --fix`. Do not run these
-steps individually unless you have a reason to; `nub run fix` is the single
-command to regenerate, format, typecheck, and lint/fix your code. Backend code
-is formatted with `cargo fmt` (rustfmt).
+This runs the frontend steps (codegen, `oxfmt`, `tsc --noEmit`, `oxlint --fix`)
+and then the backend steps (`cargo fmt --all`, `cargo clippy --fix`, and a
+`cargo clippy -D warnings` pass). Do not run these steps individually unless you
+have a reason to; `nub run fix` is the single command to regenerate, format,
+typecheck, and lint/fix your code.
+
+When iterating, you can run only one side with `nub run fix:frontend` or
+`nub run fix:backend`. Backend fixes use `--allow-dirty`, so they work with
+uncommitted edits.
 
 ### Connection Management
 
