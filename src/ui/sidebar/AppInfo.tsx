@@ -3,6 +3,7 @@ import HouseIcon from "lucide-solid/icons/house";
 import SettingsIcon from "lucide-solid/icons/settings";
 import {Show} from "solid-js";
 
+import * as backend from "@/backend/api";
 import {usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {Tab} from "@/state/common";
@@ -30,13 +31,23 @@ export default (props: {compact?: boolean}) => {
                             <br />
                             Explorer
                         </h1>
-                        <p class="text-sm">
-                            {preferences.translate(
-                                Phrase.Version,
-                                undefined,
-                            )}{" "}
-                            {APP_VERSION}
-                        </p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="text-sm">
+                                {preferences.translate(
+                                    Phrase.Version,
+                                    undefined,
+                                )}{" "}
+                                {APP_VERSION}
+                            </p>
+                            <Show when={!backend.isApp()}>
+                                <span class="rounded-full border border-notice-fg/30 bg-notice-subtle px-2 py-0.5 text-[0.625rem] font-semibold tracking-wide text-notice-fg uppercase">
+                                    {preferences.translate(
+                                        Phrase.Headless,
+                                        undefined,
+                                    )}
+                                </span>
+                            </Show>
+                        </div>
                     </div>
                     <SideBarToggle />
                 </div>

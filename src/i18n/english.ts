@@ -55,6 +55,7 @@ export const english = {
     [Phrase.System]: () => "System",
     [Phrase.Language]: () => "Language",
     [Phrase.Version]: () => "Version",
+    [Phrase.Headless]: () => "Headless",
     [Phrase.Home]: () => "Home",
     [Phrase.Dark]: () => "Dark",
     [Phrase.Light]: () => "Light",

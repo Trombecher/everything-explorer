@@ -58,6 +58,7 @@ export const german = {
     [Phrase.System]: () => "System",
     [Phrase.Language]: () => "Sprache",
     [Phrase.Version]: () => "Version",
+    [Phrase.Headless]: () => "Headless",
     [Phrase.Home]: () => "Startseite",
     [Phrase.Dark]: () => "Dunkel",
     [Phrase.Light]: () => "Hell",

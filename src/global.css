@@ -66,6 +66,13 @@
     --color-success-subtle: oklch(0.962 0.044 156.743);
     --color-on-success: oklch(0.21 0.006 40.59);
 
+    --color-notice: oklch(0.72 0.18 350);
+    --color-notice-hover: oklch(0.65 0.21 350);
+    --color-notice-active: oklch(0.58 0.23 350);
+    --color-notice-fg: oklch(0.55 0.2 350);
+    --color-notice-subtle: oklch(0.96 0.04 350);
+    --color-on-notice: oklch(0.21 0.006 40.59);
+
     --color-scrim: oklch(0 0 0 / 40%);
 
     /* Elevation. Floating layers share the panel fill, so the shadow carries
@@ -129,6 +136,13 @@ html[data-theme="dark"] {
     --color-success-fg: oklch(0.792 0.209 151.711);
     --color-success-subtle: oklch(0.266 0.065 152.934);
     --color-on-success: oklch(0.21 0 none);
+
+    --color-notice: oklch(0.65 0.21 350);
+    --color-notice-hover: oklch(0.72 0.19 350);
+    --color-notice-active: oklch(0.8 0.15 350);
+    --color-notice-fg: oklch(0.82 0.12 350);
+    --color-notice-subtle: oklch(0.31 0.07 350);
+    --color-on-notice: oklch(0.21 0 none);
 
     --elevation-raised:
         0 1px 2px oklch(0 0 0 / 40%), 0 4px 10px -2px oklch(0 0 0 / 40%),

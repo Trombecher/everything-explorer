@@ -12,6 +12,7 @@ const InstanceProperties = Symbol();
 const Add = Symbol();
 const Cancel = Symbol();
 const Version = Symbol();
+const Headless = Symbol();
 const Home = Symbol();
 const WelcomeBack = Symbol();
 const Debug = Symbol();
@@ -35,6 +36,7 @@ export const commonPhrases = {
     Add,
     Cancel,
     Version,
+    Headless,
     Home,
     WelcomeBack,
     Debug,
@@ -59,6 +61,7 @@ export type CommonTranslationArguments = {
     [Add]: undefined;
     [Cancel]: undefined;
     [Version]: undefined;
+    [Headless]: undefined;
     [Home]: undefined;
     [WelcomeBack]: undefined;
     [Debug]: undefined;

@@ -22,6 +22,7 @@ export default () => {
                     "bg-primary-subtle",
                     "bg-danger-subtle",
                     "bg-success-subtle",
+                    "bg-notice-subtle",
                 ]}
             />
             <Strip
@@ -41,6 +42,11 @@ export default () => {
                     "bg-success-active",
                     "bg-success-fg",
                     "bg-on-success",
+                    "bg-notice",
+                    "bg-notice-hover",
+                    "bg-notice-active",
+                    "bg-notice-fg",
+                    "bg-on-notice",
                     "bg-scrim",
                 ]}
             />
