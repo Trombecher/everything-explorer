@@ -536,6 +536,7 @@ version = "0.1.0"
 dependencies = [
  "everything",
  "everything_explorer_server",
+ "serde",
  "serde_json",
 ]
 
