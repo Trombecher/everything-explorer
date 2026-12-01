@@ -46,7 +46,9 @@ IPC.
 
 The local webserver is NOT exposed over LAN and always binds to localhost: in
 debug builds it uses the fixed port 3000, and in release builds an OS-assigned
-port. So we can be a bit relaxive with authentication and stuff.
+port. The app owns that policy and the allowed origins; see
+`crates/everything_explorer/src/state.rs` and `cors.rs`. So we can be a bit
+relaxive with authentication and stuff.
 
 ### API Management
 
@@ -56,11 +58,11 @@ side does not need Zod because the communication is trusted, but all endpoint
 names and shapes must be synched.
 
 The general-purpose (remote) knowledge base adapter in `src\connect\index.ts`
-must also be synched with the backend in `crates/knowledge_server/src/lib.rs`
-(routes and wire types live alongside it in `routes_v1.rs` and `wire/`). This is
-the HTTP(s) / WebSocket traffic and the TypeScript client must not trust the
-data it receives (since the client is also used with untrusted remote
-connections).
+must also be synched with the server in the Everything repository at
+`../everything/crates/everything_server/src/lib.rs` (routes and wire types live
+alongside it in `routes_v1.rs` and `wire/`). This is the HTTP(s) / WebSocket
+traffic and the TypeScript client must not trust the data it receives (since the
+client is also used with untrusted remote connections).
 
 ## TypeScript
 
@@ -126,17 +128,20 @@ Please do not add any frontend test **files**.
 
 ### Headless knowledge server
 
-The knowledge server lives in `crates/knowledge_server` and has no Tauri
-dependency. Run its tests with:
+The knowledge server lives in the Everything repository at
+`../everything/crates/everything_server` and has no Tauri dependency. Run its
+tests there:
 
 ```sh
-cargo test -p everything_explorer_server
+cd ../everything
+cargo test -p everything_server
 ```
 
 To start a real server against a temporary knowledge base without Tauri:
 
 ```sh
-cargo run -p everything_explorer_server -- \
+cd ../everything
+cargo run -p everything_server -- \
     /tmp/opencode/test.everything --create --base --port 3000
 ```
 

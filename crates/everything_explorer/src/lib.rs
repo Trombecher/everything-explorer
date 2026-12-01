@@ -9,6 +9,7 @@ use commands::{
 };
 
 mod commands;
+mod cors;
 mod state;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

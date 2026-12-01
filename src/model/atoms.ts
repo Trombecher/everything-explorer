@@ -98,6 +98,14 @@ export const Atom = {
      */
     ParameterName: {type: ObjectType.Atom, value: 2171231728589690160699250613191029944n},
     NodeFunction: {type: ObjectType.Atom, value: 2148623901005465698003044719488417081n},
+    /**
+     * The atom that defines an atom-defined function closure.
+     *
+     * An atom-defined function materialises into a minimal closure that
+     * carries the captured body and the defining atom. This preserves the
+     * identity of the definition without copying its other statements.
+     */
+    FunctionOrigin: {type: ObjectType.Atom, value: 2171410916134391409507614074649593387n},
     NodeLiteral: {type: ObjectType.Atom, value: 2148623946948209931514052368378168923n},
     NodeAndFirst: {type: ObjectType.Atom, value: 2148623952614130968570357528352754483n},
     NodeAndSecond: {type: ObjectType.Atom, value: 2150546484857217536175129940420364334n},
@@ -148,6 +156,14 @@ export const Atom = {
      * do not evaluate to this atom for every input.
      */
     Undefined: {type: ObjectType.Atom, value: 2150546603789477801977750950892561896n},
+    /**
+     * The result of a computation that tried to materialise an object
+     * that is invalid in the knowledge.
+     *
+     * Like `undefined`, this is an ordinary atom and does not make the
+     * program ill-formed.
+     */
+    InvalidObject: {type: ObjectType.Atom, value: 2171410916135195689727867730869674802n},
     NodeConstructionValuesObject: {type: ObjectType.Atom, value: 2166943953076489335344956167016992222n},
     NodeConstructionValuesPropertyConstructor: {type: ObjectType.Atom, value: 2166943953075944059533195652762751502n},
     NodeAtomsWithProperty: {type: ObjectType.Atom, value: 2166943953075978973796333008418190812n},

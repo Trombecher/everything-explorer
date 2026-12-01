@@ -15,8 +15,9 @@ existing node implementations. All paths are relative to the repository root.
 ## Current architecture
 
 The backend node implementation lives in the `everything` crate at
-`../everything/crates/everything`, which `crates/knowledge_server` depends on
-directly. Before changing anything, identify the node in the backend:
+`../everything/crates/everything`, which the knowledge server
+(`../everything/crates/everything_server`) depends on directly. Before changing
+anything, identify the node in the backend:
 
 - `../everything/crates/everything/src/compute/nodes/kind.rs` defines
   `NodeKind`, `NodeProperty`, the property-to-atom mapping, and property
@@ -63,14 +64,15 @@ render as `⟨⟩`. An explicitly specialized empty `Set` still renders as `{}`.
 
 ### Wire and stored state
 
-The generic object serializer in `crates/knowledge_server/src` already supports
-nodes, so adding an ordinary backend node kind needs **no Tauri IPC or HTTP wire
-changes**. Adding frontend support is a TypeScript model/UI task plus copying
-the backend atom values.
+The generic object serializer in `../everything/crates/everything_server/src`
+already supports nodes, so adding an ordinary backend node kind needs **no Tauri
+IPC or HTTP wire changes**. Adding frontend support is a TypeScript model/UI task
+plus copying the backend atom values.
 
 When the object model itself changes, keep these representations synchronized:
 
-- HTTP (`src/connect/wire.ts` and `crates/knowledge_server/src/wire/object.rs`):
+- HTTP (`src/connect/wire.ts` and
+  `../everything/crates/everything_server/src/wire/object.rs`):
     - `"composite"` with `properties` for arbitrary properties;
     - `"set"` with `items` for canonical sets.
 - Stored state (`src/state/stored/object.ts`) uses the same conceptual split,
@@ -305,11 +307,15 @@ git diff --check
 If the Rust server or wire representation changed, also run:
 
 ```sh
-cargo test -p everything_explorer_server
-cargo check -p everything_explorer
+cd ../everything
+cargo test -p everything_server
 ```
 
-The second command checks the Tauri shell.
+and, in this repository:
+
+```sh
+cargo check -p everything_explorer
+```
 
 Exercise the node in the running app:
 

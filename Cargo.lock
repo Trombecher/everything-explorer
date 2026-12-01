@@ -535,7 +535,7 @@ name = "codegen"
 version = "0.1.0"
 dependencies = [
  "everything",
- "everything_explorer_server",
+ "everything_server",
  "serde",
  "serde_json",
 ]
@@ -1051,8 +1051,9 @@ dependencies = [
 name = "everything_explorer"
 version = "0.1.1"
 dependencies = [
+ "axum",
  "everything_db",
- "everything_explorer_server",
+ "everything_server",
  "rfd",
  "serde",
  "serde_json",
@@ -1061,20 +1062,19 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tokio",
+ "tower-http 0.7.1",
  "whoami",
 ]
 
 [[package]]
-name = "everything_explorer_server"
+name = "everything_server"
 version = "0.1.0"
 dependencies = [
  "axum",
  "everything",
  "everything_db",
- "reqwest",
  "serde",
  "serde_json",
- "tempfile",
  "tokio",
  "tokio-stream",
  "tower-http 0.7.1",

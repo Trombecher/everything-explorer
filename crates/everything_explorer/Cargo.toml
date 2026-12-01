@@ -23,7 +23,9 @@ tauri-plugin-opener = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
 everything_db = { workspace = true }
-everything_explorer_server = { path = "../knowledge_server" }
+everything_server = { workspace = true }
+axum = { workspace = true }
+tower-http = { workspace = true }
 tokio = { workspace = true, features = ["fs", "sync"] }
 rfd = "0.17.2"
 tauri-plugin-single-instance = "2.5.5"

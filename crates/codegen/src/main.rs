@@ -8,9 +8,13 @@ use std::{
 };
 
 use everything::model::{Atom, KnownAtom};
-use everything_explorer_server::{BaseKnowledge, base_knowledge_atoms};
+use everything_server::BaseKnowledge;
 use serde::Serialize;
 use serde_json::Value;
+
+use crate::base_knowledge::base_knowledge_atoms;
+
+mod base_knowledge;
 
 /// The base knowledge module relative to the workspace root.
 const BASE_KNOWLEDGE_OUTPUT: &str = "../../src/generated/baseKnowledge.ts";

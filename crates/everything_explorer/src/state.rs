@@ -1,8 +1,29 @@
-use std::path::PathBuf;
+use std::{net::SocketAddr, path::PathBuf};
 
 use everything_db::PersistentKnowledge;
-use everything_explorer_server::KnowledgeServer;
+use everything_server::{KnowledgeServer, ServerOptions};
 use tokio::sync::Mutex;
+
+use crate::cors::cors_layer;
+
+/// The port the embedded server listens on in development, so that the Vite dev
+/// server can connect to a known URL.
+const DEV_SERVER_PORT: u16 = 3000;
+
+/// The options of the embedded knowledge server.
+///
+/// The server itself has no opinion about origins or ports; the app decides.
+fn server_options() -> ServerOptions {
+    ServerOptions {
+        // A fixed localhost port in development, an OS-assigned one otherwise.
+        bind_address: if cfg!(debug_assertions) {
+            SocketAddr::from(([127, 0, 0, 1], DEV_SERVER_PORT))
+        } else {
+            SocketAddr::from(([127, 0, 0, 1], 0))
+        },
+        cors: cors_layer(cfg!(debug_assertions)),
+    }
+}
 
 pub struct AppState {
     pub server: Mutex<Option<KnowledgeServer>>,
@@ -45,7 +66,7 @@ impl AppState {
 
             let pk = Self::create_db(path).await?;
 
-            let server = KnowledgeServer::serve(pk)
+            let server = KnowledgeServer::serve(pk, server_options())
                 .await
                 .map_err(|error| error.to_string())?;
 
