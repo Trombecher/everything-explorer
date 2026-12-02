@@ -59,8 +59,9 @@ names and shapes must be synched.
 
 The general-purpose (remote) knowledge base adapter in `src\connect\index.ts`
 must also be synched with the server in the Everything repository at
-`../everything/crates/everything_server/src/lib.rs` (routes and wire types live
-alongside it in `routes_v1.rs` and `wire/`). This is the HTTP(s) / WebSocket
+`../everything/crates/everything_server/src/lib.rs` (routes live in
+`routes_v1.rs`; the shared JSON wire types live in the `everything_wire` crate
+at `../everything/crates/everything_wire/src`). This is the HTTP(s) / WebSocket
 traffic and the TypeScript client must not trust the data it receives (since the
 client is also used with untrusted remote connections).
 

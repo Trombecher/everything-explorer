@@ -301,7 +301,6 @@ fn atoms_source() -> String {
          // Do not edit it manually; run `cargo run -p codegen`.\n\
          \n\
          import {ObjectType} from \".\";\n\
-         import {frontendAtoms} from \"./atomExtras\";\n\
          import {CONTAINS_ATOM_VALUE} from \"./atomValues\";\n\
          \n\
          export {MAX_ATOM_ID, generateAtomId} from \"./atomId\";\n\
@@ -314,8 +313,7 @@ fn atoms_source() -> String {
          /**\n\
          \x20* The built-in atoms of the Everything backend.\n\
          \x20*/\n\
-         export const Atom = {\n\
-         \x20   ...frontendAtoms,\n",
+         export const Atom = {\n",
     );
 
     for known in Atom::KNOWN_ATOMS {

@@ -3,8 +3,8 @@ import z from "zod";
 import {ObjectType, type EverythingObject as KnowledgeObject} from "@/model";
 
 /**
- * The JSON representation of an object, mirroring `JsonObject` in the Rust
- * server's wire module.
+ * The JSON representation of an object, mirroring `JsonObject` in the
+ * `everything_wire` crate.
  *
  * Atom ids and integer values are decimal strings because they may not fit into
  * a JavaScript number without losing precision.
@@ -50,7 +50,7 @@ export const jsonObjectsSchema = z.array(jsonObjectSchema);
 
 /**
  * The JSON representation of an evaluation response, mirroring
- * `JsonEvaluateResponse` in the Rust server's wire module.
+ * `JsonEvaluateResponse` in the `everything_wire` crate.
  *
  * Lazy set results are represented by a token that addresses a server-side
  * iterator instead of by a materialized set.
@@ -70,7 +70,7 @@ export const jsonEvaluateResponseSchema: z.ZodType<JsonEvaluateResponse> =
 
 /**
  * The JSON representation of a page of a lazy set iterator, mirroring
- * `JsonIteratorPage` in the Rust server's wire module.
+ * `JsonIteratorPage` in the `everything_wire` crate.
  */
 export type JsonIteratorPage = {
     readonly objects: readonly JsonObject[];
@@ -84,7 +84,7 @@ export const jsonIteratorPageSchema: z.ZodType<JsonIteratorPage> = z.object({
 
 /**
  * The diagnostic tree of an invalid knowledge, mirroring
- * `JsonInvalidKnowledgeError` in the Rust server's wire module.
+ * `JsonInvalidKnowledgeError` in the `everything_wire` crate.
  */
 export type JsonInvalidKnowledgeError =
     | {readonly kind: "baseAtomNotPropertyConstructor"; readonly atom: string}
@@ -98,7 +98,7 @@ export type JsonInvalidKnowledgeError =
 
 /**
  * The diagnostic tree of an invalid object, mirroring `JsonInvalidObjectError`
- * in the Rust server's wire module.
+ * in the `everything_wire` crate.
  */
 export type JsonInvalidObjectError =
     | {
@@ -124,7 +124,7 @@ export type JsonInvalidObjectError =
 
 /**
  * The diagnostic tree of an invalid property, mirroring
- * `JsonInvalidPropertyError` in the Rust server's wire module.
+ * `JsonInvalidPropertyError` in the `everything_wire` crate.
  */
 export type JsonInvalidPropertyError =
     | {
@@ -222,7 +222,7 @@ export const jsonInvalidKnowledgeErrorSchema: z.ZodType<JsonInvalidKnowledgeErro
 
 /**
  * The JSON response of a knowledge validation, mirroring
- * `JsonValidationResponse` in the Rust server's wire module.
+ * `JsonValidationResponse` in the `everything_wire` crate.
  */
 export type JsonValidationResponse =
     | {readonly kind: "valid"; readonly statementCount: number}
@@ -247,7 +247,7 @@ export const jsonValidationResponseSchema: z.ZodType<JsonValidationResponse> =
 
 /**
  * One line of a streamed knowledge validation, mirroring `JsonValidationEvent`
- * in the Rust server's wire module.
+ * in the `everything_wire` crate.
  *
  * A validation streams zero or more progress events and terminates with the
  * finished event that carries the result.
@@ -275,7 +275,7 @@ export const jsonValidationEventSchema: z.ZodType<JsonValidationEvent> =
 
 /**
  * The JSON representation of a request to change the statements of one atom,
- * mirroring `JsonChangeStatementsRequest` in the Rust server's wire module.
+ * mirroring `JsonChangeStatementsRequest` in the `everything_wire` crate.
  */
 export type JsonChangeStatementsRequest = {
     readonly atom: string;

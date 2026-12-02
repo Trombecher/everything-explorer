@@ -2,7 +2,6 @@
 // Do not edit it manually; run `cargo run -p codegen`.
 
 import {ObjectType} from ".";
-import {frontendAtoms} from "./atomExtras";
 import {CONTAINS_ATOM_VALUE} from "./atomValues";
 
 export {MAX_ATOM_ID, generateAtomId} from "./atomId";
@@ -16,7 +15,6 @@ export type Atom = {
  * The built-in atoms of the Everything backend.
  */
 export const Atom = {
-    ...frontendAtoms,
     /**
      * The atom 0 (zero).
      */
