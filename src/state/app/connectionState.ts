@@ -63,7 +63,7 @@ export type ConnectionStateOptions = {
 };
 
 const prependConnection = (draft: InternalAppState, connection: Connection) => {
-    draft.connections = [connection, ...draft.connections];
+    draft.connections.unshift(connection);
 
     // The new connection is prepended, so all indices shift by one.
     if (draft.lastUsedConnectionIndex !== undefined) {
@@ -212,25 +212,19 @@ export const createConnectionState = (
         return 0;
     };
 
-    const modifyConnection = (
-        connectionIndex: number,
-        transform: (connection: Connection) => Connection,
-    ) => {
+    const setConnectionName = (connectionIndex: number, newName: string) => {
         connection(connectionIndex);
 
         store.commit(draft => {
             const current = draft.connections[connectionIndex];
+
             if (current !== undefined) {
-                draft.connections[connectionIndex] = transform(current);
+                // Write the leaf instead of replacing the connection: a fresh
+                // object would make every reader of the connection re-run for
+                // a name change.
+                current.name = newName;
             }
         });
-    };
-
-    const setConnectionName = (connectionIndex: number, newName: string) => {
-        modifyConnection(connectionIndex, current => ({
-            ...current,
-            name: newName,
-        }));
     };
 
     const removeConnection = async (connectionIndex: number) => {
@@ -244,9 +238,7 @@ export const createConnectionState = (
         }
 
         store.commit(draft => {
-            draft.connections = draft.connections.filter(
-                (_, index) => index !== connectionIndex,
-            );
+            draft.connections.splice(connectionIndex, 1);
 
             const lastUsedConnectionIndex = draft.lastUsedConnectionIndex;
 

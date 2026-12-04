@@ -9,8 +9,8 @@ type AtomNameEntry = {
     /**
      * The connection the name was resolved with.
      */
-    readonly client: ConnectionClient;
-    readonly name: string;
+    client: ConnectionClient;
+    name: string;
 };
 
 export type AtomNames = {
@@ -26,9 +26,13 @@ export type AtomNames = {
     name(value: bigint): string | undefined;
 
     /**
-     * Remembers the display name of the atom for the active connection.
+     * Remembers the display name of the atom for the given connection.
+     *
+     * The connection is passed in (instead of read here) so that callers can
+     * read it in a tracking scope and the write does not depend on an untracked
+     * read in an effect callback.
      */
-    setName(value: bigint, name: string): void;
+    setName(client: ConnectionClient, value: bigint, name: string): void;
 };
 
 /**
@@ -58,10 +62,11 @@ export const createAtomNames = (
             : undefined;
     };
 
-    const setName = (value: bigint, atomName: string) => {
-        const client = connectionClient();
-        if (client === undefined) return;
-
+    const setName = (
+        client: ConnectionClient,
+        value: bigint,
+        atomName: string,
+    ) => {
         const key = String(value);
 
         // Untracked: `setName` is called from a computation that also reads
@@ -75,7 +80,17 @@ export const createAtomNames = (
         if (unchanged) return;
 
         setEntries(draft => {
-            draft[key] = {client, name: atomName};
+            const entry = draft[key];
+
+            // Write the leaves instead of replacing the entry: a fresh object
+            // would make every reader of the entry re-run for values that did
+            // not change.
+            if (entry === undefined) {
+                draft[key] = {client, name: atomName};
+            } else {
+                entry.client = client;
+                entry.name = atomName;
+            }
         });
     };
 

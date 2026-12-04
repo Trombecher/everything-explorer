@@ -27,19 +27,19 @@ export const connectionsShareURI = (
  * Modifies the given `appState` such that all invariants are good.
  */
 export const enforceInvariants = (appState: InternalAppState) => {
-    // Filter out doubles. Only assign when something changed, so that commits
+    // Filter out doubles. Only mutate when something changed, so that commits
     // for unrelated fields do not touch the connection list (and therefore do
     // not trigger unnecessary persistence writes).
-    const connections = appState.connections.filter(
-        (connection, i) =>
-            !appState.connections.find(
-                (connection2, j) =>
-                    i < j && connectionsShareURI(connection, connection2),
-            ),
-    );
+    for (let i = appState.connections.length - 1; i >= 0; i--) {
+        const connection = appState.connections[i];
+        if (connection === undefined) continue;
 
-    if (connections.length !== appState.connections.length) {
-        appState.connections = connections;
+        const isDuplicate = appState.connections.some(
+            (connection2, j) =>
+                j < i && connectionsShareURI(connection, connection2),
+        );
+
+        if (isDuplicate) appState.connections.splice(i, 1);
     }
 
     if (

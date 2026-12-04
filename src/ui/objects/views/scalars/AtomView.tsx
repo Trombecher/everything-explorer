@@ -1,6 +1,7 @@
 import AtomIcon from "@lucide/solid/icons/atom";
 import {createEffect} from "solid-js";
 
+import {useConnections} from "@/context";
 import {ObjectType} from "@/model";
 import type {Atom} from "@/model/atoms";
 import BigIntTextField from "@/ui/reuse/BigIntTextField";
@@ -15,18 +16,23 @@ export default (props: {
     setAtom: ((newAtom: Atom) => void) | undefined;
 }) => {
     const atomNames = useAtomNames();
+    const connections = useConnections();
     const name = createAtomName(() => props.atom);
 
     const label = () => name() ?? String(props.atom.value);
 
     createEffect(
-        () => ({value: props.atom.value, name: name()}),
-        ({value, name}) => {
-            if (name === undefined) return;
+        () => ({
+            value: props.atom.value,
+            name: name(),
+            client: connections.connectionClient(),
+        }),
+        ({value, name, client}) => {
+            if (name === undefined || client === undefined) return;
 
             // Cached for layout measurement. `setName` ignores unchanged
             // names.
-            atomNames.setName(value, name);
+            atomNames.setName(client, value, name);
         },
     );
 
