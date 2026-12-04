@@ -74,7 +74,9 @@ export const createAtomNames = (
 
         if (unchanged) return;
 
-        setEntries(key, {client, name: atomName});
+        setEntries(draft => {
+            draft[key] = {client, name: atomName};
+        });
     };
 
     return {

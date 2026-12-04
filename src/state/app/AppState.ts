@@ -171,6 +171,6 @@ export class AppState {
     }
 
     public reset() {
-        this.setState(defaultAppStateData());
+        this.setState(() => defaultAppStateData());
     }
 }
