@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createEffect, createSignal} from "solid-js";
+import {createEffect, createSignal, flush} from "solid-js";
 
 import {usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -51,6 +51,7 @@ export default (props: {
                         e.currentTarget.blur();
                     } else if (e.key === "Escape") {
                         setText(props.name ?? "");
+                        flush();
                         e.currentTarget.blur();
                     }
                 }}

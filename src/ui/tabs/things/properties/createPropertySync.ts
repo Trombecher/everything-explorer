@@ -1,4 +1,4 @@
-import {createEffect, createMemo} from "solid-js";
+import {createEffect, createMemo, untrack} from "solid-js";
 
 import {useConnections} from "@/context";
 import {objectsEqual, type EverythingObject} from "@/model";
@@ -30,13 +30,14 @@ export const createPropertySync = (selectedAtom: () => Atom) => {
      * Selection paths start with the property index, so at most one property
      * can be selected at a time.
      */
-    const history = new ObjectHistory([]);
+    const initialObjects: readonly EverythingObject[] = [];
+    const history = new ObjectHistory(initialObjects);
 
     /**
      * The object list that is known to match the server. Used to derive the
      * statements that must be added or removed after every edit.
      */
-    let syncedObjects = history.objects();
+    let syncedObjects = initialObjects;
 
     /**
      * The latest object list that still has to be sent to the server, or
@@ -60,7 +61,9 @@ export const createPropertySync = (selectedAtom: () => Atom) => {
     const syncProperties = () => {
         if (syncInProgress) return;
 
-        const current = clientAndAtom();
+        // Snapshot the active connection and atom: the sync is imperative and
+        // must not make the effect that starts it depend on them.
+        const current = untrack(clientAndAtom);
         if (!current) {
             pendingSync = undefined;
             return;

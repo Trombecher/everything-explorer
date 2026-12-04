@@ -1,3 +1,5 @@
+import {flush} from "solid-js";
+
 import type {ObjectHistory} from "./history";
 
 /**
@@ -30,5 +32,6 @@ export const handleHistoryKeyDown = (
     }
 
     // Undo/redo may restore a different selection.
+    flush();
     history.objectSelection.requestFocus();
 };

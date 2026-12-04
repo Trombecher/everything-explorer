@@ -25,7 +25,7 @@ import ObjectViewContent from "./views/ObjectViewContent";
  * navigation and clipboard shortcuts, but cannot edit because they receive no
  * object setter. The context is inherited by nested object views.
  */
-export const ObjectViewPreviewContext = createContext<boolean>();
+export const ObjectViewPreviewContext = createContext<boolean>(false);
 
 export const ObjectView = (props: {
     object: EverythingObject;
@@ -70,7 +70,7 @@ export const ObjectView = (props: {
     const layoutOptions = useLayoutOptions();
     const clipboard = useClipboard();
 
-    const preview = useContext(ObjectViewPreviewContext) ?? false;
+    const preview = useContext(ObjectViewPreviewContext);
 
     /**
      * The object in its canonical display representation. Keyboard actions use

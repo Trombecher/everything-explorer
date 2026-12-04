@@ -11,9 +11,11 @@ export type EnclosingFunctions = Accessor<readonly EnclosingFunction[]>;
  * The enclosing functions from innermost to outermost. Empty at the root of a
  * view.
  */
-export const EnclosingFunctionsContext = createContext<EnclosingFunctions>();
-
 const noEnclosingFunctions: readonly EnclosingFunction[] = [];
 
+export const EnclosingFunctionsContext = createContext<EnclosingFunctions>(
+    () => noEnclosingFunctions,
+);
+
 export const useEnclosingFunctions = (): EnclosingFunctions =>
-    useContext(EnclosingFunctionsContext) ?? (() => noEnclosingFunctions);
+    useContext(EnclosingFunctionsContext);

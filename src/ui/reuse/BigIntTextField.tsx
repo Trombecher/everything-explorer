@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createEffect, createSignal} from "solid-js";
+import {createEffect, createSignal, flush} from "solid-js";
 
 const DECIMAL_INTEGER_PATTERN = /^[+-]?\d+$/;
 
@@ -89,6 +89,7 @@ export default (props: {
                     } else if (e.key === "Escape") {
                         setText(String(props.value));
                         setInvalid(false);
+                        flush();
                         e.currentTarget.blur();
                     }
                 }}

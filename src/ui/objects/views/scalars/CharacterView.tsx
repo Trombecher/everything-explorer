@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createEffect, createSignal} from "solid-js";
+import {createEffect, createSignal, flush} from "solid-js";
 
 import {ObjectType, type CharacterObject} from "@/model";
 
@@ -66,6 +66,7 @@ export default (props: {
                             escapeCharacterForDisplay(props.character.value),
                         );
                         setInvalid(false);
+                        flush();
                         event.currentTarget.blur();
                     }
                 }}

@@ -34,8 +34,6 @@ export const createObjectSelectionFocus = (
             if (request === undefined) return;
             if (root === undefined) return;
 
-            selection.clearFocusRequest(request);
-
             const target = root.querySelector<HTMLElement>(
                 `[data-object-path="${objectPathKey(request)}"]`,
             );

@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createEffect, createSignal} from "solid-js";
+import {createEffect, createSignal, flush} from "solid-js";
 
 import {ObjectType, type ByteObject} from "@/model";
 
@@ -58,6 +58,7 @@ export default (props: {
                     } else if (event.key === "Escape") {
                         setText(formatByteValue(props.byte.value));
                         setInvalid(false);
+                        flush();
                         event.currentTarget.blur();
                     }
                 }}

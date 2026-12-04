@@ -2,6 +2,7 @@ import {
     type Accessor,
     createContext,
     createSignal,
+    flush,
     type Setter,
     useContext,
 } from "solid-js";
@@ -84,14 +85,6 @@ export class ObjectSelection {
         });
     }
 
-    /**
-     * Marks the request as handled. Does nothing if another request replaced it
-     * in the meantime.
-     */
-    clearFocusRequest(request: DeepReadonly<ObjectSelectionPath>) {
-        if (this.focusRequest() === request) this.setFocusRequest(undefined);
-    }
-
     setPath(path: DeepReadonly<ObjectSelectionPath>) {
         this.setPathInfo(
             (pathInfo: ObjectSelectionPathInfo): ObjectSelectionPathInfo => {
@@ -122,6 +115,7 @@ export class ObjectSelection {
      */
     focusPath(path: DeepReadonly<ObjectSelectionPath>) {
         this.setPath(path);
+        flush();
         this.requestFocus();
     }
 
@@ -133,6 +127,7 @@ export class ObjectSelection {
                 effectiveLength: Math.max(pathInfo.effectiveLength - 1, 0),
             }),
         );
+        flush();
         this.requestFocus();
     }
 
@@ -145,7 +140,7 @@ export class ObjectSelection {
                     pathInfo.effectiveLength < pathInfo.path.length
                     && (childIndex === "previous"
                         || childIndex
-                            === this.pathInfo().path[pathInfo.effectiveLength])
+                            === pathInfo.path[pathInfo.effectiveLength])
                 )
                     return {
                         path: pathInfo.path,
@@ -161,6 +156,7 @@ export class ObjectSelection {
                 };
             },
         );
+        flush();
         this.requestFocus();
     }
 
@@ -180,6 +176,7 @@ export class ObjectSelection {
                 };
             },
         );
+        flush();
         this.requestFocus();
     }
 
@@ -198,6 +195,7 @@ export class ObjectSelection {
                 };
             },
         );
+        flush();
         this.requestFocus();
     }
 
@@ -218,6 +216,7 @@ export class ObjectSelection {
                 };
             },
         );
+        flush();
         this.requestFocus();
     }
 }
