@@ -1,5 +1,5 @@
 import HammerIcon from "@lucide/solid/icons/hammer";
-import {Index} from "solid-js";
+import {For} from "solid-js";
 
 import type {EverythingObject} from "@/model";
 import {
@@ -132,7 +132,7 @@ export default (props: {
                 <HammerIcon />
                 {leftDelimiter()}
             </div>
-            <Index each={children()}>
+            <For each={children()} keyed={false}>
                 {(child, i) => (
                     <span class="flex items-center">
                         <ObjectView
@@ -153,7 +153,7 @@ export default (props: {
                         {i < children().length - 1 ? "," : ""}
                     </span>
                 )}
-            </Index>
+            </For>
             {rightDelimiter()}
         </>
     );

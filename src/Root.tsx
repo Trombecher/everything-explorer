@@ -44,10 +44,10 @@ export default () => {
     }
 
     return (
-        <AppStateContext.Provider value={appState}>
-            <AtomNamesContext.Provider value={atomNames}>
+        <AppStateContext value={appState}>
+            <AtomNamesContext value={atomNames}>
                 <App />
-            </AtomNamesContext.Provider>
-        </AppStateContext.Provider>
+            </AtomNamesContext>
+        </AppStateContext>
     );
 };

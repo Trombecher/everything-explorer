@@ -57,9 +57,7 @@ export default (props: {
                 />
                 <MapsToIcon />
             </div>
-            <EnclosingFunctionsContext.Provider
-                value={enclosingFunctionsForBody}
-            >
+            <EnclosingFunctionsContext value={enclosingFunctionsForBody}>
                 <ObjectView
                     indentLeft={props.layoutMode === LayoutMode.Column}
                     parentObjectLayoutMode={props.layoutMode}
@@ -94,7 +92,7 @@ export default (props: {
                         layoutOptions,
                     )}
                 />
-            </EnclosingFunctionsContext.Provider>
+            </EnclosingFunctionsContext>
         </>
     );
 };

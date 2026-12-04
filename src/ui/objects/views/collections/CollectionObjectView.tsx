@@ -1,4 +1,4 @@
-import {Index} from "solid-js";
+import {For} from "solid-js";
 
 import {
     type EverythingComposite,
@@ -68,7 +68,7 @@ export default (props: {
     return (
         <>
             {leftDelimiter()}
-            <Index each={objects()}>
+            <For each={objects()} keyed={false}>
                 {(object, i) => (
                     <span class="flex items-center">
                         <ObjectView
@@ -139,7 +139,7 @@ export default (props: {
                         {i < objects().length - 1 ? "," : ""}
                     </span>
                 )}
-            </Index>
+            </For>
             {rightDelimiter()}
         </>
     );

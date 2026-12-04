@@ -1,5 +1,5 @@
 import CableIcon from "@lucide/solid/icons/cable";
-import {Index, Show} from "solid-js";
+import {For, Show} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -36,14 +36,14 @@ export default () => {
                 }
             >
                 <div class="flex flex-col gap-2">
-                    <Index each={connections.list()}>
+                    <For each={connections.list()} keyed={false}>
                         {(connection, connectionIndex) => (
                             <ConnectionRow
                                 connection={connection()}
                                 connectionIndex={connectionIndex}
                             />
                         )}
-                    </Index>
+                    </For>
                 </div>
             </Show>
         </div>

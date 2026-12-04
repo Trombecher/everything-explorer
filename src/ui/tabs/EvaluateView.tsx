@@ -183,7 +183,7 @@ export default () => {
         <div class="flex min-h-0 min-w-0 grow py-2">
             <div
                 class="mx-auto flex min-h-0 w-full max-w-3xl min-w-0 grow flex-col gap-3 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4"
-                tabIndex={0}
+                tabindex={0}
                 onKeyDown={event => handleHistoryKeyDown(event, history)}
             >
                 <div class="flex items-center gap-2">
@@ -196,7 +196,7 @@ export default () => {
                 <div ref={element => (editorContainer = element)}>
                     <WidthMeasurer class="min-w-0">
                         {widthBudgetInPixels => (
-                            <ObjectSelectionContext.Provider
+                            <ObjectSelectionContext
                                 value={history.objectSelection}
                             >
                                 <ObjectView
@@ -217,7 +217,7 @@ export default () => {
                                     replaceParentWithThis={undefined}
                                     parentObjectLayoutMode={LayoutMode.Row}
                                 />
-                            </ObjectSelectionContext.Provider>
+                            </ObjectSelectionContext>
                         )}
                     </WidthMeasurer>
                 </div>
@@ -270,7 +270,7 @@ export default () => {
                                 {success => (
                                     <WidthMeasurer class="min-w-0">
                                         {widthBudgetInPixels => (
-                                            <ObjectSelectionContext.Provider
+                                            <ObjectSelectionContext
                                                 value={resultSelection}
                                             >
                                                 <ObjectView
@@ -287,7 +287,7 @@ export default () => {
                                                         LayoutMode.Row
                                                     }
                                                 />
-                                            </ObjectSelectionContext.Provider>
+                                            </ObjectSelectionContext>
                                         )}
                                     </WidthMeasurer>
                                 )}
@@ -303,7 +303,7 @@ export default () => {
                                         </div>
                                         <WidthMeasurer class="min-w-0">
                                             {widthBudgetInPixels => (
-                                                <ObjectSelectionContext.Provider
+                                                <ObjectSelectionContext
                                                     value={resultSelection}
                                                 >
                                                     <ObjectView
@@ -323,7 +323,7 @@ export default () => {
                                                             LayoutMode.Row
                                                         }
                                                     />
-                                                </ObjectSelectionContext.Provider>
+                                                </ObjectSelectionContext>
                                             )}
                                         </WidthMeasurer>
                                         <div class="flex flex-wrap items-center gap-2">

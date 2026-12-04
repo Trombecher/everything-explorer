@@ -36,11 +36,14 @@ export default (props: {
 
     return (
         <div
-            class="flex flex-wrap items-center gap-3 rounded-3xl border p-3 transition"
-            classList={{
-                "border-primary bg-primary-subtle": isConnected(),
-                "border-line-subtle hover:border-line-strong": !isConnected(),
-            }}
+            class={[
+                "flex flex-wrap items-center gap-3 rounded-3xl border p-3 transition",
+                {
+                    "border-primary bg-primary-subtle": isConnected(),
+                    "border-line-subtle hover:border-line-strong":
+                        !isConnected(),
+                },
+            ]}
         >
             <div class="flex shrink-0 flex-col items-center gap-0.5">
                 <Switch>

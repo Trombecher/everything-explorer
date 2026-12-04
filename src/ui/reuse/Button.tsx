@@ -1,5 +1,5 @@
 import {Button} from "@kobalte/core/button";
-import {splitProps} from "solid-js";
+import {omit} from "solid-js";
 
 export namespace ButtonSeverity {
     export const Primary = Symbol();
@@ -24,12 +24,12 @@ const severityClasses: Record<ButtonSeverity, string> = {
 export default (
     props: Parameters<typeof Button>[0] & {severity?: ButtonSeverity},
 ) => {
-    const [severityProps, otherProps] = splitProps(props, ["severity"]);
+    const otherProps = omit(props, "severity");
 
     return (
         <Button
             {...otherProps}
-            class={`cursor-pointer rounded-2xl ${severityClasses[severityProps.severity ?? ButtonSeverity.Primary]} p-1 font-medium active:scale-97 ${otherProps.class ?? ""}`}
+            class={`cursor-pointer rounded-2xl ${severityClasses[props.severity ?? ButtonSeverity.Primary]} p-1 font-medium active:scale-97 ${props.class ?? ""}`}
         />
     );
 };

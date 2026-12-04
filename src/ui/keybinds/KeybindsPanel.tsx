@@ -1,7 +1,7 @@
 import KeyboardIcon from "@lucide/solid/icons/keyboard";
 import SearchIcon from "@lucide/solid/icons/search";
 import Fuse from "fuse.js";
-import {createMemo, createSignal, For, Index, Show} from "solid-js";
+import {createMemo, createSignal, For, Show} from "solid-js";
 
 import {usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -24,7 +24,7 @@ const KeybindRowView = (props: {row: KeybindRow}) => {
                 {preferences.translate(props.row.label, undefined)}
             </span>
             <span class="flex shrink-0 items-center gap-1">
-                <Index each={props.row.chords}>
+                <For each={props.row.chords} keyed={false}>
                     {(chord, chordIndex) => (
                         <>
                             <Show when={chordIndex > 0}>
@@ -37,7 +37,7 @@ const KeybindRowView = (props: {row: KeybindRow}) => {
                             </span>
                         </>
                     )}
-                </Index>
+                </For>
             </span>
         </div>
     );

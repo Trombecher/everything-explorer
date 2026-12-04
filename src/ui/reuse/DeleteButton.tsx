@@ -1,6 +1,6 @@
 import {Button} from "@kobalte/core/button";
 import TrashIcon from "@lucide/solid/icons/trash";
-import {splitProps} from "solid-js";
+import {omit} from "solid-js";
 
 import {usePreferences} from "@/context";
 import type {Phrase} from "@/i18n/phrases";
@@ -12,14 +12,14 @@ import type {Phrase} from "@/i18n/phrases";
  */
 export default (props: Parameters<typeof Button>[0] & {label: Phrase}) => {
     const preferences = usePreferences();
-    const [local, others] = splitProps(props, ["label", "class"]);
+    const others = omit(props, "label", "class");
 
-    const label = () => preferences.translate(local.label, undefined);
+    const label = () => preferences.translate(props.label, undefined);
 
     return (
         <Button
             {...others}
-            class={`shrink-0 cursor-pointer rounded-2xl p-2 text-fg-muted hover:bg-danger-subtle hover:text-danger-fg ${local.class ?? ""}`}
+            class={`shrink-0 cursor-pointer rounded-2xl p-2 text-fg-muted hover:bg-danger-subtle hover:text-danger-fg ${props.class ?? ""}`}
             title={label()}
             aria-label={label()}
         >

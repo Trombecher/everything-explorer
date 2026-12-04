@@ -30,8 +30,8 @@ export default (props: {object: DeepReadonly<EverythingObject>}) => {
         <div class="overflow-hidden rounded-xl">
             <WidthMeasurer class="min-w-0">
                 {widthBudgetInPixels => (
-                    <ObjectViewPreviewContext.Provider value={true}>
-                        <ObjectSelectionContext.Provider value={selection}>
+                    <ObjectViewPreviewContext value={true}>
+                        <ObjectSelectionContext value={selection}>
                             <ObjectView
                                 indentLeft={false}
                                 siblingCount={1}
@@ -42,8 +42,8 @@ export default (props: {object: DeepReadonly<EverythingObject>}) => {
                                 replaceParentWithThis={undefined}
                                 parentObjectLayoutMode={LayoutMode.Row}
                             />
-                        </ObjectSelectionContext.Provider>
-                    </ObjectViewPreviewContext.Provider>
+                        </ObjectSelectionContext>
+                    </ObjectViewPreviewContext>
                 )}
             </WidthMeasurer>
         </div>

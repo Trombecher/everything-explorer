@@ -90,7 +90,7 @@ export default (props: {
             aria-valuemin={props.minWidth}
             aria-valuemax={Math.max(props.minWidth, maximumWidth())}
             aria-valuenow={Math.round(props.width())}
-            tabIndex={0}
+            tabindex={0}
             onPointerDown={event => {
                 if (event.button !== 0) return;
 

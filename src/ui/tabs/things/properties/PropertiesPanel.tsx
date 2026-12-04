@@ -2,7 +2,7 @@ import {Button as KobalteButton} from "@kobalte/core/button";
 import PlusIcon from "@lucide/solid/icons/plus";
 import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
-import {Index, Show} from "solid-js";
+import {For, Show} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -50,7 +50,7 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
         <div
             class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2"
             ref={element => (focusContainer = element)}
-            tabIndex={0}
+            tabindex={0}
             onKeyDown={event => {
                 handleHistoryKeyDown(event, history);
 
@@ -119,9 +119,7 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
             <div class="mt-2 min-h-0 flex-1 overflow-y-auto">
                 <WidthMeasurer class="flex flex-col gap-2 px-2">
                     {widthBudgetInPixels => (
-                        <ObjectSelectionContext.Provider
-                            value={history.objectSelection}
-                        >
+                        <ObjectSelectionContext value={history.objectSelection}>
                             <Show
                                 when={properties()}
                                 fallback={
@@ -144,7 +142,7 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                                         </p>
                                     }
                                 >
-                                    <Index each={history.objects()}>
+                                    <For each={history.objects()} keyed={false}>
                                         {(object, index) => (
                                             <PropertyRow
                                                 object={object()}
@@ -175,10 +173,10 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                                                 }
                                             />
                                         )}
-                                    </Index>
+                                    </For>
                                 </Show>
                             </Show>
-                        </ObjectSelectionContext.Provider>
+                        </ObjectSelectionContext>
                     )}
                 </WidthMeasurer>
             </div>
