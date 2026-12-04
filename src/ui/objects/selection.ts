@@ -26,7 +26,8 @@ export class ObjectSelection {
 
     /**
      * The path that should receive focus, or `undefined` if no focus was
-     * requested. Requests are consumed by the matching object view.
+     * requested. The matching object view focuses it; a request that no view
+     * matches expires unconsumed in a microtask.
      */
     public readonly focusRequest: Accessor<
         DeepReadonly<ObjectSelectionPath> | undefined
