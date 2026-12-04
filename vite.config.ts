@@ -2,7 +2,7 @@
 import process from "node:process";
 
 import {defineConfig} from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 
 import packageJson from "./package.json" with {type: "json"};
 
