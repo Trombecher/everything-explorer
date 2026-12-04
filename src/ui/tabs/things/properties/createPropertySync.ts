@@ -1,11 +1,14 @@
-import {createEffect, createMemo, untrack} from "solid-js";
+import {type Accessor, createEffect, untrack} from "solid-js";
 
 import {useConnections} from "@/context";
 import {objectsEqual, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 import {ObjectHistory} from "@/ui/objects/history";
 
-export const createPropertySync = (selectedAtom: () => Atom) => {
+export const createPropertySync = (
+    selectedAtom: () => Atom,
+    properties: Accessor<readonly EverythingObject[]>,
+) => {
     const connections = useConnections();
 
     const clientAndAtom = () => {
@@ -14,15 +17,6 @@ export const createPropertySync = (selectedAtom: () => Atom) => {
             connectionClient && {connectionClient, selectedAtom: selectedAtom()}
         );
     };
-
-    const properties = createMemo(
-        async () => {
-            const connectionClient = connections.connectionClient();
-            if (!connectionClient) return undefined;
-            return connectionClient.propertiesOfObject(selectedAtom());
-        },
-        {loadingValue: undefined},
-    );
 
     /**
      * All properties share one selection and one edit history.
@@ -121,8 +115,6 @@ export const createPropertySync = (selectedAtom: () => Atom) => {
     createEffect(
         () => properties(),
         loadedProperties => {
-            if (!loadedProperties) return;
-
             syncedObjects = loadedProperties;
             history.reset(loadedProperties);
         },
@@ -134,7 +126,11 @@ export const createPropertySync = (selectedAtom: () => Atom) => {
             pendingSync = objects;
             syncProperties();
         },
+        // The reset effect above runs first; without `defer` this effect would
+        // sync the pre-reset empty history against the loaded properties and
+        // remove them all before re-adding them.
+        {defer: true},
     );
 
-    return {history, properties};
+    return {history};
 };

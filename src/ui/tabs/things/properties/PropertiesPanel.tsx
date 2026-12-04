@@ -2,11 +2,11 @@ import {Button as KobalteButton} from "@kobalte/core/button";
 import PlusIcon from "@lucide/solid/icons/plus";
 import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
-import {For, Show} from "solid-js";
+import {createMemo, For, Loading, Show} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {defaultObject} from "@/model";
+import {defaultObject, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 import {createAtomName} from "@/ui/objects/createAtomName";
 import {createObjectSelectionFocus} from "@/ui/objects/focus";
@@ -29,7 +29,75 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
     const connections = useConnections();
     const preferences = usePreferences();
     const name = createAtomName(() => props.selectedAtom);
-    const {history, properties} = createPropertySync(() => props.selectedAtom);
+
+    const properties = createMemo(async () => {
+        const connectionClient = connections.connectionClient();
+        if (!connectionClient) return [];
+
+        return connectionClient.propertiesOfObject(props.selectedAtom);
+    });
+
+    return (
+        <div class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2">
+            <div class="flex items-center gap-2 py-2 pr-12 pl-2">
+                <TablePropertiesIcon class="shrink-0" />
+                <h2 class="flex min-w-0 items-center gap-1 text-xl font-semibold text-fg-strong">
+                    <span class="shrink-0">
+                        {preferences.translate(Phrase.PropertiesOf, undefined)}
+                    </span>
+                    <span class="min-w-0 truncate font-bold text-primary-fg italic">
+                        {name() ?? String(props.selectedAtom.value)}
+                    </span>
+                </h2>
+            </div>
+            <KobalteButton
+                class="absolute top-2 right-2 rounded-2xl p-2 hover:bg-surface-hover"
+                aria-label={preferences.translate(
+                    Phrase.CloseProperties,
+                    undefined,
+                )}
+                title={preferences.translate(Phrase.CloseProperties, undefined)}
+                onClick={() => {
+                    props.close();
+                }}
+            >
+                <XIcon />
+            </KobalteButton>
+
+            <Loading
+                on={[props.selectedAtom, connections.connectionClient()]}
+                fallback={
+                    <p class="px-2 text-sm text-fg-muted">
+                        {preferences.translate(
+                            Phrase.LoadingProperties,
+                            undefined,
+                        )}
+                    </p>
+                }
+            >
+                <Show when={properties()}>
+                    {properties => (
+                        <PropertiesContent
+                            selectedAtom={props.selectedAtom}
+                            properties={properties()}
+                        />
+                    )}
+                </Show>
+            </Loading>
+        </div>
+    );
+};
+
+const PropertiesContent = (props: {
+    selectedAtom: Atom;
+    properties: readonly EverythingObject[];
+}) => {
+    const connections = useConnections();
+    const preferences = usePreferences();
+    const {history} = createPropertySync(
+        () => props.selectedAtom,
+        () => props.properties,
+    );
 
     let focusContainer: HTMLDivElement | undefined;
 
@@ -48,7 +116,7 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
 
     return (
         <div
-            class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2"
+            class="flex min-h-0 grow flex-col gap-2"
             ref={element => (focusContainer = element)}
             tabindex={0}
             onKeyDown={event => {
@@ -77,35 +145,10 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                 }
             }}
         >
-            <div class="flex items-center gap-2 py-2 pr-12 pl-2">
-                <TablePropertiesIcon class="shrink-0" />
-                <h2 class="flex min-w-0 items-center gap-1 text-xl font-semibold text-fg-strong">
-                    <span class="shrink-0">
-                        {preferences.translate(Phrase.PropertiesOf, undefined)}
-                    </span>
-                    <span class="min-w-0 truncate font-bold text-primary-fg italic">
-                        {name() ?? String(props.selectedAtom.value)}
-                    </span>
-                </h2>
-            </div>
-            <KobalteButton
-                class="absolute top-2 right-2 rounded-2xl p-2 hover:bg-surface-hover"
-                aria-label={preferences.translate(
-                    Phrase.CloseProperties,
-                    undefined,
-                )}
-                title={preferences.translate(Phrase.CloseProperties, undefined)}
-                onClick={() => {
-                    props.close();
-                }}
-            >
-                <XIcon />
-            </KobalteButton>
-
             <div class="flex flex-wrap items-center gap-2 px-2">
                 <Button
                     class="flex w-fit gap-0.5"
-                    disabled={properties() === undefined}
+                    disabled={connections.connectionClient() === undefined}
                     onClick={addProperty}
                 >
                     <PlusIcon />
@@ -121,60 +164,44 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                     {widthBudgetInPixels => (
                         <ObjectSelectionContext value={history.objectSelection}>
                             <Show
-                                when={properties()}
+                                when={history.objects().length > 0}
                                 fallback={
-                                    <>
+                                    <p class="rounded-2xl border border-line-subtle bg-surface-sunken p-3 text-sm text-fg-muted">
                                         {preferences.translate(
-                                            Phrase.LoadingProperties,
+                                            Phrase.NoProperties,
                                             undefined,
                                         )}
-                                    </>
+                                    </p>
                                 }
                             >
-                                <Show
-                                    when={history.objects().length > 0}
-                                    fallback={
-                                        <p class="rounded-2xl border border-line-subtle bg-surface-sunken p-3 text-sm text-fg-muted">
-                                            {preferences.translate(
-                                                Phrase.NoProperties,
-                                                undefined,
+                                <For each={history.objects()} keyed={false}>
+                                    {(object, index) => (
+                                        <PropertyRow
+                                            object={object()}
+                                            index={index}
+                                            siblingCount={
+                                                history.objects().length
+                                            }
+                                            widthBudgetInPixels={Math.max(
+                                                widthBudgetInPixels()
+                                                    - REMOVE_BUTTON_SPACE,
+                                                0,
                                             )}
-                                        </p>
-                                    }
-                                >
-                                    <For each={history.objects()} keyed={false}>
-                                        {(object, index) => (
-                                            <PropertyRow
-                                                object={object()}
-                                                index={index}
-                                                siblingCount={
-                                                    history.objects().length
+                                            setObject={newObject => {
+                                                if (newObject === undefined) {
+                                                    removeProperty(index);
+                                                    return;
                                                 }
-                                                widthBudgetInPixels={Math.max(
-                                                    widthBudgetInPixels()
-                                                        - REMOVE_BUTTON_SPACE,
-                                                    0,
-                                                )}
-                                                setObject={newObject => {
-                                                    if (
-                                                        newObject === undefined
-                                                    ) {
-                                                        removeProperty(index);
-                                                        return;
-                                                    }
 
-                                                    history.pushObject(
-                                                        index,
-                                                        newObject,
-                                                    );
-                                                }}
-                                                remove={() =>
-                                                    removeProperty(index)
-                                                }
-                                            />
-                                        )}
-                                    </For>
-                                </Show>
+                                                history.pushObject(
+                                                    index,
+                                                    newObject,
+                                                );
+                                            }}
+                                            remove={() => removeProperty(index)}
+                                        />
+                                    )}
+                                </For>
                             </Show>
                         </ObjectSelectionContext>
                     )}
