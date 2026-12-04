@@ -12,8 +12,10 @@ This is a Tauri V2 application consisting of a Rust backend crate at
 `crates/everything_explorer` and a frontend single page application in this
 directory, with the source being in `src` (classic Vite setup).
 
-The frontend uses SolidJS, Vite, and TailwindCSS. Formatting is done via rustfmt
-for the backend and the oxfmt / oxlint for the frontend.
+The frontend uses SolidJS 2.0, Vite, and TailwindCSS. Formatting is done via
+rustfmt for the backend and the oxfmt / oxlint for the frontend.
+
+**Whenever you write SolidJS / TSX, use the skill in this repo.**
 
 ### Codegen, Formatting, Typechecking, and Linting
 
