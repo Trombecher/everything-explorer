@@ -1,4 +1,4 @@
-import {createEffect, createResource} from "solid-js";
+import {createEffect, createMemo} from "solid-js";
 
 import {useConnections} from "@/context";
 import {objectsEqual, type EverythingObject} from "@/model";
@@ -15,10 +15,13 @@ export const createPropertySync = (selectedAtom: () => Atom) => {
         );
     };
 
-    const [properties] = createResource(
-        clientAndAtom,
-        ({connectionClient, selectedAtom}) =>
-            connectionClient.propertiesOfObject(selectedAtom),
+    const properties = createMemo(
+        async () => {
+            const connectionClient = connections.connectionClient();
+            if (!connectionClient) return undefined;
+            return connectionClient.propertiesOfObject(selectedAtom());
+        },
+        {loadingValue: undefined},
     );
 
     /**

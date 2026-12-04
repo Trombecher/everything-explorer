@@ -1,4 +1,4 @@
-import {createMemo, createSignal, For, Show} from "solid-js";
+import {createMemo, createSignal, For, Loading, Show} from "solid-js";
 
 import {useAppState, useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -22,7 +22,7 @@ export default () => {
 
     const {setContainer, maximumPropertiesPanelWidth} =
         createPropertiesPanelResize();
-    const {atoms, displayedAtoms} = createAtomList();
+    const {atoms} = createAtomList();
 
     /**
      * The search field is the single source of truth for the selected atom: an
@@ -78,14 +78,14 @@ export default () => {
                 </div>
 
                 <div class="flex shrink-0 flex-wrap content-start gap-2">
-                    <Show
-                        when={!atoms.loading}
+                    <Loading
+                        on={connections.connectionClient()}
                         fallback={preferences.translate(
                             Phrase.Loading,
                             undefined,
                         )}
                     >
-                        <For each={displayedAtoms()}>
+                        <For each={atoms()}>
                             {atom => (
                                 <AtomCard
                                     atom={atom}
@@ -94,7 +94,7 @@ export default () => {
                                 />
                             )}
                         </For>
-                    </Show>
+                    </Loading>
                 </div>
             </div>
             <Show when={selectedAtom()} keyed>

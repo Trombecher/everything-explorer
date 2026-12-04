@@ -1,22 +1,23 @@
-import {createResource} from "solid-js";
+import {createMemo} from "solid-js";
 
 import {useConnections} from "@/context";
+import type {Atom} from "@/model/atoms";
 
 export const createAtomList = () => {
     const connections = useConnections();
 
-    const [atoms] = createResource(
-        () => connections.connectionClient(),
-        client => client.knownAtoms(100),
-    );
+    const atoms = createMemo<Atom[]>(async previous => {
+        const client = connections.connectionClient();
+        if (!client) return [];
 
-    /**
-     * The atoms shown in the things tab.
-     *
-     * `latest` keeps the previous list visible while a new connection is
-     * loading instead of flashing an empty grid.
-     */
-    const displayedAtoms = () => atoms.latest ?? [];
+        try {
+            return await client.knownAtoms(100);
+        } catch {
+            // A failed fetch keeps the last list visible, like the Solid 1
+            // resource's `latest`. There is no error UI to replace it with.
+            return previous ?? [];
+        }
+    });
 
-    return {atoms, displayedAtoms};
+    return {atoms};
 };

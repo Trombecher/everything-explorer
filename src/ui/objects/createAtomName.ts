@@ -1,5 +1,4 @@
-import type {Accessor} from "solid-js";
-import {createResource} from "solid-js";
+import {createMemo, isPending, type Accessor} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -20,25 +19,35 @@ export const createAtomName = (
     const connections = useConnections();
     const preferences = usePreferences();
 
-    const [names] = createResource(
-        () => {
+    const names = createMemo(
+        async () => {
             const connectionClient = connections.connectionClient();
-            return connectionClient && {connectionClient, atom: atom()};
+            if (!connectionClient) return undefined;
+
+            try {
+                return {
+                    connectionClient,
+                    names: await connectionClient.constructionValuesOfObject(
+                        atom(),
+                        Atom.Name,
+                    ),
+                };
+            } catch {
+                // Consider unavailable names as absent, like a failed resource.
+                return undefined;
+            }
         },
-        ({connectionClient, atom}) =>
-            connectionClient
-                .constructionValuesOfObject(atom, Atom.Name)
-                .then(names => ({connectionClient, names})),
+        {loadingValue: undefined},
     );
 
     return () => {
-        // Reading the resource while it is loading or errored would either
-        // return the previous atom's names or throw.
-        if (names.loading || names.error) return undefined;
+        // A changed answer that is still in flight must not show the previous
+        // atom's names.
+        if (isPending(names)) return undefined;
 
         const loaded = names();
 
-        // A resource keeps its last value when the connection disappears.
+        // The memo keeps its last value when the connection disappears.
         if (
             !loaded
             || loaded.connectionClient !== connections.connectionClient()
