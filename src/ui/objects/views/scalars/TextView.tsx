@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createComputed, createSignal} from "solid-js";
+import {createEffect, createSignal} from "solid-js";
 
 import {ObjectType, type TextObject} from "@/model";
 
@@ -8,7 +8,12 @@ export default (props: {
     setText: ((newText: TextObject) => void) | undefined;
 }) => {
     const [text, setText] = createSignal("");
-    createComputed(() => setText(props.text.text));
+    createEffect(
+        () => props.text.text,
+        newText => {
+            setText(newText);
+        },
+    );
 
     return (
         <TextField

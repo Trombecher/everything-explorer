@@ -28,27 +28,28 @@ export const createObjectSelectionFocus = (
     selection: ObjectSelection,
     container: Accessor<HTMLElement | undefined>,
 ) => {
-    createEffect(() => {
-        const request = selection.focusRequest();
-        if (request === undefined) return;
+    createEffect(
+        () => ({request: selection.focusRequest(), root: container()}),
+        ({request, root}) => {
+            if (request === undefined) return;
+            if (root === undefined) return;
 
-        const root = container();
-        if (root === undefined) return;
+            selection.clearFocusRequest(request);
 
-        selection.clearFocusRequest(request);
+            const target = root.querySelector<HTMLElement>(
+                `[data-object-path="${objectPathKey(request)}"]`,
+            );
+            if (target === null) return;
 
-        const target = root.querySelector<HTMLElement>(
-            `[data-object-path="${objectPathKey(request)}"]`,
-        );
-        if (target === null) return;
+            // Focusing a view that contains a focused input would steal focus
+            // from that input. A focused descendant object view, on the other
+            // hand, must lose focus when the cursor moves to this ancestor.
+            const active = document.activeElement;
+            const activeIsView =
+                active instanceof Element
+                && active.matches("[data-object-view]");
 
-        // Focusing a view that contains a focused input would steal focus from
-        // that input. A focused descendant object view, on the other hand, must
-        // lose focus when the cursor moves to this ancestor.
-        const active = document.activeElement;
-        const activeIsView =
-            active instanceof Element && active.matches("[data-object-view]");
-
-        if (activeIsView || !target.contains(active)) target.focus();
-    });
+            if (activeIsView || !target.contains(active)) target.focus();
+        },
+    );
 };

@@ -62,16 +62,22 @@ export default () => {
     };
 
     if (backend.isApp()) {
-        createEffect(() => {
-            backend.applyThemeSetting(preferences.themeSetting());
-        });
+        createEffect(
+            () => preferences.themeSetting(),
+            themeSetting => {
+                backend.applyThemeSetting(themeSetting);
+            },
+        );
 
         connections.tryReconnectToLocalServer();
     }
 
-    createEffect(() => {
-        applyTheme(preferences.themeSetting());
-    });
+    createEffect(
+        () => preferences.themeSetting(),
+        themeSetting => {
+            applyTheme(themeSetting);
+        },
+    );
 
     return (
         <>

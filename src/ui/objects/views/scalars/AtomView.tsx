@@ -1,5 +1,5 @@
 import AtomIcon from "@lucide/solid/icons/atom";
-import {createComputed} from "solid-js";
+import {createEffect} from "solid-js";
 
 import {ObjectType} from "@/model";
 import type {Atom} from "@/model/atoms";
@@ -19,13 +19,16 @@ export default (props: {
 
     const label = () => name() ?? String(props.atom.value);
 
-    createComputed(() => {
-        const text = name();
-        if (text === undefined) return;
+    createEffect(
+        () => ({value: props.atom.value, name: name()}),
+        ({value, name}) => {
+            if (name === undefined) return;
 
-        // Cached for layout measurement. `setName` ignores unchanged names.
-        atomNames.setName(props.atom.value, text);
-    });
+            // Cached for layout measurement. `setName` ignores unchanged
+            // names.
+            atomNames.setName(value, name);
+        },
+    );
 
     return (
         <>

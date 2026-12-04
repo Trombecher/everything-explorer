@@ -25,18 +25,22 @@ export default () => {
 
     // State sync.
     if (backend.isApp()) {
-        createEffect(() => {
-            backend.setAppSettings(
-                JSON.stringify(serializeAppState(appState.state)),
-            );
-        });
+        createEffect(
+            () => serializeAppState(appState.state),
+            state => {
+                backend.setAppSettings(JSON.stringify(state));
+            },
+        );
     } else {
-        createEffect(() => {
-            localStorage.setItem(
-                localStorageAppStateKey,
-                JSON.stringify(serializeAppState(appState.state)),
-            );
-        });
+        createEffect(
+            () => serializeAppState(appState.state),
+            state => {
+                localStorage.setItem(
+                    localStorageAppStateKey,
+                    JSON.stringify(state),
+                );
+            },
+        );
     }
 
     return (

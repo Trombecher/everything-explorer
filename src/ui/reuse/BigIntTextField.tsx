@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createComputed, createSignal} from "solid-js";
+import {createEffect, createSignal} from "solid-js";
 
 const DECIMAL_INTEGER_PATTERN = /^[+-]?\d+$/;
 
@@ -47,12 +47,15 @@ export default (props: {
             ? text()
             : (props.formatValue?.(props.value) ?? String(props.value));
 
-    createComputed(() => {
-        if (!editing()) {
-            setText(String(props.value));
+    createEffect(
+        () => ({editing: editing(), text: String(props.value)}),
+        ({editing, text}) => {
+            if (editing) return;
+
+            setText(text);
             setInvalid(false);
-        }
-    });
+        },
+    );
 
     const updateValidation = (newText: string) => {
         setInvalid(parseDecimalInteger(newText, props.isValid) === undefined);

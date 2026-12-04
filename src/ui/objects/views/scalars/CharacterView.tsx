@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createComputed, createSignal} from "solid-js";
+import {createEffect, createSignal} from "solid-js";
 
 import {ObjectType, type CharacterObject} from "@/model";
 
@@ -19,12 +19,18 @@ export default (props: {
     const displayedText = () =>
         editing() ? text() : escapeCharacterForDisplay(props.character.value);
 
-    createComputed(() => {
-        if (!editing()) {
-            setText(escapeCharacterForDisplay(props.character.value));
+    createEffect(
+        () => ({
+            editing: editing(),
+            text: escapeCharacterForDisplay(props.character.value),
+        }),
+        ({editing, text}) => {
+            if (editing) return;
+
+            setText(text);
             setInvalid(false);
-        }
-    });
+        },
+    );
 
     return (
         <TextField

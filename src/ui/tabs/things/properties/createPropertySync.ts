@@ -1,4 +1,4 @@
-import {createEffect, createResource, on} from "solid-js";
+import {createEffect, createResource} from "solid-js";
 
 import {useConnections} from "@/context";
 import {objectsEqual, type EverythingObject} from "@/model";
@@ -112,20 +112,22 @@ export const createPropertySync = (selectedAtom: () => Atom) => {
         })();
     };
 
-    createEffect(() => {
-        const loadedProperties = properties();
+    createEffect(
+        () => properties(),
+        loadedProperties => {
+            if (!loadedProperties) return;
 
-        if (!loadedProperties) return;
-
-        syncedObjects = loadedProperties;
-        history.reset(loadedProperties);
-    });
+            syncedObjects = loadedProperties;
+            history.reset(loadedProperties);
+        },
+    );
 
     createEffect(
-        on(history.objects, objects => {
+        () => history.objects(),
+        objects => {
             pendingSync = objects;
             syncProperties();
-        }),
+        },
     );
 
     return {history, properties};

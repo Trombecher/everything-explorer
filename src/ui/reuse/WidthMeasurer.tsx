@@ -1,5 +1,5 @@
 import type {Accessor, Element} from "solid-js";
-import {createSignal, onCleanup, onMount} from "solid-js";
+import {createSignal, onSettled} from "solid-js";
 
 /**
  * Measures the width of its container and passes an accessor for it to
@@ -18,7 +18,7 @@ export default (props: {
 
     let container: HTMLDivElement | undefined;
 
-    onMount(() => {
+    onSettled(() => {
         if (!container) return;
 
         const updateWidth = () => {
@@ -32,7 +32,7 @@ export default (props: {
         const resizeObserver = new ResizeObserver(updateWidth);
         resizeObserver.observe(container);
 
-        onCleanup(() => resizeObserver.disconnect());
+        return () => resizeObserver.disconnect();
     });
 
     return (

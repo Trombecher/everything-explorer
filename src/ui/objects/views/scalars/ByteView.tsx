@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createComputed, createSignal} from "solid-js";
+import {createEffect, createSignal} from "solid-js";
 
 import {ObjectType, type ByteObject} from "@/model";
 
@@ -16,12 +16,15 @@ export default (props: {
     const displayedText = () =>
         editing() ? text() : formatByteValue(props.byte.value);
 
-    createComputed(() => {
-        if (!editing()) {
-            setText(formatByteValue(props.byte.value));
+    createEffect(
+        () => ({editing: editing(), text: formatByteValue(props.byte.value)}),
+        ({editing, text}) => {
+            if (editing) return;
+
+            setText(text);
             setInvalid(false);
-        }
-    });
+        },
+    );
 
     return (
         <TextField

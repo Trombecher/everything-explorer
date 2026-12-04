@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createComputed, createSignal} from "solid-js";
+import {createEffect, createSignal} from "solid-js";
 
 import {usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -11,7 +11,12 @@ export default (props: {
     const preferences = usePreferences();
 
     const [text, setText] = createSignal("");
-    createComputed(() => setText(props.name ?? ""));
+    createEffect(
+        () => props.name ?? "",
+        name => {
+            setText(name);
+        },
+    );
 
     const commit = () => {
         if (!props.setName) return;

@@ -1,5 +1,5 @@
 import type {Accessor} from "solid-js";
-import {createSignal, onCleanup, onMount} from "solid-js";
+import {createSignal, onSettled} from "solid-js";
 
 import {Language, translate} from "@/i18n";
 import type {Phrase} from "@/i18n/phrases";
@@ -52,12 +52,12 @@ export const createPreferencesState = (
         setBrowserLanguage(detectBrowserLanguage());
     };
 
-    onMount(() => {
+    onSettled(() => {
         window.addEventListener("languagechange", updateBrowserLanguage);
-    });
 
-    onCleanup(() => {
-        window.removeEventListener("languagechange", updateBrowserLanguage);
+        return () => {
+            window.removeEventListener("languagechange", updateBrowserLanguage);
+        };
     });
 
     const language = (): Language => {

@@ -1,4 +1,4 @@
-import {onCleanup, onMount} from "solid-js";
+import {onSettled} from "solid-js";
 
 import {useAppState} from "@/context";
 
@@ -28,7 +28,7 @@ export const createClipboardPanelResize = () => {
             maximumClipboardPanelWidth(),
         );
 
-    onMount(() => {
+    onSettled(() => {
         if (!container) return;
 
         const observer = new ResizeObserver(() => {
@@ -37,7 +37,7 @@ export const createClipboardPanelResize = () => {
 
         observer.observe(container);
 
-        onCleanup(() => observer.disconnect());
+        return () => observer.disconnect();
     });
 
     const setContainer = (el: HTMLDivElement) => {
