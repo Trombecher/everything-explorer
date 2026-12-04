@@ -1,5 +1,5 @@
 import {Button} from "@kobalte/core/button";
-import TrashIcon from "lucide-solid/icons/trash";
+import TrashIcon from "@lucide/solid/icons/trash";
 import {splitProps} from "solid-js";
 
 import {usePreferences} from "@/context";

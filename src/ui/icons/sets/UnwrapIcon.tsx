@@ -1,5 +1,5 @@
-import ArrowRightIcon from "lucide-solid/icons/arrow-right";
-import {type JSX} from "solid-js";
+import ArrowRightIcon from "@lucide/solid/icons/arrow-right";
+import type {JSX} from "@solidjs/web";
 
 import BraceIcon from "./BraceIcon";
 

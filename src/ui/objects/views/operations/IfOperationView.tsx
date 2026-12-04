@@ -1,5 +1,5 @@
-import CheckIcon from "lucide-solid/icons/check";
-import XIcon from "lucide-solid/icons/x";
+import CheckIcon from "@lucide/solid/icons/check";
+import XIcon from "@lucide/solid/icons/x";
 
 import {defaultObject, type EverythingObject} from "@/model";
 import {nodeToObject, type IfNode} from "@/model/nodes";

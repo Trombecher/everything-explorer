@@ -1,7 +1,7 @@
 import {Select} from "@kobalte/core/select";
-import CheckIcon from "lucide-solid/icons/check";
-import ChevronsUpDownIcon from "lucide-solid/icons/chevrons-up-down";
-import type {JSXElement} from "solid-js";
+import CheckIcon from "@lucide/solid/icons/check";
+import ChevronsUpDownIcon from "@lucide/solid/icons/chevrons-up-down";
+import type {Element} from "solid-js";
 
 export default <T, I extends string>(props: {
     options: readonly T[];
@@ -11,7 +11,7 @@ export default <T, I extends string>(props: {
     idToValue: (id: I) => T;
     class?: string;
     stringifyValue: (value: T) => string;
-    description: JSXElement;
+    description: Element;
 }) => {
     return (
         <Select<I>

@@ -1,4 +1,4 @@
-import AtomIcon from "lucide-solid/icons/atom";
+import AtomIcon from "@lucide/solid/icons/atom";
 
 import ConstructionConstructorIcon from "../constructions/ConstructionConstructorIcon";
 import SearchDotIcon from "./SearchDotIcon";

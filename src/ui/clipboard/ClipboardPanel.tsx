@@ -1,4 +1,4 @@
-import ClipboardIcon from "lucide-solid/icons/clipboard";
+import ClipboardIcon from "@lucide/solid/icons/clipboard";
 import {For, Show} from "solid-js";
 
 import {useClipboard, usePreferences} from "@/context";

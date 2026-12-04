@@ -1,5 +1,5 @@
-import QuestionMarkIcon from "lucide-solid/icons/question-mark";
-import TypeIcon from "lucide-solid/icons/type";
+import QuestionMarkIcon from "@lucide/solid/icons/question-mark";
+import TypeIcon from "@lucide/solid/icons/type";
 
 export default () => {
     return (

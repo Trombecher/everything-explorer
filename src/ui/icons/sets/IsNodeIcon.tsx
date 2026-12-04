@@ -1,5 +1,5 @@
-import QuestionMarkIcon from "lucide-solid/icons/question-mark";
-import WorkflowIcon from "lucide-solid/icons/workflow";
+import QuestionMarkIcon from "@lucide/solid/icons/question-mark";
+import WorkflowIcon from "@lucide/solid/icons/workflow";
 
 export default () => {
     return (

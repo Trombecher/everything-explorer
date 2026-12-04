@@ -1,4 +1,4 @@
-import ArrowRightIcon from "lucide-solid/icons/arrow-right";
+import ArrowRightIcon from "@lucide/solid/icons/arrow-right";
 
 import AngleBracketIcon from "./AngleBracketIcon";
 import BraceIcon from "./BraceIcon";

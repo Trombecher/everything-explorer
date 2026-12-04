@@ -1,5 +1,5 @@
-import PanelLeftCloseIcon from "lucide-solid/icons/panel-left-close";
-import PanelLeftOpenIcon from "lucide-solid/icons/panel-left-open";
+import PanelLeftCloseIcon from "@lucide/solid/icons/panel-left-close";
+import PanelLeftOpenIcon from "@lucide/solid/icons/panel-left-open";
 import {Show} from "solid-js";
 
 import {useNavigation, usePreferences} from "@/context";

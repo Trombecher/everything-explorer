@@ -1,4 +1,4 @@
-import RotateCcwIcon from "lucide-solid/icons/rotate-ccw";
+import RotateCcwIcon from "@lucide/solid/icons/rotate-ccw";
 import {Show} from "solid-js";
 
 import {usePreferences} from "@/context";

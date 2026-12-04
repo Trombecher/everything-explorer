@@ -1,6 +1,6 @@
 import {TextField} from "@kobalte/core/text-field";
-import GlobeIcon from "lucide-solid/icons/globe";
-import MonitorPcIcon from "lucide-solid/icons/monitor-pc";
+import GlobeIcon from "@lucide/solid/icons/globe";
+import MonitorPcIcon from "@lucide/solid/icons/monitor-pc";
 import {Match, Show, Switch} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";

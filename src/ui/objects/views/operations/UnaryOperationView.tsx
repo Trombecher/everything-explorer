@@ -1,4 +1,4 @@
-import {Dynamic} from "solid-js/web";
+import {dynamicComponent} from "solid-js";
 
 import {defaultObject, type EverythingObject} from "@/model";
 import {
@@ -202,6 +202,8 @@ export default (props: {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();
 
+    const Icon = dynamicComponent(() => BlockIcon[props.block.type]);
+
     const operand = () => operandOf(props.block);
 
     const layoutMode = () =>
@@ -308,7 +310,7 @@ export default (props: {
 
     return (
         <>
-            <Dynamic component={BlockIcon[props.block.type]} />
+            <Icon />
             <ObjectView
                 indentLeft={false}
                 parentObjectLayoutMode={layoutMode()}

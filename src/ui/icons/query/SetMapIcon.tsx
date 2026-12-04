@@ -1,5 +1,5 @@
-import ArrowRightIcon from "lucide-solid/icons/arrow-right";
-import MapIcon from "lucide-solid/icons/map";
+import ArrowRightIcon from "@lucide/solid/icons/arrow-right";
+import MapIcon from "@lucide/solid/icons/map";
 
 export default () => {
     return (

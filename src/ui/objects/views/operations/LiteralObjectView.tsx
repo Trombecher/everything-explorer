@@ -1,4 +1,4 @@
-import QuoteIcon from "lucide-solid/icons/quote";
+import QuoteIcon from "@lucide/solid/icons/quote";
 
 import {defaultObject, type EverythingObject} from "@/model";
 import {nodeToObject, type LiteralNode} from "@/model/nodes";

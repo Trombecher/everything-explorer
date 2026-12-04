@@ -1,7 +1,7 @@
-import DotIcon from "lucide-solid/icons/dot";
-import EqualIcon from "lucide-solid/icons/equal";
-import HammerIcon from "lucide-solid/icons/hammer";
-import PlusIcon from "lucide-solid/icons/plus";
+import DotIcon from "@lucide/solid/icons/dot";
+import EqualIcon from "@lucide/solid/icons/equal";
+import HammerIcon from "@lucide/solid/icons/hammer";
+import PlusIcon from "@lucide/solid/icons/plus";
 import type {Component} from "solid-js";
 
 import {ObjectType, type Construction, type EverythingObject} from "@/model";

@@ -1,9 +1,10 @@
-import DatabasePlusIcon from "lucide-solid/icons/database-plus";
-import LoaderCircleIcon from "lucide-solid/icons/loader-circle";
-import Settings2Icon from "lucide-solid/icons/settings-2";
-import TagsIcon from "lucide-solid/icons/tags";
-import TrashIcon from "lucide-solid/icons/trash";
-import {createSignal, type JSX, Show} from "solid-js";
+import DatabasePlusIcon from "@lucide/solid/icons/database-plus";
+import LoaderCircleIcon from "@lucide/solid/icons/loader-circle";
+import Settings2Icon from "@lucide/solid/icons/settings-2";
+import TagsIcon from "@lucide/solid/icons/tags";
+import TrashIcon from "@lucide/solid/icons/trash";
+import {type JSX} from "@solidjs/web";
+import {createSignal, Show} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";
 import {baseKnowledge, baseKnowledgeWithNames} from "@/generated/baseKnowledge";

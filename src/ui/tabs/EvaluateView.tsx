@@ -1,6 +1,6 @@
-import ChevronDownIcon from "lucide-solid/icons/chevron-down";
-import FlaskConicalIcon from "lucide-solid/icons/flask-conical";
-import PlayIcon from "lucide-solid/icons/play";
+import ChevronDownIcon from "@lucide/solid/icons/chevron-down";
+import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
+import PlayIcon from "@lucide/solid/icons/play";
 import {createSignal, onCleanup, Show} from "solid-js";
 
 import type {LazyObjectIterator} from "@/connect";

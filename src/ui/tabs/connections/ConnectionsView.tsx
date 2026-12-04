@@ -1,4 +1,4 @@
-import CableIcon from "lucide-solid/icons/cable";
+import CableIcon from "@lucide/solid/icons/cable";
 import {Index, Show} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";

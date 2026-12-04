@@ -1,4 +1,4 @@
-import AtomIcon from "lucide-solid/icons/atom";
+import AtomIcon from "@lucide/solid/icons/atom";
 import {createComputed} from "solid-js";
 
 import {ObjectType} from "@/model";

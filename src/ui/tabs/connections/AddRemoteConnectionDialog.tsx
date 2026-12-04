@@ -1,6 +1,6 @@
 import {Dialog} from "@kobalte/core/dialog";
 import {TextField} from "@kobalte/core/text-field";
-import PlusIcon from "lucide-solid/icons/plus";
+import PlusIcon from "@lucide/solid/icons/plus";
 import {createMemo, createSignal, Show} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";

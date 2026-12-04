@@ -1,6 +1,6 @@
-import BugIcon from "lucide-solid/icons/bug";
-import HouseIcon from "lucide-solid/icons/house";
-import SettingsIcon from "lucide-solid/icons/settings";
+import BugIcon from "@lucide/solid/icons/bug";
+import HouseIcon from "@lucide/solid/icons/house";
+import SettingsIcon from "@lucide/solid/icons/settings";
 import {Show} from "solid-js";
 
 import * as backend from "@/backend/api";

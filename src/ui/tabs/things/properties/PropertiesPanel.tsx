@@ -1,7 +1,7 @@
 import {Button as KobalteButton} from "@kobalte/core/button";
-import PlusIcon from "lucide-solid/icons/plus";
-import TablePropertiesIcon from "lucide-solid/icons/table-properties";
-import XIcon from "lucide-solid/icons/x";
+import PlusIcon from "@lucide/solid/icons/plus";
+import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
+import XIcon from "@lucide/solid/icons/x";
 import {Index, Show} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";

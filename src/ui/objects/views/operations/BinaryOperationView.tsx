@@ -1,5 +1,4 @@
-import {Show} from "solid-js";
-import {Dynamic} from "solid-js/web";
+import {dynamicComponent} from "solid-js";
 
 import {defaultObject, type EverythingObject} from "@/model";
 
@@ -29,6 +28,9 @@ export default (props: {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();
 
+    const PrefixIcon = dynamicComponent(() => prefixIconOf(props.block));
+    const Icon = dynamicComponent(() => BlockIcon[props.block.type]);
+
     const first = () => getFirst(props.block);
     const second = () => getSecond(props.block);
 
@@ -41,9 +43,7 @@ export default (props: {
 
     return (
         <>
-            <Show when={prefixIconOf(props.block)}>
-                {icon => <Dynamic component={icon()} />}
-            </Show>
+            <PrefixIcon />
             <ObjectView
                 indentLeft={false}
                 parentObjectLayoutMode={layoutMode()}
@@ -78,7 +78,7 @@ export default (props: {
                     layoutOptions,
                 )}
             />
-            <Dynamic component={BlockIcon[props.block.type]} />
+            <Icon />
             <ObjectView
                 indentLeft={false}
                 parentObjectLayoutMode={layoutMode()}

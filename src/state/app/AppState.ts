@@ -1,6 +1,5 @@
-import type {Accessor, Setter} from "solid-js";
-import {createSignal} from "solid-js";
-import {type SetStoreFunction, createStore, produce} from "solid-js/store";
+import type {Accessor, Setter, StoreSetter} from "solid-js";
+import {createSignal, createStore} from "solid-js";
 
 import {Tab} from "@/state/common";
 import type {ObjectHistory} from "@/ui/objects/history";
@@ -30,7 +29,7 @@ import {type ValidationState, createValidationState} from "./validation";
  */
 export class AppState {
     public readonly state: DeepReadonly<InternalAppState>;
-    private readonly setState: SetStoreFunction<InternalAppState>;
+    private readonly setState: StoreSetter<InternalAppState>;
 
     /**
      * Connections to knowledge bases and the client of the active connection.
@@ -103,12 +102,10 @@ export class AppState {
         this.setState = setState;
 
         const commit = (mutate: (draft: InternalAppState) => void) => {
-            setState(
-                produce(draft => {
-                    mutate(draft);
-                    enforceInvariants(draft);
-                }),
-            );
+            setState(draft => {
+                mutate(draft);
+                enforceInvariants(draft);
+            });
         };
 
         const store: AppStateStore = {state, commit};

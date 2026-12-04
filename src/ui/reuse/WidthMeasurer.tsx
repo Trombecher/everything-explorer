@@ -1,4 +1,4 @@
-import type {Accessor, JSXElement} from "solid-js";
+import type {Accessor, Element} from "solid-js";
 import {createSignal, onCleanup, onMount} from "solid-js";
 
 /**
@@ -12,7 +12,7 @@ import {createSignal, onCleanup, onMount} from "solid-js";
  */
 export default (props: {
     class?: string;
-    children: (widthInPixels: Accessor<number>) => JSXElement;
+    children: (widthInPixels: Accessor<number>) => Element;
 }) => {
     const [width, setWidth] = createSignal(Number.POSITIVE_INFINITY);
 

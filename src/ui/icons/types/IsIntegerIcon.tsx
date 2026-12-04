@@ -1,4 +1,4 @@
-import QuestionMarkIcon from "lucide-solid/icons/question-mark";
+import QuestionMarkIcon from "@lucide/solid/icons/question-mark";
 
 import BlackBoardZIcon from "../math/BlackBoardZIcon";
 

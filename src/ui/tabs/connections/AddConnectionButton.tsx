@@ -1,6 +1,6 @@
 import {DropdownMenu} from "@kobalte/core/dropdown-menu";
-import ChevronDownIcon from "lucide-solid/icons/chevron-down";
-import PlusIcon from "lucide-solid/icons/plus";
+import ChevronDownIcon from "@lucide/solid/icons/chevron-down";
+import PlusIcon from "@lucide/solid/icons/plus";
 import {createSignal} from "solid-js";
 
 import * as backend from "@/backend/api";

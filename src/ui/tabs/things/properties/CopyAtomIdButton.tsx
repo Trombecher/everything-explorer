@@ -1,4 +1,4 @@
-import CheckIcon from "lucide-solid/icons/check";
+import CheckIcon from "@lucide/solid/icons/check";
 import {createSignal, onCleanup, Show} from "solid-js";
 
 import {usePreferences} from "@/context";

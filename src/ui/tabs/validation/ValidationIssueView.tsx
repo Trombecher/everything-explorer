@@ -1,7 +1,7 @@
-import LoaderCircleIcon from "lucide-solid/icons/loader-circle";
-import PlusIcon from "lucide-solid/icons/plus";
-import TriangleExclamationPointIcon from "lucide-solid/icons/triangle-exclamation-point";
-import {createMemo, createSignal, For, Show, type JSXElement} from "solid-js";
+import LoaderCircleIcon from "@lucide/solid/icons/loader-circle";
+import PlusIcon from "@lucide/solid/icons/plus";
+import TriangleExclamationPointIcon from "@lucide/solid/icons/triangle-exclamation-point";
+import {createMemo, createSignal, For, Show, type Element} from "solid-js";
 
 import {KnowledgeIssue, ObjectIssue, PropertyIssue} from "@/connect";
 import {usePreferences} from "@/context";
@@ -97,7 +97,7 @@ const Field = (props: {label: Phrase; object: EverythingObject}) => {
 /**
  * The common frame of one diagnostic step.
  */
-const IssueCard = (props: {title: Phrase; children?: JSXElement}) => {
+const IssueCard = (props: {title: Phrase; children?: Element}) => {
     const preferences = usePreferences();
 
     return (

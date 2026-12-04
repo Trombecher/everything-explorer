@@ -1,7 +1,7 @@
-import FlaskConicalIcon from "lucide-solid/icons/flask-conical";
-import LayoutGrid from "lucide-solid/icons/layout-grid";
-import Settings2Icon from "lucide-solid/icons/settings-2";
-import ShieldCheckIcon from "lucide-solid/icons/shield-check";
+import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
+import LayoutGrid from "@lucide/solid/icons/layout-grid";
+import Settings2Icon from "@lucide/solid/icons/settings-2";
+import ShieldCheckIcon from "@lucide/solid/icons/shield-check";
 import {Show} from "solid-js";
 
 import {usePreferences} from "@/context";

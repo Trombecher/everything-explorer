@@ -1,7 +1,7 @@
-import CircleCheckBigIcon from "lucide-solid/icons/circle-check-big";
-import LoaderCircleIcon from "lucide-solid/icons/loader-circle";
-import ShieldCheckIcon from "lucide-solid/icons/shield-check";
-import TriangleExclamationPointIcon from "lucide-solid/icons/triangle-exclamation-point";
+import CircleCheckBigIcon from "@lucide/solid/icons/circle-check-big";
+import LoaderCircleIcon from "@lucide/solid/icons/loader-circle";
+import ShieldCheckIcon from "@lucide/solid/icons/shield-check";
+import TriangleExclamationPointIcon from "@lucide/solid/icons/triangle-exclamation-point";
 import {Show} from "solid-js";
 
 import {KnowledgeValidationResult} from "@/connect";

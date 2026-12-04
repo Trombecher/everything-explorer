@@ -1,5 +1,5 @@
 import {Button} from "@kobalte/core/button";
-import type {JSXElement} from "solid-js";
+import type {Element} from "solid-js";
 import {Show} from "solid-js";
 
 import {useNavigation, usePreferences} from "@/context";
@@ -17,7 +17,7 @@ export const tabToPhrase = {
     [Tab.Debug]: Phrase.Debug,
 } as const satisfies Record<Tab, Phrase>;
 
-export default (props: {tab: Tab; icon: JSXElement; compact?: boolean}) => {
+export default (props: {tab: Tab; icon: Element; compact?: boolean}) => {
     const navigation = useNavigation();
     const preferences = usePreferences();
 

@@ -1,4 +1,4 @@
-import SquarePlayIcon from "lucide-solid/icons/square-play";
+import SquarePlayIcon from "@lucide/solid/icons/square-play";
 
 import {defaultObject, type EverythingObject} from "@/model";
 import {nodeToObject, type SetFoldNode} from "@/model/nodes";

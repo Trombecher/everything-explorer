@@ -1,6 +1,6 @@
+import KeyboardIcon from "@lucide/solid/icons/keyboard";
+import SearchIcon from "@lucide/solid/icons/search";
 import Fuse from "fuse.js";
-import KeyboardIcon from "lucide-solid/icons/keyboard";
-import SearchIcon from "lucide-solid/icons/search";
 import {createMemo, createSignal, For, Index, Show} from "solid-js";
 
 import {usePreferences} from "@/context";

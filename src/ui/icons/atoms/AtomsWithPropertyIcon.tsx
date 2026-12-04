@@ -1,4 +1,4 @@
-import TagIcon from "lucide-solid/icons/tag";
+import TagIcon from "@lucide/solid/icons/tag";
 
 import SearchAtomsIcon from "../query/SearchAtomsIcon";
 

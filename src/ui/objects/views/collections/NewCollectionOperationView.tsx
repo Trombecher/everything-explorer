@@ -1,4 +1,4 @@
-import HammerIcon from "lucide-solid/icons/hammer";
+import HammerIcon from "@lucide/solid/icons/hammer";
 import {Index} from "solid-js";
 
 import type {EverythingObject} from "@/model";

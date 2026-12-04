@@ -1,5 +1,5 @@
-import CableIcon from "lucide-solid/icons/cable";
-import UnplugIcon from "lucide-solid/icons/unplug";
+import CableIcon from "@lucide/solid/icons/cable";
+import UnplugIcon from "@lucide/solid/icons/unplug";
 import {Show} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";

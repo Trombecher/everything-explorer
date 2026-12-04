@@ -1,4 +1,4 @@
-import SearchIcon from "lucide-solid/icons/search";
+import SearchIcon from "@lucide/solid/icons/search";
 
 import ConstructionIcon from "../constructions/ConstructionIcon";
 

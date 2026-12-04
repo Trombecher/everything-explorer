@@ -1,6 +1,5 @@
 import type {Accessor} from "solid-js";
-import {createContext, untrack, useContext} from "solid-js";
-import {createStore} from "solid-js/store";
+import {createContext, createStore, untrack, useContext} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
 

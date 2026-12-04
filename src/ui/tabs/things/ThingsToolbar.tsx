@@ -1,7 +1,7 @@
-import LayoutGridIcon from "lucide-solid/icons/layout-grid";
-import PlusIcon from "lucide-solid/icons/plus";
-import SearchIcon from "lucide-solid/icons/search";
-import XIcon from "lucide-solid/icons/x";
+import LayoutGridIcon from "@lucide/solid/icons/layout-grid";
+import PlusIcon from "@lucide/solid/icons/plus";
+import SearchIcon from "@lucide/solid/icons/search";
+import XIcon from "@lucide/solid/icons/x";
 import {Show} from "solid-js";
 
 import {usePreferences} from "@/context";
