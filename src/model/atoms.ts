@@ -207,6 +207,15 @@ export const Atom = {
      */
     Contains: {type: ObjectType.Atom, value: CONTAINS_ATOM_VALUE},
     /**
+     * The property constructor that refers to a blob.
+     *
+     * The value is the 64-character lowercase hexadecimal BLAKE3-256 id of
+     * a blob stored beside the knowledge base file. Blob ids are not atoms
+     * and never appear in `evaluate` or `valuesOf`; this atom is how a
+     * statement refers to one.
+     */
+    Blob: {type: ObjectType.Atom, value: 2171839762326955086048896291912425936n},
+    /**
      * Numerator in a fraction.
      */
     Numerator: {type: ObjectType.Atom, value: 2170709897728466098635434080350968542n},

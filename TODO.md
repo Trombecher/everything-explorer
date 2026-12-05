@@ -101,11 +101,6 @@ other items stay valid.
 - (111) Object normalization button to object views, which normalizes in-memory
   representation of specializations. (?)
 
-- (112) Add a blob storage to the knowledge base. Should knowledge bases always
-  have a blob storage? Should it be a separate set of connections? Separate API?
-  Separate server? multiple even? Should blobs without references exist? Garbage
-  collection or auto-removal if not referenced in the/a knowledge base?
-
 - (113) App-wide action handling (maybe with action/command palette), showing
   key binds and descriptions?
 
