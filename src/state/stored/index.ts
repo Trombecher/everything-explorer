@@ -1,8 +1,10 @@
-import type {InternalAppState} from "@/state/app";
-import {defaultAppStateData} from "@/state/app";
-import type {DeepReadonly} from "@/util";
+import {ConnectionState} from "@/state/app2/connectionState";
+import type {InitialAppStates} from "@/state/app2/initialStates";
 
 import * as v1 from "./v1";
+import type {PersistedAppStates} from "./v1";
+
+export type {PersistedAppStates} from "./v1";
 
 const CURRENT_VERSION = "1";
 
@@ -17,26 +19,26 @@ const storedVersion = (stored: unknown): unknown => {
 };
 
 /**
- * Converts versioned stored app state into the internal representation.
+ * Converts versioned stored app state into the initial app states.
  *
- * Falls back to the default internal app state if the version is unknown or the
- * stored value is invalid.
+ * Falls back to an empty connection state if the version is unknown or the
+ * stored value is invalid. The provider fills in the remaining defaults.
  */
-export const deserializeAppState = (stored: unknown): InternalAppState => {
+export const deserializeAppState = (stored: unknown): InitialAppStates => {
     switch (storedVersion(stored)) {
         case "1":
             return v1.deserializeAppState(stored);
         default:
-            return defaultAppStateData();
+            return {connectionState: ConnectionState.empty()};
     }
 };
 
 /**
- * Converts the internal app state into the current versioned stored
+ * Converts the current app states into the current versioned stored
  * representation.
  */
 export const serializeAppState = (
-    state: DeepReadonly<InternalAppState>,
+    state: PersistedAppStates,
 ): StoredAppState => ({
     version: CURRENT_VERSION,
     ...v1.serializeAppState(state),

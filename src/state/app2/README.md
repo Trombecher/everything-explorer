@@ -1,8 +1,9 @@
 # `app2`: independent state modules
 
-This folder is the app's state layer. The old mutable `AppState` has been
-removed; `../app` now only holds the persisted wire/type definitions used by the
-storage adapter.
+This folder is the app's state layer. The old mutable `AppState` and the
+intermediate `InternalAppState` DTO have been removed. Persistence lives in
+`../stored` and maps directly between the versioned storage format and the
+classes here.
 
 ## Idea
 
@@ -119,11 +120,11 @@ the state modules, so state remains a pure immutable value layer.
 
 ## Persistence
 
-`persistence.ts` bridges to the existing stored `InternalAppState` so the
-current versioned serializer can be reused. `PersistedAppStates` is the explicit
-allow-list of serialized state; runtime fields such as the active client, search
-text and validation never get into it. `Root.tsx` reads the three stores and
-writes one coalesced document.
+`../stored/v1.ts` maps the versioned storage format directly to and from the
+classes in this folder. `PersistedAppStates` is the explicit allow-list of
+serialized state; runtime fields such as the active client, search text and
+validation never get into it. `Root.tsx` reads the three stores and writes one
+coalesced document.
 
 The intended end state is one serializer per module and one effect per module
 (or one coalesced effect over the allow-listed snapshots). Do **not** serialize
@@ -234,7 +235,7 @@ or assert the result. Do not use `create` for untrusted persisted data; use
 
 ### 9. Persistence migration
 
-`persistence.ts` maps to the old v1 format, and `Root.tsx` still writes the
+`../stored/v1.ts` maps to the old v1 format, and `Root.tsx` still writes the
 single `appState` key. Keep that compatibility until a deliberate storage
 migration, then either:
 

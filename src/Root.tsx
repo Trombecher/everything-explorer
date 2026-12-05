@@ -1,15 +1,13 @@
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
-import {createEffect, Errored, untrack} from "solid-js";
+import {createEffect, Errored} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {Phrase} from "@/i18n/phrases";
 import {
     AppStateProvider,
-    fromInternalAppState,
-    toInternalAppState,
+    type InitialAppStates,
     useClipboardState,
     useConnectionState,
-    useCurrentTab,
     usePreferencesState,
     useTranslate,
 } from "@/state/app2";
@@ -24,12 +22,11 @@ import {
 } from "@/ui/connectionOperations";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
-import type {InternalAppState} from "./state/app";
 import App from "./ui/App";
 import {AtomNamesContext, createAtomNames} from "./ui/objects/atomNames";
 
-export default (props: {initialState: InternalAppState}) => (
-    <AppStateProvider initial={fromInternalAppState(props.initialState)}>
+export default (props: {initialState: InitialAppStates}) => (
+    <AppStateProvider initial={props.initialState}>
         <AppShell />
     </AppStateProvider>
 );
@@ -38,7 +35,6 @@ const AppShell = () => {
     const [connections, setConnections] = useConnectionState();
     const [preferences] = usePreferencesState();
     const [clipboard] = useClipboardState();
-    const currentTab = useCurrentTab();
     const translate = useTranslate();
 
     const connectionOperations = createConnectionOperations([
@@ -81,16 +77,11 @@ const AppShell = () => {
 
     createEffect(
         () =>
-            serializeAppState(
-                toInternalAppState(
-                    {
-                        connectionState: connections(),
-                        preferences: preferences(),
-                        clipboard: clipboard(),
-                    },
-                    untrack(currentTab),
-                ),
-            ),
+            serializeAppState({
+                connectionState: connections(),
+                preferences: preferences(),
+                clipboard: clipboard(),
+            }),
         state => {
             pendingState = state;
             if (writeScheduled) return;

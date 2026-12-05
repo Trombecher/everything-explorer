@@ -47,7 +47,7 @@ export class Navigation {
 }
 
 export const defaultNavigation = (): Navigation =>
-    new Navigation(Tab.Home, false);
+    new Navigation(Tab.Debug, false);
 
 /**
  * The tab that is actually shown.

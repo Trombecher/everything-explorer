@@ -6,7 +6,6 @@ export * from "./evaluateState";
 export * from "./initialStates";
 export * from "./layoutState";
 export * from "./navigationState";
-export * from "./persistence";
 export * from "./preferencesState";
 export * from "./providers";
 export * from "./stateHandle";
