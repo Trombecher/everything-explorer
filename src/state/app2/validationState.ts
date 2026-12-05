@@ -1,9 +1,10 @@
-import type {Accessor} from "solid-js";
-import {createMemo, createSignal} from "solid-js";
+import {createContext, createMemo, useContext} from "solid-js";
 
 import type {ConnectionClient, KnowledgeValidationResult} from "@/connect";
 
-import type {ConnectionStateStore} from "./connectionState";
+import type {ConnectionState} from "./connectionState";
+import {useConnectionState} from "./connectionState";
+import type {StoreStateHandle} from "./stateHandle";
 
 /**
  * The progress of an ongoing knowledge validation.
@@ -60,138 +61,106 @@ const visibleResult = (
     }
 };
 
-type TaggedValidation = {
+/**
+ * The last knowledge validation, tagged with the client that produced it.
+ *
+ * A validation belongs to exactly one connection. Tagging the snapshot instead
+ * of clearing it from a connection-change callback lets the visible status
+ * derive from the active client: after a reconnect the old snapshot is simply
+ * not visible. The transitions only accept writes from the tagged client, so an
+ * old in-flight request can never overwrite the new connection's view.
+ */
+export class Validation {
+    public static idle(): Validation {
+        return new Validation(undefined, idleSnapshot);
+    }
+
+    private constructor(
+        public readonly client: ConnectionClient | undefined,
+        public readonly snapshot: ValidationSnapshot,
+    ) {}
+
     /**
-     * The client the snapshot was produced for.
-     *
-     * A validation belongs to exactly one connection. Tagging the snapshot
-     * instead of clearing it from a connection-change callback lets the visible
-     * status derive from the active client: after a reconnect, the old snapshot
-     * is simply not visible.
+     * The snapshot to show for `activeClient`, or `Idle`.
      */
-    readonly client: ConnectionClient;
-    readonly snapshot: ValidationSnapshot;
-};
+    public statusFor(
+        activeClient: ConnectionClient | undefined,
+    ): ValidationSnapshot {
+        return activeClient !== undefined && this.client === activeClient
+            ? this.snapshot
+            : idleSnapshot;
+    }
+
+    public withBegin(client: ConnectionClient, keepResult = false): Validation {
+        const previousResult =
+            keepResult && this.client === client
+                ? visibleResult(this.snapshot)
+                : undefined;
+
+        return new Validation(client, {
+            kind: ValidationStatus.Validating,
+            previousResult,
+        });
+    }
+
+    public withProgress(
+        client: ConnectionClient,
+        progress: ValidationProgress,
+    ): Validation {
+        if (
+            this.client !== client
+            || this.snapshot.kind !== ValidationStatus.Validating
+        ) {
+            return this;
+        }
+
+        return new Validation(client, {...this.snapshot, progress});
+    }
+
+    public withSucceeded(
+        client: ConnectionClient,
+        result: KnowledgeValidationResult,
+    ): Validation {
+        if (this.client !== client) return this;
+
+        return new Validation(client, {kind: ValidationStatus.Result, result});
+    }
+
+    public withFailed(client: ConnectionClient, message: string): Validation {
+        if (this.client !== client) return this;
+
+        return new Validation(client, {kind: ValidationStatus.Error, message});
+    }
+
+    public withCleared(): Validation {
+        return this.client === undefined
+            && this.snapshot.kind === ValidationStatus.Idle
+            ? this
+            : Validation.idle();
+    }
+}
 
 /**
- * The state and actions of the last knowledge validation.
- *
- * This module derives from the connection state; it does not need to be
- * notified about connection changes:
- *
- * - `status` is the snapshot of the active client, or `Idle` when the active
- *   client has no snapshot (including while disconnected).
- * - Every action takes the client it belongs to. Progress and results from a
- *   request that was started for an old connection can therefore never be shown
- *   for the new one, without a manual identity check in the view.
- *
- * The snapshot is stored as a tagged value rather than per-client state: the
- * old app cleared validation on every connection change, and a tagged value
- * reproduces that semantics without retaining old knowledge-base results. If
- * per-connection retention becomes desirable, this module can key its store by
- * `ConnectionClient` or by `connectionKey` without changing the view contract.
- *
- * The state remains imperative rather than an async memo: the server streams
- * progress through a callback, and a result has to remain visible even if the
- * view that started the request unmounts.
+ * The visible validation snapshot of the active connection.
  */
-export type ValidationState = {
-    /**
-     * The validation snapshot of the active connection, or `Idle`.
-     */
-    readonly status: Accessor<ValidationSnapshot>;
+export const validationStatusFor = (
+    validation: Validation,
+    connections: ConnectionState,
+): ValidationSnapshot => validation.statusFor(connections.connectionClient);
 
-    /**
-     * Starts a validation for `client`. `keepResult` keeps the previous result
-     * of the same client visible until the new result arrives.
-     */
-    begin(client: ConnectionClient, keepResult?: boolean): void;
+export const ValidationStateContext =
+    createContext<StoreStateHandle<Validation>>();
 
-    setProgress(client: ConnectionClient, progress: ValidationProgress): void;
+export const useValidationState = () => useContext(ValidationStateContext);
 
-    succeed(client: ConnectionClient, result: KnowledgeValidationResult): void;
+/**
+ * The validation status of the active connection. Components call this inside
+ * their owner; the memo tracks both the validation state and the connection
+ * state.
+ */
+export const useValidationStatus = () => {
+    const [validation] = useValidationState();
+    const [connections] = useConnectionState();
 
-    fail(client: ConnectionClient, message: string): void;
-
-    /**
-     * Drops the current snapshot. Since visibility is derived from the
-     * connection, this is only needed for an explicit reset, not for a
-     * connection change.
-     */
-    clear(): void;
-};
-
-export const createValidationState = (
-    connections: ConnectionStateStore,
-): ValidationState => {
-    const [tagged, setTagged] = createSignal<TaggedValidation | undefined>(
-        undefined,
-    );
-
-    const status = createMemo<ValidationSnapshot>(() => {
-        const client = connections.connectionClient();
-        const current = tagged();
-
-        return client !== undefined && current?.client === client
-            ? current.snapshot
-            : idleSnapshot;
-    });
-
-    return {
-        status,
-
-        begin(client, keepResult = false) {
-            setTagged(previous => {
-                const previousResult =
-                    keepResult && previous?.client === client
-                        ? visibleResult(previous.snapshot)
-                        : undefined;
-
-                return {
-                    client,
-                    snapshot: {
-                        kind: ValidationStatus.Validating,
-                        previousResult,
-                    },
-                };
-            });
-        },
-
-        setProgress(client, progress) {
-            setTagged(previous => {
-                if (
-                    previous?.client !== client
-                    || previous.snapshot.kind !== ValidationStatus.Validating
-                ) {
-                    return previous;
-                }
-
-                return {client, snapshot: {...previous.snapshot, progress}};
-            });
-        },
-
-        succeed(client, result) {
-            setTagged(previous =>
-                previous?.client === client
-                    ? {
-                          client,
-                          snapshot: {kind: ValidationStatus.Result, result},
-                      }
-                    : previous,
-            );
-        },
-
-        fail(client, message) {
-            setTagged(previous =>
-                previous?.client === client
-                    ? {
-                          client,
-                          snapshot: {kind: ValidationStatus.Error, message},
-                      }
-                    : previous,
-            );
-        },
-
-        clear: () => setTagged(undefined),
-    };
+    return createMemo(() => validationStatusFor(validation(), connections()));
 };

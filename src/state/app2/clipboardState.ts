@@ -1,7 +1,8 @@
-import type {Accessor} from "solid-js";
-import {createStore} from "solid-js";
+import {createContext, useContext} from "solid-js";
 
 import type {EverythingObject} from "@/model";
+
+import type {StoreStateHandle} from "./stateHandle";
 
 /**
  * An object stored in the virtual clipboard.
@@ -111,51 +112,7 @@ export class Clipboard {
     }
 }
 
-export type ClipboardState = {
-    /**
-     * The reactive clipboard value.
-     */
-    readonly state: Clipboard;
+export const ClipboardStateContext =
+    createContext<StoreStateHandle<Clipboard>>();
 
-    readonly slots: Accessor<readonly ClipboardSlot[]>;
-
-    /**
-     * Inserts a new first slot with the given object and pushes all existing
-     * slots down. The smallest unused default name is assigned.
-     */
-    copyObject(object: EverythingObject): void;
-
-    renameSlot(index: number, name: string): void;
-
-    deleteSlot(index: number): void;
-};
-
-/**
- * The virtual clipboard.
- *
- * This module only owns the clipboard data. Which object is copied or replaced
- * is decided by the object views that handle the clipboard shortcuts.
- */
-export const createClipboardState = (
-    initial: Clipboard = Clipboard.empty(),
-): ClipboardState => {
-    const [state, setState] = createStore(initial);
-
-    return {
-        state,
-
-        slots: () => state.slots,
-
-        copyObject(object) {
-            setState(current => current.withCopiedObject(object));
-        },
-
-        renameSlot(index, name) {
-            setState(current => current.withRenamedSlot(index, name));
-        },
-
-        deleteSlot(index) {
-            setState(current => current.withDeletedSlot(index));
-        },
-    };
-};
+export const useClipboardState = () => useContext(ClipboardStateContext);

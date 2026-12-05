@@ -1,72 +1,92 @@
-import type {Accessor} from "solid-js";
-import {createMemo, createStore} from "solid-js";
+import {createContext, createMemo, useContext} from "solid-js";
 
-import {connectionKey, type ConnectionStateStore} from "./connectionState";
+import type {ConnectionState} from "./connectionState";
+import {activeConnectionKey, useConnectionState} from "./connectionState";
+import type {StoreStateHandle} from "./stateHandle";
 
 /**
- * The atom search field of the things tab.
+ * The atom search field of the things tab, one text per knowledge base.
  *
- * The text belongs to one knowledge base. Instead of resetting a single value
- * when the connection changes, the visible text is derived from the active
- * connection: each connection key owns its own text, and a connection without
- * an entry reads as `""`. Switching back to a connection restores what was
- * typed there, without any callback mirroring.
+ * The text belongs to one connection key. Instead of resetting a single value
+ * when the connection changes, {@link atomSearchTextFor} derives the visible
+ * text from the active connection: a connection without an entry reads as `""`.
+ * Switching back to a connection restores what was typed there, without any
+ * callback mirroring.
  *
- * This module deliberately keys by {@link connectionKey} rather than by a
- * `ConnectionClient`: reconnecting creates a new client for the same knowledge
- * base, and the search text should survive that.
- *
- * Invariant: `text` is only non-empty while a connection is active. Writes
- * while disconnected are ignored because there is no knowledge base the text
- * could belong to.
+ * Invariant: every key is a non-empty connection key and every value is a
+ * string. Empty texts are removed instead of stored.
  */
-export type AtomSearchState = {
-    /**
-     * The search text of the active connection, or `""` while disconnected.
-     */
-    readonly text: Accessor<string>;
+export class AtomSearch {
+    public static empty(): AtomSearch {
+        return new AtomSearch(Object.freeze({}));
+    }
 
-    /**
-     * The key the text currently belongs to, or `undefined` while disconnected.
-     */
-    readonly activeConnectionKey: Accessor<string | undefined>;
+    public static create(
+        texts: Readonly<Record<string, string>>,
+    ): AtomSearch | undefined {
+        const copy: Record<string, string> = {};
 
-    setText(text: string): void;
+        for (const [key, text] of Object.entries(texts)) {
+            if (key.length === 0 || typeof text !== "string") return undefined;
+            if (text.length === 0) continue;
 
-    /**
-     * Clears the search text of the active connection.
-     */
-    clear(): void;
-};
+            copy[key] = text;
+        }
 
-export const createAtomSearchState = (
-    connections: ConnectionStateStore,
-): AtomSearchState => {
-    // A plain record rather than a `Map`: Solid stores give every key its own
-    // reactive node, so typing in one connection does not invalidate readers
-    // of another connection's text. (A `Map` is not wrappable by the store.)
-    const [texts, setTexts] = createStore<Record<string, string>>({});
+        return new AtomSearch(Object.freeze(copy));
+    }
 
-    const activeConnectionKey = createMemo(() => {
-        const connection = connections.activeConnection();
+    private constructor(
+        public readonly texts: Readonly<Record<string, string>>,
+    ) {}
 
-        return connection === undefined ? undefined : connectionKey(connection);
-    });
+    public textFor(connectionKey: string | undefined): string {
+        return connectionKey === undefined
+            ? ""
+            : (this.texts[connectionKey] ?? "");
+    }
 
-    const text = createMemo(() => {
-        const key = activeConnectionKey();
+    public withText(connectionKey: string, text: string): AtomSearch {
+        if (connectionKey.length === 0) return this;
+        if (this.texts[connectionKey] === text) return this;
 
-        return key === undefined ? "" : (texts[key] ?? "");
-    });
+        if (text.length === 0) return this.withoutConnection(connectionKey);
 
-    const setText = (value: string) => {
-        const key = activeConnectionKey();
-        if (key === undefined) return;
+        return new AtomSearch(
+            Object.freeze({...this.texts, [connectionKey]: text}),
+        );
+    }
 
-        setTexts(current => {
-            current[key] = value;
-        });
-    };
+    public withoutConnection(connectionKey: string): AtomSearch {
+        if (this.texts[connectionKey] === undefined) return this;
 
-    return {text, activeConnectionKey, setText, clear: () => setText("")};
+        const texts = {...this.texts};
+        delete texts[connectionKey];
+
+        return new AtomSearch(Object.freeze(texts));
+    }
+}
+
+/**
+ * The visible search text of the active connection.
+ */
+export const atomSearchTextFor = (
+    search: AtomSearch,
+    connections: ConnectionState,
+): string => search.textFor(activeConnectionKey(connections));
+
+export const AtomSearchStateContext =
+    createContext<StoreStateHandle<AtomSearch>>();
+
+export const useAtomSearchState = () => useContext(AtomSearchStateContext);
+
+/**
+ * The search text of the active connection. Components call this inside their
+ * owner; the memo tracks both the search state and the connection state.
+ */
+export const useAtomSearchText = () => {
+    const [search] = useAtomSearchState();
+    const [connections] = useConnectionState();
+
+    return createMemo(() => atomSearchTextFor(search(), connections()));
 };

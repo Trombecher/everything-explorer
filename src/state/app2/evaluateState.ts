@@ -1,3 +1,5 @@
+import {createContext, useContext} from "solid-js";
+
 import {ObjectType, type EverythingObject} from "@/model";
 import {nodeToObject, NodeType} from "@/model/nodes";
 import {ObjectHistory} from "@/ui/objects/history";
@@ -22,14 +24,15 @@ const createInitialObject = (): EverythingObject =>
     });
 
 /**
- * The object, undo/redo history and selection of the evaluate tab.
+ * Creates the object, undo/redo history and selection of the evaluate tab.
  *
  * `ObjectHistory` already enforces its own invariants and keeps a selection per
  * entry. This module only gives it a stable lifetime across tab changes; it is
- * runtime-only and has no store of its own.
+ * runtime-only and owns its own signals.
  */
-export type EvaluateState = {readonly history: ObjectHistory};
+export const createInitialEvaluateHistory = (): ObjectHistory =>
+    new ObjectHistory([createInitialObject()]);
 
-export const createEvaluateState = (): EvaluateState => ({
-    history: new ObjectHistory([createInitialObject()]),
-});
+export const EvaluateHistoryContext = createContext<ObjectHistory>();
+
+export const useEvaluateHistory = () => useContext(EvaluateHistoryContext);

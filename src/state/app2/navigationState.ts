@@ -1,9 +1,10 @@
-import type {Accessor} from "solid-js";
-import {createMemo, createStore} from "solid-js";
+import {createContext, createMemo, useContext} from "solid-js";
 
 import {Tab} from "@/state/common";
 
-import type {ConnectionStateStore} from "./connectionState";
+import type {ConnectionState} from "./connectionState";
+import {useConnectionState} from "./connectionState";
+import type {StoreStateHandle} from "./stateHandle";
 
 /**
  * Whether a tab shows content of the active knowledge base.
@@ -23,8 +24,8 @@ export const tabRequiresConnection = (tab: Tab): boolean =>
  * The navigation state as a value.
  *
  * `requestedTab` is what the user selected. It is deliberately allowed to be a
- * tab that currently cannot be shown; {@link NavigationState.currentTab} derives
- * the effective tab from the connection state.
+ * tab that currently cannot be shown; {@link currentTabFor} derives the
+ * effective tab from the connection state.
  */
 export class Navigation {
     public constructor(
@@ -48,69 +49,33 @@ export class Navigation {
 export const defaultNavigation = (): Navigation =>
     new Navigation(Tab.Home, false);
 
-export type NavigationState = {
-    /**
-     * The tab the user selected, regardless of whether it can be shown right
-     * now. Persisted parts of the app state may want to store this value.
-     */
-    readonly requestedTab: Accessor<Tab>;
+/**
+ * The tab that is actually shown.
+ *
+ * Derived from `requestedTab` and the connection state: a knowledge-base tab
+ * degrades to {@link Tab.Home} while disconnected and becomes visible again when
+ * a connection returns.
+ */
+export const currentTabFor = (
+    navigation: Navigation,
+    connections: ConnectionState,
+): Tab =>
+    tabRequiresConnection(navigation.requestedTab) && !connections.isConnected()
+        ? Tab.Home
+        : navigation.requestedTab;
 
-    /**
-     * The tab that is actually shown.
-     *
-     * Derived from `requestedTab` and the connection state: a knowledge-base
-     * tab degrades to {@link Tab.Home} while disconnected and becomes visible
-     * again when a connection returns.
-     */
-    readonly currentTab: Accessor<Tab>;
+export const NavigationStateContext =
+    createContext<StoreStateHandle<Navigation>>();
 
-    readonly sidebarCollapsed: Accessor<boolean>;
+export const useNavigationState = () => useContext(NavigationStateContext);
 
-    /**
-     * Selects a tab.
-     *
-     * Selecting a knowledge-base tab while disconnected is allowed and
-     * remembered; it becomes visible after the next connect. UI that must not
-     * navigate there should disable the control instead of relying on this
-     * method to reject the write.
-     */
-    setCurrentTab(tab: Tab): void;
+/**
+ * The effective current tab. Components call this inside their owner; the memo
+ * tracks both the navigation state and the connection state.
+ */
+export const useCurrentTab = () => {
+    const [navigation] = useNavigationState();
+    const [connections] = useConnectionState();
 
-    setSidebarCollapsed(collapsed: boolean): void;
-    toggleSidebarCollapsed(): void;
-};
-
-export const createNavigationState = (
-    initial: Navigation,
-    connections: ConnectionStateStore,
-): NavigationState => {
-    const [state, setState] = createStore(initial);
-
-    const currentTab = createMemo<Tab>(() => {
-        const requested = state.requestedTab;
-
-        return tabRequiresConnection(requested) && !connections.isConnected()
-            ? Tab.Home
-            : requested;
-    });
-
-    return {
-        requestedTab: () => state.requestedTab,
-        currentTab,
-        sidebarCollapsed: () => state.sidebarCollapsed,
-
-        setCurrentTab(tab) {
-            setState(current => current.withRequestedTab(tab));
-        },
-
-        setSidebarCollapsed(collapsed) {
-            setState(current => current.withSidebarCollapsed(collapsed));
-        },
-
-        toggleSidebarCollapsed() {
-            setState(current =>
-                current.withSidebarCollapsed(!current.sidebarCollapsed),
-            );
-        },
-    };
+    return createMemo(() => currentTabFor(navigation(), connections()));
 };

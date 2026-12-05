@@ -7,36 +7,36 @@ import {
     LocalConnection,
     RemoteConnection,
 } from "./connectionState";
-import type {AppModules, InitialAppModules} from "./index";
+import type {InitialAppStates} from "./initialStates";
 import {Navigation} from "./navigationState";
 import {Preferences} from "./preferencesState";
 
 /**
- * The parts of {@link AppModules} that are written to disk.
+ * The parts of the app state that are written to disk.
  *
  * Keep this list explicit: runtime-only state (the active client, search text,
- * validation, browser language) must never be serialized.
+ * validation, panel sizes, browser language) must never be serialized.
  */
-export type PersistedAppModules = {
-    readonly connections: ConnectionState;
+export type PersistedAppStates = {
+    readonly connectionState: ConnectionState;
     readonly preferences: Preferences;
     readonly clipboard: Clipboard;
 };
 
 /**
- * Converts the current modules into the old internal app state shape.
+ * Converts the current states into the old internal app state shape.
  *
  * The old `serializeAppState`/`deserializeAppState` functions can then be
  * reused while the UI migrates module by module. Once all consumers use `app2`,
  * this adapter can be replaced by one serializer per module.
  */
 export const toInternalAppState = (
-    modules: PersistedAppModules,
+    states: PersistedAppStates,
     currentTab: InternalAppState["currentTab"],
 ): InternalAppState => ({
-    languageSetting: modules.preferences.languageSetting,
+    languageSetting: states.preferences.languageSetting,
     currentTab,
-    connections: modules.connections.connections.map(connection =>
+    connections: states.connectionState.connections.map(connection =>
         connection instanceof LocalConnection
             ? {
                   type: ConnectionType.Local,
@@ -49,16 +49,16 @@ export const toInternalAppState = (
                   name: connection.name,
               },
     ),
-    themeSetting: modules.preferences.themeSetting,
-    lastUsedConnectionIndex: modules.connections.lastUsedConnectionIndex,
-    clipboard: modules.clipboard.slots.map(slot => ({
+    themeSetting: states.preferences.themeSetting,
+    lastUsedConnectionIndex: states.connectionState.lastUsedConnectionIndex,
+    clipboard: states.clipboard.slots.map(slot => ({
         name: slot.name,
         object: slot.object,
     })),
 });
 
 /**
- * Builds initial modules from the old internal app state.
+ * Builds initial states from the old internal app state.
  *
  * The connection state is restored (not created strictly), so stored duplicate
  * connections and invalid remembered indices are repaired instead of throwing
@@ -66,7 +66,7 @@ export const toInternalAppState = (
  */
 export const fromInternalAppState = (
     state: InternalAppState,
-): InitialAppModules => {
+): InitialAppStates => {
     const connections = state.connections.map(connection =>
         connection.type === ConnectionType.Local
             ? new LocalConnection(connection.name, connection.filePath)
@@ -83,15 +83,3 @@ export const fromInternalAppState = (
         clipboard: Clipboard.restore(state.clipboard),
     };
 };
-
-/**
- * Extracts exactly the persisted modules from a composition root.
- *
- * The returned values are the live stores, not snapshots. A persistence effect
- * should read the fields it serializes so that it tracks them.
- */
-export const persistedModules = (modules: AppModules): PersistedAppModules => ({
-    connections: modules.connections.state,
-    preferences: modules.preferences.state,
-    clipboard: modules.clipboard.state,
-});

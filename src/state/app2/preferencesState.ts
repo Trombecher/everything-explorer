@@ -1,12 +1,12 @@
-import type {Accessor} from "solid-js";
-import {createSignal, createStore, onSettled} from "solid-js";
+import {createContext, createMemo, useContext} from "solid-js";
 
 import {Language, translate} from "@/i18n";
 import type {Phrase} from "@/i18n/phrases";
-import type {BrowserLanguage} from "@/state/app/language";
-import {detectBrowserLanguage} from "@/state/app/language";
 import {System} from "@/state/common";
 import type {ThemeSetting} from "@/state/theme";
+
+import type {BrowserLanguage} from "./browserLanguage";
+import type {SignalStateHandle, StoreStateHandle} from "./stateHandle";
 
 export type LanguageSetting = Language | typeof System;
 
@@ -39,94 +39,73 @@ export class Preferences {
 export const defaultPreferences = (): Preferences =>
     new Preferences(System, System);
 
-export type PreferencesState = {
-    readonly state: Preferences;
+/**
+ * The language chosen for the app, resolving the system setting.
+ */
+export const resolvedLanguageFor = (
+    preferences: Preferences,
+    browserLanguage: BrowserLanguage,
+): Language => {
+    const setting = preferences.languageSetting;
 
-    readonly languageSetting: Accessor<LanguageSetting>;
-    readonly themeSetting: Accessor<ThemeSetting>;
-    readonly browserLanguage: Accessor<BrowserLanguage>;
+    if (setting === System) {
+        // Fallback when the browser is set to a language we do not have
+        // translations for.
+        return browserLanguage ?? Language.English;
+    }
 
-    /**
-     * The language chosen for the app, resolving the system setting.
-     */
-    language(): Language;
-
-    /**
-     * Whether the language setting is "system" but the browser language is not
-     * supported.
-     */
-    languageIsNotAvailable(): boolean;
-
-    translate<P extends Phrase>(
-        phrase: P,
-        options: Phrase.TranslationArguments[P],
-    ): string;
-
-    setLanguageSetting(setting: LanguageSetting): void;
-    setThemeSetting(setting: ThemeSetting): void;
+    return setting;
 };
 
 /**
- * Language and theme preferences.
- *
- * The persisted settings are an immutable class in a store. The browser
- * language is runtime-only and lives next to the resolution logic. The module
- * must be created inside an owner (the app root): it registers a
- * `languagechange` listener.
+ * Whether the language setting is "system" but the browser language is not
+ * supported.
  */
-export const createPreferencesState = (
-    initial: Preferences = defaultPreferences(),
-): PreferencesState => {
-    const [state, setState] = createStore(initial);
+export const languageIsNotAvailableFor = (
+    preferences: Preferences,
+    browserLanguage: BrowserLanguage,
+): boolean =>
+    preferences.languageSetting === System && browserLanguage === undefined;
 
-    const [browserLanguage, setBrowserLanguage] = createSignal<BrowserLanguage>(
-        detectBrowserLanguage(),
+export const translateFor = <P extends Phrase>(
+    preferences: Preferences,
+    browserLanguage: BrowserLanguage,
+    phrase: P,
+    options: Phrase.TranslationArguments[P],
+): string =>
+    translate(
+        phrase,
+        resolvedLanguageFor(preferences, browserLanguage),
+        options,
     );
 
-    const updateBrowserLanguage = () => {
-        setBrowserLanguage(detectBrowserLanguage());
-    };
+export const PreferencesStateContext =
+    createContext<StoreStateHandle<Preferences>>();
 
-    onSettled(() => {
-        window.addEventListener("languagechange", updateBrowserLanguage);
+export const usePreferencesState = () => useContext(PreferencesStateContext);
 
-        return () => {
-            window.removeEventListener("languagechange", updateBrowserLanguage);
-        };
-    });
+export const BrowserLanguageContext =
+    createContext<SignalStateHandle<BrowserLanguage>>();
 
-    const language = (): Language => {
-        const setting = state.languageSetting;
+export const useBrowserLanguage = () => useContext(BrowserLanguageContext);
 
-        if (setting === System) {
-            // Fallback when the browser is set to a language we do not have
-            // translations for.
-            return browserLanguage() ?? Language.English;
-        }
+/**
+ * The resolved language of the app.
+ */
+export const useLanguage = () => {
+    const [preferences] = usePreferencesState();
+    const [browserLanguage] = useBrowserLanguage();
 
-        return setting;
-    };
+    return createMemo(() =>
+        resolvedLanguageFor(preferences(), browserLanguage()),
+    );
+};
 
-    return {
-        state,
+export const useTranslate = () => {
+    const language = useLanguage();
 
-        languageSetting: () => state.languageSetting,
-        themeSetting: () => state.themeSetting,
-        browserLanguage,
-
-        language,
-
-        languageIsNotAvailable: () =>
-            state.languageSetting === System && browserLanguage() === undefined,
-
-        translate: (phrase, options) => translate(phrase, language(), options),
-
-        setLanguageSetting(setting) {
-            setState(current => current.withLanguageSetting(setting));
-        },
-
-        setThemeSetting(setting) {
-            setState(current => current.withThemeSetting(setting));
-        },
-    };
+    return <P extends Phrase>(
+        phrase: P,
+        options: Phrase.TranslationArguments[P],
+    ): string => translate(phrase, language(), options);
 };

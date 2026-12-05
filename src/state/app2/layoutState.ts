@@ -1,5 +1,6 @@
-import type {Accessor} from "solid-js";
-import {createStore} from "solid-js";
+import {createContext, useContext} from "solid-js";
+
+import type {StoreStateHandle} from "./stateHandle";
 
 export type NumericUpdater = number | ((current: number) => number);
 
@@ -53,55 +54,7 @@ export class PanelLayout {
     }
 }
 
-export type LayoutState = {
-    readonly state: PanelLayout;
+export const LayoutStateContext =
+    createContext<StoreStateHandle<PanelLayout>>();
 
-    readonly propertiesPanelWidth: Accessor<number>;
-    readonly clipboardPanelWidth: Accessor<number>;
-
-    /**
-     * Sets the properties panel width. An updater receives the current width,
-     * matching the `Setter<number>` shape of the old app state.
-     */
-    setPropertiesPanelWidth(width: NumericUpdater): void;
-
-    /**
-     * Sets the clipboard panel width. See
-     * {@link LayoutState.setPropertiesPanelWidth}.
-     */
-    setClipboardPanelWidth(width: NumericUpdater): void;
-};
-
-export const createLayoutState = (
-    initial: PanelLayout = PanelLayout.default(),
-): LayoutState => {
-    const [state, setState] = createStore(initial);
-
-    const update = (current: number, updater: NumericUpdater): number =>
-        typeof updater === "function" ? updater(current) : updater;
-
-    return {
-        state,
-
-        propertiesPanelWidth: () => state.propertiesPanelWidth,
-        clipboardPanelWidth: () => state.clipboardPanelWidth,
-
-        setPropertiesPanelWidth(width) {
-            setState(
-                current =>
-                    current.withPropertiesPanelWidth(
-                        update(current.propertiesPanelWidth, width),
-                    ) ?? current,
-            );
-        },
-
-        setClipboardPanelWidth(width) {
-            setState(
-                current =>
-                    current.withClipboardPanelWidth(
-                        update(current.clipboardPanelWidth, width),
-                    ) ?? current,
-            );
-        },
-    };
-};
+export const useLayoutState = () => useContext(LayoutStateContext);

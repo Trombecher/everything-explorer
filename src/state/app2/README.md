@@ -6,13 +6,32 @@ reviewed and migrated one by one.
 
 ## Idea
 
-Every module owns **one immutable value class** and stores it in a Solid store:
+Every class-state module exposes an immutable value class, a context, and an
+accessor/setter pair. The provider creates one independent store per class at
+the root:
 
 ```ts
-const [state, setState] = createStore(ConnectionState.empty());
-
-setState(current => current.withAddedConnection(connection) ?? current);
+const [connectionState, setConnectionState] = createStore(initial);
+<ConnectionStateContext
+    value={storeStateHandle(() => connectionState, setConnectionState)}
+>
+    …
+</ConnectionStateContext>;
 ```
+
+Consumers read the current value and return the next immutable value themselves:
+
+```ts
+const [state, setState] = useConnectionState();
+
+const add = (connection: Connection) => {
+    const next = state().withAddedConnection(connection);
+    if (next !== undefined) setState(() => next);
+};
+```
+
+There is no store wrapper, no action object, and no hidden setter. The state
+module only owns the class invariants and the context.
 
 The class is the invariant boundary:
 
@@ -20,59 +39,93 @@ The class is the invariant boundary:
 - A static `create`/`restore` factory validates the input.
 - Every change is a `with…` method that returns a new instance (or
   `undefined`/`this` when the transition is invalid or a no-op).
-- The store therefore only ever publishes values that satisfy the invariants.
-- No feature module receives a raw store setter.
+- The store therefore only ever receives values that satisfy the invariants.
 
-Class instances are **wrappable** by Solid's store (their prototype chain ends
-at `Object.prototype`), so `instanceof`, getters and methods keep working on the
-store proxy. Several consequences are listed under “Issues” below.
+Class instances are wrappable by Solid's store (their prototype chain ends at
+`Object.prototype`), so `instanceof`, getters and methods keep working on the
+store proxy. Plain stores serve the same proxy for the same backing value, so
+identity comparisons and `WeakMap` keys stay stable.
 
 ## Modules
 
-| Module                | Value class       | Persisted | Depends on    |
-| --------------------- | ----------------- | --------- | ------------- |
-| `connectionState.ts`  | `ConnectionState` | partly    | —             |
-| `preferencesState.ts` | `Preferences`     | yes       | —             |
-| `clipboardState.ts`   | `Clipboard`       | yes       | —             |
-| `navigationState.ts`  | `Navigation`      | no        | connections   |
-| `atomSearchState.ts`  | — (keyed record)  | no        | connections   |
-| `validationState.ts`  | — (tagged signal) | no        | connections   |
-| `layoutState.ts`      | `PanelLayout`     | no        | —             |
-| `evaluateState.ts`    | `ObjectHistory`   | no        | —             |
-| `persistence.ts`      | —                 | —         | all persisted |
+| Module                | State class       | Primitive     | Depends on  |
+| --------------------- | ----------------- | ------------- | ----------- |
+| `connectionState.ts`  | `ConnectionState` | `createStore` | —           |
+| `preferencesState.ts` | `Preferences`     | `createStore` | —           |
+| `clipboardState.ts`   | `Clipboard`       | `createStore` | —           |
+| `navigationState.ts`  | `Navigation`      | `createStore` | connections |
+| `atomSearchState.ts`  | `AtomSearch`      | `createStore` | connections |
+| `validationState.ts`  | `Validation`      | `createStore` | connections |
+| `layoutState.ts`      | `PanelLayout`     | `createStore` | —           |
+| `evaluateState.ts`    | `ObjectHistory`   | own signals   | —           |
 
-`index.ts` is only a composition root. It returns independent modules; it does
-not reintroduce a shared store.
+`providers.tsx` is the composition root. It creates the stores and signals and
+provides each context separately; it is not a global state object.
 
-## The three formerly reset states
+The browser language is runtime environment state, so it has its own signal
+(`BrowserLanguageContext`) next to the preferences store.
+
+## Derived state
 
 The old `AppState` reset `currentTab`, `atomsSearchText` and `validation` from
 an `onConnectionChanged` callback. None of the new modules has a callback. They
 derive:
 
 - **Navigation.** `Navigation.requestedTab` is what the user selected.
-  `NavigationState.currentTab` is a memo: a knowledge-base tab falls back to
+  `useCurrentTab()` returns a memo: a knowledge-base tab falls back to
   `Tab.Home` while disconnected and becomes visible again on reconnect. The
   requested value is never lost, so reconnecting returns to the old tab.
-- **Atom search.** Text is stored per `connectionKey`. `AtomSearchState.text`
-  reads the active connection's key and returns `""` when there is none. A
-  connect/disconnect does not mutate the search state at all; the result is
-  simply derived.
-- **Validation.** A snapshot is tagged with the `ConnectionClient` that produced
-  it. `ValidationState.status` only exposes the snapshot when the tag equals the
-  active client. Results from an old client can never be shown for a new one,
-  and no “is this still the current client?” check is needed in the view.
+- **Atom search.** `AtomSearch` stores one text per `connectionKey`.
+  `useAtomSearchText()` reads the active connection's key and returns `""` when
+  there is none. A connect/disconnect does not mutate the search state at all.
+- **Validation.** `Validation` tags its snapshot with the `ConnectionClient`
+  that produced it. `useValidationStatus()` only exposes the snapshot when the
+  tag equals the active client. Results from an old client can never be shown
+  for a new one.
+
+The pure selectors (`currentTabFor`, `atomSearchTextFor`, `validationStatusFor`,
+`resolvedLanguageFor`) are available for tests and non-component code. The
+`use…` hooks are thin `createMemo` wrappers.
+
+## Async operations
+
+The state module deliberately contains no `connect`, `disconnect` or
+`tryReconnectToLocalServer` helpers. Those operations need to await the Tauri
+backend and then decide what the next state is; that decision belongs to the
+caller:
+
+```ts
+const [state, setState] = useConnectionState();
+
+const connect = async (connectionIndex: number) => {
+    const selected = state().connections[connectionIndex];
+    if (selected === undefined) return;
+
+    const port = await backend.servePath(selected.filePath);
+    const next = state().withActiveConnection(
+        connectionIndex,
+        new ConnectionClient(`http://localhost:${port}`),
+    );
+
+    if (next !== undefined) setState(() => next);
+};
+```
+
+The old wrapper's operation queue and generation counter are gone with
+`createConnectionState`. If the UI needs exactly those race guarantees, they
+have to live in the action layer (or come back as a separate, explicitly named
+operations module — not as hidden state).
 
 ## Persistence
 
 `persistence.ts` currently bridges to the old stored `InternalAppState` so the
-existing versioned serializer can be reused. `PersistedAppModules` is the
+existing versioned serializer can be reused. `PersistedAppStates` is the
 explicit allow-list of serialized state; runtime fields such as the active
 client, search text and validation never get into it.
 
 The intended end state is one serializer per module and one effect per module
 (or one coalesced effect over the allow-listed snapshots). Do **not** serialize
-the store proxies directly: `ConnectionClient` is runtime-only and would leak
+the store values directly: `ConnectionClient` is runtime-only and would leak
 into JSON.
 
 ## Issues to address before/while migrating
@@ -81,8 +134,7 @@ into JSON.
 
 `ConnectionState.lastUsedConnectionIndex` is an index. Inserting or removing a
 connection shifts it, and every transition has to adjust it. The code does that,
-but the invariant is fragile and already needed an explicit fixup in the old
-implementation. `connectionKey` is the better identity.
+but the invariant is fragile. `connectionKey` is the better identity.
 
 Recommended next step: replace the index with a remembered `connectionKey` (or a
 stable connection id) and derive the index. This also makes persistence survive
@@ -94,28 +146,23 @@ duplicate URI” invariant is only as good as the normalization in front of it.
 
 ### 2. Async transitions and races
 
-`ConnectionState` is pure and synchronous; `createConnectionState` owns the
-async operations. An async method must not use the snapshot it started from —
-the list, names or active client may have changed while waiting. The module
-re-resolves connections by key and uses a generation counter plus an operation
-queue:
+With the state wrapper removed, every caller that performs an async operation
+must re-read the state after the `await` and return a transition from the
+_current_ value, not from the snapshot it captured before waiting. Otherwise a
+removed connection can be resurrected or a stale client can be published.
 
-- A newer intent supersedes an older one.
-- A queued `disconnect` can stop a server that an earlier `connect` started.
-- Reconnecting never publishes a client for a removed connection.
+The old `createConnectionState` solved this with a queue plus a generation
+counter. That logic no longer exists. Either duplicate it in the action layer
+that owns connection switching, or add a dedicated operations module that
+explicitly takes `state`/`setState` (and is clearly not a state module).
 
-This is correct for the current single-backend model, but it is not
-cancellation: the app still waits for an in-flight Tauri call. If the backend
-ever supports multiple servers, the generation counter must become an explicit
-per-request cancellation token.
-
-### 3. `ConnectionClient` identity vs connection identity
+### 3. Connection identity vs client identity
 
 Every `connect` creates a new `ConnectionClient`. That is useful for validation
 (a reconnect starts from `Idle`, so a stale result cannot be shown), but it
-throws away runtime state that conceptually belongs to the knowledge base. That
-is why `AtomSearchState` keys by `connectionKey`, not by client. Choose the key
-per module deliberately:
+discards runtime state that conceptually belongs to the knowledge base. That is
+why `AtomSearch` keys by `connectionKey`, not by client. Choose the key per
+module deliberately:
 
 - client identity: results that must not outlive a reconnect;
 - connection key: UI state that should survive a reconnect.
@@ -128,9 +175,8 @@ per module deliberately:
   proxy, not the backing object). The classes use `public readonly` fields.
 - Do not wrap class instances in `DeepReadonly<T>`: it strips methods and
   getters in the type system, even though the runtime proxy keeps them.
-- Avoid `Object.freeze` on class instances. The store may need to create a draft
-  backing; freezing the array fields is fine (stores never write their sources),
-  but freezing the value object itself is not worth the risk.
+- Avoid `Object.freeze` on the value object itself. The store may need a draft
+  backing; freezing arrays/records that are replaced wholesale is fine.
 - Getters are not own properties, so `snapshot` and JSON do not see them.
   Persisted data should be own `readonly` fields or explicit serializers.
 - `ConnectionClient` is immutable and is stored like any other class value. The
@@ -144,7 +190,7 @@ per module deliberately:
 Immutable replacement is only cheap if unchanged children keep their identity.
 Every `with…` method maps/filters and reuses unchanged connection and slot
 objects. If a method rebuilds all children, every `<For>` row re-runs on every
-unrelated transition. Keep structural sharing when adding transitions.
+unrelated transition.
 
 A top-level replacement still invalidates readers of the changed top-level
 field. For keyed lists, a projected store (`createStore(fn, seed, {key})` or
@@ -156,21 +202,19 @@ on stable child identity and non-keyed `<For>`.
 Dependencies point one way: navigation/search/validation → connections.
 Connections must not import them, or the modules become a hidden global state
 again. If a module needs to react to another module, prefer derivation over an
-imperative callback. If a callback is unavoidable (for example, pruning search
-text when a connection is removed), make it an explicit action in the
-composition root, not in `ConnectionState`.
+imperative callback.
 
-Search text and clipboard entries for removed connections currently stay in
+The search texts and clipboard entries for removed connections currently stay in
 their stores. They are small and unreachable, but they are a leak. A later
-`forgetConnection(key)` action or a projected store keyed by the live connection
-keys can prune them.
+`AtomSearch.withoutConnection(key)` action in the removal path, or a projected
+store keyed by the live connection keys, can prune them.
 
 ### 7. Validation is tagged, not per-connection
 
-`ValidationState` keeps only the latest tagged snapshot. This matches the old
-“clear on connection change” behaviour. If the product later wants to keep a
-result per knowledge base, switch to a keyed store. Do not store promises or
-iterators in that store; only the serializable snapshot belongs there.
+`Validation` keeps only the latest tagged snapshot. This matches the old “clear
+on connection change” behaviour. If the product later wants to keep a result per
+knowledge base, switch to a keyed store. Do not store promises or iterators in
+that store; only the serializable snapshot belongs there.
 
 An in-flight validation still keeps running after disconnect or tab change. That
 is intentional (the old app did the same), but it means the server can send
@@ -179,12 +223,12 @@ progress after the UI no longer shows it. Cancellation needs an
 
 ### 8. `create` returning `undefined`
 
-A factory returning `undefined` is easy to ignore. The transition methods
-currently are used as `current.withX(...) ?? current`, which makes an invalid
-transition a no-op. That is safe for UI-driven changes, but it hides programmer
-errors (wrong index, duplicate connection). For code that must fail loudly, call
-`connection(index)` first (it throws) or assert the result. Do not use `create`
-for untrusted persisted data; use `restore`.
+A factory returning `undefined` is easy to ignore. Callers currently do
+`state.withX(...) ?? state`, which makes an invalid transition a no-op. That is
+safe for UI-driven changes, but it hides programmer errors (wrong index,
+duplicate connection). For code that must fail loudly, validate the index first
+or assert the result. Do not use `create` for untrusted persisted data; use
+`restore`.
 
 ### 9. Persistence migration
 
@@ -200,6 +244,6 @@ dropped by either serializer; it is runtime-only.
 
 ### 10. Ownership
 
-Create modules inside the app root (`createAppModules`), never at module scope.
-They register effects and event listeners (browser language). Module-scope state
+Create the provider inside the app root, never the stores at module scope. The
+provider registers effects and a browser-language listener. Module-scope state
 would survive HMR and break SSR/test isolation, and `onSettled` needs an owner.
