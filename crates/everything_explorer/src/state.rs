@@ -1,7 +1,7 @@
 use std::{net::SocketAddr, path::PathBuf};
 
 use everything_db::PersistentKnowledge;
-use everything_server::{KnowledgeServer, ServerOptions};
+use everything_server::{DEFAULT_MAX_BLOB_SIZE, KnowledgeServer, ServerOptions};
 use tokio::sync::Mutex;
 
 use crate::cors::cors_layer;
@@ -22,6 +22,7 @@ fn server_options() -> ServerOptions {
             SocketAddr::from(([127, 0, 0, 1], 0))
         },
         cors: cors_layer(cfg!(debug_assertions)),
+        max_blob_size: DEFAULT_MAX_BLOB_SIZE,
     }
 }
 
