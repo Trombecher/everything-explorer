@@ -2,7 +2,7 @@ import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
 import TriangleExclamationPointIcon from "@lucide/solid/icons/triangle-exclamation-point";
 import {Show} from "solid-js";
 
-import {usePreferences} from "@/context";
+import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import Button from "@/ui/reuse/Button";
 
@@ -18,7 +18,7 @@ export default (props: {
     title?: Phrase;
     onRetry?: () => void;
 }) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
 
     return (
         <div class="rounded-3xl border border-danger bg-danger-subtle p-4">
@@ -26,7 +26,7 @@ export default (props: {
                 <TriangleExclamationPointIcon class="mt-0.5 size-5 shrink-0 text-danger-fg" />
                 <div class="min-w-0">
                     <p class="font-medium text-danger-fg">
-                        {preferences.translate(
+                        {translate(
                             props.title ?? Phrase.UnexpectedError,
                             undefined,
                         )}
@@ -41,7 +41,7 @@ export default (props: {
                         >
                             <RefreshCwIcon />
                             <span class="pr-1">
-                                {preferences.translate(Phrase.Retry, undefined)}
+                                {translate(Phrase.Retry, undefined)}
                             </span>
                         </Button>
                     </Show>

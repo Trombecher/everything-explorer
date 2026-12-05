@@ -3,17 +3,20 @@ import GlobeIcon from "@lucide/solid/icons/globe";
 import MonitorPcIcon from "@lucide/solid/icons/monitor-pc";
 import {Match, Show, Switch} from "solid-js";
 
-import {useConnections, usePreferences} from "@/context";
+import {
+    useConnectionOperations,
+    useConnectionState,
+    useTranslate,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {type Connection, ConnectionType} from "@/state/app";
+import {type Connection, LocalConnection} from "@/state/app2";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import DeleteButton from "@/ui/reuse/DeleteButton";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
-import type {DeepReadonly} from "@/util";
 
-const connectionPath = (connection: DeepReadonly<Connection>) =>
-    connection.type === ConnectionType.Local
+const connectionPath = (connection: Connection) =>
+    connection instanceof LocalConnection
         ? connection.filePath
         : connection.url;
 
@@ -28,16 +31,14 @@ type RowOperation =
     | typeof RowOperation.Disconnect
     | typeof RowOperation.Remove;
 
-export default (props: {
-    connection: DeepReadonly<Connection>;
-    connectionIndex: number;
-}) => {
-    const connections = useConnections();
-    const preferences = usePreferences();
+export default (props: {connection: Connection; connectionIndex: number}) => {
+    const [connections] = useConnectionState();
+    const connectionOperations = useConnectionOperations();
+    const translate = useTranslate();
 
     const isConnected = () =>
-        connections.isConnected()
-        && connections.lastUsedConnectionIndex() === props.connectionIndex;
+        connections().isConnected()
+        && connections().lastUsedConnectionIndex === props.connectionIndex;
 
     /**
      * One action serializes every operation of this row, so a double click
@@ -48,21 +49,21 @@ export default (props: {
         async (operation: RowOperation, connectionIndex: number) => {
             switch (operation) {
                 case RowOperation.Connect:
-                    await connections.connect(connectionIndex);
+                    await connectionOperations.connect(connectionIndex);
                     break;
                 case RowOperation.Disconnect:
-                    await connections.disconnect();
+                    await connectionOperations.disconnect();
                     break;
                 case RowOperation.Remove:
-                    await connections.removeConnection(connectionIndex);
+                    await connectionOperations.remove(connectionIndex);
                     break;
             }
         },
     );
 
     const typeLabel = () =>
-        preferences.translate(
-            props.connection.type === ConnectionType.Local
+        translate(
+            props.connection instanceof LocalConnection
                 ? Phrase.Local
                 : Phrase.Remote,
             undefined,
@@ -81,16 +82,14 @@ export default (props: {
         >
             <div class="flex shrink-0 flex-col items-center gap-0.5">
                 <Switch>
-                    <Match
-                        when={props.connection.type === ConnectionType.Local}
-                    >
+                    <Match when={props.connection instanceof LocalConnection}>
                         <MonitorPcIcon
                             class="size-5 shrink-0 text-fg-muted"
                             aria-hidden="true"
                         />
                     </Match>
                     <Match
-                        when={props.connection.type === ConnectionType.Remote}
+                        when={!(props.connection instanceof LocalConnection)}
                     >
                         <GlobeIcon
                             class="size-5 shrink-0 text-fg-muted"
@@ -108,7 +107,7 @@ export default (props: {
                     class="min-w-0"
                     value={props.connection.name}
                     onChange={newName =>
-                        connections.setConnectionName(
+                        connectionOperations.rename(
                             props.connectionIndex,
                             newName,
                         )
@@ -116,7 +115,7 @@ export default (props: {
                 >
                     <TextField.Input
                         class="w-full rounded-lg bg-transparent px-1 py-0.5 text-sm font-semibold text-fg outline-none placeholder:font-normal placeholder:text-fg-subtle hover:bg-surface-hover focus:bg-surface-hover"
-                        placeholder={preferences.translate(
+                        placeholder={translate(
                             Phrase.UnnamedConnection,
                             undefined,
                         )}
@@ -134,7 +133,7 @@ export default (props: {
             <Show when={isConnected()}>
                 <span class="flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap text-primary-fg">
                     <span class="size-1.5 rounded-full bg-primary" />
-                    {preferences.translate(Phrase.Connected, undefined)}
+                    {translate(Phrase.Connected, undefined)}
                 </span>
             </Show>
 
@@ -160,7 +159,7 @@ export default (props: {
                 disabled={rowAction.pending()}
             >
                 <span class="px-2">
-                    {preferences.translate(
+                    {translate(
                         isConnected() ? Phrase.Disconnect : Phrase.Connect,
                         undefined,
                     )}

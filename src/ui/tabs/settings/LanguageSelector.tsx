@@ -1,9 +1,14 @@
 import {Show} from "solid-js";
 
-import {usePreferences} from "@/context";
-import {Language, translate} from "@/i18n";
+import {
+    useBrowserLanguage,
+    useLanguage,
+    usePreferencesState,
+    useTranslate,
+} from "@/context";
+import {Language, translate as translateTo} from "@/i18n";
 import {Phrase} from "@/i18n/phrases";
-import type {LanguageSetting, PreferencesState} from "@/state/app";
+import type {LanguageSetting} from "@/state/app2";
 import {System} from "@/state/common";
 import Select from "@/ui/reuse/Select";
 
@@ -27,55 +32,52 @@ const languageSettingFromStringId = {
     system: System,
 } as const satisfies Record<LanguageSettingStringId, LanguageSetting>;
 
-const languageSettingDisplayString = (
-    preferences: PreferencesState,
-    languageSetting: LanguageSetting,
-) => {
-    const nativeLanguageTranslation = preferences.translate(
-        languageSettingToPhrase[languageSetting],
-        undefined,
-    );
+export default () => {
+    const [preferences, setPreferences] = usePreferencesState();
+    const [browserLanguage] = useBrowserLanguage();
+    const language = useLanguage();
+    const translate = useTranslate();
 
-    if (preferences.language() === Language.English)
-        return nativeLanguageTranslation;
+    const languageSettingDisplayString = (languageSetting: LanguageSetting) => {
+        const nativeLanguageTranslation = translate(
+            languageSettingToPhrase[languageSetting],
+            undefined,
+        );
 
-    if (languageSetting === System) {
-        const browserLanguage = preferences.browserLanguage();
+        if (language() === Language.English) return nativeLanguageTranslation;
 
-        return `${nativeLanguageTranslation} (${browserLanguage === undefined ? preferences.translate(Phrase.UnknownFallbackToEnglish, undefined) : `${translate(languageSettingToPhrase[browserLanguage], Language.English, undefined)} - ${preferences.translate(Phrase.Detected, undefined)}`})`;
-    } else {
-        const englishLanguageTranslation = translate(
+        if (languageSetting === System) {
+            const browser = browserLanguage();
+
+            return `${nativeLanguageTranslation} (${browser === undefined ? translate(Phrase.UnknownFallbackToEnglish, undefined) : `${translateTo(languageSettingToPhrase[browser], Language.English, undefined)} - ${translate(Phrase.Detected, undefined)}`})`;
+        }
+
+        const englishLanguageTranslation = translateTo(
             languageSettingToPhrase[languageSetting],
             Language.English,
             undefined,
         );
 
         return `${nativeLanguageTranslation} (${englishLanguageTranslation})`;
-    }
-};
-
-export default () => {
-    const preferences = usePreferences();
+    };
 
     return (
         <Select<LanguageSetting, LanguageSettingStringId>
             class="contents"
             options={[System, Language.English, Language.German]}
-            value={preferences.languageSetting()}
+            value={preferences().languageSetting}
             idFromValue={value => languageSettingToStringId[value]}
             idToValue={id => languageSettingFromStringId[id]}
             onChange={value => {
-                preferences.setLanguageSetting(value);
+                setPreferences(current => current.withLanguageSetting(value));
             }}
-            stringifyValue={value =>
-                languageSettingDisplayString(preferences, value)
-            }
+            stringifyValue={value => languageSettingDisplayString(value)}
             description={
                 <>
-                    {preferences.translate(Phrase.Language, undefined)}
-                    <Show when={preferences.language() !== Language.English}>
+                    {translate(Phrase.Language, undefined)}
+                    <Show when={language() !== Language.English}>
                         {" ("}
-                        {translate(
+                        {translateTo(
                             Phrase.Language,
                             Language.English,
                             undefined,

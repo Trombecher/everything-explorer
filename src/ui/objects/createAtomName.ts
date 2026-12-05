@@ -1,7 +1,7 @@
 import {createMemo, isPending, type Accessor} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
-import {useConnections, usePreferences} from "@/context";
+import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
@@ -33,13 +33,13 @@ const isResolvedNames = (
 export const createAtomName = (
     atom: Accessor<Atom>,
 ): Accessor<string | undefined> => {
-    const connections = useConnections();
-    const preferences = usePreferences();
+    const [connections] = useConnectionState();
+    const translate = useTranslate();
     const atomNames = useAtomNames();
 
     const loadedNames = createMemo<LoadedNames | undefined>(
         () => {
-            const connectionClient = connections.connectionClient();
+            const connectionClient = connections().connectionClient;
             if (!connectionClient) return undefined;
 
             // Read the atom outside the fetch error handling: a pending or
@@ -83,7 +83,7 @@ export const createAtomName = (
         // The memo keeps its last value when the connection disappears.
         if (
             !loaded
-            || loaded.connectionClient !== connections.connectionClient()
+            || loaded.connectionClient !== connections().connectionClient
         ) {
             return undefined;
         }
@@ -92,7 +92,7 @@ export const createAtomName = (
             ? undefined
             : formatAtomNames(
                   loaded.names,
-                  preferences.translate(Phrase.ObjectPlaceholder, undefined),
+                  translate(Phrase.ObjectPlaceholder, undefined),
               );
     };
 };

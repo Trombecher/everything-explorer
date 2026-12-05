@@ -4,20 +4,20 @@ import Settings2Icon from "@lucide/solid/icons/settings-2";
 import ShieldCheckIcon from "@lucide/solid/icons/shield-check";
 import {Show} from "solid-js";
 
-import {usePreferences} from "@/context";
+import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {Tab} from "@/state/common";
 
 import TabButton from "./TabButton";
 
 export default (props: {compact?: boolean}) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
 
     return (
         <div class="flex grow flex-col rounded-4xl border border-line-subtle bg-surface-panel p-2">
             <Show when={!props.compact}>
                 <h2 class="m-2 font-semibold">
-                    {preferences.translate(Phrase.Views, undefined)}
+                    {translate(Phrase.Views, undefined)}
                 </h2>
             </Show>
             {(

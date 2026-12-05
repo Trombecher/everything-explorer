@@ -1,5 +1,5 @@
 import type {EverythingObject} from "@/model";
-import type {ClipboardState} from "@/state/app";
+import type {Clipboard, StoreStateSetter} from "@/state/app2";
 
 /**
  * Maps a physical digit key to a clipboard slot index. `0` addresses the tenth
@@ -51,9 +51,10 @@ export const handleClipboardKeyDown = (props: {
     event: KeyboardEvent;
     object: EverythingObject;
     setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
-    clipboard: ClipboardState;
+    clipboard: Clipboard;
+    setClipboard: StoreStateSetter<Clipboard>;
 }): boolean => {
-    const {event, clipboard} = props;
+    const {event, clipboard, setClipboard} = props;
 
     if (
         !event.altKey
@@ -66,7 +67,7 @@ export const handleClipboardKeyDown = (props: {
 
     if (event.ctrlKey) {
         if (event.code === "KeyN" || event.key.toLowerCase() === "n") {
-            clipboard.copyObject(props.object);
+            setClipboard(current => current.withCopiedObject(props.object));
             return handled(event);
         }
 
@@ -77,7 +78,7 @@ export const handleClipboardKeyDown = (props: {
     const index = slotIndexFromKey(event);
     if (index === undefined) return false;
 
-    const slot = clipboard.slots()[index];
+    const slot = clipboard.slots[index];
     if (!slot || !props.setObject) return false;
 
     props.setObject(slot.object);

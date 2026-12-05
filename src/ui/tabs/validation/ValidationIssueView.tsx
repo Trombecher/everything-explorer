@@ -12,7 +12,7 @@ import {
 } from "solid-js";
 
 import {KnowledgeIssue, ObjectIssue, PropertyIssue} from "@/connect";
-import {usePreferences} from "@/context";
+import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
@@ -86,12 +86,12 @@ const diagnosticSteps = (issue: KnowledgeIssue): DiagnosticStep[] => {
  * A label above a rendered object in a diagnostic message.
  */
 const Field = (props: {label: Phrase; object: EverythingObject}) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
 
     return (
         <div class="flex min-w-0 flex-col gap-1">
             <span class="text-xs font-semibold tracking-wide text-fg-subtle uppercase">
-                {preferences.translate(props.label, undefined)}
+                {translate(props.label, undefined)}
             </span>
             <div class="min-w-0 scrollbar-none overflow-x-auto">
                 <div class="w-max min-w-full">
@@ -106,14 +106,14 @@ const Field = (props: {label: Phrase; object: EverythingObject}) => {
  * The common frame of one diagnostic step.
  */
 const IssueCard = (props: {title: Phrase; children?: Element}) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
 
     return (
         <div class="flex min-w-0 gap-3 rounded-2xl border border-line-subtle bg-surface-panel p-3">
             <TriangleExclamationPointIcon class="mt-0.5 size-5 shrink-0 text-danger-fg" />
             <div class="flex min-w-0 grow flex-col gap-2">
                 <p class="font-medium text-fg-strong">
-                    {preferences.translate(props.title, undefined)}
+                    {translate(props.title, undefined)}
                 </p>
                 {props.children}
             </div>
@@ -130,7 +130,7 @@ const RepairButton = (props: {
     statement: MissingStatement;
     addStatement: AddMissingStatement;
 }) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
     const [adding, setAdding] = createSignal(false);
 
     const add = async () => {
@@ -157,7 +157,7 @@ const RepairButton = (props: {
                 <LoaderCircleIcon class="animate-spin" />
             </Show>
             <span class="px-1">
-                {preferences.translate(
+                {translate(
                     adding()
                         ? Phrase.ValidationAddingStatement
                         : Phrase.ValidationAddMissingStatement,
@@ -519,7 +519,7 @@ export default (props: {
     issue: KnowledgeIssue;
     addStatement: AddMissingStatement;
 }) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
 
     const steps = createMemo(() => diagnosticSteps(props.issue));
     const [visibleCount, setVisibleCount] = createSignal(STEP_BATCH_SIZE);
@@ -561,7 +561,7 @@ export default (props: {
                     }
                 >
                     <span class="px-1">
-                        {preferences.translate(Phrase.ValidationShowMore, {
+                        {translate(Phrase.ValidationShowMore, {
                             count: Math.min(STEP_BATCH_SIZE, remainingCount()),
                         })}
                     </span>

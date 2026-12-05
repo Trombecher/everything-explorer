@@ -1,14 +1,14 @@
 import {TextField} from "@kobalte/core/text-field";
 import {createEffect, createSignal, flush} from "solid-js";
 
-import {usePreferences} from "@/context";
+import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 
 export default (props: {
     name: string | undefined;
     setName: ((newName: string | undefined) => void) | undefined;
 }) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
 
     const [text, setText] = createSignal("");
     createEffect(
@@ -41,11 +41,8 @@ export default (props: {
             <TextField.Input
                 spellcheck={false}
                 placeholder="x"
-                title={preferences.translate(Phrase.ParameterName, undefined)}
-                aria-label={preferences.translate(
-                    Phrase.ParameterName,
-                    undefined,
-                )}
+                title={translate(Phrase.ParameterName, undefined)}
+                aria-label={translate(Phrase.ParameterName, undefined)}
                 onKeyDown={e => {
                     if (e.key === "Enter") {
                         e.currentTarget.blur();

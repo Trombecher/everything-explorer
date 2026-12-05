@@ -5,12 +5,14 @@ import TriangleExclamationPointIcon from "@lucide/solid/icons/triangle-exclamati
 import {createMemo, Show} from "solid-js";
 
 import {KnowledgeValidationResult} from "@/connect";
-import {useAppState, useConnections, usePreferences} from "@/context";
-import {Phrase} from "@/i18n/phrases";
 import {
-    type ValidationProgress,
-    ValidationStatus,
-} from "@/state/app/validation";
+    useConnectionState,
+    useTranslate,
+    useValidationState,
+    useValidationStatus,
+} from "@/context";
+import {Phrase} from "@/i18n/phrases";
+import {type ValidationProgress, ValidationStatus} from "@/state/app2";
 import Button from "@/ui/reuse/Button";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import {errorMessage} from "@/util";
@@ -39,12 +41,10 @@ const invalidResult = (
     result?.kind === KnowledgeValidationResult.Invalid ? result : undefined;
 
 export default () => {
-    const appState = useAppState();
-    const connections = useConnections();
-    const preferences = usePreferences();
-
-    const validation = appState.validation;
-    const status = validation.status;
+    const [connections] = useConnectionState();
+    const [, setValidation] = useValidationState();
+    const status = useValidationStatus();
+    const translate = useTranslate();
 
     const validating = createMemo(
         () => status().kind === ValidationStatus.Validating,
@@ -85,37 +85,41 @@ export default () => {
             : 0;
 
     const validate = async (keepResult = false) => {
-        const connectionClient = connections.connectionClient();
-        if (
-            !connectionClient
-            || validation.status().kind === ValidationStatus.Validating
-        )
+        const connectionClient = connections().connectionClient;
+        if (!connectionClient || status().kind === ValidationStatus.Validating)
             return;
 
-        validation.begin(keepResult);
+        setValidation(current =>
+            current.withBegin(connectionClient, keepResult),
+        );
 
         try {
             const validated = await connectionClient.validateKnowledge(
                 (validated, total) =>
-                    validation.setProgress({validated, total}),
+                    setValidation(current =>
+                        current.withProgress(connectionClient, {
+                            validated,
+                            total,
+                        }),
+                    ),
             );
 
-            if (connections.connectionClient() === connectionClient) {
-                validation.succeed(validated);
-            }
+            setValidation(current =>
+                current.withSucceeded(connectionClient, validated),
+            );
         } catch (error) {
             console.error("failed to validate knowledge", error);
 
-            if (connections.connectionClient() === connectionClient) {
-                validation.fail(errorMessage(error));
-            }
+            setValidation(current =>
+                current.withFailed(connectionClient, errorMessage(error)),
+            );
         }
     };
 
     const addStatement = async (
         statement: MissingStatement,
     ): Promise<boolean> => {
-        const connectionClient = connections.connectionClient();
+        const connectionClient = connections().connectionClient;
         if (!connectionClient) return false;
 
         try {
@@ -123,9 +127,9 @@ export default () => {
         } catch (error) {
             console.error("failed to add the missing statement", error);
 
-            if (connections.connectionClient() === connectionClient) {
-                validation.fail(errorMessage(error));
-            }
+            setValidation(current =>
+                current.withFailed(connectionClient, errorMessage(error)),
+            );
 
             // The error has already been reported; do not reject, so the
             // repair button only has to reset its local busy state.
@@ -134,9 +138,7 @@ export default () => {
 
         // The diagnostic belonged to the previous knowledge, so replace it
         // with a fresh validation instead of leaving a stale issue behind.
-        if (connections.connectionClient() === connectionClient) {
-            await validate(true);
-        }
+        await validate(true);
 
         return true;
     };
@@ -146,25 +148,25 @@ export default () => {
             <div class="flex items-center gap-2">
                 <ShieldCheckIcon />
                 <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
-                    {preferences.translate(Phrase.Validation, undefined)}
+                    {translate(Phrase.Validation, undefined)}
                 </h2>
             </div>
 
             <p class="text-fg-muted">
-                {preferences.translate(Phrase.ValidationDescription, undefined)}
+                {translate(Phrase.ValidationDescription, undefined)}
             </p>
 
             <div class="flex items-center gap-2">
                 <Button
                     class="flex items-center gap-0.5"
-                    disabled={validating() || !connections.isConnected()}
+                    disabled={validating() || !connections().isConnected()}
                     onClick={() => void validate()}
                 >
                     <Show when={validating()} fallback={<ShieldCheckIcon />}>
                         <LoaderCircleIcon class="animate-spin" />
                     </Show>
                     <span class="pr-1">
-                        {preferences.translate(
+                        {translate(
                             validating()
                                 ? Phrase.ValidatingKnowledge
                                 : Phrase.ValidateKnowledge,
@@ -192,7 +194,7 @@ export default () => {
                             />
                         </div>
                         <p class="text-sm text-fg-muted">
-                            {preferences.translate(Phrase.ValidationProgress, {
+                            {translate(Phrase.ValidationProgress, {
                                 validated: progress().validated,
                                 total: progress().total,
                             })}
@@ -219,13 +221,13 @@ export default () => {
                                     <CircleCheckBigIcon class="mt-0.5 size-5 shrink-0 text-success-fg" />
                                     <div class="min-w-0">
                                         <p class="font-medium text-success-fg">
-                                            {preferences.translate(
+                                            {translate(
                                                 Phrase.KnowledgeIsValid,
                                                 undefined,
                                             )}
                                         </p>
                                         <p class="mt-1 text-sm text-fg-muted">
-                                            {preferences.translate(
+                                            {translate(
                                                 Phrase.ValidationStatementCount,
                                                 {count: valid().statementCount},
                                             )}
@@ -242,13 +244,13 @@ export default () => {
                                         <TriangleExclamationPointIcon class="mt-0.5 size-5 shrink-0 text-danger-fg" />
                                         <div class="min-w-0">
                                             <p class="font-medium text-danger-fg">
-                                                {preferences.translate(
+                                                {translate(
                                                     Phrase.KnowledgeIsInvalid,
                                                     undefined,
                                                 )}
                                             </p>
                                             <p class="mt-1 text-sm text-fg-muted">
-                                                {preferences.translate(
+                                                {translate(
                                                     Phrase.ValidationStatementCount,
                                                     {
                                                         count: invalid()

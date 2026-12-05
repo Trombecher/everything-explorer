@@ -1,8 +1,8 @@
 # `app2`: independent state modules
 
-This folder is the replacement for the monolithic `AppState` in `../app`. It is
-not wired into the UI yet; the old state stays in place while the modules are
-reviewed and migrated one by one.
+This folder is the app's state layer. The old mutable `AppState` has been
+removed; `../app` now only holds the persisted wire/type definitions used by the
+storage adapter.
 
 ## Idea
 
@@ -92,7 +92,9 @@ The pure selectors (`currentTabFor`, `atomSearchTextFor`, `validationStatusFor`,
 The state module deliberately contains no `connect`, `disconnect` or
 `tryReconnectToLocalServer` helpers. Those operations need to await the Tauri
 backend and then decide what the next state is; that decision belongs to the
-caller:
+caller. The app implements them in `src/ui/connectionOperations.ts`, which owns
+the operation queue and generation counter and publishes through the same
+setter:
 
 ```ts
 const [state, setState] = useConnectionState();
@@ -111,24 +113,24 @@ const connect = async (connectionIndex: number) => {
 };
 ```
 
-The old wrapper's operation queue and generation counter are gone with
-`createConnectionState`. If the UI needs exactly those race guarantees, they
-have to live in the action layer (or come back as a separate, explicitly named
-operations module — not as hidden state).
+The example above is the minimal caller-side flow. The app's shared operation
+queue and generation counter live in `src/ui/connectionOperations.ts`, outside
+the state modules, so state remains a pure immutable value layer.
 
 ## Persistence
 
-`persistence.ts` currently bridges to the old stored `InternalAppState` so the
-existing versioned serializer can be reused. `PersistedAppStates` is the
-explicit allow-list of serialized state; runtime fields such as the active
-client, search text and validation never get into it.
+`persistence.ts` bridges to the existing stored `InternalAppState` so the
+current versioned serializer can be reused. `PersistedAppStates` is the explicit
+allow-list of serialized state; runtime fields such as the active client, search
+text and validation never get into it. `Root.tsx` reads the three stores and
+writes one coalesced document.
 
 The intended end state is one serializer per module and one effect per module
 (or one coalesced effect over the allow-listed snapshots). Do **not** serialize
 the store values directly: `ConnectionClient` is runtime-only and would leak
 into JSON.
 
-## Issues to address before/while migrating
+## Remaining issues
 
 ### 1. Index-based identity
 
@@ -146,15 +148,15 @@ duplicate URI” invariant is only as good as the normalization in front of it.
 
 ### 2. Async transitions and races
 
-With the state wrapper removed, every caller that performs an async operation
-must re-read the state after the `await` and return a transition from the
-_current_ value, not from the snapshot it captured before waiting. Otherwise a
-removed connection can be resurrected or a stale client can be published.
+With the state module pure, every caller that performs an async operation must
+re-read the state after the `await` and return a transition from the _current_
+value, not from the snapshot it captured before waiting. Otherwise a removed
+connection can be resurrected or a stale client can be published.
 
-The old `createConnectionState` solved this with a queue plus a generation
-counter. That logic no longer exists. Either duplicate it in the action layer
-that owns connection switching, or add a dedicated operations module that
-explicitly takes `state`/`setState` (and is clearly not a state module).
+The app keeps that logic in `src/ui/connectionOperations.ts`: an operation
+queue, a generation counter, key-based re-resolution after each await, and the
+backend calls. It is explicitly outside the state modules and writes only
+through the connection setter.
 
 ### 3. Connection identity vs client identity
 
@@ -232,8 +234,9 @@ or assert the result. Do not use `create` for untrusted persisted data; use
 
 ### 9. Persistence migration
 
-`persistence.ts` maps to the old v1 format. When modules are wired in, keep the
-old key and version until the migration is complete, then either:
+`persistence.ts` maps to the old v1 format, and `Root.tsx` still writes the
+single `appState` key. Keep that compatibility until a deliberate storage
+migration, then either:
 
 - write one JSON document with one version and a section per module, or
 - write one key per module (`connections`, `preferences`, `clipboard`).

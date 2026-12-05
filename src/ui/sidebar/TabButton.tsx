@@ -2,7 +2,7 @@ import {Button} from "@kobalte/core/button";
 import type {Element} from "solid-js";
 import {Show} from "solid-js";
 
-import {useNavigation, usePreferences} from "@/context";
+import {useCurrentTab, useNavigationState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {Tab} from "@/state/common";
 
@@ -18,13 +18,17 @@ export const tabToPhrase = {
 } as const satisfies Record<Tab, Phrase>;
 
 export default (props: {tab: Tab; icon: Element; compact?: boolean}) => {
-    const navigation = useNavigation();
-    const preferences = usePreferences();
+    const [, setNavigation] = useNavigationState();
+    const currentTab = useCurrentTab();
+    const translate = useTranslate();
 
-    const label = () =>
-        preferences.translate(tabToPhrase[props.tab], undefined);
+    const label = () => translate(tabToPhrase[props.tab], undefined);
 
-    const isActive = () => navigation.currentTab() === props.tab;
+    const isActive = () => currentTab() === props.tab;
+
+    const select = () => {
+        setNavigation(current => current.withRequestedTab(props.tab));
+    };
 
     // Whether the last pointer press already selected this tab. The click that
     // follows a pointer press would otherwise select it a second time.
@@ -45,7 +49,7 @@ export default (props: {tab: Tab; icon: Element; compact?: boolean}) => {
                 if (event.pointerType !== "mouse" || event.button !== 0) return;
 
                 selectedOnPress = true;
-                navigation.setCurrentTab(props.tab);
+                select();
             }}
             onClick={() => {
                 // Keyboard and assistive tech also end up here, with the press
@@ -55,7 +59,7 @@ export default (props: {tab: Tab; icon: Element; compact?: boolean}) => {
                     return;
                 }
 
-                navigation.setCurrentTab(props.tab);
+                select();
             }}
         >
             {props.icon}

@@ -4,15 +4,15 @@ import PlusIcon from "@lucide/solid/icons/plus";
 import {createMemo, createSignal, For} from "solid-js";
 
 import * as backend from "@/backend/api";
-import {useConnections, usePreferences} from "@/context";
+import {useConnectionOperations, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {ConnectionType} from "@/state/app";
+import {LocalConnection, RemoteConnection} from "@/state/app2";
 
 import AddRemoteConnectionDialog from "./AddRemoteConnectionDialog";
 
 export default () => {
-    const connections = useConnections();
-    const preferences = usePreferences();
+    const connectionOperations = useConnectionOperations();
+    const translate = useTranslate();
 
     const [remoteDialogOpen, setRemoteDialogOpen] = createSignal(false);
 
@@ -22,15 +22,12 @@ export default () => {
 
     const entries = createMemo(() => {
         const disabledTitle = localConnectionsDisabled
-            ? preferences.translate(
-                  Phrase.LocalConnectionsUnavailable,
-                  undefined,
-              )
+            ? translate(Phrase.LocalConnectionsUnavailable, undefined)
             : undefined;
 
         return [
             {
-                name: preferences.translate(Phrase.CreateNewLocal, undefined),
+                name: translate(Phrase.CreateNewLocal, undefined),
                 disabled: localConnectionsDisabled,
                 title: disabledTitle,
                 handler: async () => {
@@ -38,30 +35,22 @@ export default () => {
                         await backend.pickPathForNewKnowledgeBaseFile();
                     if (path === null) return;
 
-                    connections.addConnection({
-                        type: ConnectionType.Local,
-                        name: "",
-                        filePath: path,
-                    });
+                    connectionOperations.add(new LocalConnection("", path));
                 },
             },
             {
-                name: preferences.translate(Phrase.ExistingLocal, undefined),
+                name: translate(Phrase.ExistingLocal, undefined),
                 disabled: localConnectionsDisabled,
                 title: disabledTitle,
                 handler: async () => {
                     const path = await backend.pickKnowledgeBaseFile();
                     if (path === null) return;
 
-                    connections.addConnection({
-                        type: ConnectionType.Local,
-                        name: "",
-                        filePath: path,
-                    });
+                    connectionOperations.add(new LocalConnection("", path));
                 },
             },
             {
-                name: preferences.translate(Phrase.RemoteConnection, undefined),
+                name: translate(Phrase.RemoteConnection, undefined),
                 disabled: false,
                 title: undefined,
                 handler: () => setRemoteDialogOpen(true),
@@ -73,12 +62,7 @@ export default () => {
         <>
             <DropdownMenu>
                 <DropdownMenu.Trigger class="flex rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-expanded:bg-primary-active">
-                    <span>
-                        {preferences.translate(
-                            Phrase.AddKnowledgeBase,
-                            undefined,
-                        )}
-                    </span>
+                    <span>{translate(Phrase.AddKnowledgeBase, undefined)}</span>
                     <DropdownMenu.Icon class="origin-center transition-transform data-expanded:-scale-100">
                         <ChevronDownIcon />
                     </DropdownMenu.Icon>
@@ -105,11 +89,7 @@ export default () => {
                 open={remoteDialogOpen()}
                 onOpenChange={setRemoteDialogOpen}
                 onAdd={(url, name) => {
-                    connections.addConnection({
-                        type: ConnectionType.Remote,
-                        url,
-                        name,
-                    });
+                    connectionOperations.add(new RemoteConnection(name, url));
                 }}
             />
         </>

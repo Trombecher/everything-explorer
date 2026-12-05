@@ -1,11 +1,10 @@
 import type {Accessor} from "solid-js";
 
-import {useClipboard, usePreferences} from "@/context";
+import {useClipboardState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import type {ClipboardSlot} from "@/state/app";
+import type {ClipboardSlot} from "@/state/app2";
 import DeleteButton from "@/ui/reuse/DeleteButton";
 import Kbd from "@/ui/reuse/Kbd";
-import type {DeepReadonly} from "@/util";
 
 import ObjectPreview from "./ObjectPreview";
 
@@ -15,12 +14,9 @@ import ObjectPreview from "./ObjectPreview";
 const keyLabel = (index: number): string =>
     index === 9 ? "0" : String(index + 1);
 
-export default (props: {
-    slot: DeepReadonly<ClipboardSlot>;
-    index: Accessor<number>;
-}) => {
-    const clipboard = useClipboard();
-    const preferences = usePreferences();
+export default (props: {slot: ClipboardSlot; index: Accessor<number>}) => {
+    const [, setClipboard] = useClipboardState();
+    const translate = useTranslate();
 
     const shortcutHint = () =>
         props.index() < 10 ? `Alt+${keyLabel(props.index())}` : undefined;
@@ -39,10 +35,7 @@ export default (props: {
                 <input
                     class="min-w-0 grow rounded-lg bg-transparent px-1 py-0.5 font-medium text-fg-strong outline-none hover:bg-surface-hover focus:bg-surface-control"
                     value={props.slot.name}
-                    aria-label={preferences.translate(
-                        Phrase.ClipboardSlotName,
-                        undefined,
-                    )}
+                    aria-label={translate(Phrase.ClipboardSlotName, undefined)}
                     spellcheck={false}
                     onChange={event => {
                         const name = event.currentTarget.value.trim();
@@ -53,7 +46,9 @@ export default (props: {
                         }
 
                         event.currentTarget.value = name;
-                        clipboard.renameSlot(props.index(), name);
+                        setClipboard(current =>
+                            current.withRenamedSlot(props.index(), name),
+                        );
                     }}
                     onKeyDown={event => {
                         if (event.key === "Enter") {
@@ -66,7 +61,11 @@ export default (props: {
                 />
                 <DeleteButton
                     label={Phrase.DeleteClipboardSlot}
-                    onClick={() => clipboard.deleteSlot(props.index())}
+                    onClick={() =>
+                        setClipboard(current =>
+                            current.withDeletedSlot(props.index()),
+                        )
+                    }
                 />
             </div>
             <div class="max-h-36 overflow-hidden">

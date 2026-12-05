@@ -5,7 +5,7 @@ import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
 import {createMemo, Errored, For, Loading, refresh, Show} from "solid-js";
 
-import {useConnections, usePreferences} from "@/context";
+import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
@@ -28,12 +28,12 @@ import PropertyRow from "./PropertyRow";
 const REMOVE_BUTTON_SPACE = 48;
 
 export default (props: {selectedAtom: Atom; close: () => void}) => {
-    const connections = useConnections();
-    const preferences = usePreferences();
+    const [connections] = useConnectionState();
+    const translate = useTranslate();
     const name = createAtomName(() => props.selectedAtom);
 
     const properties = createMemo(async () => {
-        const connectionClient = connections.connectionClient();
+        const connectionClient = connections().connectionClient;
         if (!connectionClient) return [];
 
         return connectionClient.propertiesOfObject(props.selectedAtom);
@@ -45,7 +45,7 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                 <TablePropertiesIcon class="shrink-0" />
                 <h2 class="flex min-w-0 items-center gap-1 text-xl font-semibold text-fg-strong">
                     <span class="shrink-0">
-                        {preferences.translate(Phrase.PropertiesOf, undefined)}
+                        {translate(Phrase.PropertiesOf, undefined)}
                     </span>
                     <span class="min-w-0 truncate font-bold text-primary-fg italic">
                         {name() ?? String(props.selectedAtom.value)}
@@ -54,11 +54,8 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
             </div>
             <KobalteButton
                 class="absolute top-2 right-2 rounded-2xl p-2 hover:bg-surface-hover"
-                aria-label={preferences.translate(
-                    Phrase.CloseProperties,
-                    undefined,
-                )}
-                title={preferences.translate(Phrase.CloseProperties, undefined)}
+                aria-label={translate(Phrase.CloseProperties, undefined)}
+                title={translate(Phrase.CloseProperties, undefined)}
                 onClick={() => {
                     props.close();
                 }}
@@ -67,13 +64,10 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
             </KobalteButton>
 
             <Loading
-                on={[props.selectedAtom, connections.connectionClient()]}
+                on={[props.selectedAtom, connections().connectionClient]}
                 fallback={
                     <p class="px-2 text-sm text-fg-muted">
-                        {preferences.translate(
-                            Phrase.LoadingProperties,
-                            undefined,
-                        )}
+                        {translate(Phrase.LoadingProperties, undefined)}
                     </p>
                 }
             >
@@ -86,7 +80,7 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                         return (
                             <div class="flex flex-col items-start gap-2 px-2">
                                 <p class="text-sm text-fg-muted">
-                                    {preferences.translate(
+                                    {translate(
                                         Phrase.PropertiesLoadFailed,
                                         undefined,
                                     )}
@@ -103,10 +97,7 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                                 >
                                     <RefreshCwIcon />
                                     <span class="pr-1">
-                                        {preferences.translate(
-                                            Phrase.Retry,
-                                            undefined,
-                                        )}
+                                        {translate(Phrase.Retry, undefined)}
                                     </span>
                                 </Button>
                             </div>
@@ -131,8 +122,8 @@ const PropertiesContent = (props: {
     selectedAtom: Atom;
     properties: readonly EverythingObject[];
 }) => {
-    const connections = useConnections();
-    const preferences = usePreferences();
+    const [connections] = useConnectionState();
+    const translate = useTranslate();
     const {
         history,
         error: syncError,
@@ -147,7 +138,7 @@ const PropertiesContent = (props: {
     createObjectSelectionFocus(history.objectSelection, () => focusContainer);
 
     const addProperty = () => {
-        if (!connections.connectionClient()) return;
+        if (!connections().connectionClient) return;
 
         // A fresh object so it is not confused with any other property.
         history.pushObjects([...history.objects(), {...defaultObject}]);
@@ -191,12 +182,12 @@ const PropertiesContent = (props: {
             <div class="flex flex-wrap items-center gap-2 px-2">
                 <Button
                     class="flex w-fit gap-0.5"
-                    disabled={connections.connectionClient() === undefined}
+                    disabled={connections().connectionClient === undefined}
                     onClick={addProperty}
                 >
                     <PlusIcon />
                     <span class="pr-1">
-                        {preferences.translate(Phrase.AddProperty, undefined)}
+                        {translate(Phrase.AddProperty, undefined)}
                     </span>
                 </Button>
                 <CopyAtomIdButton atom={props.selectedAtom} />
@@ -222,7 +213,7 @@ const PropertiesContent = (props: {
                                 when={history.objects().length > 0}
                                 fallback={
                                     <p class="rounded-2xl border border-line-subtle bg-surface-sunken p-3 text-sm text-fg-muted">
-                                        {preferences.translate(
+                                        {translate(
                                             Phrase.NoProperties,
                                             undefined,
                                         )}

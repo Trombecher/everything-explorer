@@ -7,7 +7,7 @@ import {type JSX} from "@solidjs/web";
 import {createSignal, Show} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
-import {useConnections, usePreferences} from "@/context";
+import {useConnectionState, useTranslate} from "@/context";
 import {baseKnowledge, baseKnowledgeWithNames} from "@/generated/baseKnowledge";
 import {Phrase} from "@/i18n/phrases";
 
@@ -74,15 +74,12 @@ const KnowledgeActionButton = (props: {
     severity?: ButtonSeverity;
     onClick: (change: KnowledgeChange) => void;
 }) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
 
     const isBusy = () => props.busy === props.change;
 
     const translatedLabel = () =>
-        preferences.translate(
-            isBusy() ? props.busyLabel : props.label,
-            undefined,
-        );
+        translate(isBusy() ? props.busyLabel : props.label, undefined);
 
     return (
         <Button
@@ -101,8 +98,8 @@ const KnowledgeActionButton = (props: {
 };
 
 export default () => {
-    const connections = useConnections();
-    const preferences = usePreferences();
+    const [connections] = useConnectionState();
+    const translate = useTranslate();
 
     const [busy, setBusy] = createSignal<BusyOperation | undefined>();
 
@@ -130,7 +127,7 @@ export default () => {
     });
 
     const run = (change: KnowledgeChange) => {
-        const connectionClient = connections.connectionClient();
+        const connectionClient = connections().connectionClient;
         if (!connectionClient) return;
 
         void action.run({
@@ -141,7 +138,7 @@ export default () => {
     };
 
     const compact = () => {
-        const connectionClient = connections.connectionClient();
+        const connectionClient = connections().connectionClient;
         if (!connectionClient) return;
 
         void action.run({
@@ -151,7 +148,7 @@ export default () => {
     };
 
     const disabled = () =>
-        connections.connectionClient() === undefined
+        connections().connectionClient === undefined
         || busy() !== undefined
         || action.pending();
 
@@ -165,10 +162,7 @@ export default () => {
             <div class="mb-4 flex items-center gap-2">
                 <Settings2Icon />
                 <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
-                    {preferences.translate(
-                        Phrase.InstanceProperties,
-                        undefined,
-                    )}
+                    {translate(Phrase.InstanceProperties, undefined)}
                 </h2>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -177,7 +171,7 @@ export default () => {
                         <LoaderCircleIcon class="animate-spin" />
                     </Show>
                     <span class="px-1">
-                        {preferences.translate(Phrase.Compact, undefined)}
+                        {translate(Phrase.Compact, undefined)}
                     </span>
                 </Button>
                 <KnowledgeActionButton

@@ -1,6 +1,6 @@
 import {createSignal, onSettled} from "solid-js";
 
-import {useAppState} from "@/context";
+import {useLayoutState} from "@/context";
 
 export const MIN_PROPERTIES_PANEL_WIDTH = 240;
 
@@ -20,7 +20,7 @@ const clampWidthFor = (width: number, containerWidth: number) =>
     );
 
 export const createPropertiesPanelResize = () => {
-    const appState = useAppState();
+    const [, setLayout] = useLayoutState();
 
     let container: HTMLDivElement | undefined;
 
@@ -46,8 +46,11 @@ export const createPropertiesPanelResize = () => {
             const width = container.getBoundingClientRect().width;
 
             setContainerWidth(width);
-            appState.setPropertiesPanelWidth(current =>
-                clampWidthFor(current, width),
+            setLayout(
+                current =>
+                    current.withPropertiesPanelWidth(
+                        clampWidthFor(current.propertiesPanelWidth, width),
+                    ) ?? current,
             );
         });
 

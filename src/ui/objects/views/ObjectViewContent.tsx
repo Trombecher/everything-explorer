@@ -6,7 +6,7 @@ import {
     Show,
 } from "solid-js";
 
-import {usePreferences} from "@/context";
+import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {ObjectType, type EverythingObject} from "@/model";
 import {NodeType} from "@/model/nodes";
@@ -88,9 +88,9 @@ const unaryContent = <T extends UnaryOperationBlock["type"]>(type: T) =>
     ));
 
 const NotImplementedContent: Component<ContentProps> = () => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
 
-    return <>{preferences.translate(Phrase.NotImplemented, undefined)}</>;
+    return <>{translate(Phrase.NotImplemented, undefined)}</>;
 };
 
 /**

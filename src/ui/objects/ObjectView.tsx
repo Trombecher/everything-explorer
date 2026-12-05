@@ -1,6 +1,6 @@
 import {createContext, createMemo, useContext} from "solid-js";
 
-import {useClipboard} from "@/context";
+import {useClipboardState} from "@/context";
 import type {EverythingObject} from "@/model";
 import type {DeepReadonly} from "@/util";
 
@@ -68,7 +68,7 @@ export const ObjectView = (props: {
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();
-    const clipboard = useClipboard();
+    const [clipboard, setClipboard] = useClipboardState();
 
     const preview = useContext(ObjectViewPreviewContext);
 
@@ -110,7 +110,8 @@ export const ObjectView = (props: {
                         event,
                         object: object(),
                         setObject: props.setObject,
-                        clipboard,
+                        clipboard: clipboard(),
+                        setClipboard,
                     })
                 )
                     return;

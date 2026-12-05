@@ -6,7 +6,7 @@ import {
     untrack,
 } from "solid-js";
 
-import {useConnections} from "@/context";
+import {useConnectionState} from "@/context";
 import {objectsEqual, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 import {ObjectHistory} from "@/ui/objects/history";
@@ -16,10 +16,10 @@ export const createPropertySync = (
     selectedAtom: () => Atom,
     properties: Accessor<readonly EverythingObject[]>,
 ) => {
-    const connections = useConnections();
+    const [connections] = useConnectionState();
 
     const clientAndAtom = () => {
-        const connectionClient = connections.connectionClient();
+        const connectionClient = connections().connectionClient;
         return (
             connectionClient && {connectionClient, selectedAtom: selectedAtom()}
         );

@@ -1,7 +1,7 @@
 import RotateCcwIcon from "@lucide/solid/icons/rotate-ccw";
 import {Show} from "solid-js";
 
-import {usePreferences} from "@/context";
+import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
 import {nodeToObject, type FunctionSelfNode} from "@/model/nodes";
@@ -13,7 +13,7 @@ export default (props: {
     node: FunctionSelfNode;
     setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
 }) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
     const outerEnclosingFunctions = useEnclosingFunctions();
 
     const enclosingFunctions = outerEnclosingFunctions;
@@ -32,15 +32,15 @@ export default (props: {
     };
 
     const labelOf = (depth: bigint) => {
-        const self = preferences.translate(Phrase.Self, undefined);
-        const functionDepth = preferences.translate(Phrase.FunctionDepth, {
+        const self = translate(Phrase.Self, undefined);
+        const functionDepth = translate(Phrase.FunctionDepth, {
             depth: String(depth),
         });
 
         const enclosingFunction = enclosingFunctions()[Number(depth)];
 
         if (!enclosingFunction) {
-            return `${self} (${functionDepth} (${preferences.translate(Phrase.OutOfRange, undefined)}))`;
+            return `${self} (${functionDepth} (${translate(Phrase.OutOfRange, undefined)}))`;
         }
 
         return `${self} (${functionDepth})`;
@@ -53,10 +53,7 @@ export default (props: {
                 when={enclosingFunctions().length > 0}
                 fallback={
                     <span class="italic">
-                        {preferences.translate(
-                            Phrase.NoEnclosingFunction,
-                            undefined,
-                        )}
+                        {translate(Phrase.NoEnclosingFunction, undefined)}
                     </span>
                 }
             >

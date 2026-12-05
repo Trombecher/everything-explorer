@@ -1,17 +1,18 @@
 import {createEffect, Match, onSettled, Switch} from "solid-js";
 
 import * as backend from "@/backend/api";
+import {
+    useConnectionOperations,
+    useCurrentTab,
+    useLayoutState,
+    usePreferencesState,
+    useTranslate,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {System, Tab} from "@/state/common";
 import type {ThemeSetting} from "@/state/theme";
 import {Theme} from "@/state/theme";
 
-import {
-    useAppState,
-    useConnections,
-    useNavigation,
-    usePreferences,
-} from "../context";
 import ClipboardPanel from "./clipboard/ClipboardPanel";
 import {
     MIN_CLIPBOARD_PANEL_WIDTH,
@@ -30,10 +31,11 @@ import ThingsView from "./tabs/things/ThingsView";
 import ValidationView from "./tabs/validation/ValidationView";
 
 export default () => {
-    const appState = useAppState();
-    const connections = useConnections();
-    const navigation = useNavigation();
-    const preferences = usePreferences();
+    const [preferences] = usePreferencesState();
+    const [layout, setLayout] = useLayoutState();
+    const currentTab = useCurrentTab();
+    const translate = useTranslate();
+    const connectionOperations = useConnectionOperations();
 
     const {setContainer, maximumClipboardPanelWidth} =
         createClipboardPanelResize();
@@ -57,7 +59,7 @@ export default () => {
 
     onSettled(() => {
         const listener = () => {
-            if (preferences.themeSetting() === System) {
+            if (preferences().themeSetting === System) {
                 applyTheme(System);
             }
         };
@@ -69,14 +71,14 @@ export default () => {
 
     if (backend.isApp()) {
         createEffect(
-            () => preferences.themeSetting(),
+            () => preferences().themeSetting,
             themeSetting => {
                 backend.applyThemeSetting(themeSetting);
             },
         );
 
         onSettled(() => {
-            void connections
+            void connectionOperations
                 .tryReconnectToLocalServer()
                 .catch(cause =>
                     console.error(
@@ -88,7 +90,7 @@ export default () => {
     }
 
     createEffect(
-        () => preferences.themeSetting(),
+        () => preferences().themeSetting,
         themeSetting => {
             applyTheme(themeSetting);
         },
@@ -103,51 +105,43 @@ export default () => {
             >
                 <div class="flex min-h-0 min-w-0 grow">
                     <Switch>
-                        <Match when={navigation.currentTab() === Tab.Things}>
+                        <Match when={currentTab() === Tab.Things}>
                             <ThingsView />
                         </Match>
-                        <Match when={navigation.currentTab() === Tab.Evaluate}>
+                        <Match when={currentTab() === Tab.Evaluate}>
                             <EvaluateView />
                         </Match>
-                        <Match
-                            when={navigation.currentTab() === Tab.Validation}
-                        >
+                        <Match when={currentTab() === Tab.Validation}>
                             <ValidationView />
                         </Match>
-                        <Match
-                            when={
-                                navigation.currentTab()
-                                === Tab.InstanceProperties
-                            }
-                        >
+                        <Match when={currentTab() === Tab.InstanceProperties}>
                             <InstancePropertiesView />
                         </Match>
-                        <Match
-                            when={navigation.currentTab() === Tab.Connections}
-                        >
+                        <Match when={currentTab() === Tab.Connections}>
                             <ConnectionsView />
                         </Match>
-                        <Match
-                            when={navigation.currentTab() === Tab.AppSettings}
-                        >
+                        <Match when={currentTab() === Tab.AppSettings}>
                             <SettingsView />
                         </Match>
-                        <Match when={navigation.currentTab() === Tab.Home}>
+                        <Match when={currentTab() === Tab.Home}>
                             <Home />
                         </Match>
-                        <Match when={navigation.currentTab() === Tab.Debug}>
+                        <Match when={currentTab() === Tab.Debug}>
                             <DebugView />
                         </Match>
                     </Switch>
                 </div>
 
                 <ResizeSeparator
-                    label={preferences.translate(
-                        Phrase.ResizeClipboardPanel,
-                        undefined,
-                    )}
-                    width={appState.clipboardPanelWidth}
-                    setWidth={appState.setClipboardPanelWidth}
+                    label={translate(Phrase.ResizeClipboardPanel, undefined)}
+                    width={() => layout().clipboardPanelWidth}
+                    setWidth={width => {
+                        setLayout(
+                            current =>
+                                current.withClipboardPanelWidth(width)
+                                ?? current,
+                        );
+                    }}
                     minWidth={MIN_CLIPBOARD_PANEL_WIDTH}
                     maxWidth={maximumClipboardPanelWidth}
                     resizedSide="end"
@@ -156,11 +150,8 @@ export default () => {
 
                 <aside
                     class="flex min-h-0 shrink-0 flex-col gap-2 py-2"
-                    aria-label={preferences.translate(
-                        Phrase.SidePanel,
-                        undefined,
-                    )}
-                    style={{width: `${appState.clipboardPanelWidth()}px`}}
+                    aria-label={translate(Phrase.SidePanel, undefined)}
+                    style={{width: `${layout().clipboardPanelWidth}px`}}
                 >
                     <div class="min-h-0 flex-1">
                         <ClipboardPanel />

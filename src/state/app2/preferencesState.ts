@@ -102,10 +102,16 @@ export const useLanguage = () => {
 };
 
 export const useTranslate = () => {
-    const language = useLanguage();
+    const [preferences] = usePreferencesState();
+    const [browserLanguage] = useBrowserLanguage();
 
     return <P extends Phrase>(
         phrase: P,
         options: Phrase.TranslationArguments[P],
-    ): string => translate(phrase, language(), options);
+    ): string =>
+        translate(
+            phrase,
+            resolvedLanguageFor(preferences(), browserLanguage()),
+            options,
+        );
 };

@@ -1,6 +1,6 @@
 import {Show} from "solid-js";
 
-import {usePreferences} from "@/context";
+import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
 import {nodeToObject, type ParameterNode} from "@/model/nodes";
@@ -13,7 +13,7 @@ export default (props: {
     node: ParameterNode;
     setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
 }) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
     const outerEnclosingFunctions = useEnclosingFunctions();
 
     const enclosingFunctions = outerEnclosingFunctions;
@@ -32,14 +32,14 @@ export default (props: {
     };
 
     const labelOf = (depth: bigint) => {
-        const functionDepth = preferences.translate(Phrase.FunctionDepth, {
+        const functionDepth = translate(Phrase.FunctionDepth, {
             depth: String(depth),
         });
 
         const enclosingFunction = enclosingFunctions()[Number(depth)];
 
         if (!enclosingFunction) {
-            return `${functionDepth} (${preferences.translate(Phrase.OutOfRange, undefined)})`;
+            return `${functionDepth} (${translate(Phrase.OutOfRange, undefined)})`;
         }
 
         if (enclosingFunction.parameterName) {
@@ -56,10 +56,7 @@ export default (props: {
                 when={enclosingFunctions().length > 0}
                 fallback={
                     <span class="italic">
-                        {preferences.translate(
-                            Phrase.NoEnclosingFunction,
-                            undefined,
-                        )}
+                        {translate(Phrase.NoEnclosingFunction, undefined)}
                     </span>
                 }
             >

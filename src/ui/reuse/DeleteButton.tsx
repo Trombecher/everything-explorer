@@ -2,7 +2,7 @@ import {Button} from "@kobalte/core/button";
 import TrashIcon from "@lucide/solid/icons/trash";
 import {omit} from "solid-js";
 
-import {usePreferences} from "@/context";
+import {useTranslate} from "@/context";
 import type {Phrase} from "@/i18n/phrases";
 
 /**
@@ -11,10 +11,10 @@ import type {Phrase} from "@/i18n/phrases";
  * collapsing search) keep the X icon and must not use this.
  */
 export default (props: Parameters<typeof Button>[0] & {label: Phrase}) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
     const others = omit(props, "label", "class");
 
-    const label = () => preferences.translate(props.label, undefined);
+    const label = () => translate(props.label, undefined);
 
     return (
         <Button

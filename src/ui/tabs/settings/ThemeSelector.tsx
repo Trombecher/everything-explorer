@@ -1,4 +1,4 @@
-import {usePreferences} from "@/context";
+import {usePreferencesState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {System} from "@/state/common";
 import {Theme, type ThemeSetting} from "@/state/theme";
@@ -25,20 +25,19 @@ const themeSettingFromStringId = {
 } as const satisfies Record<ThemeSettingStringId, ThemeSetting>;
 
 export default () => {
-    const preferences = usePreferences();
+    const [preferences, setPreferences] = usePreferencesState();
+    const translate = useTranslate();
 
     return (
         <Select<ThemeSetting, ThemeSettingStringId>
             class="contents"
-            description={<>{preferences.translate(Phrase.Theme, undefined)}</>}
-            value={preferences.themeSetting()}
+            description={<>{translate(Phrase.Theme, undefined)}</>}
+            value={preferences().themeSetting}
             onChange={newTheme => {
-                preferences.setThemeSetting(newTheme);
+                setPreferences(current => current.withThemeSetting(newTheme));
             }}
             options={[System, Theme.Light, Theme.Dark]}
-            stringifyValue={value =>
-                preferences.translate(themeToPhrase[value], undefined)
-            }
+            stringifyValue={value => translate(themeToPhrase[value], undefined)}
             idFromValue={value => themeSettingToStringId[value]}
             idToValue={id => themeSettingFromStringId[id]}
         />

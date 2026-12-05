@@ -3,7 +3,7 @@ import SearchIcon from "@lucide/solid/icons/search";
 import Fuse from "fuse.js";
 import {createMemo, createSignal, For, Show} from "solid-js";
 
-import {usePreferences} from "@/context";
+import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import Kbd from "@/ui/reuse/Kbd";
 
@@ -16,12 +16,12 @@ type SearchEntry = {
 };
 
 const KeybindRowView = (props: {row: KeybindRow}) => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
 
     return (
         <div class="flex items-baseline justify-between gap-3 py-0.5">
             <span class="min-w-0 text-xs leading-relaxed text-fg">
-                {preferences.translate(props.row.label, undefined)}
+                {translate(props.row.label, undefined)}
             </span>
             <span class="flex shrink-0 items-center gap-1">
                 <For each={props.row.chords} keyed={false}>
@@ -44,16 +44,16 @@ const KeybindRowView = (props: {row: KeybindRow}) => {
 };
 
 export default () => {
-    const preferences = usePreferences();
+    const translate = useTranslate();
     const [searchQuery, setSearchQuery] = createSignal("");
 
     const searchEntries = createMemo<readonly SearchEntry[]>(() =>
         keybindGroups.flatMap(group => {
-            const groupTitle = preferences.translate(group.title, undefined);
+            const groupTitle = translate(group.title, undefined);
 
             return group.rows.map(row => ({
                 row,
-                label: preferences.translate(row.label, undefined),
+                label: translate(row.label, undefined),
                 groupTitle,
             }));
         }),
@@ -94,26 +94,23 @@ export default () => {
                 <div class="flex items-center gap-2 p-2">
                     <KeyboardIcon class="shrink-0" />
                     <h2 class="text-xl font-semibold text-fg-strong">
-                        {preferences.translate(Phrase.Keybinds, undefined)}
+                        {translate(Phrase.Keybinds, undefined)}
                     </h2>
                 </div>
 
                 <p class="px-2 pb-2 text-xs leading-relaxed text-fg-muted">
-                    {preferences.translate(Phrase.KeybindsHint, undefined)}
+                    {translate(Phrase.KeybindsHint, undefined)}
                 </p>
 
                 <label class="flex items-center gap-2 rounded-2xl border border-line-subtle bg-surface-sunken px-2 focus-within:outline-2">
                     <SearchIcon class="shrink-0" />
                     <input
                         type="search"
-                        placeholder={preferences.translate(
+                        placeholder={translate(
                             Phrase.SearchKeybinds,
                             undefined,
                         )}
-                        aria-label={preferences.translate(
-                            Phrase.SearchKeybinds,
-                            undefined,
-                        )}
+                        aria-label={translate(Phrase.SearchKeybinds, undefined)}
                         value={searchQuery()}
                         onInput={event => {
                             setSearchQuery(event.currentTarget.value);
@@ -131,10 +128,7 @@ export default () => {
                     when={visibleGroups().length > 0}
                     fallback={
                         <p class="mt-2 text-center text-sm text-fg-muted italic">
-                            {preferences.translate(
-                                Phrase.NoKeybindsFound,
-                                undefined,
-                            )}
+                            {translate(Phrase.NoKeybindsFound, undefined)}
                         </p>
                     }
                 >
@@ -147,10 +141,7 @@ export default () => {
                         {group => (
                             <section class="mb-3 last:mb-0">
                                 <h3 class="mb-1 text-[11px] font-semibold tracking-wide text-fg-muted uppercase">
-                                    {preferences.translate(
-                                        group().group.title,
-                                        undefined,
-                                    )}
+                                    {translate(group().group.title, undefined)}
                                 </h3>
                                 <div class="flex flex-col">
                                     <For each={group().rows}>

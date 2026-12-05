@@ -1,25 +1,52 @@
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
-import {createEffect, Errored} from "solid-js";
+import {createEffect, Errored, untrack} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {Phrase} from "@/i18n/phrases";
-import Button, {ButtonSeverity} from "@/ui/reuse/Button";
-
-import {AppStateContext} from "./context";
-import type {InternalAppState} from "./state/app";
-import {AppState} from "./state/app";
+import {
+    AppStateProvider,
+    fromInternalAppState,
+    toInternalAppState,
+    useClipboardState,
+    useConnectionState,
+    useCurrentTab,
+    usePreferencesState,
+    useTranslate,
+} from "@/state/app2";
 import {
     localStorageAppStateKey,
     serializeAppState,
     type StoredAppState,
-} from "./state/stored";
+} from "@/state/stored";
+import {
+    ConnectionOperationsContext,
+    createConnectionOperations,
+} from "@/ui/connectionOperations";
+import Button, {ButtonSeverity} from "@/ui/reuse/Button";
+
+import type {InternalAppState} from "./state/app";
 import App from "./ui/App";
 import {AtomNamesContext, createAtomNames} from "./ui/objects/atomNames";
 
-export default (props: {initialState: InternalAppState}) => {
-    const appState = new AppState(props.initialState);
+export default (props: {initialState: InternalAppState}) => (
+    <AppStateProvider initial={fromInternalAppState(props.initialState)}>
+        <AppShell />
+    </AppStateProvider>
+);
 
-    const atomNames = createAtomNames(appState.connections.connectionClient);
+const AppShell = () => {
+    const [connections, setConnections] = useConnectionState();
+    const [preferences] = usePreferencesState();
+    const [clipboard] = useClipboardState();
+    const currentTab = useCurrentTab();
+    const translate = useTranslate();
+
+    const connectionOperations = createConnectionOperations([
+        connections,
+        setConnections,
+    ]);
+
+    const atomNames = createAtomNames(() => connections().connectionClient);
 
     // State sync. Persistence failures must not stop the reactive system, but
     // they are still worth seeing in the console.
@@ -53,7 +80,17 @@ export default (props: {initialState: InternalAppState}) => {
     let writeScheduled = false;
 
     createEffect(
-        () => serializeAppState(appState.state),
+        () =>
+            serializeAppState(
+                toInternalAppState(
+                    {
+                        connectionState: connections(),
+                        preferences: preferences(),
+                        clipboard: clipboard(),
+                    },
+                    untrack(currentTab),
+                ),
+            ),
         state => {
             pendingState = state;
             if (writeScheduled) return;
@@ -72,7 +109,7 @@ export default (props: {initialState: InternalAppState}) => {
     );
 
     return (
-        <AppStateContext value={appState}>
+        <ConnectionOperationsContext value={connectionOperations}>
             <AtomNamesContext value={atomNames}>
                 <Errored
                     fallback={(error, reset) => {
@@ -83,13 +120,13 @@ export default (props: {initialState: InternalAppState}) => {
                         return (
                             <div class="flex h-dvh w-full flex-col items-center justify-center gap-4 bg-surface-app p-8 text-center">
                                 <h1 class="text-2xl font-semibold text-fg-strong">
-                                    {appState.preferences.translate(
+                                    {translate(
                                         Phrase.UnexpectedError,
                                         undefined,
                                     )}
                                 </h1>
                                 <p class="max-w-prose text-fg-muted">
-                                    {appState.preferences.translate(
+                                    {translate(
                                         Phrase.UnexpectedErrorDescription,
                                         undefined,
                                     )}
@@ -101,10 +138,7 @@ export default (props: {initialState: InternalAppState}) => {
                                     <Button onClick={reset}>
                                         <RefreshCwIcon />
                                         <span class="pr-1">
-                                            {appState.preferences.translate(
-                                                Phrase.Retry,
-                                                undefined,
-                                            )}
+                                            {translate(Phrase.Retry, undefined)}
                                         </span>
                                     </Button>
                                     <Button
@@ -113,10 +147,7 @@ export default (props: {initialState: InternalAppState}) => {
                                             window.location.reload();
                                         }}
                                     >
-                                        {appState.preferences.translate(
-                                            Phrase.Reload,
-                                            undefined,
-                                        )}
+                                        {translate(Phrase.Reload, undefined)}
                                     </Button>
                                 </div>
                             </div>
@@ -126,6 +157,6 @@ export default (props: {initialState: InternalAppState}) => {
                     <App />
                 </Errored>
             </AtomNamesContext>
-        </AppStateContext>
+        </ConnectionOperationsContext>
     );
 };

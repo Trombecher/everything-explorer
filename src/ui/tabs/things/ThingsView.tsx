@@ -9,9 +9,16 @@ import {
     Show,
 } from "solid-js";
 
-import {useAppState, useConnections, usePreferences} from "@/context";
+import {
+    useAtomSearchState,
+    useAtomSearchText,
+    useConnectionState,
+    useLayoutState,
+    useTranslate,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
+import {activeConnectionKey} from "@/state/app2";
 import Button from "@/ui/reuse/Button";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 
@@ -26,9 +33,11 @@ import PropertiesPanel from "./properties/PropertiesPanel";
 import ThingsToolbar from "./ThingsToolbar";
 
 export default () => {
-    const appState = useAppState();
-    const connections = useConnections();
-    const preferences = usePreferences();
+    const [connections] = useConnectionState();
+    const [layout, setLayout] = useLayoutState();
+    const [, setSearch] = useAtomSearchState();
+    const searchValue = useAtomSearchText();
+    const translate = useTranslate();
 
     const {setContainer, maximumPropertiesPanelWidth} =
         createPropertiesPanelResize();
@@ -39,11 +48,15 @@ export default () => {
      * id in the field selects that atom, anything else selects nothing. This
      * keeps typing an id and clicking an atom in sync.
      *
-     * The text lives in the app state so it survives tab changes and other tabs
-     * can preselect an atom before opening this tab.
+     * The text lives per connection in the search state, so it survives tab
+     * changes and other tabs can preselect an atom before opening this tab.
      */
-    const searchValue = appState.atomsSearchText;
-    const setSearchValue = appState.setAtomsSearchText;
+    const setSearchValue = (value: string) => {
+        const key = activeConnectionKey(connections());
+        if (key === undefined) return;
+
+        setSearch(current => current.withText(key, value));
+    };
 
     const selectedAtom = createMemo<Atom | undefined>(previous => {
         const atom = parseAtomId(searchValue());
@@ -82,18 +95,15 @@ export default () => {
                         onSearchExpandedChange={setIsSearchExpanded}
                         onAddThing={generateAndSearchNewAtom}
                         addThingDisabled={
-                            connections.connectionClient() === undefined
+                            connections().connectionClient === undefined
                         }
                     />
                 </div>
 
                 <div class="flex shrink-0 flex-wrap content-start gap-2">
                     <Loading
-                        on={connections.connectionClient()}
-                        fallback={preferences.translate(
-                            Phrase.Loading,
-                            undefined,
-                        )}
+                        on={connections().connectionClient}
+                        fallback={translate(Phrase.Loading, undefined)}
                     >
                         <Errored
                             fallback={error => {
@@ -104,7 +114,7 @@ export default () => {
                                 return (
                                     <div class="flex w-full flex-col items-start gap-2 px-2">
                                         <p class="text-sm text-fg-muted">
-                                            {preferences.translate(
+                                            {translate(
                                                 Phrase.AtomsLoadFailed,
                                                 undefined,
                                             )}
@@ -121,7 +131,7 @@ export default () => {
                                         >
                                             <RefreshCwIcon />
                                             <span class="pr-1">
-                                                {preferences.translate(
+                                                {translate(
                                                     Phrase.Retry,
                                                     undefined,
                                                 )}
@@ -158,12 +168,18 @@ export default () => {
                          * `gap-2` between the panels instead of adding to it.
                          */}
                         <ResizeSeparator
-                            label={preferences.translate(
+                            label={translate(
                                 Phrase.ResizePropertiesPanel,
                                 undefined,
                             )}
-                            width={appState.propertiesPanelWidth}
-                            setWidth={appState.setPropertiesPanelWidth}
+                            width={() => layout().propertiesPanelWidth}
+                            setWidth={width => {
+                                setLayout(
+                                    current =>
+                                        current.withPropertiesPanelWidth(width)
+                                        ?? current,
+                                );
+                            }}
                             minWidth={MIN_PROPERTIES_PANEL_WIDTH}
                             maxWidth={maximumPropertiesPanelWidth}
                             resizedSide="end"
@@ -172,7 +188,7 @@ export default () => {
                         <div
                             class="min-h-0 shrink-0 self-stretch overflow-hidden"
                             style={{
-                                width: `${appState.propertiesPanelWidth()}px`,
+                                width: `${layout().propertiesPanelWidth}px`,
                             }}
                         >
                             <PropertiesPanel

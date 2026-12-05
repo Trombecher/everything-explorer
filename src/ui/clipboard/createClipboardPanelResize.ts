@@ -1,6 +1,6 @@
 import {createSignal, onSettled} from "solid-js";
 
-import {useAppState} from "@/context";
+import {useLayoutState} from "@/context";
 
 export const MIN_CLIPBOARD_PANEL_WIDTH = 260;
 
@@ -23,7 +23,7 @@ const clampWidthFor = (width: number, containerWidth: number) =>
     );
 
 export const createClipboardPanelResize = () => {
-    const appState = useAppState();
+    const [, setLayout] = useLayoutState();
 
     let container: HTMLDivElement | undefined;
 
@@ -49,8 +49,11 @@ export const createClipboardPanelResize = () => {
             const width = container.getBoundingClientRect().width;
 
             setContainerWidth(width);
-            appState.setClipboardPanelWidth(current =>
-                clampWidthFor(current, width),
+            setLayout(
+                current =>
+                    current.withClipboardPanelWidth(
+                        clampWidthFor(current.clipboardPanelWidth, width),
+                    ) ?? current,
             );
         });
 

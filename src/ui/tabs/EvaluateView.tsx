@@ -17,7 +17,7 @@ import type {
     EvaluationResult,
     LazyObjectIterator,
 } from "@/connect";
-import {useAppState, useConnections, usePreferences} from "@/context";
+import {useConnectionState, useEvaluateHistory, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, ObjectType, type EverythingObject} from "@/model";
 import {createObjectSelectionFocus} from "@/ui/objects/focus";
@@ -70,8 +70,8 @@ const initialSelectionPathInfo: ObjectSelectionPathInfo = {
  * precisely once.
  */
 const LazyResult = (props: {iterator: LazyObjectIterator}) => {
-    const connections = useConnections();
-    const preferences = usePreferences();
+    const [connections] = useConnectionState();
+    const translate = useTranslate();
 
     const [objects, setObjects] = createSignal<readonly EverythingObject[]>([]);
     const [exhausted, setExhausted] = createSignal(false);
@@ -127,7 +127,7 @@ const LazyResult = (props: {iterator: LazyObjectIterator}) => {
     return (
         <div class="flex flex-col gap-2">
             <div class="text-sm text-fg-muted">
-                {preferences.translate(Phrase.LazyResultHint, undefined)}
+                {translate(Phrase.LazyResultHint, undefined)}
             </div>
             <WidthMeasurer class="min-w-0">
                 {widthBudgetInPixels => (
@@ -147,26 +147,23 @@ const LazyResult = (props: {iterator: LazyObjectIterator}) => {
                 <Show when={!exhausted()}>
                     <Button
                         class="flex items-center gap-0.5"
-                        disabled={loading() || !connections.isConnected()}
+                        disabled={loading() || !connections().isConnected()}
                         onClick={() => void loadMore()}
                     >
                         <ChevronDownIcon />
                         <span class="pr-1">
-                            {preferences.translate(Phrase.LoadMore, undefined)}
+                            {translate(Phrase.LoadMore, undefined)}
                         </span>
                     </Button>
                 </Show>
                 <Show when={loading()}>
                     <span class="text-sm text-fg-muted">
-                        {preferences.translate(Phrase.Loading, undefined)}
+                        {translate(Phrase.Loading, undefined)}
                     </span>
                 </Show>
                 <Show when={exhausted()}>
                     <span class="text-sm text-fg-muted">
-                        {preferences.translate(
-                            Phrase.AllResultsLoaded,
-                            undefined,
-                        )}
+                        {translate(Phrase.AllResultsLoaded, undefined)}
                     </span>
                 </Show>
             </div>
@@ -184,11 +181,10 @@ const LazyResult = (props: {iterator: LazyObjectIterator}) => {
 };
 
 export default () => {
-    const appState = useAppState();
-    const connections = useConnections();
-    const preferences = usePreferences();
+    const [connections] = useConnectionState();
+    const translate = useTranslate();
 
-    const history = appState.evaluateHistory;
+    const history = useEvaluateHistory();
 
     /**
      * The current one-shot evaluation request, or `undefined` when no result
@@ -197,8 +193,8 @@ export default () => {
      * The request, the response, and any lazy iterator are deliberately
      * component-local: switching tabs unmounts this view and therefore discards
      * the result and disposes the server-side iterator (see `LazyResult`). Only
-     * the editor history lives in `AppState`, so returning to the tab restores
-     * the last expression without a stale result.
+     * the editor history lives in the evaluate state, so returning to the tab
+     * restores the last expression without a stale result.
      */
     const [request, setRequest] = createSignal<EvaluationRequest | undefined>();
 
@@ -255,7 +251,7 @@ export default () => {
     };
 
     const evaluate = () => {
-        const connectionClient = connections.connectionClient();
+        const connectionClient = connections().connectionClient;
         if (!connectionClient) return;
 
         setRequest({client: connectionClient, object: history.object(0)});
@@ -293,7 +289,7 @@ export default () => {
                 <div class="flex items-center gap-2">
                     <FlaskConicalIcon class="shrink-0" />
                     <h2 class="text-xl font-semibold text-fg-strong">
-                        {preferences.translate(Phrase.Evaluate, undefined)}
+                        {translate(Phrase.Evaluate, undefined)}
                     </h2>
                 </div>
 
@@ -329,13 +325,14 @@ export default () => {
                     <Button
                         class="flex items-center gap-0.5"
                         disabled={
-                            isPending(evaluation) || !connections.isConnected()
+                            isPending(evaluation)
+                            || !connections().isConnected()
                         }
                         onClick={evaluate}
                     >
                         <PlayIcon />
                         <span class="pr-1">
-                            {preferences.translate(Phrase.Evaluate, undefined)}
+                            {translate(Phrase.Evaluate, undefined)}
                         </span>
                     </Button>
                 </div>
@@ -344,7 +341,7 @@ export default () => {
                     on={request()}
                     fallback={
                         <p class="text-sm text-fg-muted">
-                            {preferences.translate(Phrase.Loading, undefined)}
+                            {translate(Phrase.Loading, undefined)}
                         </p>
                     }
                 >
@@ -373,10 +370,7 @@ export default () => {
                                     ref={element => (resultContainer = element)}
                                 >
                                     <h3 class="font-semibold text-fg-strong">
-                                        {preferences.translate(
-                                            Phrase.Result,
-                                            undefined,
-                                        )}
+                                        {translate(Phrase.Result, undefined)}
                                     </h3>
                                     <Show
                                         when={
