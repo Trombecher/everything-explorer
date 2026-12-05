@@ -16,17 +16,8 @@ import {
 import App from "./ui/App";
 import {AtomNamesContext, createAtomNames} from "./ui/objects/atomNames";
 
-export const loadedInitialState: {state: InternalAppState | undefined} = {
-    state: undefined,
-};
-
-export default () => {
-    if (loadedInitialState.state === undefined) {
-        throw new Error("missing initial state");
-    }
-
-    const appState = new AppState(loadedInitialState.state);
-    loadedInitialState.state = undefined;
+export default (props: {initialState: InternalAppState}) => {
+    const appState = new AppState(props.initialState);
 
     const atomNames = createAtomNames(appState.connections.connectionClient);
 

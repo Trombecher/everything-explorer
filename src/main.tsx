@@ -3,7 +3,7 @@ import {render} from "@solidjs/web";
 
 import * as backend from "@/backend/api";
 
-import Root, {loadedInitialState} from "./Root";
+import Root from "./Root";
 
 import "./global.css";
 import {deserializeAppState, localStorageAppStateKey} from "./state/stored";
@@ -25,9 +25,9 @@ const loadingAppState = loadAppState();
 const elementsToRemove = document.querySelectorAll("[data-loading]");
 
 // Block until initial app state is loaded.
-loadedInitialState.state = deserializeAppState(await loadingAppState);
+const initialState = deserializeAppState(await loadingAppState);
 
 document.body.style = "";
 elementsToRemove.forEach(element => element.remove());
 
-render(Root, document.body);
+render(() => <Root initialState={initialState} />, document.body);
