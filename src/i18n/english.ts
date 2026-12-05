@@ -94,6 +94,8 @@ export const english = {
     [Phrase.Connection]: () => "Connection",
     [Phrase.ConnectTo]: ({forName}) => `Connect to ${forName}`,
     [Phrase.DisconnectFrom]: ({forName}) => `Disconnect from ${forName}`,
+    [Phrase.ConnectionOperationFailed]: () =>
+        "The connection operation failed.",
     [Phrase.New]: () => "New",
     [Phrase.FunctionDepth]: ({depth}) => `function ${depth}`,
     [Phrase.Self]: () => "self",

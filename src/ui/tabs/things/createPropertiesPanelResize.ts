@@ -1,4 +1,4 @@
-import {onSettled} from "solid-js";
+import {createSignal, onSettled} from "solid-js";
 
 import {useAppState} from "@/context";
 
@@ -10,29 +10,45 @@ export const MIN_PROPERTIES_PANEL_WIDTH = 240;
  */
 export const MIN_ATOM_LIST_WIDTH = 280;
 
+const maximumWidthFor = (containerWidth: number) =>
+    Math.max(MIN_PROPERTIES_PANEL_WIDTH, containerWidth - MIN_ATOM_LIST_WIDTH);
+
+const clampWidthFor = (width: number, containerWidth: number) =>
+    Math.min(
+        Math.max(width, MIN_PROPERTIES_PANEL_WIDTH),
+        maximumWidthFor(containerWidth),
+    );
+
 export const createPropertiesPanelResize = () => {
     const appState = useAppState();
 
     let container: HTMLDivElement | undefined;
 
-    const maximumPropertiesPanelWidth = () =>
-        Math.max(
-            MIN_PROPERTIES_PANEL_WIDTH,
-            (container?.getBoundingClientRect().width ?? 0)
-                - MIN_ATOM_LIST_WIDTH,
-        );
+    /**
+     * The measured width of the container. The observer feeds it so the maximum
+     * is reactive (it drives `aria-valuemax`).
+     */
+    const [containerWidth, setContainerWidth] = createSignal(0);
+
+    const maximumPropertiesPanelWidth = () => maximumWidthFor(containerWidth());
 
     const clampPropertiesPanelWidth = (width: number) =>
-        Math.min(
-            Math.max(width, MIN_PROPERTIES_PANEL_WIDTH),
-            maximumPropertiesPanelWidth(),
-        );
+        clampWidthFor(width, containerWidth());
 
     onSettled(() => {
         if (!container) return;
 
+        setContainerWidth(container.getBoundingClientRect().width);
+
         const observer = new ResizeObserver(() => {
-            appState.setPropertiesPanelWidth(clampPropertiesPanelWidth);
+            if (!container) return;
+
+            const width = container.getBoundingClientRect().width;
+
+            setContainerWidth(width);
+            appState.setPropertiesPanelWidth(current =>
+                clampWidthFor(current, width),
+            );
         });
 
         observer.observe(container);

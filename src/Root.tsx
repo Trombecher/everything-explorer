@@ -26,22 +26,34 @@ export default () => {
 
     const atomNames = createAtomNames(appState.connections.connectionClient);
 
-    // State sync.
+    // State sync. Persistence failures must not stop the reactive system, but
+    // they are still worth seeing in the console.
     if (backend.isApp()) {
         createEffect(
             () => serializeAppState(appState.state),
             state => {
-                backend.setAppSettings(JSON.stringify(state));
+                void backend
+                    .setAppSettings(JSON.stringify(state))
+                    .catch(cause =>
+                        console.error("failed to persist app settings", cause),
+                    );
             },
         );
     } else {
         createEffect(
             () => serializeAppState(appState.state),
             state => {
-                localStorage.setItem(
-                    localStorageAppStateKey,
-                    JSON.stringify(state),
-                );
+                try {
+                    localStorage.setItem(
+                        localStorageAppStateKey,
+                        JSON.stringify(state),
+                    );
+                } catch (cause) {
+                    console.error(
+                        "failed to persist app settings in localStorage",
+                        cause,
+                    );
+                }
             },
         );
     }

@@ -21,6 +21,7 @@ const NoConnectionsYet = Symbol();
 const Connection = Symbol();
 const ConnectTo = Symbol();
 const DisconnectFrom = Symbol();
+const ConnectionOperationFailed = Symbol();
 
 export const connectionPhrases = {
     Connections,
@@ -46,6 +47,7 @@ export const connectionPhrases = {
     Connection,
     ConnectTo,
     DisconnectFrom,
+    ConnectionOperationFailed,
 } as const;
 
 export type ConnectionTranslationArguments = {
@@ -72,4 +74,5 @@ export type ConnectionTranslationArguments = {
     [Connection]: undefined;
     [ConnectTo]: {forName: string};
     [DisconnectFrom]: {forName: string};
+    [ConnectionOperationFailed]: undefined;
 };

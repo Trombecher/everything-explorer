@@ -1,4 +1,4 @@
-import {onSettled} from "solid-js";
+import {createSignal, onSettled} from "solid-js";
 
 import {useAppState} from "@/context";
 
@@ -10,29 +10,48 @@ export const MIN_CLIPBOARD_PANEL_WIDTH = 260;
  */
 export const MIN_MAIN_CONTENT_WIDTH = 420;
 
+const maximumWidthFor = (containerWidth: number) =>
+    Math.max(
+        MIN_CLIPBOARD_PANEL_WIDTH,
+        containerWidth - MIN_MAIN_CONTENT_WIDTH,
+    );
+
+const clampWidthFor = (width: number, containerWidth: number) =>
+    Math.min(
+        Math.max(width, MIN_CLIPBOARD_PANEL_WIDTH),
+        maximumWidthFor(containerWidth),
+    );
+
 export const createClipboardPanelResize = () => {
     const appState = useAppState();
 
     let container: HTMLDivElement | undefined;
 
-    const maximumClipboardPanelWidth = () =>
-        Math.max(
-            MIN_CLIPBOARD_PANEL_WIDTH,
-            (container?.getBoundingClientRect().width ?? 0)
-                - MIN_MAIN_CONTENT_WIDTH,
-        );
+    /**
+     * The measured width of the container. The observer feeds it so the maximum
+     * is reactive (it drives `aria-valuemax`).
+     */
+    const [containerWidth, setContainerWidth] = createSignal(0);
+
+    const maximumClipboardPanelWidth = () => maximumWidthFor(containerWidth());
 
     const clampClipboardPanelWidth = (width: number) =>
-        Math.min(
-            Math.max(width, MIN_CLIPBOARD_PANEL_WIDTH),
-            maximumClipboardPanelWidth(),
-        );
+        clampWidthFor(width, containerWidth());
 
     onSettled(() => {
         if (!container) return;
 
+        setContainerWidth(container.getBoundingClientRect().width);
+
         const observer = new ResizeObserver(() => {
-            appState.setClipboardPanelWidth(clampClipboardPanelWidth);
+            if (!container) return;
+
+            const width = container.getBoundingClientRect().width;
+
+            setContainerWidth(width);
+            appState.setClipboardPanelWidth(current =>
+                clampWidthFor(current, width),
+            );
         });
 
         observer.observe(container);

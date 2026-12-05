@@ -48,8 +48,15 @@ export default (props: {compact?: boolean}) => {
                         : undefined
                 }
                 onClick={() => {
+                    // The compact sidebar has no room for an inline error, so
+                    // report a failed attempt to the console instead of letting
+                    // the promise reject unhandled.
                     if (connections.isConnected()) {
-                        connections.disconnect();
+                        void connections
+                            .disconnect()
+                            .catch(cause =>
+                                console.error("failed to disconnect", cause),
+                            );
                     } else {
                         const connectionIndex =
                             connections.lastUsedConnectionIndex();
@@ -58,7 +65,11 @@ export default (props: {compact?: boolean}) => {
                             connectionIndex !== undefined
                             && connections.list().length > 0
                         ) {
-                            connections.connect(connectionIndex);
+                            void connections
+                                .connect(connectionIndex)
+                                .catch(cause =>
+                                    console.error("failed to connect", cause),
+                                );
                         }
                     }
                 }}

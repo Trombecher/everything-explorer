@@ -1,4 +1,4 @@
-import {createEffect, Match, Switch} from "solid-js";
+import {createEffect, Match, onSettled, Switch} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {Phrase} from "@/i18n/phrases";
@@ -42,12 +42,6 @@ export default () => {
         "(prefers-color-scheme: dark)",
     );
 
-    darkModeMediaQuery.addEventListener("change", () => {
-        if (preferences.themeSetting() === System) {
-            applyTheme(System);
-        }
-    });
-
     const applyTheme = (themeSetting: ThemeSetting) => {
         const resolvedTheme =
             themeSetting === System
@@ -61,6 +55,18 @@ export default () => {
                 resolvedTheme === Theme.Dark ? "dark" : "light";
     };
 
+    onSettled(() => {
+        const listener = () => {
+            if (preferences.themeSetting() === System) {
+                applyTheme(System);
+            }
+        };
+
+        darkModeMediaQuery.addEventListener("change", listener);
+
+        return () => darkModeMediaQuery.removeEventListener("change", listener);
+    });
+
     if (backend.isApp()) {
         createEffect(
             () => preferences.themeSetting(),
@@ -69,7 +75,16 @@ export default () => {
             },
         );
 
-        connections.tryReconnectToLocalServer();
+        onSettled(() => {
+            void connections
+                .tryReconnectToLocalServer()
+                .catch(cause =>
+                    console.error(
+                        "failed to reconnect to the local server",
+                        cause,
+                    ),
+                );
+        });
     }
 
     createEffect(

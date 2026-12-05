@@ -222,13 +222,11 @@ export class ObjectSelection {
     }
 }
 
-export const ObjectSelectionContext = createContext<
-    undefined | ObjectSelection
->();
+/**
+ * Default-less context. Reading it without a provider throws
+ * `ContextNotFoundError`, so no manual presence check is needed.
+ */
+export const ObjectSelectionContext = createContext<ObjectSelection>();
 
-export const useObjectSelection = () => {
-    const objectSelection = useContext(ObjectSelectionContext);
-    if (!objectSelection) throw new Error("no object selection context");
-
-    return objectSelection;
-};
+export const useObjectSelection = (): ObjectSelection =>
+    useContext(ObjectSelectionContext);

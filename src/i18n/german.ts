@@ -100,6 +100,8 @@ export const german = {
     [Phrase.Connection]: () => "Verbindung",
     [Phrase.ConnectTo]: ({forName}) => `Mit ${forName} verbinden`,
     [Phrase.DisconnectFrom]: ({forName}) => `Von ${forName} trennen`,
+    [Phrase.ConnectionOperationFailed]: () =>
+        "Die Verbindungsoperation ist fehlgeschlagen.",
     [Phrase.New]: () => "Neu",
     [Phrase.FunctionDepth]: ({depth}) => `Funktion ${depth}`,
     [Phrase.Self]: () => "selbst",

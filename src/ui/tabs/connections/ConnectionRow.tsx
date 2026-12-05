@@ -7,13 +7,26 @@ import {useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {type Connection, ConnectionType} from "@/state/app";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
+import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import DeleteButton from "@/ui/reuse/DeleteButton";
+import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import type {DeepReadonly} from "@/util";
 
 const connectionPath = (connection: DeepReadonly<Connection>) =>
     connection.type === ConnectionType.Local
         ? connection.filePath
         : connection.url;
+
+namespace RowOperation {
+    export const Connect = Symbol();
+    export const Disconnect = Symbol();
+    export const Remove = Symbol();
+}
+
+type RowOperation =
+    | typeof RowOperation.Connect
+    | typeof RowOperation.Disconnect
+    | typeof RowOperation.Remove;
 
 export default (props: {
     connection: DeepReadonly<Connection>;
@@ -25,6 +38,27 @@ export default (props: {
     const isConnected = () =>
         connections.isConnected()
         && connections.lastUsedConnectionIndex() === props.connectionIndex;
+
+    /**
+     * One action serializes every operation of this row, so a double click
+     * cannot start two connects and the buttons can be disabled together while
+     * one operation is pending.
+     */
+    const rowAction = createAsyncAction(
+        async (operation: RowOperation, connectionIndex: number) => {
+            switch (operation) {
+                case RowOperation.Connect:
+                    await connections.connect(connectionIndex);
+                    break;
+                case RowOperation.Disconnect:
+                    await connections.disconnect();
+                    break;
+                case RowOperation.Remove:
+                    await connections.removeConnection(connectionIndex);
+                    break;
+            }
+        },
+    );
 
     const typeLabel = () =>
         preferences.translate(
@@ -111,10 +145,19 @@ export default (props: {
                         ? ButtonSeverity.Danger
                         : ButtonSeverity.Primary
                 }
-                onClick={async () => {
-                    if (isConnected()) await connections.disconnect();
-                    else await connections.connect(props.connectionIndex);
+                onClick={() => {
+                    // Capture both the operation and the index synchronously.
+                    // The list is non-keyed, so this row is reused for another
+                    // connection when the list changes; re-reading the index
+                    // after an await could target the wrong connection.
+                    const connectionIndex = props.connectionIndex;
+                    const operation = isConnected()
+                        ? RowOperation.Disconnect
+                        : RowOperation.Connect;
+
+                    void rowAction.run(operation, connectionIndex);
                 }}
+                disabled={rowAction.pending()}
             >
                 <span class="px-2">
                     {preferences.translate(
@@ -127,9 +170,22 @@ export default (props: {
             <DeleteButton
                 label={Phrase.DeleteConnection}
                 onClick={() => {
-                    void connections.removeConnection(props.connectionIndex);
+                    const connectionIndex = props.connectionIndex;
+                    void rowAction.run(RowOperation.Remove, connectionIndex);
                 }}
+                disabled={rowAction.pending()}
             />
+
+            <Show when={rowAction.error()}>
+                {message => (
+                    <div class="basis-full">
+                        <ErrorNotice
+                            error={message()}
+                            title={Phrase.ConnectionOperationFailed}
+                        />
+                    </div>
+                )}
+            </Show>
         </div>
     );
 };

@@ -101,14 +101,13 @@ export const createAtomNames = (
     };
 };
 
+/**
+ * Default-less context. Reading it without a provider throws
+ * `ContextNotFoundError`, so no manual presence check is needed.
+ */
 export const AtomNamesContext = createContext<AtomNames>();
 
-export const useAtomNames = (): AtomNames => {
-    const atomNames = useContext(AtomNamesContext);
-    if (atomNames === undefined) throw new Error("no atom names context");
-
-    return atomNames;
-};
+export const useAtomNames = (): AtomNames => useContext(AtomNamesContext);
 
 /**
  * The layout options shared by all object views.

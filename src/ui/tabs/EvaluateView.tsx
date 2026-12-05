@@ -65,8 +65,9 @@ const initialSelectionPathInfo: ObjectSelectionPathInfo = {
  * The stateful imperative part of a lazy result.
  *
  * The server iterator is the source of truth for paging, so this component owns
- * it for the lifetime of the rendered result. A new evaluation replaces the
- * component and disposes the old iterator precisely once.
+ * it for the lifetime of the rendered result. A new evaluation (or switching
+ * away from the tab, which unmounts the view) disposes the old iterator
+ * precisely once.
  */
 const LazyResult = (props: {iterator: LazyObjectIterator}) => {
     const connections = useConnections();
@@ -192,6 +193,12 @@ export default () => {
     /**
      * The current one-shot evaluation request, or `undefined` when no result
      * should be shown.
+     *
+     * The request, the response, and any lazy iterator are deliberately
+     * component-local: switching tabs unmounts this view and therefore discards
+     * the result and disposes the server-side iterator (see `LazyResult`). Only
+     * the editor history lives in `AppState`, so returning to the tab restores
+     * the last expression without a stale result.
      */
     const [request, setRequest] = createSignal<EvaluationRequest | undefined>();
 
