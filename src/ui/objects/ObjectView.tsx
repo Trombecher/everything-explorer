@@ -139,7 +139,7 @@ export const ObjectView = (props: {
             }}
             data-object-view=""
             data-object-path={objectPathKey(props.path)}
-            tabindex={objectSelection.isCursor(props.path) ? 0 : -1}
+            tabindex={objectSelection.selection().isCursor(props.path) ? 0 : -1}
             style={{
                 "margin-left": `${props.indentLeft ? blockOptions().setElementIndentInPixels : 0}px`,
                 "border-width": `${blockOptions().blockBorderWidthInPixels}px`,

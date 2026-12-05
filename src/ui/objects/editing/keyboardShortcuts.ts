@@ -3,7 +3,7 @@ import {NodeType, nodeToObject, NotANode, objectToNode} from "@/model/nodes";
 
 import {objectToBlock} from "../blocks";
 import {childCountOfBlock, LayoutMode} from "../layout";
-import type {ObjectSelection} from "../selection";
+import type {ObjectSelectionHandle} from "../selection";
 import {insertObjectForShortcut, isInsertionShortcut} from "./insertObject";
 import {
     isQueryNode,
@@ -46,7 +46,7 @@ const isHandledKey = (key: string): boolean =>
 
 export const handleKeyDown = (props: {
     event: KeyboardEvent & {currentTarget: HTMLDivElement; target: Element};
-    objectSelection: ObjectSelection;
+    objectSelection: ObjectSelectionHandle;
     siblingCount: number;
     object: EverythingObject;
     setObject: ((newObject: EverythingObject | undefined) => void) | undefined;

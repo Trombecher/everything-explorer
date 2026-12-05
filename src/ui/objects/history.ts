@@ -3,12 +3,12 @@ import {createSignal} from "solid-js";
 
 import {objectsEqual, type EverythingObject} from "@/model";
 
-import type {ObjectSelectionPathInfo} from "./selection";
-import {ObjectSelection} from "./selection";
+import type {ObjectSelectionHandle, ObjectSelectionSetter} from "./selection";
+import {createObjectSelectionHandle, ObjectSelection} from "./selection";
 
 export type ObjectHistoryEntry = {
     readonly objects: readonly EverythingObject[];
-    readonly selectionPathInfo: ObjectSelectionPathInfo;
+    readonly selection: ObjectSelection;
 };
 
 type ObjectHistoryState = {
@@ -28,11 +28,6 @@ const currentEntry = (state: ObjectHistoryState): ObjectHistoryEntry => {
     if (!entry) throw new Error("object history is empty");
 
     return entry;
-};
-
-const initialSelectionPathInfo: ObjectSelectionPathInfo = {
-    effectiveLength: 0,
-    path: [],
 };
 
 const objectListsEqual = (
@@ -64,15 +59,12 @@ export class ObjectHistory {
      * current entry, so other entries keep the selection they had when they
      * were created.
      */
-    public readonly objectSelection: ObjectSelection;
+    public readonly objectSelection: ObjectSelectionHandle;
 
     constructor(initialObjects: readonly EverythingObject[]) {
         const [state, setState] = createSignal<ObjectHistoryState>({
             entries: [
-                {
-                    objects: initialObjects,
-                    selectionPathInfo: initialSelectionPathInfo,
-                },
+                {objects: initialObjects, selection: ObjectSelection.initial()},
             ],
             virtualLength: 1,
         });
@@ -82,17 +74,18 @@ export class ObjectHistory {
 
         this.objects = () => this.current().objects;
 
-        this.objectSelection = new ObjectSelection(
-            () => this.current().selectionPathInfo,
-            selectionPathInfo => {
-                this.updateCurrent(entry => ({
-                    ...entry,
-                    selectionPathInfo:
-                        typeof selectionPathInfo === "function"
-                            ? selectionPathInfo(entry.selectionPathInfo)
-                            : selectionPathInfo,
-                }));
-            },
+        const setSelection: ObjectSelectionSetter = update => {
+            this.updateCurrent(entry => {
+                const selection = update(entry.selection);
+                if (selection === entry.selection) return entry;
+
+                return {...entry, selection};
+            });
+        };
+
+        this.objectSelection = createObjectSelectionHandle(
+            () => this.current().selection,
+            setSelection,
         );
     }
 
@@ -142,10 +135,7 @@ export class ObjectHistory {
         this.setState(state => ({
             entries: [
                 ...state.entries.slice(0, state.virtualLength),
-                {
-                    objects,
-                    selectionPathInfo: currentEntry(state).selectionPathInfo,
-                },
+                {objects, selection: currentEntry(state).selection},
             ],
             virtualLength: state.virtualLength + 1,
         }));
@@ -156,7 +146,7 @@ export class ObjectHistory {
      */
     public reset(objects: readonly EverythingObject[]) {
         this.setState({
-            entries: [{objects, selectionPathInfo: initialSelectionPathInfo}],
+            entries: [{objects, selection: ObjectSelection.initial()}],
             virtualLength: 1,
         });
     }

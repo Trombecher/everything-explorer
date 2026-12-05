@@ -1,7 +1,7 @@
 import type {Accessor} from "solid-js";
 import {createEffect} from "solid-js";
 
-import type {ObjectSelection} from "./selection";
+import type {ObjectSelectionHandle} from "./selection";
 
 /**
  * Serializes a selection path for use as the value of the `data-object-path`
@@ -25,7 +25,7 @@ export const objectPathKey = (path: readonly number[]): string =>
  * cleanup.
  */
 export const createObjectSelectionFocus = (
-    selection: ObjectSelection,
+    selection: ObjectSelectionHandle,
     container: Accessor<HTMLElement | undefined>,
 ) => {
     createEffect(

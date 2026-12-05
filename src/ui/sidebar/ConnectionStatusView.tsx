@@ -28,7 +28,7 @@ export default (props: {compact?: boolean}) => {
                 </h2>
             </Show>
             <Button
-                class={`flex items-center justify-center gap-2 text-sm ${props.compact ? "mx-auto px-1.5! py-1.5!" : "w-full"}`}
+                class={`flex items-center justify-center gap-2 text-sm ${props.compact ? "mx-auto p-1.5!" : "w-full"}`}
                 severity={
                     isConnected()
                         ? ButtonSeverity.Danger

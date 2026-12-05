@@ -24,9 +24,8 @@ import {createObjectSelectionFocus} from "@/ui/objects/focus";
 import {LayoutMode} from "@/ui/objects/layout";
 import ObjectView from "@/ui/objects/ObjectView";
 import {
-    ObjectSelection,
+    createLocalObjectSelectionHandle,
     ObjectSelectionContext,
-    type ObjectSelectionPathInfo,
 } from "@/ui/objects/selection";
 import {handleHistoryKeyDown} from "@/ui/objects/undoRedoKeys";
 import Button from "@/ui/reuse/Button";
@@ -54,11 +53,6 @@ const LAZY_PAGE_SIZE = 100;
 type EvaluationRequest = {
     readonly client: ConnectionClient;
     readonly object: EverythingObject;
-};
-
-const initialSelectionPathInfo: ObjectSelectionPathInfo = {
-    effectiveLength: 0,
-    path: [],
 };
 
 /**
@@ -264,14 +258,7 @@ export default () => {
         disposed = true;
     });
 
-    const [resultSelectionPathInfo, setResultSelectionPathInfo] = createSignal(
-        initialSelectionPathInfo,
-    );
-
-    const resultSelection = new ObjectSelection(
-        resultSelectionPathInfo,
-        setResultSelectionPathInfo,
-    );
+    const resultSelection = createLocalObjectSelectionHandle();
 
     let editorContainer: HTMLDivElement | undefined;
     let resultContainer: HTMLDivElement | undefined;

@@ -1,30 +1,22 @@
-import {createSignal} from "solid-js";
-
 import type {EverythingObject} from "@/model";
 import type {DeepReadonly} from "@/util";
 
 import {LayoutMode} from "../objects/layout";
 import ObjectView, {ObjectViewPreviewContext} from "../objects/ObjectView";
 import {
+    createLocalObjectSelectionHandle,
     ObjectSelection,
     ObjectSelectionContext,
-    type ObjectSelectionPathInfo,
 } from "../objects/selection";
 import WidthMeasurer from "../reuse/WidthMeasurer";
 
-/**
- * A selection that never matches a rendered path. Together with the
- * non-interactive object views, this keeps a preview from becoming an editable
- * object while still allowing its text to be selected.
- */
-const nonMatchingSelection: ObjectSelectionPathInfo = {
-    path: [],
-    effectiveLength: 1,
-};
-
 export default (props: {object: DeepReadonly<EverythingObject>}) => {
-    const [pathInfo, setPathInfo] = createSignal(nonMatchingSelection);
-    const selection = new ObjectSelection(pathInfo, setPathInfo);
+    // A selection that never matches a rendered path. Together with the
+    // non-interactive object views, this keeps a preview from becoming an
+    // editable object while still allowing its text to be selected.
+    const selection = createLocalObjectSelectionHandle(
+        ObjectSelection.nonMatching(),
+    );
 
     return (
         <div class="overflow-hidden rounded-xl">
