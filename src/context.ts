@@ -2,14 +2,9 @@ import {createContext, useContext} from "solid-js";
 
 import type {AppState} from "./state/app";
 
-export const AppStateContext = createContext<AppState | undefined>();
+export const AppStateContext = createContext<AppState>();
 
-export const useAppState = () => {
-    const state = useContext(AppStateContext);
-    if (!state) throw new Error("no app state context");
-
-    return state;
-};
+export const useAppState = () => useContext(AppStateContext);
 
 /**
  * The connections to knowledge bases and the client of the active connection.
