@@ -72,15 +72,34 @@ export const moveBlobOutOfStorage = (knowledgePath: string, blobId: string) =>
     invoke<string | null>("move_blob_out_of_storage", {knowledgePath, blobId});
 
 /**
- * Downloads a blob to a destination chosen in a dialog. Returns the destination
- * path, or `null` when cancelled.
+ * Downloads a blob over HTTP to a destination chosen in a dialog. Returns the
+ * destination path, or `null` when cancelled.
+ *
+ * Use {@link downloadLocalBlob} for a blob of a local knowledge base.
  */
 export const downloadBlob = (blobUrl: string, blobId: string) =>
     invoke<string | null>("download_blob", {blobUrl, blobId});
 
 /**
- * Picks local files, uploads them to the active server and removes the
- * originals. Returns the number of moved files.
+ * Copies a blob of a local knowledge base directly from its blob store to a
+ * destination chosen in a dialog. Returns the destination path, or `null` when
+ * cancelled.
+ */
+export const downloadLocalBlob = (knowledgePath: string, blobId: string) =>
+    invoke<string | null>("download_local_blob", {knowledgePath, blobId});
+
+/**
+ * Picks local files, uploads them to the active server over HTTP and removes
+ * the originals. Returns the number of moved files.
+ *
+ * Use {@link moveFilesIntoLocalBlobStorage} for a local knowledge base.
  */
 export const moveFilesIntoBlobStorage = (serverUrl: string) =>
     invoke<number>("move_files_into_blob_storage", {serverUrl});
+
+/**
+ * Picks local files and moves them directly into the blob store of a local
+ * knowledge base. Returns the number of moved files.
+ */
+export const moveFilesIntoLocalBlobStorage = (knowledgePath: string) =>
+    invoke<number>("move_files_into_local_blob_storage", {knowledgePath});

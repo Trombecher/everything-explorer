@@ -1158,6 +1158,7 @@ name = "everything_explorer"
 version = "0.1.2"
 dependencies = [
  "axum",
+ "everything_blobs",
  "everything_db",
  "everything_server",
  "reqwest",

@@ -3,8 +3,9 @@ use tauri::Manager;
 use crate::state::AppState;
 
 use commands::{
-    apply_theme_setting, download_blob, get_app_settings, move_blob_out_of_storage,
-    move_blob_to_trash, move_files_into_blob_storage, os_user_full_name, pick_knowledge_base_file,
+    apply_theme_setting, download_blob, download_local_blob, get_app_settings,
+    move_blob_out_of_storage, move_blob_to_trash, move_files_into_blob_storage,
+    move_files_into_local_blob_storage, os_user_full_name, pick_knowledge_base_file,
     pick_new_knowledge_base_file, serve_knowledge_base, server_is_running_on_port,
     set_app_settings, stop_serving_knowledge_base,
 };
@@ -41,7 +42,9 @@ pub fn run() {
             move_blob_to_trash,
             move_blob_out_of_storage,
             download_blob,
-            move_files_into_blob_storage
+            download_local_blob,
+            move_files_into_blob_storage,
+            move_files_into_local_blob_storage
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

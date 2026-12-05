@@ -22,6 +22,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
+everything_blobs = { workspace = true }
 everything_db = { workspace = true }
 everything_server = { workspace = true }
 axum = { workspace = true }

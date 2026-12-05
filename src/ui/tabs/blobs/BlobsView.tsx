@@ -99,9 +99,18 @@ const BlobCard = (props: {
     };
 
     const download = () => {
+        const knowledgePath = props.knowledgePath;
+
         if (backend.isApp()) {
             void run(async () => {
-                await backend.downloadBlob(url(), props.blobId);
+                if (knowledgePath !== undefined) {
+                    await backend.downloadLocalBlob(
+                        knowledgePath,
+                        props.blobId,
+                    );
+                } else {
+                    await backend.downloadBlob(url(), props.blobId);
+                }
             });
 
             return;
@@ -293,8 +302,14 @@ export default () => {
         const client = connections().connectionClient;
         if (!client) return;
 
+        const knowledgePath = localKnowledgePath();
+
         try {
-            await backend.moveFilesIntoBlobStorage(client.url);
+            if (knowledgePath !== undefined) {
+                await backend.moveFilesIntoLocalBlobStorage(knowledgePath);
+            } else {
+                await backend.moveFilesIntoBlobStorage(client.url);
+            }
         } finally {
             // Some files may have been moved before a later one failed.
             if (connections().connectionClient === client) reload();

@@ -4,6 +4,7 @@ members = ["crates/*"]
 
 [workspace.dependencies]
 everything = { path = "../everything/crates/everything" }
+everything_blobs = { path = "../everything/crates/everything_blobs" }
 everything_db = { path = "../everything/crates/everything_db" }
 everything_server = { path = "../everything/crates/everything_server" }
 axum = "0.8.9"
