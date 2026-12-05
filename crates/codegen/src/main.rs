@@ -120,7 +120,7 @@ fn output_path(relative: &str) -> PathBuf {
 /// One subject atom and the dictionary ids of all its properties.
 type EncodedGroup = (usize, Vec<usize>);
 
-/// The dictionary-packed representation of both base knowledge variants.
+/// The dictionary-packed representation of the base knowledge.
 ///
 /// Atoms and subobjects repeat heavily in the base knowledge. This encoding
 /// interns atoms into `atoms` and every distinct (sub)object into `dict`, so the
@@ -131,7 +131,6 @@ struct EncodedBaseKnowledge {
     atoms: Vec<String>,
     dict: Vec<Value>,
     base: Vec<EncodedGroup>,
-    with_names: Vec<EncodedGroup>,
 }
 
 #[derive(Default)]
@@ -236,13 +235,10 @@ fn base_knowledge_source() -> String {
     let mut encoder = BaseKnowledgeEncoder::default();
     let base = serialize_groups(BaseKnowledge::Base);
     let base = encoder.encode_groups(&base);
-    let with_names = serialize_groups(BaseKnowledge::WithNames);
-    let with_names = encoder.encode_groups(&with_names);
     let encoded = EncodedBaseKnowledge {
         atoms: encoder.atoms,
         dict: encoder.dict,
         base,
-        with_names,
     };
     let payload = match serde_json::to_string(&encoded) {
         Ok(payload) => payload,
@@ -274,14 +270,7 @@ fn base_knowledge_source() -> String {
          /**\n\
          \x20* The base knowledge of the Everything backend, grouped by subject atom.\n\
          \x20*/\n\
-         export const baseKnowledge: readonly BaseKnowledgeAtom[] = decoded.base;\n\
-         \n\
-         /**\n\
-         \x20* The base knowledge with names, a superset of `baseKnowledge`, grouped\n\
-         \x20* by subject atom.\n\
-         \x20*/\n\
-         export const baseKnowledgeWithNames: readonly BaseKnowledgeAtom[] =\n\
-         \x20   decoded.withNames;\n",
+         export const baseKnowledge: readonly BaseKnowledgeAtom[] = decoded;\n",
     );
     source
 }

@@ -8,7 +8,7 @@ import {createSignal, Show} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
 import {useConnectionState, useTranslate} from "@/context";
-import {baseKnowledge, baseKnowledgeWithNames} from "@/generated/baseKnowledge";
+import {baseKnowledge} from "@/generated/baseKnowledge";
 import {Phrase} from "@/i18n/phrases";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
@@ -56,7 +56,7 @@ const changeKnowledge = async (
             await addBaseKnowledge(client, baseKnowledge);
             break;
         case KnowledgeChange.AddBaseWithNames:
-            await addBaseKnowledge(client, baseKnowledgeWithNames);
+            await client.addBaseKnowledgeWithNames();
             break;
         case KnowledgeChange.Clear:
             await client.clearKnowledge();

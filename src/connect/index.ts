@@ -247,6 +247,25 @@ export class ConnectionClient {
     }
 
     /**
+     * Adds the base knowledge with names to the knowledge base.
+     *
+     * Existing statements are kept, and statements that are already present are
+     * not added again, so this is idempotent.
+     */
+    public async addBaseKnowledgeWithNames(): Promise<void> {
+        const response = await fetch(
+            `${this.url}/api/v1/addBaseKnowledgeWithNames`,
+            {method: "POST"},
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                `failed to add base knowledge with names (${response.status}): ${await response.text()}`,
+            );
+        }
+    }
+
+    /**
      * Validates that every statement is consistent with the declarations of the
      * knowledge.
      *

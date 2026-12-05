@@ -26,13 +26,12 @@ export type EncodedBaseKnowledgeGroup = readonly [
 ];
 
 /**
- * The dictionary-packed representation of both base knowledge variants.
+ * The dictionary-packed representation of the base knowledge.
  */
 export type EncodedBaseKnowledge = {
     readonly atoms: readonly string[];
     readonly dict: readonly EncodedBaseKnowledgeNode[];
     readonly base: readonly EncodedBaseKnowledgeGroup[];
-    readonly withNames: readonly EncodedBaseKnowledgeGroup[];
 };
 
 /**
@@ -109,18 +108,12 @@ const decodeGroups = (
     }));
 
 /**
- * Expands the dictionary-packed data into both base knowledge variants.
+ * Expands the dictionary-packed data into the base knowledge.
  */
 export const decodeBaseKnowledge = (
     encoded: EncodedBaseKnowledge,
-): {
-    readonly base: readonly BaseKnowledgeAtom[];
-    readonly withNames: readonly BaseKnowledgeAtom[];
-} => {
+): readonly BaseKnowledgeAtom[] => {
     const nodes = decodeNodes(encoded);
 
-    return {
-        base: decodeGroups(encoded, encoded.base, nodes),
-        withNames: decodeGroups(encoded, encoded.withNames, nodes),
-    };
+    return decodeGroups(encoded, encoded.base, nodes);
 };
