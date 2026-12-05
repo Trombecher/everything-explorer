@@ -1,4 +1,5 @@
 import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
+import ImagesIcon from "@lucide/solid/icons/images";
 import LayoutGrid from "@lucide/solid/icons/layout-grid";
 import Settings2Icon from "@lucide/solid/icons/settings-2";
 import ShieldCheckIcon from "@lucide/solid/icons/shield-check";
@@ -25,6 +26,7 @@ export default (props: {compact?: boolean}) => {
                     [Tab.Things, <LayoutGrid />],
                     [Tab.Evaluate, <FlaskConicalIcon />],
                     [Tab.Validation, <ShieldCheckIcon />],
+                    [Tab.Blobs, <ImagesIcon />],
                     [Tab.InstanceProperties, <Settings2Icon />],
                 ] as const
             ).map(([tab, icon]) => (

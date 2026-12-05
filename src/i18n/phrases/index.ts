@@ -1,3 +1,4 @@
+import {blobPhrases, type BlobsTranslationArguments} from "./blobs";
 import {
     clipboardPhrases,
     type ClipboardTranslationArguments,
@@ -20,6 +21,7 @@ import {
 const phrases = {
     ...commonPhrases,
     ...connectionPhrases,
+    ...blobPhrases,
     ...thingsPhrases,
     ...evaluatePhrases,
     ...settingsPhrases,
@@ -40,6 +42,7 @@ export namespace Phrase {
     export type TranslationArguments = RequireArgsForEveryPhrase<
         CommonTranslationArguments
             & ConnectionTranslationArguments
+            & BlobsTranslationArguments
             & ThingsTranslationArguments
             & EvaluateTranslationArguments
             & SettingsTranslationArguments

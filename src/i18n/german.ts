@@ -194,6 +194,24 @@ export const german = {
     [Phrase.KeybindInsertText]: () => "Text",
     [Phrase.KeybindInsertCharacter]: () => "Zeichen",
     [Phrase.KeybindInsertByte]: () => "Byte",
+    [Phrase.Blobs]: () => "Blobs",
+    [Phrase.BlobGallery]: () =>
+        "Dateien, die neben dieser Wissensbasis gespeichert sind.",
+    [Phrase.UploadBlobs]: () => "Blobs hochladen",
+    [Phrase.UploadingBlobs]: () => "Blobs werden hochgeladen...",
+    [Phrase.NoBlobsYet]: () => "Noch keine Blobs.",
+    [Phrase.NoBlobsYetDescription]: () =>
+        "Lade Dateien hoch, um sie neben dieser Wissensbasis zu speichern.",
+    [Phrase.BlobUploadFailed]: () =>
+        "Die Blobs konnten nicht hochgeladen werden.",
+    [Phrase.BlobsLoadFailed]: () => "Die Blobs konnten nicht geladen werden.",
+    [Phrase.LoadBlobs]: () => "Blobs laden",
+    [Phrase.OpenBlob]: () => "Blob öffnen",
+    [Phrase.DownloadBlob]: () => "Blob herunterladen",
+    [Phrase.CopyBlobUrl]: () => "Blob-URL kopieren",
+    [Phrase.BlobUrlCopied]: () => "Blob-URL kopiert",
+    [Phrase.BlobPreviewUnavailable]: () => "Keine Vorschau verfügbar",
+    [Phrase.BlobCount]: ({count}) => `${count} Blob${count === 1 ? "" : "s"}`,
     [Phrase.Validation]: () => "Validierung",
     [Phrase.ValidationDescription]: () =>
         "Prüft, ob jede Aussage in dieser Wissensbasis mit ihren Deklarationen vereinbar ist.",

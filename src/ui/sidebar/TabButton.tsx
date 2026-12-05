@@ -10,6 +10,7 @@ export const tabToPhrase = {
     [Tab.Things]: Phrase.Things,
     [Tab.Evaluate]: Phrase.Evaluate,
     [Tab.Validation]: Phrase.Validation,
+    [Tab.Blobs]: Phrase.Blobs,
     [Tab.InstanceProperties]: Phrase.InstanceProperties,
     [Tab.Connections]: Phrase.Connections,
     [Tab.AppSettings]: Phrase.AppSettings,

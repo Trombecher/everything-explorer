@@ -12,6 +12,7 @@ import {
 import KeybindsPanel from "./keybinds/KeybindsPanel";
 import ResizeSeparator from "./reuse/ResizeSeparator";
 import SideBar from "./sidebar/SideBar";
+import BlobsView from "./tabs/blobs/BlobsView";
 import ConnectionsView from "./tabs/connections/ConnectionsView";
 import DebugView from "./tabs/debug/DebugView";
 import EvaluateView from "./tabs/EvaluateView";
@@ -46,6 +47,9 @@ export default () => {
                         </Match>
                         <Match when={currentTab() === Tab.Validation}>
                             <ValidationView />
+                        </Match>
+                        <Match when={currentTab() === Tab.Blobs}>
+                            <BlobsView />
                         </Match>
                         <Match when={currentTab() === Tab.InstanceProperties}>
                             <InstancePropertiesView />

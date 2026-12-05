@@ -18,7 +18,8 @@ export const tabRequiresConnection = (tab: Tab): boolean =>
     tab === Tab.InstanceProperties
     || tab === Tab.Things
     || tab === Tab.Evaluate
-    || tab === Tab.Validation;
+    || tab === Tab.Validation
+    || tab === Tab.Blobs;
 
 /**
  * The navigation state as a value.
