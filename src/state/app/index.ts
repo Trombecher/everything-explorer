@@ -9,4 +9,5 @@ export * from "./navigationState";
 export * from "./preferencesState";
 export * from "./providers";
 export * from "./stateHandle";
+export * from "./systemTheme";
 export * from "./validationState";

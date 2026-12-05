@@ -44,13 +44,13 @@ export default () => {
             undefined,
         );
 
-        if (language() === Language.English) return nativeLanguageTranslation;
-
         if (languageSetting === System) {
             const browser = browserLanguage();
 
             return `${nativeLanguageTranslation} (${browser === undefined ? translate(Phrase.UnknownFallbackToEnglish, undefined) : `${translateTo(languageSettingToPhrase[browser], Language.English, undefined)} - ${translate(Phrase.Detected, undefined)}`})`;
         }
+
+        if (language() === Language.English) return nativeLanguageTranslation;
 
         const englishLanguageTranslation = translateTo(
             languageSettingToPhrase[languageSetting],

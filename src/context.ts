@@ -10,6 +10,7 @@ export {
     useLayoutState,
     useNavigationState,
     usePreferencesState,
+    useSystemTheme,
     useTranslate,
     useValidationState,
     useValidationStatus,

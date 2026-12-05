@@ -14,6 +14,11 @@ import {PanelLayout, LayoutStateContext} from "./layoutState";
 import {defaultNavigation, NavigationStateContext} from "./navigationState";
 import {defaultPreferences, PreferencesStateContext} from "./preferencesState";
 import {signalStateHandle, storeStateHandle} from "./stateHandle";
+import {
+    SystemThemeContext,
+    systemThemeMediaQuery,
+    systemThemeOf,
+} from "./systemTheme";
 import {Validation, ValidationStateContext} from "./validationState";
 
 /**
@@ -59,6 +64,11 @@ export const AppStateProvider: ParentComponent<{
         detectBrowserLanguage(),
     );
 
+    const systemThemeMediaQueryList = window.matchMedia(systemThemeMediaQuery);
+    const [systemTheme, setSystemTheme] = createSignal(
+        systemThemeOf(systemThemeMediaQueryList),
+    );
+
     const evaluateHistory = createInitialEvaluateHistory();
 
     onSettled(() => {
@@ -66,10 +76,19 @@ export const AppStateProvider: ParentComponent<{
             setBrowserLanguage(detectBrowserLanguage());
         };
 
+        const updateSystemTheme = () => {
+            setSystemTheme(systemThemeOf(systemThemeMediaQueryList));
+        };
+
         window.addEventListener("languagechange", updateBrowserLanguage);
+        systemThemeMediaQueryList.addEventListener("change", updateSystemTheme);
 
         return () => {
             window.removeEventListener("languagechange", updateBrowserLanguage);
+            systemThemeMediaQueryList.removeEventListener(
+                "change",
+                updateSystemTheme,
+            );
         };
     });
 
@@ -98,25 +117,35 @@ export const AppStateProvider: ParentComponent<{
         setBrowserLanguage,
     );
 
+    const systemThemeHandle = signalStateHandle(systemTheme, setSystemTheme);
+
     return (
         <ConnectionStateContext value={connectionHandle}>
             <PreferencesStateContext value={preferencesHandle}>
                 <BrowserLanguageContext value={browserLanguageHandle}>
-                    <NavigationStateContext value={navigationHandle}>
-                        <AtomSearchStateContext value={atomSearchHandle}>
-                            <ValidationStateContext value={validationHandle}>
-                                <ClipboardStateContext value={clipboardHandle}>
-                                    <LayoutStateContext value={layoutHandle}>
-                                        <EvaluateHistoryContext
-                                            value={evaluateHistory}
+                    <SystemThemeContext value={systemThemeHandle}>
+                        <NavigationStateContext value={navigationHandle}>
+                            <AtomSearchStateContext value={atomSearchHandle}>
+                                <ValidationStateContext
+                                    value={validationHandle}
+                                >
+                                    <ClipboardStateContext
+                                        value={clipboardHandle}
+                                    >
+                                        <LayoutStateContext
+                                            value={layoutHandle}
                                         >
-                                            {props.children}
-                                        </EvaluateHistoryContext>
-                                    </LayoutStateContext>
-                                </ClipboardStateContext>
-                            </ValidationStateContext>
-                        </AtomSearchStateContext>
-                    </NavigationStateContext>
+                                            <EvaluateHistoryContext
+                                                value={evaluateHistory}
+                                            >
+                                                {props.children}
+                                            </EvaluateHistoryContext>
+                                        </LayoutStateContext>
+                                    </ClipboardStateContext>
+                                </ValidationStateContext>
+                            </AtomSearchStateContext>
+                        </NavigationStateContext>
+                    </SystemThemeContext>
                 </BrowserLanguageContext>
             </PreferencesStateContext>
         </ConnectionStateContext>

@@ -5,6 +5,7 @@ import {
     useClipboardState,
     useConnectionState,
     usePreferencesState,
+    useSystemTheme,
 } from "@/state/app";
 import {System} from "@/state/common";
 import {
@@ -36,6 +37,7 @@ export const createEnvironmentSync = (
     const [connections] = useConnectionState();
     const [preferences] = usePreferencesState();
     const [clipboard] = useClipboardState();
+    const [systemTheme] = useSystemTheme();
 
     // Persistence failures must not stop the reactive system, but they are
     // still worth seeing in the console.
@@ -92,34 +94,14 @@ export const createEnvironmentSync = (
         },
     );
 
-    const darkModeMediaQuery = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-    );
-
     const applyTheme = (themeSetting: ThemeSetting) => {
         const resolvedTheme =
-            themeSetting === System
-                ? darkModeMediaQuery.matches
-                    ? Theme.Dark
-                    : Theme.Light
-                : themeSetting;
+            themeSetting === System ? systemTheme() : themeSetting;
 
         document.documentElement.style.colorScheme =
             document.documentElement.dataset.theme =
                 resolvedTheme === Theme.Dark ? "dark" : "light";
     };
-
-    onSettled(() => {
-        const listener = () => {
-            if (preferences().themeSetting === System) {
-                applyTheme(System);
-            }
-        };
-
-        darkModeMediaQuery.addEventListener("change", listener);
-
-        return () => darkModeMediaQuery.removeEventListener("change", listener);
-    });
 
     createEffect(
         () => preferences().themeSetting,

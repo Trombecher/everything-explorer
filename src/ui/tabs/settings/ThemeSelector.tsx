@@ -1,4 +1,4 @@
-import {usePreferencesState, useTranslate} from "@/context";
+import {usePreferencesState, useSystemTheme, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {System} from "@/state/common";
 import {Theme, type ThemeSetting} from "@/state/theme";
@@ -26,7 +26,19 @@ const themeSettingFromStringId = {
 
 export default () => {
     const [preferences, setPreferences] = usePreferencesState();
+    const [systemTheme] = useSystemTheme();
     const translate = useTranslate();
+
+    const themeSettingDisplayString = (themeSetting: ThemeSetting) => {
+        const nativeThemeTranslation = translate(
+            themeToPhrase[themeSetting],
+            undefined,
+        );
+
+        if (themeSetting !== System) return nativeThemeTranslation;
+
+        return `${nativeThemeTranslation} (${translate(themeToPhrase[systemTheme()], undefined)} - ${translate(Phrase.Detected, undefined)})`;
+    };
 
     return (
         <Select<ThemeSetting, ThemeSettingStringId>
@@ -37,7 +49,7 @@ export default () => {
                 setPreferences(current => current.withThemeSetting(newTheme));
             }}
             options={[System, Theme.Light, Theme.Dark]}
-            stringifyValue={value => translate(themeToPhrase[value], undefined)}
+            stringifyValue={themeSettingDisplayString}
             idFromValue={value => themeSettingToStringId[value]}
             idToValue={id => themeSettingFromStringId[id]}
         />
