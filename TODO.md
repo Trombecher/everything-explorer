@@ -69,14 +69,10 @@ other items stay valid.
 
 - (37) Better app background.
 
-- (38) SolidJS 2.0 when? The rules in `.agents/skills/solidjs.md` are
-  v2-forward, so the migration should mostly remove the v1 write-backs instead
-  of rewriting them.
-
 ## Secondary
 
 - (100) When editing objects, add a sidebar displaying the behaviour of the
-  currently selected object/node. This could be combined with (103.) or
+  currently selected object/node.
 
 - (101) The icons in the object view are a little too big, but currently they
   are pixel-perfect (so look the best). The objects may also be too spacy and
@@ -84,14 +80,6 @@ other items stay valid.
 
 - (102) Rethink tab management. Maybe add vertical tabs that can be closed which
   have a tab kind (currently equivalent to the tabs).
-
-- (103) Scatch pad for temporary objects?
-
-- (104) A panel
-
-    - (a) showing all the hotkeys for the nodes;
-    - (b) and the hotkeys special to that node.
-    - (c) Maybe it should also show UI to change the type of the node.
 
 - (105) A panel serving as a virtual keyboard, for mobile or desktop (touch)
   that provides visual buttons for all current operations.
