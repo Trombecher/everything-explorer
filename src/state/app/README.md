@@ -1,4 +1,4 @@
-# `app2`: independent state modules
+# `app`: independent state modules
 
 This folder is the app's state layer. The old mutable `AppState` and the
 intermediate `InternalAppState` DTO have been removed. Persistence lives in

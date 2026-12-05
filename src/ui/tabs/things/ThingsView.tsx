@@ -18,7 +18,7 @@ import {
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
-import {activeConnectionKey} from "@/state/app2";
+import {activeConnectionKey} from "@/state/app";
 import Button from "@/ui/reuse/Button";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 

@@ -1,15 +1,15 @@
 import z from "zod";
 
 import {Language} from "@/i18n";
-import {Clipboard, type ClipboardSlot} from "@/state/app2/clipboardState";
+import {Clipboard, type ClipboardSlot} from "@/state/app/clipboardState";
 import {
     ConnectionState,
     LocalConnection,
     RemoteConnection,
     type Connection,
-} from "@/state/app2/connectionState";
-import type {InitialAppStates} from "@/state/app2/initialStates";
-import {Preferences, type LanguageSetting} from "@/state/app2/preferencesState";
+} from "@/state/app/connectionState";
+import type {InitialAppStates} from "@/state/app/initialStates";
+import {Preferences, type LanguageSetting} from "@/state/app/preferencesState";
 import {System} from "@/state/common";
 import {Theme, type ThemeSetting} from "@/state/theme";
 

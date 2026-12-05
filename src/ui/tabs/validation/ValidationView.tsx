@@ -12,7 +12,7 @@ import {
     useValidationStatus,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {type ValidationProgress, ValidationStatus} from "@/state/app2";
+import {type ValidationProgress, ValidationStatus} from "@/state/app";
 import Button from "@/ui/reuse/Button";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import {errorMessage} from "@/util";

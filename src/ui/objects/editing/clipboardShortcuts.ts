@@ -1,5 +1,5 @@
 import type {EverythingObject} from "@/model";
-import type {Clipboard, StoreStateSetter} from "@/state/app2";
+import type {Clipboard, StoreStateSetter} from "@/state/app";
 
 /**
  * Maps a physical digit key to a clipboard slot index. `0` addresses the tenth

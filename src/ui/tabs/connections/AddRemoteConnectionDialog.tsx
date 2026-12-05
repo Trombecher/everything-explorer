@@ -5,7 +5,7 @@ import {createMemo, createSignal, Show} from "solid-js";
 
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {RemoteConnection} from "@/state/app2";
+import {RemoteConnection} from "@/state/app";
 import Button from "@/ui/reuse/Button";
 
 /**

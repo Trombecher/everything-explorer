@@ -2,7 +2,7 @@ import type {Accessor} from "solid-js";
 
 import {useClipboardState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import type {ClipboardSlot} from "@/state/app2";
+import type {ClipboardSlot} from "@/state/app";
 import DeleteButton from "@/ui/reuse/DeleteButton";
 import Kbd from "@/ui/reuse/Kbd";
 

@@ -10,7 +10,7 @@ import {
     useConnectionState,
     usePreferencesState,
     useTranslate,
-} from "@/state/app2";
+} from "@/state/app";
 import {
     localStorageAppStateKey,
     serializeAppState,

@@ -6,7 +6,7 @@ import {createMemo, createSignal, For} from "solid-js";
 import * as backend from "@/backend/api";
 import {useConnectionOperations, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {LocalConnection, RemoteConnection} from "@/state/app2";
+import {LocalConnection, RemoteConnection} from "@/state/app";
 
 import AddRemoteConnectionDialog from "./AddRemoteConnectionDialog";
 

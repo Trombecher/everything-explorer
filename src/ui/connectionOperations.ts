@@ -7,8 +7,8 @@ import {
     type ConnectionState,
     LocalConnection,
     connectionKey,
-} from "@/state/app2";
-import type {StoreStateHandle} from "@/state/app2";
+} from "@/state/app";
+import type {StoreStateHandle} from "@/state/app";
 
 export type ConnectionOperations = {
     connect(connectionIndex: number): Promise<void>;

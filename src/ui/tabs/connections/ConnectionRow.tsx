@@ -9,7 +9,7 @@ import {
     useTranslate,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {type Connection, LocalConnection} from "@/state/app2";
+import {type Connection, LocalConnection} from "@/state/app";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import DeleteButton from "@/ui/reuse/DeleteButton";

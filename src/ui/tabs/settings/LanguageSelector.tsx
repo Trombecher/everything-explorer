@@ -8,7 +8,7 @@ import {
 } from "@/context";
 import {Language, translate as translateTo} from "@/i18n";
 import {Phrase} from "@/i18n/phrases";
-import type {LanguageSetting} from "@/state/app2";
+import type {LanguageSetting} from "@/state/app";
 import {System} from "@/state/common";
 import Select from "@/ui/reuse/Select";
 

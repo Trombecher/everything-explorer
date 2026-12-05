@@ -1,5 +1,5 @@
-import {ConnectionState} from "@/state/app2/connectionState";
-import type {InitialAppStates} from "@/state/app2/initialStates";
+import {ConnectionState} from "@/state/app/connectionState";
+import type {InitialAppStates} from "@/state/app/initialStates";
 
 import * as v1 from "./v1";
 import type {PersistedAppStates} from "./v1";
