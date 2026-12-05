@@ -57,3 +57,30 @@ export const stopServer = () =>
     invoke<undefined>("stop_serving_knowledge_base");
 
 export const osUserFullName = () => invoke<string>("os_user_full_name");
+
+/**
+ * Moves a blob file of a local knowledge base to the desktop trash.
+ */
+export const moveBlobToTrash = (knowledgePath: string, blobId: string) =>
+    invoke<void>("move_blob_to_trash", {knowledgePath, blobId});
+
+/**
+ * Moves a blob file of a local knowledge base to a destination chosen in a
+ * dialog. Returns the destination path, or `null` when cancelled.
+ */
+export const moveBlobOutOfStorage = (knowledgePath: string, blobId: string) =>
+    invoke<string | null>("move_blob_out_of_storage", {knowledgePath, blobId});
+
+/**
+ * Downloads a blob to a destination chosen in a dialog. Returns the destination
+ * path, or `null` when cancelled.
+ */
+export const downloadBlob = (blobUrl: string, blobId: string) =>
+    invoke<string | null>("download_blob", {blobUrl, blobId});
+
+/**
+ * Picks local files, uploads them to the active server and removes the
+ * originals. Returns the number of moved files.
+ */
+export const moveFilesIntoBlobStorage = (serverUrl: string) =>
+    invoke<number>("move_files_into_blob_storage", {serverUrl});

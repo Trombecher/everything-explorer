@@ -1,10 +1,15 @@
+import {DropdownMenu} from "@kobalte/core/dropdown-menu";
 import CheckIcon from "@lucide/solid/icons/check";
+import ChevronDownIcon from "@lucide/solid/icons/chevron-down";
 import DownloadIcon from "@lucide/solid/icons/download";
-import ExternalLinkIcon from "@lucide/solid/icons/external-link";
+import EllipsisIcon from "@lucide/solid/icons/ellipsis";
 import FileIcon from "@lucide/solid/icons/file";
+import FolderInputIcon from "@lucide/solid/icons/folder-input";
+import FolderOutputIcon from "@lucide/solid/icons/folder-output";
 import ImagesIcon from "@lucide/solid/icons/images";
 import LoaderCircleIcon from "@lucide/solid/icons/loader-circle";
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
+import TrashIcon from "@lucide/solid/icons/trash";
 import UploadIcon from "@lucide/solid/icons/upload";
 import {
     createMemo,
@@ -17,10 +22,12 @@ import {
     Show,
 } from "solid-js";
 
+import * as backend from "@/backend/api";
 import type {ConnectionClient} from "@/connect";
 import type {JsonBlobId} from "@/connect/wire";
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
+import {LocalConnection} from "@/state/app";
 import CopyIcon from "@/ui/icons/actions/CopyIcon";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
@@ -34,23 +41,50 @@ const COPIED_FEEDBACK_DURATION = 2000;
 
 const shortId = (id: JsonBlobId): string => id.slice(0, 12);
 
-const iconActionClass =
-    "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-2xl hover:bg-surface-hover";
+const menuItemClass =
+    "flex cursor-pointer items-center gap-2 rounded-xl py-1 pr-3 pl-1 text-left hover:bg-surface-hover active:scale-97";
 
-const BlobCard = (props: {client: ConnectionClient; blobId: JsonBlobId}) => {
+const BlobCard = (props: {
+    client: ConnectionClient;
+    blobId: JsonBlobId;
+    knowledgePath: string | undefined;
+    onReload: () => void;
+    onActionError: (error: string | undefined) => void;
+}) => {
     const translate = useTranslate();
 
     const url = createMemo(() => props.client.blobUrl(props.blobId));
     const [previewFailed, setPreviewFailed] = createSignal(false);
     const [copied, setCopied] = createSignal(false);
+    const [busy, setBusy] = createSignal(false);
 
     let copiedTimeout: ReturnType<typeof setTimeout> | undefined;
 
     onCleanup(() => clearTimeout(copiedTimeout));
 
-    const copyUrl = () => {
+    const canManageStorage = () =>
+        backend.isApp() && props.knowledgePath !== undefined;
+
+    const run = async (action: () => Promise<void>) => {
+        if (busy()) return;
+
+        props.onActionError(undefined);
+        setBusy(true);
+
+        try {
+            await action();
+        } catch (cause) {
+            props.onActionError(errorMessage(cause));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const copyId = () => {
+        props.onActionError(undefined);
+
         void navigator.clipboard
-            .writeText(url())
+            .writeText(props.blobId)
             .then(() => {
                 setCopied(true);
                 clearTimeout(copiedTimeout);
@@ -60,21 +94,62 @@ const BlobCard = (props: {client: ConnectionClient; blobId: JsonBlobId}) => {
                 );
             })
             .catch(error => {
-                console.error("failed to copy blob url", error);
+                props.onActionError(errorMessage(error));
             });
     };
 
-    const openLabel = () => translate(Phrase.OpenBlob, undefined);
-    const downloadLabel = () => translate(Phrase.DownloadBlob, undefined);
-    const copyLabel = () =>
+    const download = () => {
+        if (backend.isApp()) {
+            void run(async () => {
+                await backend.downloadBlob(url(), props.blobId);
+            });
+
+            return;
+        }
+
+        const anchor = document.createElement("a");
+        anchor.href = url();
+        anchor.download = props.blobId;
+        anchor.rel = "noopener";
+        anchor.click();
+    };
+
+    const moveToTrash = () => {
+        const knowledgePath = props.knowledgePath;
+        if (knowledgePath === undefined) return;
+
+        void run(async () => {
+            await backend.moveBlobToTrash(knowledgePath, props.blobId);
+            props.onReload();
+        });
+    };
+
+    const moveOutOfStorage = () => {
+        const knowledgePath = props.knowledgePath;
+        if (knowledgePath === undefined) return;
+
+        void run(async () => {
+            const destination = await backend.moveBlobOutOfStorage(
+                knowledgePath,
+                props.blobId,
+            );
+
+            if (destination !== null) props.onReload();
+        });
+    };
+
+    const triggerLabel = () =>
         translate(
-            copied() ? Phrase.BlobUrlCopied : Phrase.CopyBlobUrl,
+            copied() ? Phrase.BlobIdCopied : Phrase.BlobActions,
             undefined,
         );
 
     return (
-        <div class="flex min-w-0 flex-col gap-2 rounded-3xl border border-line-subtle bg-surface-sunken p-2">
-            <div class="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-surface-control">
+        <div
+            class="relative aspect-square min-w-0 overflow-hidden rounded-2xl bg-surface-control"
+            title={props.blobId}
+        >
+            <div class="flex size-full items-center justify-center">
                 <Show
                     when={!previewFailed()}
                     fallback={
@@ -100,45 +175,71 @@ const BlobCard = (props: {client: ConnectionClient; blobId: JsonBlobId}) => {
                 </Show>
             </div>
 
-            <p
-                class="truncate px-1 font-mono text-xs text-fg-muted"
-                title={props.blobId}
-            >
-                {shortId(props.blobId)}
-            </p>
-
-            <div class="flex items-center gap-1">
-                <a
-                    class={`${iconActionClass} text-fg-muted`}
-                    href={url()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={openLabel()}
-                    aria-label={openLabel()}
+            <DropdownMenu>
+                <DropdownMenu.Trigger
+                    class="absolute top-1 right-1 flex size-9 cursor-pointer items-center justify-center rounded-2xl text-fg-muted transition hover:bg-surface-panel hover:text-fg-strong hover:shadow-raised data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-surface-panel data-expanded:text-fg-strong data-expanded:shadow-raised"
+                    title={triggerLabel()}
+                    aria-label={triggerLabel()}
+                    disabled={busy()}
                 >
-                    <ExternalLinkIcon />
-                </a>
-                <a
-                    class={`${iconActionClass} text-fg-muted`}
-                    href={url()}
-                    download={props.blobId}
-                    title={downloadLabel()}
-                    aria-label={downloadLabel()}
-                >
-                    <DownloadIcon />
-                </a>
-                <button
-                    type="button"
-                    class={`${iconActionClass} ${copied() ? "text-success-fg" : "text-fg-muted"}`}
-                    title={copyLabel()}
-                    aria-label={copyLabel()}
-                    onClick={copyUrl}
-                >
-                    <Show when={copied()} fallback={<CopyIcon />}>
-                        <CheckIcon />
+                    <Show
+                        when={!busy()}
+                        fallback={<LoaderCircleIcon class="animate-spin" />}
+                    >
+                        <Show when={copied()} fallback={<EllipsisIcon />}>
+                            <CheckIcon class="text-success-fg" />
+                        </Show>
                     </Show>
-                </button>
-            </div>
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Portal>
+                    <DropdownMenu.Content class="mt-2 min-w-56 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
+                        <DropdownMenu.Item
+                            class={menuItemClass}
+                            onClick={copyId}
+                        >
+                            <CopyIcon />
+                            <span>
+                                {translate(Phrase.CopyBlobId, undefined)}
+                            </span>
+                        </DropdownMenu.Item>
+                        <DropdownMenu.Item
+                            class={menuItemClass}
+                            onClick={download}
+                        >
+                            <DownloadIcon />
+                            <span>
+                                {translate(Phrase.DownloadBlob, undefined)}
+                            </span>
+                        </DropdownMenu.Item>
+                        <Show when={canManageStorage()}>
+                            <DropdownMenu.Item
+                                class={menuItemClass}
+                                onClick={moveOutOfStorage}
+                            >
+                                <FolderOutputIcon />
+                                <span>
+                                    {translate(
+                                        Phrase.MoveBlobOutOfStorage,
+                                        undefined,
+                                    )}
+                                </span>
+                            </DropdownMenu.Item>
+                            <DropdownMenu.Item
+                                class={`${menuItemClass} text-danger-fg`}
+                                onClick={moveToTrash}
+                            >
+                                <TrashIcon />
+                                <span>
+                                    {translate(
+                                        Phrase.MoveBlobToTrash,
+                                        undefined,
+                                    )}
+                                </span>
+                            </DropdownMenu.Item>
+                        </Show>
+                    </DropdownMenu.Content>
+                </DropdownMenu.Portal>
+            </DropdownMenu>
         </div>
     );
 };
@@ -147,6 +248,8 @@ export default () => {
     const [connections] = useConnectionState();
     const translate = useTranslate();
 
+    const [actionError, setActionError] = createSignal<string | undefined>();
+
     let fileInput: HTMLInputElement | undefined;
 
     const blobs = createMemo<JsonBlobId[]>(async () => {
@@ -154,6 +257,14 @@ export default () => {
         if (!client) return [];
 
         return (await client.blobIds()).sort();
+    });
+
+    const localKnowledgePath = createMemo(() => {
+        const connection = connections().activeConnection();
+
+        return connection instanceof LocalConnection
+            ? connection.filePath
+            : undefined;
     });
 
     const reload = () => {
@@ -178,13 +289,31 @@ export default () => {
         }
     });
 
+    const moveFromFileSystem = createAsyncAction(async () => {
+        const client = connections().connectionClient;
+        if (!client) return;
+
+        try {
+            await backend.moveFilesIntoBlobStorage(client.url);
+        } finally {
+            // Some files may have been moved before a later one failed.
+            if (connections().connectionClient === client) reload();
+        }
+    });
+
     const openFilePicker = () => {
         fileInput?.click();
     };
 
+    const busy = () => upload.pending() || moveFromFileSystem.pending();
+
     const uploadLabel = () =>
         translate(
-            upload.pending() ? Phrase.UploadingBlobs : Phrase.UploadBlobs,
+            moveFromFileSystem.pending()
+                ? Phrase.MovingBlobs
+                : upload.pending()
+                  ? Phrase.UploadingBlobs
+                  : Phrase.UploadBlobs,
             undefined,
         );
 
@@ -199,27 +328,59 @@ export default () => {
                     <Button
                         severity={ButtonSeverity.Secondary}
                         class="flex size-9 items-center justify-center"
-                        disabled={
-                            upload.pending() || !connections().isConnected()
-                        }
+                        disabled={busy() || !connections().isConnected()}
                         title={translate(Phrase.LoadBlobs, undefined)}
                         aria-label={translate(Phrase.LoadBlobs, undefined)}
                         onClick={reload}
                     >
                         <RefreshCwIcon />
                     </Button>
-                    <Button
-                        class="flex items-center gap-0.5"
-                        disabled={
-                            upload.pending() || !connections().isConnected()
-                        }
-                        onClick={openFilePicker}
-                    >
-                        <Show when={upload.pending()} fallback={<UploadIcon />}>
-                            <LoaderCircleIcon class="animate-spin" />
-                        </Show>
-                        <span class="pr-1">{uploadLabel()}</span>
-                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenu.Trigger
+                            class="flex items-center rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-primary-active"
+                            disabled={busy() || !connections().isConnected()}
+                        >
+                            <Show when={busy()} fallback={<UploadIcon />}>
+                                <LoaderCircleIcon class="animate-spin" />
+                            </Show>
+                            <span class="px-1">{uploadLabel()}</span>
+                            <DropdownMenu.Icon class="origin-center transition-transform data-expanded:-scale-100">
+                                <ChevronDownIcon />
+                            </DropdownMenu.Icon>
+                        </DropdownMenu.Trigger>
+                        <DropdownMenu.Portal>
+                            <DropdownMenu.Content class="mt-2 min-w-56 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
+                                <DropdownMenu.Item
+                                    class={menuItemClass}
+                                    onClick={openFilePicker}
+                                >
+                                    <UploadIcon />
+                                    <span>
+                                        {translate(
+                                            Phrase.UploadBlobsFromFileSystem,
+                                            undefined,
+                                        )}
+                                    </span>
+                                </DropdownMenu.Item>
+                                <Show when={backend.isApp()}>
+                                    <DropdownMenu.Item
+                                        class={menuItemClass}
+                                        onClick={() =>
+                                            void moveFromFileSystem.run()
+                                        }
+                                    >
+                                        <FolderInputIcon />
+                                        <span>
+                                            {translate(
+                                                Phrase.MoveBlobsFromFileSystem,
+                                                undefined,
+                                            )}
+                                        </span>
+                                    </DropdownMenu.Item>
+                                </Show>
+                            </DropdownMenu.Content>
+                        </DropdownMenu.Portal>
+                    </DropdownMenu>
                 </div>
             </div>
 
@@ -232,6 +393,24 @@ export default () => {
                     <ErrorNotice
                         error={error()}
                         title={Phrase.BlobUploadFailed}
+                    />
+                )}
+            </Show>
+
+            <Show when={moveFromFileSystem.error()}>
+                {error => (
+                    <ErrorNotice
+                        error={error()}
+                        title={Phrase.BlobMoveFailed}
+                    />
+                )}
+            </Show>
+
+            <Show when={actionError()}>
+                {error => (
+                    <ErrorNotice
+                        error={error()}
+                        title={Phrase.BlobActionFailed}
                     />
                 )}
             </Show>
@@ -290,6 +469,11 @@ export default () => {
                                                 <BlobCard
                                                     client={client()}
                                                     blobId={blobId}
+                                                    knowledgePath={localKnowledgePath()}
+                                                    onReload={reload}
+                                                    onActionError={
+                                                        setActionError
+                                                    }
                                                 />
                                             )}
                                         </For>
