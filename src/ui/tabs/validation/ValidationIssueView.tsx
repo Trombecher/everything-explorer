@@ -1,7 +1,15 @@
 import LoaderCircleIcon from "@lucide/solid/icons/loader-circle";
 import PlusIcon from "@lucide/solid/icons/plus";
 import TriangleExclamationPointIcon from "@lucide/solid/icons/triangle-exclamation-point";
-import {createMemo, createSignal, For, Show, type Element} from "solid-js";
+import {
+    createMemo,
+    createSignal,
+    For,
+    Match,
+    Show,
+    Switch,
+    type Element,
+} from "solid-js";
 
 import {KnowledgeIssue, ObjectIssue, PropertyIssue} from "@/connect";
 import {usePreferences} from "@/context";
@@ -164,132 +172,195 @@ const ObjectIssueView = (props: {
     issue: ObjectIssue;
     addStatement: AddMissingStatement;
 }) => {
-    switch (props.issue.kind) {
-        case ObjectIssue.NotAPropertyConstructor:
-            return (
-                <IssueCard title={Phrase.IssueNotAPropertyConstructor}>
-                    <Field
-                        label={Phrase.ValidationConstructor}
-                        object={props.issue.constructor}
-                    />
-                    <Show
-                        when={propertyConstructorStatement(
-                            props.issue.constructor,
-                        )}
-                        keyed
-                    >
-                        {statement => (
-                            <RepairButton
-                                statement={statement}
-                                addStatement={props.addStatement}
-                            />
-                        )}
-                    </Show>
-                </IssueCard>
-            );
-        case ObjectIssue.InvalidConstructor:
-            return (
-                <IssueCard title={Phrase.IssueInvalidConstructor}>
-                    <Field
-                        label={Phrase.ValidationConstruction}
-                        object={props.issue.construction}
-                    />
-                </IssueCard>
-            );
-        case ObjectIssue.InvalidValue:
-            return (
-                <IssueCard title={Phrase.IssueInvalidValue}>
-                    <Field
-                        label={Phrase.ValidationConstruction}
-                        object={props.issue.construction}
-                    />
-                </IssueCard>
-            );
-        case ObjectIssue.InvalidCompositeProperty:
-            return (
-                <IssueCard title={Phrase.IssueInvalidCompositeProperty}>
-                    <Field
-                        label={Phrase.ValidationComposite}
-                        object={props.issue.composite}
-                    />
-                    <Field
-                        label={Phrase.ValidationProperty}
-                        object={props.issue.property}
-                    />
-                </IssueCard>
-            );
-    }
+    return (
+        <Switch>
+            <Match
+                when={
+                    props.issue.kind === ObjectIssue.NotAPropertyConstructor
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard title={Phrase.IssueNotAPropertyConstructor}>
+                        <Field
+                            label={Phrase.ValidationConstructor}
+                            object={issue().constructor}
+                        />
+                        <Show
+                            when={propertyConstructorStatement(
+                                issue().constructor,
+                            )}
+                            keyed
+                        >
+                            {statement => (
+                                <RepairButton
+                                    statement={statement}
+                                    addStatement={props.addStatement}
+                                />
+                            )}
+                        </Show>
+                    </IssueCard>
+                )}
+            </Match>
+            <Match
+                when={
+                    props.issue.kind === ObjectIssue.InvalidConstructor
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard title={Phrase.IssueInvalidConstructor}>
+                        <Field
+                            label={Phrase.ValidationConstruction}
+                            object={issue().construction}
+                        />
+                    </IssueCard>
+                )}
+            </Match>
+            <Match
+                when={
+                    props.issue.kind === ObjectIssue.InvalidValue
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard title={Phrase.IssueInvalidValue}>
+                        <Field
+                            label={Phrase.ValidationConstruction}
+                            object={issue().construction}
+                        />
+                    </IssueCard>
+                )}
+            </Match>
+            <Match
+                when={
+                    props.issue.kind === ObjectIssue.InvalidCompositeProperty
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard title={Phrase.IssueInvalidCompositeProperty}>
+                        <Field
+                            label={Phrase.ValidationComposite}
+                            object={issue().composite}
+                        />
+                        <Field
+                            label={Phrase.ValidationProperty}
+                            object={issue().property}
+                        />
+                    </IssueCard>
+                )}
+            </Match>
+        </Switch>
+    );
 };
 
 const PropertyIssueView = (props: {
     issue: PropertyIssue;
     addStatement: AddMissingStatement;
 }) => {
-    switch (props.issue.kind) {
-        case PropertyIssue.InvalidObject:
-            return (
-                <IssueCard title={Phrase.IssuePropertyInvalidObject}>
-                    <Field
-                        label={Phrase.ValidationProperty}
-                        object={props.issue.property}
-                    />
-                </IssueCard>
-            );
-        case PropertyIssue.DoesNotBelong:
-            return (
-                <IssueCard title={Phrase.IssueDoesNotBelong}>
-                    <Field
-                        label={Phrase.ValidationObject}
-                        object={props.issue.object}
-                    />
-                    <Field
-                        label={Phrase.ValidationProperty}
-                        object={props.issue.property}
-                    />
-                </IssueCard>
-            );
-        case PropertyIssue.MissingNonConstructedPropertyConstraint:
-            return (
-                <IssueCard
-                    title={Phrase.IssueMissingNonConstructedPropertyConstraint}
-                >
-                    <Field
-                        label={Phrase.ValidationProperty}
-                        object={props.issue.property}
-                    />
-                    <Show
-                        when={nonConstructedPropertyStatement(
-                            props.issue.property,
-                        )}
-                        keyed
+    return (
+        <Switch>
+            <Match
+                when={
+                    props.issue.kind === PropertyIssue.InvalidObject
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard title={Phrase.IssuePropertyInvalidObject}>
+                        <Field
+                            label={Phrase.ValidationProperty}
+                            object={issue().property}
+                        />
+                    </IssueCard>
+                )}
+            </Match>
+            <Match
+                when={
+                    props.issue.kind === PropertyIssue.DoesNotBelong
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard title={Phrase.IssueDoesNotBelong}>
+                        <Field
+                            label={Phrase.ValidationObject}
+                            object={issue().object}
+                        />
+                        <Field
+                            label={Phrase.ValidationProperty}
+                            object={issue().property}
+                        />
+                    </IssueCard>
+                )}
+            </Match>
+            <Match
+                when={
+                    props.issue.kind
+                    === PropertyIssue.MissingNonConstructedPropertyConstraint
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard
+                        title={
+                            Phrase.IssueMissingNonConstructedPropertyConstraint
+                        }
                     >
-                        {statement => (
-                            <RepairButton
-                                statement={statement}
-                                addStatement={props.addStatement}
-                            />
-                        )}
-                    </Show>
-                </IssueCard>
-            );
-        case PropertyIssue.RejectedByConstraint:
-            return (
-                <IssueCard title={Phrase.IssueRejectedByConstraint}>
-                    <Field
-                        label={Phrase.ValidationObject}
-                        object={props.issue.object}
-                    />
-                    <Field
-                        label={Phrase.ValidationProperty}
-                        object={props.issue.property}
-                    />
-                    <Field
-                        label={Phrase.ValidationConstraint}
-                        object={props.issue.constraint}
-                    />
-                </IssueCard>
-            );
-    }
+                        <Field
+                            label={Phrase.ValidationProperty}
+                            object={issue().property}
+                        />
+                        <Show
+                            when={nonConstructedPropertyStatement(
+                                issue().property,
+                            )}
+                            keyed
+                        >
+                            {statement => (
+                                <RepairButton
+                                    statement={statement}
+                                    addStatement={props.addStatement}
+                                />
+                            )}
+                        </Show>
+                    </IssueCard>
+                )}
+            </Match>
+            <Match
+                when={
+                    props.issue.kind === PropertyIssue.RejectedByConstraint
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard title={Phrase.IssueRejectedByConstraint}>
+                        <Field
+                            label={Phrase.ValidationObject}
+                            object={issue().object}
+                        />
+                        <Field
+                            label={Phrase.ValidationProperty}
+                            object={issue().property}
+                        />
+                        <Field
+                            label={Phrase.ValidationConstraint}
+                            object={issue().constraint}
+                        />
+                    </IssueCard>
+                )}
+            </Match>
+        </Switch>
+    );
 };
 
 /**
@@ -331,84 +402,117 @@ const KnowledgeIssueView = (props: {
     issue: KnowledgeIssue;
     addStatement: AddMissingStatement;
 }) => {
-    switch (props.issue.kind) {
-        case KnowledgeIssue.BaseAtomNotPropertyConstructor:
-            return (
-                <IssueCard title={baseAtomIssueTitle(props.issue.atom)}>
-                    <Field
-                        label={Phrase.ValidationAtom}
-                        object={props.issue.atom}
-                    />
-                    <RepairButton
-                        statement={baseAtomPropertyConstructorStatement(
-                            props.issue.atom,
-                        )}
-                        addStatement={props.addStatement}
-                    />
-                </IssueCard>
-            );
-        case KnowledgeIssue.BaseConstraintNotPinned:
-            return (
-                <IssueCard
-                    title={baseAtomConstraintIssueTitle(props.issue.atom)}
-                >
-                    <Field
-                        label={Phrase.ValidationAtom}
-                        object={props.issue.atom}
-                    />
-                    <Show when={requiredBaseConstraint(props.issue.atom)} keyed>
-                        {constraint => (
-                            <Field
-                                label={Phrase.ValidationRequiredConstraint}
-                                object={constraint}
-                            />
-                        )}
-                    </Show>
-                </IssueCard>
-            );
-        case KnowledgeIssue.InvalidStatement:
-            return (
-                <IssueCard title={Phrase.IssueInvalidStatement}>
-                    <Field
-                        label={Phrase.ValidationSubject}
-                        object={props.issue.atom}
-                    />
-                    <Field
-                        label={Phrase.ValidationProperty}
-                        object={props.issue.property}
-                    />
-                </IssueCard>
-            );
-    }
+    return (
+        <Switch>
+            <Match
+                when={
+                    props.issue.kind
+                    === KnowledgeIssue.BaseAtomNotPropertyConstructor
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard title={baseAtomIssueTitle(issue().atom)}>
+                        <Field
+                            label={Phrase.ValidationAtom}
+                            object={issue().atom}
+                        />
+                        <RepairButton
+                            statement={baseAtomPropertyConstructorStatement(
+                                issue().atom,
+                            )}
+                            addStatement={props.addStatement}
+                        />
+                    </IssueCard>
+                )}
+            </Match>
+            <Match
+                when={
+                    props.issue.kind === KnowledgeIssue.BaseConstraintNotPinned
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard
+                        title={baseAtomConstraintIssueTitle(issue().atom)}
+                    >
+                        <Field
+                            label={Phrase.ValidationAtom}
+                            object={issue().atom}
+                        />
+                        <Show when={requiredBaseConstraint(issue().atom)} keyed>
+                            {constraint => (
+                                <Field
+                                    label={Phrase.ValidationRequiredConstraint}
+                                    object={constraint}
+                                />
+                            )}
+                        </Show>
+                    </IssueCard>
+                )}
+            </Match>
+            <Match
+                when={
+                    props.issue.kind === KnowledgeIssue.InvalidStatement
+                        ? props.issue
+                        : undefined
+                }
+            >
+                {issue => (
+                    <IssueCard title={Phrase.IssueInvalidStatement}>
+                        <Field
+                            label={Phrase.ValidationSubject}
+                            object={issue().atom}
+                        />
+                        <Field
+                            label={Phrase.ValidationProperty}
+                            object={issue().property}
+                        />
+                    </IssueCard>
+                )}
+            </Match>
+        </Switch>
+    );
 };
 
 const DiagnosticStepView = (props: {
     step: DiagnosticStep;
     addStatement: AddMissingStatement;
 }) => {
-    switch (props.step.kind) {
-        case "knowledge":
-            return (
-                <KnowledgeIssueView
-                    issue={props.step.issue}
-                    addStatement={props.addStatement}
-                />
-            );
-        case "object":
-            return (
-                <ObjectIssueView
-                    issue={props.step.issue}
-                    addStatement={props.addStatement}
-                />
-            );
-        case "property":
-            return (
-                <PropertyIssueView
-                    issue={props.step.issue}
-                    addStatement={props.addStatement}
-                />
-            );
-    }
+    return (
+        <Switch>
+            <Match
+                when={props.step.kind === "knowledge" ? props.step : undefined}
+            >
+                {step => (
+                    <KnowledgeIssueView
+                        issue={step().issue}
+                        addStatement={props.addStatement}
+                    />
+                )}
+            </Match>
+            <Match when={props.step.kind === "object" ? props.step : undefined}>
+                {step => (
+                    <ObjectIssueView
+                        issue={step().issue}
+                        addStatement={props.addStatement}
+                    />
+                )}
+            </Match>
+            <Match
+                when={props.step.kind === "property" ? props.step : undefined}
+            >
+                {step => (
+                    <PropertyIssueView
+                        issue={step().issue}
+                        addStatement={props.addStatement}
+                    />
+                )}
+            </Match>
+        </Switch>
+    );
 };
 
 export default (props: {

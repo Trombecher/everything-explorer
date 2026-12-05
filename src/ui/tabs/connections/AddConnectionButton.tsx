@@ -1,7 +1,7 @@
 import {DropdownMenu} from "@kobalte/core/dropdown-menu";
 import ChevronDownIcon from "@lucide/solid/icons/chevron-down";
 import PlusIcon from "@lucide/solid/icons/plus";
-import {createSignal} from "solid-js";
+import {createMemo, createSignal, For} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {useConnections, usePreferences} from "@/context";
@@ -20,6 +20,55 @@ export default () => {
     // picked when the frontend runs inside the Tauri app.
     const localConnectionsDisabled = !backend.isApp();
 
+    const entries = createMemo(() => {
+        const disabledTitle = localConnectionsDisabled
+            ? preferences.translate(
+                  Phrase.LocalConnectionsUnavailable,
+                  undefined,
+              )
+            : undefined;
+
+        return [
+            {
+                name: preferences.translate(Phrase.CreateNewLocal, undefined),
+                disabled: localConnectionsDisabled,
+                title: disabledTitle,
+                handler: async () => {
+                    const path =
+                        await backend.pickPathForNewKnowledgeBaseFile();
+                    if (path === null) return;
+
+                    connections.addConnection({
+                        type: ConnectionType.Local,
+                        name: "",
+                        filePath: path,
+                    });
+                },
+            },
+            {
+                name: preferences.translate(Phrase.ExistingLocal, undefined),
+                disabled: localConnectionsDisabled,
+                title: disabledTitle,
+                handler: async () => {
+                    const path = await backend.pickKnowledgeBaseFile();
+                    if (path === null) return;
+
+                    connections.addConnection({
+                        type: ConnectionType.Local,
+                        name: "",
+                        filePath: path,
+                    });
+                },
+            },
+            {
+                name: preferences.translate(Phrase.RemoteConnection, undefined),
+                disabled: false,
+                title: undefined,
+                handler: () => setRemoteDialogOpen(true),
+            },
+        ];
+    });
+
     return (
         <>
             <DropdownMenu>
@@ -36,68 +85,18 @@ export default () => {
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal>
                     <DropdownMenu.Content class="mt-2 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
-                        {[
-                            {
-                                name: preferences.translate(
-                                    Phrase.CreateNewLocal,
-                                    undefined,
-                                ),
-                                disabled: localConnectionsDisabled,
-                                handler: async () => {
-                                    const path =
-                                        await backend.pickPathForNewKnowledgeBaseFile();
-                                    if (path === null) return;
-
-                                    connections.addConnection({
-                                        type: ConnectionType.Local,
-                                        name: "",
-                                        filePath: path,
-                                    });
-                                },
-                            },
-                            {
-                                name: preferences.translate(
-                                    Phrase.ExistingLocal,
-                                    undefined,
-                                ),
-                                disabled: localConnectionsDisabled,
-                                handler: async () => {
-                                    const path =
-                                        await backend.pickKnowledgeBaseFile();
-                                    if (path === null) return;
-
-                                    connections.addConnection({
-                                        type: ConnectionType.Local,
-                                        name: "",
-                                        filePath: path,
-                                    });
-                                },
-                            },
-                            {
-                                name: preferences.translate(
-                                    Phrase.RemoteConnection,
-                                    undefined,
-                                ),
-                                disabled: false,
-                                handler: () => setRemoteDialogOpen(true),
-                            },
-                        ].map(({name, disabled, handler}) => (
-                            <DropdownMenu.Item
-                                disabled={disabled}
-                                onClick={handler}
-                                title={
-                                    disabled
-                                        ? preferences.translate(
-                                              Phrase.LocalConnectionsUnavailable,
-                                              undefined,
-                                          )
-                                        : undefined
-                                }
-                                class={`flex gap-1 rounded-xl py-1 pr-3 pl-1 ${disabled ? "cursor-not-allowed text-fg-subtle" : "hover:bg-primary hover:text-on-primary active:scale-97"}`}
-                            >
-                                <PlusIcon /> {name}
-                            </DropdownMenu.Item>
-                        ))}
+                        <For each={entries()}>
+                            {entry => (
+                                <DropdownMenu.Item
+                                    disabled={entry.disabled}
+                                    onClick={entry.handler}
+                                    title={entry.title}
+                                    class={`flex gap-1 rounded-xl py-1 pr-3 pl-1 ${entry.disabled ? "cursor-not-allowed text-fg-subtle" : "hover:bg-primary hover:text-on-primary active:scale-97"}`}
+                                >
+                                    <PlusIcon /> {entry.name}
+                                </DropdownMenu.Item>
+                            )}
+                        </For>
                     </DropdownMenu.Content>
                 </DropdownMenu.Portal>
             </DropdownMenu>

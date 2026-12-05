@@ -8,17 +8,23 @@ export default (props: {
     setText: ((newText: TextObject) => void) | undefined;
 }) => {
     const [text, setText] = createSignal("");
+    const [editing, setEditing] = createSignal(false);
+
+    const displayedText = () => (editing() ? text() : props.text.text);
+
     createEffect(
-        () => props.text.text,
-        newText => {
-            setText(newText);
+        () => ({editing: editing(), text: props.text.text}),
+        ({editing, text}) => {
+            if (editing) return;
+
+            setText(text);
         },
     );
 
     return (
         <TextField
             as="span"
-            value={text()}
+            value={displayedText()}
             onChange={setText}
             readOnly={!props.setText}
             class="flex items-center"
@@ -26,19 +32,30 @@ export default (props: {
             <span>"</span>
             <TextField.Input
                 spellcheck={false}
+                onFocus={() => {
+                    if (!props.setText) return;
+
+                    setText(props.text.text);
+                    setEditing(true);
+                }}
                 onKeyDown={e => {
                     if (e.key === "Enter") {
                         e.currentTarget.blur();
                     }
                 }}
                 onBlur={() => {
-                    if (!props.setText) return;
+                    if (props.setText) {
+                        const newText = text();
 
-                    const newText = text();
-
-                    if (newText !== props.text.text) {
-                        props.setText({type: ObjectType.Text, text: newText});
+                        if (newText !== props.text.text) {
+                            props.setText({
+                                type: ObjectType.Text,
+                                text: newText,
+                            });
+                        }
                     }
+
+                    setEditing(false);
                 }}
                 class="block field-sizing-content focus:min-w-16"
             />

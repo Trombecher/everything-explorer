@@ -87,7 +87,10 @@ export default (props: {
                         // Focus object.
                         e.currentTarget.parentElement?.parentElement?.focus();
                     } else if (e.key === "Escape") {
-                        setText(String(props.value));
+                        setText(
+                            props.formatValue?.(props.value)
+                                ?? String(props.value),
+                        );
                         setInvalid(false);
                         flush();
                         e.currentTarget.blur();

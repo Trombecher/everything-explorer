@@ -24,11 +24,15 @@ export const createAtomName = (
             const connectionClient = connections.connectionClient();
             if (!connectionClient) return undefined;
 
+            // Read the atom outside the `try`: a pending or failed atom read
+            // must not be confused with a failed names fetch.
+            const atomValue = atom();
+
             try {
                 return {
                     connectionClient,
                     names: await connectionClient.constructionValuesOfObject(
-                        atom(),
+                        atomValue,
                         Atom.Name,
                     ),
                 };

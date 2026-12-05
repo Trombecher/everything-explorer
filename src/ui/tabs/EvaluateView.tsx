@@ -1,7 +1,7 @@
 import ChevronDownIcon from "@lucide/solid/icons/chevron-down";
 import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import PlayIcon from "@lucide/solid/icons/play";
-import {createSignal, onCleanup, Show} from "solid-js";
+import {createSignal, onSettled, Show} from "solid-js";
 
 import type {LazyObjectIterator} from "@/connect";
 import {useAppState, useConnections, usePreferences} from "@/context";
@@ -162,7 +162,19 @@ export default () => {
         }
     };
 
-    onCleanup(clearLazyResult);
+    onSettled(() => () => {
+        // Disposal must not write signals; it only releases the server-side
+        // iterator.
+        const iterator = lazyIterator();
+
+        if (iterator) {
+            iterator
+                .delete()
+                .catch(error =>
+                    console.error("failed to delete lazy iterator", error),
+                );
+        }
+    });
 
     const [resultSelectionPathInfo, setResultSelectionPathInfo] = createSignal(
         initialSelectionPathInfo,
