@@ -21,6 +21,8 @@ const Reload = Symbol();
 const Retry = Symbol();
 const UnexpectedError = Symbol();
 const UnexpectedErrorDescription = Symbol();
+const UserNameLoadFailed = Symbol();
+const KnowledgeOperationFailed = Symbol();
 const Views = Symbol();
 const SidePanel = Symbol();
 
@@ -48,6 +50,8 @@ export const commonPhrases = {
     Retry,
     UnexpectedError,
     UnexpectedErrorDescription,
+    UserNameLoadFailed,
+    KnowledgeOperationFailed,
     Views,
     SidePanel,
 } as const;
@@ -76,6 +80,8 @@ export type CommonTranslationArguments = {
     [Retry]: undefined;
     [UnexpectedError]: undefined;
     [UnexpectedErrorDescription]: undefined;
+    [UserNameLoadFailed]: undefined;
+    [KnowledgeOperationFailed]: undefined;
     [Views]: undefined;
     [SidePanel]: undefined;
 };

@@ -1,3 +1,12 @@
+/**
+ * Formats an unknown thrown value for display to the user.
+ *
+ * The technical detail is preserved; callers decide how to present it next to a
+ * translated message.
+ */
+export const errorMessage = (error: unknown): string =>
+    error instanceof Error ? error.message : String(error);
+
 export type DeepReadonly<T> = T extends (...args: any[]) => any
     ? T
     : T extends Date | RegExp

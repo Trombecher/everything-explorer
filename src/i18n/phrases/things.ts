@@ -14,6 +14,7 @@ const NoProperties = Symbol();
 const New = Symbol();
 const AtomsLoadFailed = Symbol();
 const PropertiesLoadFailed = Symbol();
+const PropertiesSyncFailed = Symbol();
 
 export const thingsPhrases = {
     Things,
@@ -32,6 +33,7 @@ export const thingsPhrases = {
     New,
     AtomsLoadFailed,
     PropertiesLoadFailed,
+    PropertiesSyncFailed,
 } as const;
 
 export type ThingsTranslationArguments = {
@@ -51,4 +53,5 @@ export type ThingsTranslationArguments = {
     [New]: undefined;
     [AtomsLoadFailed]: undefined;
     [PropertiesLoadFailed]: undefined;
+    [PropertiesSyncFailed]: undefined;
 };

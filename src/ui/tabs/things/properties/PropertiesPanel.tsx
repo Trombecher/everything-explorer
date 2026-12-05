@@ -14,6 +14,7 @@ import {createObjectSelectionFocus} from "@/ui/objects/focus";
 import {ObjectSelectionContext} from "@/ui/objects/selection";
 import {handleHistoryKeyDown} from "@/ui/objects/undoRedoKeys";
 import Button from "@/ui/reuse/Button";
+import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import WidthMeasurer from "@/ui/reuse/WidthMeasurer";
 
 import CopyAtomIdButton from "./CopyAtomIdButton";
@@ -132,7 +133,11 @@ const PropertiesContent = (props: {
 }) => {
     const connections = useConnections();
     const preferences = usePreferences();
-    const {history} = createPropertySync(
+    const {
+        history,
+        error: syncError,
+        retrySync,
+    } = createPropertySync(
         () => props.selectedAtom,
         () => props.properties,
     );
@@ -196,6 +201,18 @@ const PropertiesContent = (props: {
                 </Button>
                 <CopyAtomIdButton atom={props.selectedAtom} />
             </div>
+
+            <Show when={syncError()}>
+                {message => (
+                    <div class="px-2">
+                        <ErrorNotice
+                            error={message()}
+                            title={Phrase.PropertiesSyncFailed}
+                            onRetry={retrySync}
+                        />
+                    </div>
+                )}
+            </Show>
 
             <div class="mt-2 min-h-0 flex-1 overflow-y-auto">
                 <WidthMeasurer class="flex flex-col gap-2 px-2">

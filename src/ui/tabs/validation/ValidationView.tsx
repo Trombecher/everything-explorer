@@ -2,19 +2,21 @@ import CircleCheckBigIcon from "@lucide/solid/icons/circle-check-big";
 import LoaderCircleIcon from "@lucide/solid/icons/loader-circle";
 import ShieldCheckIcon from "@lucide/solid/icons/shield-check";
 import TriangleExclamationPointIcon from "@lucide/solid/icons/triangle-exclamation-point";
-import {Show} from "solid-js";
+import {createMemo, Show} from "solid-js";
 
 import {KnowledgeValidationResult} from "@/connect";
 import {useAppState, useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import type {ValidationProgress} from "@/state/app/validation";
+import {
+    type ValidationProgress,
+    ValidationStatus,
+} from "@/state/app/validation";
 import Button from "@/ui/reuse/Button";
+import ErrorNotice from "@/ui/reuse/ErrorNotice";
+import {errorMessage} from "@/util";
 
 import {addMissingStatement, type MissingStatement} from "./missingStatements";
 import ValidationIssueView from "./ValidationIssueView";
-
-const errorMessage = (error: unknown): string =>
-    error instanceof Error ? error.message : String(error);
 
 const validResult = (
     result: KnowledgeValidationResult | undefined,
@@ -42,10 +44,38 @@ export default () => {
     const preferences = usePreferences();
 
     const validation = appState.validation;
-    const result = validation.result;
-    const progress = validation.progress;
-    const transportError = validation.transportError;
-    const validating = validation.validating;
+    const status = validation.status;
+
+    const validating = createMemo(
+        () => status().kind === ValidationStatus.Validating,
+    );
+
+    const progress = createMemo(() => {
+        const current = status();
+        return current.kind === ValidationStatus.Validating
+            ? current.progress
+            : undefined;
+    });
+
+    const transportError = createMemo(() => {
+        const current = status();
+        return current.kind === ValidationStatus.Error
+            ? current.message
+            : undefined;
+    });
+
+    const result = createMemo(() => {
+        const current = status();
+
+        switch (current.kind) {
+            case ValidationStatus.Result:
+                return current.result;
+            case ValidationStatus.Validating:
+                return current.previousResult;
+            default:
+                return undefined;
+        }
+    });
 
     const progressPercentage = (
         progress: ValidationProgress | undefined,
@@ -56,12 +86,13 @@ export default () => {
 
     const validate = async (keepResult = false) => {
         const connectionClient = connections.connectionClient();
-        if (!connectionClient || validating()) return;
+        if (
+            !connectionClient
+            || validation.status().kind === ValidationStatus.Validating
+        )
+            return;
 
-        validation.setValidating(true);
-        validation.setProgress(undefined);
-        if (!keepResult) validation.setResult(undefined);
-        validation.setTransportError(undefined);
+        validation.begin(keepResult);
 
         try {
             const validated = await connectionClient.validateKnowledge(
@@ -70,24 +101,22 @@ export default () => {
             );
 
             if (connections.connectionClient() === connectionClient) {
-                validation.setResult(validated);
+                validation.succeed(validated);
             }
         } catch (error) {
             console.error("failed to validate knowledge", error);
 
             if (connections.connectionClient() === connectionClient) {
-                validation.setTransportError(errorMessage(error));
-            }
-        } finally {
-            if (connections.connectionClient() === connectionClient) {
-                validation.setValidating(false);
+                validation.fail(errorMessage(error));
             }
         }
     };
 
-    const addStatement = async (statement: MissingStatement) => {
+    const addStatement = async (
+        statement: MissingStatement,
+    ): Promise<boolean> => {
         const connectionClient = connections.connectionClient();
-        if (!connectionClient) return;
+        if (!connectionClient) return false;
 
         try {
             await addMissingStatement(connectionClient, statement);
@@ -95,10 +124,12 @@ export default () => {
             console.error("failed to add the missing statement", error);
 
             if (connections.connectionClient() === connectionClient) {
-                validation.setTransportError(errorMessage(error));
+                validation.fail(errorMessage(error));
             }
 
-            throw error;
+            // The error has already been reported; do not reject, so the
+            // repair button only has to reset its local busy state.
+            return false;
         }
 
         // The diagnostic belonged to the previous knowledge, so replace it
@@ -106,6 +137,8 @@ export default () => {
         if (connections.connectionClient() === connectionClient) {
             await validate(true);
         }
+
+        return true;
     };
 
     return (
@@ -170,22 +203,10 @@ export default () => {
 
             <Show when={transportError()}>
                 {error => (
-                    <div class="rounded-3xl border border-danger bg-danger-subtle p-4">
-                        <div class="flex items-start gap-3">
-                            <TriangleExclamationPointIcon class="mt-0.5 size-5 shrink-0 text-danger-fg" />
-                            <div class="min-w-0">
-                                <p class="font-medium text-danger-fg">
-                                    {preferences.translate(
-                                        Phrase.ValidationFailed,
-                                        undefined,
-                                    )}
-                                </p>
-                                <p class="mt-1 font-mono text-xs wrap-break-word whitespace-pre-wrap text-fg-muted">
-                                    {error()}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                    <ErrorNotice
+                        error={error()}
+                        title={Phrase.ValidationFailed}
+                    />
                 )}
             </Show>
 

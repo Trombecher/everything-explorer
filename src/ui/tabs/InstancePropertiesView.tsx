@@ -6,11 +6,14 @@ import TrashIcon from "@lucide/solid/icons/trash";
 import {type JSX} from "@solidjs/web";
 import {createSignal, Show} from "solid-js";
 
+import type {ConnectionClient} from "@/connect";
 import {useConnections, usePreferences} from "@/context";
 import {baseKnowledge, baseKnowledgeWithNames} from "@/generated/baseKnowledge";
 import {Phrase} from "@/i18n/phrases";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
+import {createAsyncAction} from "../reuse/createAsyncAction";
+import ErrorNotice from "../reuse/ErrorNotice";
 import {addBaseKnowledge} from "./addBaseKnowledge";
 
 namespace KnowledgeChange {
@@ -23,6 +26,43 @@ type KnowledgeChange =
     | typeof KnowledgeChange.AddBase
     | typeof KnowledgeChange.AddBaseWithNames
     | typeof KnowledgeChange.Clear;
+
+namespace OperationKind {
+    export const Change = Symbol();
+    export const Compact = Symbol();
+}
+
+type Operation =
+    | {
+          readonly kind: typeof OperationKind.Change;
+          readonly change: KnowledgeChange;
+          readonly client: ConnectionClient;
+      }
+    | {
+          readonly kind: typeof OperationKind.Compact;
+          readonly client: ConnectionClient;
+      };
+
+const CompactBusy = Symbol();
+
+type BusyOperation = KnowledgeChange | typeof CompactBusy;
+
+const changeKnowledge = async (
+    client: ConnectionClient,
+    change: KnowledgeChange,
+) => {
+    switch (change) {
+        case KnowledgeChange.AddBase:
+            await addBaseKnowledge(client, baseKnowledge);
+            break;
+        case KnowledgeChange.AddBaseWithNames:
+            await addBaseKnowledge(client, baseKnowledgeWithNames);
+            break;
+        case KnowledgeChange.Clear:
+            await client.clearKnowledge();
+            break;
+    }
+};
 
 const KnowledgeActionButton = (props: {
     change: KnowledgeChange;
@@ -64,37 +104,61 @@ export default () => {
     const connections = useConnections();
     const preferences = usePreferences();
 
-    const [busy, setBusy] = createSignal<KnowledgeChange | undefined>();
+    const [busy, setBusy] = createSignal<BusyOperation | undefined>();
 
-    const run = async (change: KnowledgeChange) => {
-        const connectionClient = connections.connectionClient();
-        if (!connectionClient || busy()) return;
+    /**
+     * One action serializes every knowledge-base mutation, so the buttons can
+     * only ever run one operation at a time. `createAsyncAction` also drops
+     * duplicate calls that arrive while a run is still in flight.
+     */
+    const action = createAsyncAction(async (operation: Operation) => {
+        setBusy(
+            operation.kind === OperationKind.Change
+                ? operation.change
+                : CompactBusy,
+        );
 
-        setBusy(change);
         try {
-            switch (change) {
-                case KnowledgeChange.AddBase:
-                    await addBaseKnowledge(connectionClient, baseKnowledge);
-                    break;
-                case KnowledgeChange.AddBaseWithNames:
-                    await addBaseKnowledge(
-                        connectionClient,
-                        baseKnowledgeWithNames,
-                    );
-                    break;
-                case KnowledgeChange.Clear:
-                    await connectionClient.clearKnowledge();
-                    break;
+            if (operation.kind === OperationKind.Compact) {
+                await operation.client.compact();
+            } else {
+                await changeKnowledge(operation.client, operation.change);
             }
-        } catch (error) {
-            console.error("failed to change knowledge base", error);
         } finally {
             setBusy(undefined);
         }
+    });
+
+    const run = (change: KnowledgeChange) => {
+        const connectionClient = connections.connectionClient();
+        if (!connectionClient) return;
+
+        void action.run({
+            kind: OperationKind.Change,
+            change,
+            client: connectionClient,
+        });
+    };
+
+    const compact = () => {
+        const connectionClient = connections.connectionClient();
+        if (!connectionClient) return;
+
+        void action.run({
+            kind: OperationKind.Compact,
+            client: connectionClient,
+        });
     };
 
     const disabled = () =>
-        connections.connectionClient() === undefined || busy() !== undefined;
+        connections.connectionClient() === undefined
+        || busy() !== undefined
+        || action.pending();
+
+    const knowledgeBusy = (): KnowledgeChange | undefined => {
+        const current = busy();
+        return current === CompactBusy ? undefined : current;
+    };
 
     return (
         <div class="mx-auto my-2 min-h-0 max-w-3xl grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4">
@@ -108,20 +172,10 @@ export default () => {
                 </h2>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <Button
-                    disabled={disabled()}
-                    onClick={() => {
-                        const connectionClient = connections.connectionClient();
-                        if (!connectionClient) return;
-
-                        void connectionClient.compact().catch(error => {
-                            console.error(
-                                "failed to compact knowledge base",
-                                error,
-                            );
-                        });
-                    }}
-                >
+                <Button disabled={disabled()} onClick={compact}>
+                    <Show when={busy() === CompactBusy}>
+                        <LoaderCircleIcon class="animate-spin" />
+                    </Show>
                     <span class="px-1">
                         {preferences.translate(Phrase.Compact, undefined)}
                     </span>
@@ -131,30 +185,41 @@ export default () => {
                     label={Phrase.AddBaseKnowledge}
                     busyLabel={Phrase.AddingBaseKnowledge}
                     icon={<DatabasePlusIcon />}
-                    busy={busy()}
+                    busy={knowledgeBusy()}
                     disabled={disabled()}
-                    onClick={change => void run(change)}
+                    onClick={run}
                 />
                 <KnowledgeActionButton
                     change={KnowledgeChange.AddBaseWithNames}
                     label={Phrase.AddBaseKnowledgeWithNames}
                     busyLabel={Phrase.AddingBaseKnowledgeWithNames}
                     icon={<TagsIcon />}
-                    busy={busy()}
+                    busy={knowledgeBusy()}
                     disabled={disabled()}
-                    onClick={change => void run(change)}
+                    onClick={run}
                 />
                 <KnowledgeActionButton
                     change={KnowledgeChange.Clear}
                     label={Phrase.ClearKnowledge}
                     busyLabel={Phrase.ClearingKnowledge}
                     icon={<TrashIcon />}
-                    busy={busy()}
+                    busy={knowledgeBusy()}
                     disabled={disabled()}
                     severity={ButtonSeverity.Danger}
-                    onClick={change => void run(change)}
+                    onClick={run}
                 />
             </div>
+
+            <Show when={action.error()}>
+                {error => (
+                    <div class="mt-4">
+                        <ErrorNotice
+                            error={error()}
+                            title={Phrase.KnowledgeOperationFailed}
+                        />
+                    </div>
+                )}
+            </Show>
         </div>
     );
 };

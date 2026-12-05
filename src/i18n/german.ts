@@ -87,9 +87,15 @@ export const german = {
     [Phrase.UnexpectedError]: () => "Etwas ist schiefgelaufen",
     [Phrase.UnexpectedErrorDescription]: () =>
         "Die App ist auf einen unerwarteten Fehler gestoßen. Versuche fortzufahren oder lade die App neu, wenn der Fehler erneut auftritt.",
+    [Phrase.UserNameLoadFailed]: () =>
+        "Dein Benutzername konnte nicht geladen werden.",
+    [Phrase.KnowledgeOperationFailed]: () =>
+        "Die Operation auf der Wissensbasis ist fehlgeschlagen.",
     [Phrase.AtomsLoadFailed]: () => "Die Dinge konnten nicht geladen werden.",
     [Phrase.PropertiesLoadFailed]: () =>
         "Die Eigenschaften konnten nicht geladen werden.",
+    [Phrase.PropertiesSyncFailed]: () =>
+        "Deine Eigenschaftsänderungen konnten nicht gespeichert werden.",
     [Phrase.Views]: () => "Ansichten",
     [Phrase.Connection]: () => "Verbindung",
     [Phrase.ConnectTo]: ({forName}) => `Mit ${forName} verbinden`,

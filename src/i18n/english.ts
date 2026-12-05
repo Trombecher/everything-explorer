@@ -83,8 +83,13 @@ export const english = {
     [Phrase.UnexpectedError]: () => "Something went wrong",
     [Phrase.UnexpectedErrorDescription]: () =>
         "The app ran into an unexpected error. Try to continue, or reload the app if it keeps happening.",
+    [Phrase.UserNameLoadFailed]: () => "Your user name could not be loaded.",
+    [Phrase.KnowledgeOperationFailed]: () =>
+        "The knowledge base operation failed.",
     [Phrase.AtomsLoadFailed]: () => "The things could not be loaded.",
     [Phrase.PropertiesLoadFailed]: () => "The properties could not be loaded.",
+    [Phrase.PropertiesSyncFailed]: () =>
+        "Your property changes could not be saved.",
     [Phrase.Views]: () => "Views",
     [Phrase.Connection]: () => "Connection",
     [Phrase.ConnectTo]: ({forName}) => `Connect to ${forName}`,

@@ -1,9 +1,16 @@
-import {type Accessor, createEffect, untrack} from "solid-js";
+import {
+    type Accessor,
+    createEffect,
+    createSignal,
+    onSettled,
+    untrack,
+} from "solid-js";
 
 import {useConnections} from "@/context";
 import {objectsEqual, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 import {ObjectHistory} from "@/ui/objects/history";
+import {errorMessage} from "@/util";
 
 export const createPropertySync = (
     selectedAtom: () => Atom,
@@ -28,6 +35,12 @@ export const createPropertySync = (
     const history = new ObjectHistory(initialObjects);
 
     /**
+     * The error of the last failed sync, if the server and the editor still
+     * disagree.
+     */
+    const [syncError, setSyncError] = createSignal<string | undefined>();
+
+    /**
      * The object list that is known to match the server. Used to derive the
      * statements that must be added or removed after every edit.
      */
@@ -46,6 +59,13 @@ export const createPropertySync = (
     let syncInProgress = false;
 
     /**
+     * Set by the component cleanup. The loop checks it after every await and
+     * stops without writing signals, so a late response from a disposed panel
+     * cannot resurrect the sync or show an error.
+     */
+    let disposed = false;
+
+    /**
      * Reconciles the server with `pendingSync`.
      *
      * All requests are serialized through this single async loop. Running them
@@ -53,7 +73,7 @@ export const createPropertySync = (
      * the server with the wrong statements after rapid edit/undo/redo.
      */
     const syncProperties = () => {
-        if (syncInProgress) return;
+        if (disposed || syncInProgress) return;
 
         // Snapshot the active connection and atom: the sync is imperative and
         // must not make the effect that starts it depend on them.
@@ -68,7 +88,7 @@ export const createPropertySync = (
 
         void (async () => {
             try {
-                while (pendingSync) {
+                while (!disposed && pendingSync) {
                     const target = pendingSync;
                     pendingSync = undefined;
 
@@ -95,15 +115,22 @@ export const createPropertySync = (
 
                     syncedObjects = target;
                 }
+
+                // The server now matches the editor again.
+                if (!disposed) setSyncError(undefined);
             } catch (error) {
-                console.error("failed to update properties", error);
+                if (!disposed) {
+                    console.error("failed to update properties", error);
+                    setSyncError(errorMessage(error));
+                }
             } finally {
                 syncInProgress = false;
 
                 // An edit that arrived while the failed sync was running is
                 // still pending. Try to sync it instead of dropping it.
                 if (
-                    pendingSync !== undefined
+                    !disposed
+                    && pendingSync !== undefined
                     && pendingSync !== syncedObjects
                 ) {
                     syncProperties();
@@ -112,11 +139,30 @@ export const createPropertySync = (
         })();
     };
 
+    /**
+     * Retries the failed sync with the current editor state.
+     */
+    const retrySync = () => {
+        if (disposed) return;
+
+        setSyncError(undefined);
+        pendingSync = history.objects();
+        syncProperties();
+    };
+
+    onSettled(() => () => {
+        // Stop the loop after its current request. Signal writes are guarded by
+        // `disposed`; there is no server-side resource to release here.
+        disposed = true;
+        pendingSync = undefined;
+    });
+
     createEffect(
         () => properties(),
         loadedProperties => {
             syncedObjects = loadedProperties;
             history.reset(loadedProperties);
+            setSyncError(undefined);
         },
     );
 
@@ -132,5 +178,5 @@ export const createPropertySync = (
         {defer: true},
     );
 
-    return {history};
+    return {history, error: syncError, retrySync};
 };

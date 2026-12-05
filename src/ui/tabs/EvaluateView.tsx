@@ -1,9 +1,22 @@
 import ChevronDownIcon from "@lucide/solid/icons/chevron-down";
 import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import PlayIcon from "@lucide/solid/icons/play";
-import {createSignal, onSettled, Show} from "solid-js";
+import {
+    createMemo,
+    createSignal,
+    Errored,
+    isPending,
+    Loading,
+    onSettled,
+    Show,
+    untrack,
+} from "solid-js";
 
-import type {LazyObjectIterator} from "@/connect";
+import type {
+    ConnectionClient,
+    EvaluationResult,
+    LazyObjectIterator,
+} from "@/connect";
 import {useAppState, useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, ObjectType, type EverythingObject} from "@/model";
@@ -17,7 +30,9 @@ import {
 } from "@/ui/objects/selection";
 import {handleHistoryKeyDown} from "@/ui/objects/undoRedoKeys";
 import Button from "@/ui/reuse/Button";
+import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import WidthMeasurer from "@/ui/reuse/WidthMeasurer";
+import {errorMessage} from "@/util";
 
 /**
  * The number of values to request from a lazy evaluation result per page.
@@ -29,32 +44,143 @@ import WidthMeasurer from "@/ui/reuse/WidthMeasurer";
  */
 const LAZY_PAGE_SIZE = 100;
 
-type Evaluation =
-    | {readonly kind: "object"; readonly object: EverythingObject}
-    | {readonly kind: "lazy"}
-    | {readonly kind: "error"; readonly error: string};
+/**
+ * One evaluation request.
+ *
+ * The evaluated object is snapshotted here. Editor changes only clear the
+ * request; they never make the memo observe the live editor object, so an old
+ * response cannot be applied to a new expression.
+ */
+type EvaluationRequest = {
+    readonly client: ConnectionClient;
+    readonly object: EverythingObject;
+};
 
 const initialSelectionPathInfo: ObjectSelectionPathInfo = {
     effectiveLength: 0,
     path: [],
 };
 
-const isFailure = (
-    evaluation: Evaluation,
-): evaluation is {readonly kind: "error"; readonly error: string} =>
-    evaluation.kind === "error";
+/**
+ * The stateful imperative part of a lazy result.
+ *
+ * The server iterator is the source of truth for paging, so this component owns
+ * it for the lifetime of the rendered result. A new evaluation replaces the
+ * component and disposes the old iterator precisely once.
+ */
+const LazyResult = (props: {iterator: LazyObjectIterator}) => {
+    const connections = useConnections();
+    const preferences = usePreferences();
 
-const isObject = (
-    evaluation: Evaluation,
-): evaluation is {readonly kind: "object"; readonly object: EverythingObject} =>
-    evaluation.kind === "object";
+    const [objects, setObjects] = createSignal<readonly EverythingObject[]>([]);
+    const [exhausted, setExhausted] = createSignal(false);
+    const [loading, setLoading] = createSignal(false);
+    const [error, setError] = createSignal<string | undefined>();
 
-const isLazy = (
-    evaluation: Evaluation,
-): evaluation is {readonly kind: "lazy"} => evaluation.kind === "lazy";
+    let disposed = false;
+    let loadingMore = false;
 
-const errorMessage = (error: unknown): string =>
-    error instanceof Error ? error.message : String(error);
+    const loadMore = async () => {
+        if (disposed || loadingMore || exhausted()) return;
+
+        loadingMore = true;
+        setLoading(true);
+        setError(undefined);
+
+        try {
+            const page = await props.iterator.next(LAZY_PAGE_SIZE);
+
+            if (disposed) return;
+
+            setObjects(current => [...current, ...page.objects]);
+            setExhausted(page.exhausted);
+        } catch (cause) {
+            if (disposed) return;
+
+            console.error("failed to load more lazy results", cause);
+            setError(errorMessage(cause));
+        } finally {
+            loadingMore = false;
+
+            if (!disposed) setLoading(false);
+        }
+    };
+
+    onSettled(() => {
+        // Load the first page immediately so the result is not empty.
+        void loadMore();
+
+        return () => {
+            // Disposal must not write signals; it only releases the server-side
+            // iterator.
+            disposed = true;
+
+            void props.iterator
+                .delete()
+                .catch(cause =>
+                    console.error("failed to delete lazy iterator", cause),
+                );
+        };
+    });
+
+    return (
+        <div class="flex flex-col gap-2">
+            <div class="text-sm text-fg-muted">
+                {preferences.translate(Phrase.LazyResultHint, undefined)}
+            </div>
+            <WidthMeasurer class="min-w-0">
+                {widthBudgetInPixels => (
+                    <ObjectView
+                        indentLeft={false}
+                        siblingCount={1}
+                        object={{type: ObjectType.Set, items: objects()}}
+                        setObject={undefined}
+                        path={[0]}
+                        widthBudgetInPixels={widthBudgetInPixels()}
+                        replaceParentWithThis={undefined}
+                        parentObjectLayoutMode={LayoutMode.Row}
+                    />
+                )}
+            </WidthMeasurer>
+            <div class="flex flex-wrap items-center gap-2">
+                <Show when={!exhausted()}>
+                    <Button
+                        class="flex items-center gap-0.5"
+                        disabled={loading() || !connections.isConnected()}
+                        onClick={() => void loadMore()}
+                    >
+                        <ChevronDownIcon />
+                        <span class="pr-1">
+                            {preferences.translate(Phrase.LoadMore, undefined)}
+                        </span>
+                    </Button>
+                </Show>
+                <Show when={loading()}>
+                    <span class="text-sm text-fg-muted">
+                        {preferences.translate(Phrase.Loading, undefined)}
+                    </span>
+                </Show>
+                <Show when={exhausted()}>
+                    <span class="text-sm text-fg-muted">
+                        {preferences.translate(
+                            Phrase.AllResultsLoaded,
+                            undefined,
+                        )}
+                    </span>
+                </Show>
+            </div>
+            <Show when={error()}>
+                {message => (
+                    <ErrorNotice
+                        error={message()}
+                        title={Phrase.LoadMoreFailed}
+                        onRetry={() => void loadMore()}
+                    />
+                )}
+            </Show>
+        </div>
+    );
+};
 
 export default () => {
     const appState = useAppState();
@@ -64,116 +190,75 @@ export default () => {
     const history = appState.evaluateHistory;
 
     /**
-     * The result of the last evaluation, kept until the object is edited again.
+     * The current one-shot evaluation request, or `undefined` when no result
+     * should be shown.
      */
-    const [evaluation, setEvaluation] = createSignal<Evaluation | undefined>(
-        undefined,
+    const [request, setRequest] = createSignal<EvaluationRequest | undefined>();
+
+    let disposed = false;
+
+    /**
+     * The server response for the current request.
+     *
+     * This is an async memo driven only by the request signal. In-flight
+     * responses compare themselves against the current request before they
+     * commit, so editing the object (which clears the request) discards them
+     * and releases any server-side iterator they created.
+     */
+    const evaluation = createMemo(
+        async (): Promise<EvaluationResult | undefined> => {
+            const current = request();
+            if (!current) return undefined;
+
+            try {
+                const result = await current.client.evaluateObject(
+                    current.object,
+                );
+
+                if (disposed || untrack(request) !== current) {
+                    if (result.kind === "iterator") {
+                        void result.iterator
+                            .delete()
+                            .catch(cause =>
+                                console.error(
+                                    "failed to delete stale lazy iterator",
+                                    cause,
+                                ),
+                            );
+                    }
+
+                    return undefined;
+                }
+
+                return result;
+            } catch (cause) {
+                if (disposed || untrack(request) !== current) return undefined;
+                throw cause;
+            }
+        },
     );
 
-    const [evaluating, setEvaluating] = createSignal(false);
-
-    const [lazyIterator, setLazyIterator] = createSignal<
-        LazyObjectIterator | undefined
-    >();
-    const [lazyObjects, setLazyObjects] = createSignal<
-        readonly EverythingObject[]
-    >([]);
-    const [lazyExhausted, setLazyExhausted] = createSignal(false);
-    const [lazyLoading, setLazyLoading] = createSignal(false);
-    const [lazyError, setLazyError] = createSignal<string | undefined>();
-
     /**
-     * Drops the current lazy result and deletes its server-side iterator.
+     * Invalidates the current result. Called for every editor edit so that a
+     * late response for the old expression is not rendered next to the new
+     * one.
      */
-    const clearLazyResult = () => {
-        const iterator = lazyIterator();
-
-        setLazyIterator(undefined);
-        setLazyObjects([]);
-        setLazyExhausted(false);
-        setLazyLoading(false);
-        setLazyError(undefined);
-
-        if (iterator) {
-            iterator
-                .delete()
-                .catch(error =>
-                    console.error("failed to delete lazy iterator", error),
-                );
-        }
+    const clearResult = () => {
+        setRequest(undefined);
     };
 
-    /**
-     * Requests the next page of the current lazy result.
-     */
-    const loadMore = async () => {
-        const iterator = lazyIterator();
-        if (!iterator || lazyLoading() || lazyExhausted()) return;
-
-        setLazyLoading(true);
-        setLazyError(undefined);
-
-        try {
-            const page = await iterator.next(LAZY_PAGE_SIZE);
-
-            // The result may have been replaced while the request was in flight.
-            if (lazyIterator() !== iterator) return;
-
-            setLazyObjects(objects => [...objects, ...page.objects]);
-            setLazyExhausted(page.exhausted);
-        } catch (error) {
-            if (lazyIterator() === iterator) {
-                console.error("failed to load more lazy results", error);
-                setLazyError(errorMessage(error));
-            }
-        } finally {
-            if (lazyIterator() === iterator) setLazyLoading(false);
-        }
-    };
-
-    const evaluate = async () => {
+    const evaluate = () => {
         const connectionClient = connections.connectionClient();
-        if (!connectionClient || evaluating()) return;
+        if (!connectionClient) return;
 
-        setEvaluating(true);
-        clearLazyResult();
-        setEvaluation(undefined);
-
-        try {
-            const result = await connectionClient.evaluateObject(
-                history.object(0),
-            );
-
-            if (result.kind === "object") {
-                setEvaluation({kind: "object", object: result.object});
-            } else {
-                setLazyIterator(result.iterator);
-                setEvaluation({kind: "lazy"});
-
-                // Load the first page immediately so the result is not empty.
-                await loadMore();
-            }
-        } catch (error) {
-            console.error("failed to evaluate object", error);
-
-            setEvaluation({kind: "error", error: errorMessage(error)});
-        } finally {
-            setEvaluating(false);
-        }
+        setRequest({client: connectionClient, object: history.object(0)});
     };
 
     onSettled(() => () => {
-        // Disposal must not write signals; it only releases the server-side
-        // iterator.
-        const iterator = lazyIterator();
-
-        if (iterator) {
-            iterator
-                .delete()
-                .catch(error =>
-                    console.error("failed to delete lazy iterator", error),
-                );
-        }
+        // A committed lazy result is owned by `LazyResult`, whose cleanup
+        // deletes the iterator. This flag releases an evaluation that is still
+        // in flight when the view goes away.
+        disposed = true;
     });
 
     const [resultSelectionPathInfo, setResultSelectionPathInfo] = createSignal(
@@ -216,8 +301,7 @@ export default () => {
                                     siblingCount={1}
                                     object={history.object(0)}
                                     setObject={newObject => {
-                                        clearLazyResult();
-                                        setEvaluation(undefined);
+                                        clearResult();
 
                                         history.pushObject(
                                             0,
@@ -237,8 +321,10 @@ export default () => {
                 <div class="flex items-center gap-2">
                     <Button
                         class="flex items-center gap-0.5"
-                        disabled={evaluating() || !connections.isConnected()}
-                        onClick={() => void evaluate()}
+                        disabled={
+                            isPending(evaluation) || !connections.isConnected()
+                        }
+                        onClick={evaluate}
                     >
                         <PlayIcon />
                         <span class="pr-1">
@@ -247,156 +333,102 @@ export default () => {
                     </Button>
                 </div>
 
-                <Show when={evaluation()} keyed>
-                    {evaluation => (
-                        <div
-                            class="flex flex-col gap-2 border-t border-line-subtle pt-3"
-                            ref={element => (resultContainer = element)}
-                        >
-                            <h3 class="font-semibold text-fg-strong">
-                                {preferences.translate(
-                                    Phrase.Result,
-                                    undefined,
-                                )}
-                            </h3>
-                            <Show
-                                when={isFailure(evaluation) ? evaluation : null}
-                            >
-                                {failure => (
-                                    <div class="text-danger-fg">
-                                        <div>
-                                            {preferences.translate(
-                                                Phrase.EvaluateFailed,
-                                                undefined,
-                                            )}
-                                        </div>
-                                        <div class="mt-1 font-mono text-xs whitespace-pre-wrap text-fg-muted">
-                                            {failure().error}
-                                        </div>
-                                    </div>
-                                )}
-                            </Show>
-                            <Show
-                                when={isObject(evaluation) ? evaluation : null}
-                            >
-                                {success => (
-                                    <WidthMeasurer class="min-w-0">
-                                        {widthBudgetInPixels => (
+                <Loading
+                    on={request()}
+                    fallback={
+                        <p class="text-sm text-fg-muted">
+                            {preferences.translate(Phrase.Loading, undefined)}
+                        </p>
+                    }
+                >
+                    <Errored
+                        fallback={(error, reset) => {
+                            // A function fallback suppresses the boundary's own
+                            // console log, so keep the error visible there.
+                            console.error(error());
+
+                            return (
+                                <ErrorNotice
+                                    error={String(error())}
+                                    title={Phrase.EvaluateFailed}
+                                    onRetry={() => {
+                                        evaluate();
+                                        reset();
+                                    }}
+                                />
+                            );
+                        }}
+                    >
+                        <Show when={evaluation()} keyed>
+                            {result => (
+                                <div
+                                    class="flex flex-col gap-2 border-t border-line-subtle pt-3"
+                                    ref={element => (resultContainer = element)}
+                                >
+                                    <h3 class="font-semibold text-fg-strong">
+                                        {preferences.translate(
+                                            Phrase.Result,
+                                            undefined,
+                                        )}
+                                    </h3>
+                                    <Show
+                                        when={
+                                            result.kind === "object"
+                                                ? result
+                                                : undefined
+                                        }
+                                    >
+                                        {success => (
+                                            <WidthMeasurer class="min-w-0">
+                                                {widthBudgetInPixels => (
+                                                    <ObjectSelectionContext
+                                                        value={resultSelection}
+                                                    >
+                                                        <ObjectView
+                                                            indentLeft={false}
+                                                            siblingCount={1}
+                                                            object={
+                                                                success().object
+                                                            }
+                                                            setObject={
+                                                                undefined
+                                                            }
+                                                            path={[0]}
+                                                            widthBudgetInPixels={widthBudgetInPixels()}
+                                                            replaceParentWithThis={
+                                                                undefined
+                                                            }
+                                                            parentObjectLayoutMode={
+                                                                LayoutMode.Row
+                                                            }
+                                                        />
+                                                    </ObjectSelectionContext>
+                                                )}
+                                            </WidthMeasurer>
+                                        )}
+                                    </Show>
+                                    <Show
+                                        when={
+                                            result.kind === "iterator"
+                                                ? result
+                                                : undefined
+                                        }
+                                    >
+                                        {lazy => (
                                             <ObjectSelectionContext
                                                 value={resultSelection}
                                             >
-                                                <ObjectView
-                                                    indentLeft={false}
-                                                    siblingCount={1}
-                                                    object={success().object}
-                                                    setObject={undefined}
-                                                    path={[0]}
-                                                    widthBudgetInPixels={widthBudgetInPixels()}
-                                                    replaceParentWithThis={
-                                                        undefined
-                                                    }
-                                                    parentObjectLayoutMode={
-                                                        LayoutMode.Row
-                                                    }
+                                                <LazyResult
+                                                    iterator={lazy().iterator}
                                                 />
                                             </ObjectSelectionContext>
                                         )}
-                                    </WidthMeasurer>
-                                )}
-                            </Show>
-                            <Show when={isLazy(evaluation) ? evaluation : null}>
-                                {_lazy => (
-                                    <div class="flex flex-col gap-2">
-                                        <div class="text-sm text-fg-muted">
-                                            {preferences.translate(
-                                                Phrase.LazyResultHint,
-                                                undefined,
-                                            )}
-                                        </div>
-                                        <WidthMeasurer class="min-w-0">
-                                            {widthBudgetInPixels => (
-                                                <ObjectSelectionContext
-                                                    value={resultSelection}
-                                                >
-                                                    <ObjectView
-                                                        indentLeft={false}
-                                                        siblingCount={1}
-                                                        object={{
-                                                            type: ObjectType.Set,
-                                                            items: lazyObjects(),
-                                                        }}
-                                                        setObject={undefined}
-                                                        path={[0]}
-                                                        widthBudgetInPixels={widthBudgetInPixels()}
-                                                        replaceParentWithThis={
-                                                            undefined
-                                                        }
-                                                        parentObjectLayoutMode={
-                                                            LayoutMode.Row
-                                                        }
-                                                    />
-                                                </ObjectSelectionContext>
-                                            )}
-                                        </WidthMeasurer>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <Show when={!lazyExhausted()}>
-                                                <Button
-                                                    class="flex items-center gap-0.5"
-                                                    disabled={
-                                                        lazyLoading()
-                                                        || !connections.isConnected()
-                                                    }
-                                                    onClick={() =>
-                                                        void loadMore()
-                                                    }
-                                                >
-                                                    <ChevronDownIcon />
-                                                    <span class="pr-1">
-                                                        {preferences.translate(
-                                                            Phrase.LoadMore,
-                                                            undefined,
-                                                        )}
-                                                    </span>
-                                                </Button>
-                                            </Show>
-                                            <Show when={lazyLoading()}>
-                                                <span class="text-sm text-fg-muted">
-                                                    {preferences.translate(
-                                                        Phrase.Loading,
-                                                        undefined,
-                                                    )}
-                                                </span>
-                                            </Show>
-                                            <Show when={lazyExhausted()}>
-                                                <span class="text-sm text-fg-muted">
-                                                    {preferences.translate(
-                                                        Phrase.AllResultsLoaded,
-                                                        undefined,
-                                                    )}
-                                                </span>
-                                            </Show>
-                                        </div>
-                                        <Show when={lazyError()}>
-                                            {error => (
-                                                <div class="text-danger-fg">
-                                                    <div>
-                                                        {preferences.translate(
-                                                            Phrase.LoadMoreFailed,
-                                                            undefined,
-                                                        )}
-                                                    </div>
-                                                    <div class="mt-1 font-mono text-xs whitespace-pre-wrap text-fg-muted">
-                                                        {error()}
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </Show>
-                                    </div>
-                                )}
-                            </Show>
-                        </div>
-                    )}
-                </Show>
+                                    </Show>
+                                </div>
+                            )}
+                        </Show>
+                    </Errored>
+                </Loading>
             </div>
         </div>
     );

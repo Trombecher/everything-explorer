@@ -121,7 +121,7 @@ const IssueCard = (props: {title: Phrase; children?: Element}) => {
     );
 };
 
-type AddMissingStatement = (statement: MissingStatement) => Promise<void>;
+type AddMissingStatement = (statement: MissingStatement) => Promise<boolean>;
 
 /**
  * The button that adds the statement a validation issue is missing.
@@ -138,9 +138,9 @@ const RepairButton = (props: {
 
         setAdding(true);
         try {
+            // The parent owns the error surface; it reports failures and
+            // resolves with a status instead of rejecting.
             await props.addStatement(props.statement);
-        } catch (error) {
-            console.error("failed to add the missing statement", error);
         } finally {
             setAdding(false);
         }
