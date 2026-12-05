@@ -14,6 +14,11 @@ export default (props: {
     class?: string;
     children: (widthInPixels: Accessor<number>) => Element;
 }) => {
+    // Start "wide" (Infinity) so the first paint uses the row layout instead of
+    // flashing a column. The first measurement in `onSettled` then commits the
+    // real width and may reflow once. Measuring sooner is not reliable: the ref
+    // has no layout yet, and starting at 0 would only flip the flash to the
+    // other direction.
     const [width, setWidth] = createSignal(Number.POSITIVE_INFINITY);
 
     let container: HTMLDivElement | undefined;

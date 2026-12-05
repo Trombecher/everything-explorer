@@ -2,6 +2,8 @@ import type {Accessor} from "solid-js";
 import {createContext, createStore, untrack, useContext} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
+import type {EverythingObject} from "@/model";
+import {Atom} from "@/model/atoms";
 
 import {defaultBlockLayoutOptions, type LayoutOptions} from "./layout/options";
 
@@ -12,6 +14,9 @@ type AtomNameEntry = {
     client: ConnectionClient;
     name: string;
 };
+
+type NameValues = readonly EverythingObject[];
+type NameValuesRequest = Promise<NameValues>;
 
 export type AtomNames = {
     /**
@@ -33,6 +38,21 @@ export type AtomNames = {
      * read in an effect callback.
      */
     setName(client: ConnectionClient, value: bigint, name: string): void;
+
+    /**
+     * Returns the values of the `name` construction of the atom for the given
+     * connection.
+     *
+     * Requests and resolved values are shared per connection and atom, so
+     * multiple views of the same atom issue one request and reuse its result. A
+     * request that is still in flight is represented by the shared promise; a
+     * resolved request by the shared array. Failed requests are not cached, so
+     * a later view can retry.
+     */
+    nameValues(
+        client: ConnectionClient,
+        atom: Atom,
+    ): NameValues | NameValuesRequest;
 };
 
 /**
@@ -94,9 +114,70 @@ export const createAtomNames = (
         });
     };
 
+    /**
+     * Requests and resolved name values, owned by this app-lifetime cache.
+     *
+     * The connection client is the key, so a reconnect (which creates a new
+     * client) starts empty and can never read names from another knowledge
+     * base. The weak maps also let names of an old connection be collected.
+     * Values stay cached for the lifetime of their client; failures are removed
+     * so a later view can retry.
+     */
+    const resolvedNames = new WeakMap<
+        ConnectionClient,
+        Map<string, NameValues>
+    >();
+    const pendingNames = new WeakMap<
+        ConnectionClient,
+        Map<string, NameValuesRequest>
+    >();
+
+    const nameValues = (
+        client: ConnectionClient,
+        atom: Atom,
+    ): NameValues | NameValuesRequest => {
+        const key = String(atom.value);
+
+        const resolved = resolvedNames.get(client)?.get(key);
+        if (resolved !== undefined) return resolved;
+
+        let pendingByAtom = pendingNames.get(client);
+        if (pendingByAtom === undefined) {
+            pendingByAtom = new Map();
+            pendingNames.set(client, pendingByAtom);
+        }
+
+        const pending = pendingByAtom.get(key);
+        if (pending !== undefined) return pending;
+
+        const request = client.constructionValuesOfObject(atom, Atom.Name).then(
+            values => {
+                let resolvedByAtom = resolvedNames.get(client);
+                if (resolvedByAtom === undefined) {
+                    resolvedByAtom = new Map();
+                    resolvedNames.set(client, resolvedByAtom);
+                }
+
+                resolvedByAtom.set(key, values);
+                pendingByAtom.delete(key);
+
+                return values;
+            },
+            cause => {
+                // Do not cache failures so a later view can retry.
+                pendingByAtom.delete(key);
+                throw cause;
+            },
+        );
+
+        pendingByAtom.set(key, request);
+        return request;
+    };
+
     return {
         layoutOptions: {block: defaultBlockLayoutOptions, atomName: name},
         name,
+        nameValues,
         setName,
     };
 };

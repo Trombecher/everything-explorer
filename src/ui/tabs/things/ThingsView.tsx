@@ -131,6 +131,12 @@ export default () => {
                                 );
                             }}
                         >
+                            {/*
+                             * Selection is passed as a value to every card.
+                             * At the current list size (~100) re-running all
+                             * cards on a selection change is cheap; a store
+                             * map would add complexity for no measurable win.
+                             */}
                             <For each={atoms()}>
                                 {atom => (
                                     <AtomCard

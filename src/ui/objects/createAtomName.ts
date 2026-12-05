@@ -1,10 +1,22 @@
 import {createMemo, isPending, type Accessor} from "solid-js";
 
+import type {ConnectionClient} from "@/connect";
 import {useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
+import type {EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
 
+import {useAtomNames} from "./atomNames";
 import {formatAtomNames} from "./formatAtomNames";
+
+type LoadedNames = {
+    readonly connectionClient: ConnectionClient;
+    readonly names: readonly EverythingObject[];
+};
+
+const isResolvedNames = (
+    value: readonly EverythingObject[] | Promise<readonly EverythingObject[]>,
+): value is readonly EverythingObject[] => Array.isArray(value);
 
 /**
  * Reactive display name of the given atom.
@@ -12,44 +24,61 @@ import {formatAtomNames} from "./formatAtomNames";
  * Returns `undefined` while the names are loading, when they are unavailable,
  * or when the atom has no names. Callers fall back to the numeric value in that
  * case.
+ *
+ * Name requests and resolved values are shared per connection (see
+ * `AtomNames.nameValues`), so views that show the same atom do not issue
+ * duplicate requests. The cache is owned by the app-lifetime `AtomNames`
+ * provider, not by the first view that happens to request a name.
  */
 export const createAtomName = (
     atom: Accessor<Atom>,
 ): Accessor<string | undefined> => {
     const connections = useConnections();
     const preferences = usePreferences();
+    const atomNames = useAtomNames();
 
-    const names = createMemo(
-        async () => {
+    const loadedNames = createMemo<LoadedNames | undefined>(
+        () => {
             const connectionClient = connections.connectionClient();
             if (!connectionClient) return undefined;
 
-            // Read the atom outside the `try`: a pending or failed atom read
-            // must not be confused with a failed names fetch.
+            // Read the atom outside the fetch error handling: a pending or
+            // failed atom read must not be confused with a failed names fetch.
             const atomValue = atom();
+            const values = atomNames.nameValues(connectionClient, atomValue);
 
-            try {
-                return {
-                    connectionClient,
-                    names: await connectionClient.constructionValuesOfObject(
-                        atomValue,
-                        Atom.Name,
-                    ),
-                };
-            } catch {
-                // Consider unavailable names as absent, like a failed resource.
-                return undefined;
+            // Resolved values (including ones another view already fetched)
+            // commit synchronously instead of taking the loading path again.
+            if (isResolvedNames(values)) {
+                return {connectionClient, names: values};
             }
+
+            return values.then(
+                resolved => ({connectionClient, names: resolved}),
+                // Consider unavailable names as absent, like a failed
+                // resource.
+                () => undefined,
+            );
         },
-        {loadingValue: undefined},
+        {
+            // Commit #0: the memo is born with a committed `undefined` and
+            // does not suspend. `isPending` below still hides the previous
+            // atom's names while a refetch is in flight.
+            loadingValue: undefined,
+            // The cache returns the same array for an unchanged request, so an
+            // identical refetch must not invalidate the accessor.
+            equals: (previous, next) =>
+                previous?.connectionClient === next?.connectionClient
+                && previous?.names === next?.names,
+        },
     );
 
     return () => {
         // A changed answer that is still in flight must not show the previous
         // atom's names.
-        if (isPending(names)) return undefined;
+        if (isPending(loadedNames)) return undefined;
 
-        const loaded = names();
+        const loaded = loadedNames();
 
         // The memo keeps its last value when the connection disappears.
         if (

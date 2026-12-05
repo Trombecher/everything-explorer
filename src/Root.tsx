@@ -8,7 +8,11 @@ import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {AppStateContext} from "./context";
 import type {InternalAppState} from "./state/app";
 import {AppState} from "./state/app";
-import {localStorageAppStateKey, serializeAppState} from "./state/stored";
+import {
+    localStorageAppStateKey,
+    serializeAppState,
+    type StoredAppState,
+} from "./state/stored";
 import App from "./ui/App";
 import {AtomNamesContext, createAtomNames} from "./ui/objects/atomNames";
 
@@ -28,35 +32,53 @@ export default () => {
 
     // State sync. Persistence failures must not stop the reactive system, but
     // they are still worth seeing in the console.
-    if (backend.isApp()) {
-        createEffect(
-            () => serializeAppState(appState.state),
-            state => {
-                void backend
-                    .setAppSettings(JSON.stringify(state))
-                    .catch(cause =>
-                        console.error("failed to persist app settings", cause),
-                    );
-            },
-        );
-    } else {
-        createEffect(
-            () => serializeAppState(appState.state),
-            state => {
-                try {
-                    localStorage.setItem(
-                        localStorageAppStateKey,
-                        JSON.stringify(state),
-                    );
-                } catch (cause) {
-                    console.error(
-                        "failed to persist app settings in localStorage",
-                        cause,
-                    );
-                }
-            },
-        );
-    }
+    const persist = backend.isApp()
+        ? (state: StoredAppState) => {
+              void backend
+                  .setAppSettings(JSON.stringify(state))
+                  .catch(cause =>
+                      console.error("failed to persist app settings", cause),
+                  );
+          }
+        : (state: StoredAppState) => {
+              try {
+                  localStorage.setItem(
+                      localStorageAppStateKey,
+                      JSON.stringify(state),
+                  );
+              } catch (cause) {
+                  console.error(
+                      "failed to persist app settings in localStorage",
+                      cause,
+                  );
+              }
+          };
+
+    // Coalesce writes within one flush: the effect still serializes on every
+    // tracked change, but only the latest state is persisted. The microtask is
+    // intentionally not cancelled on disposal so that a final pending write is
+    // not lost.
+    let pendingState: StoredAppState | undefined;
+    let writeScheduled = false;
+
+    createEffect(
+        () => serializeAppState(appState.state),
+        state => {
+            pendingState = state;
+            if (writeScheduled) return;
+
+            writeScheduled = true;
+            queueMicrotask(() => {
+                writeScheduled = false;
+
+                const latest = pendingState;
+                pendingState = undefined;
+                if (latest === undefined) return;
+
+                persist(latest);
+            });
+        },
+    );
 
     return (
         <AppStateContext value={appState}>

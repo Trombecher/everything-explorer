@@ -138,17 +138,22 @@ export default () => {
                         </p>
                     }
                 >
-                    <For each={visibleGroups()}>
+                    {/*
+                     * Key by the group definition, not by the filtered wrapper:
+                     * otherwise every keystroke recreates all wrappers and
+                     * destroys/rebuilds the unchanged rows.
+                     */}
+                    <For each={visibleGroups()} keyed={group => group.group}>
                         {group => (
                             <section class="mb-3 last:mb-0">
                                 <h3 class="mb-1 text-[11px] font-semibold tracking-wide text-fg-muted uppercase">
                                     {preferences.translate(
-                                        group.group.title,
+                                        group().group.title,
                                         undefined,
                                     )}
                                 </h3>
                                 <div class="flex flex-col">
-                                    <For each={group.rows}>
+                                    <For each={group().rows}>
                                         {row => <KeybindRowView row={row} />}
                                     </For>
                                 </div>
