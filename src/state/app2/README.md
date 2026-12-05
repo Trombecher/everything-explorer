@@ -133,9 +133,11 @@ per module deliberately:
   but freezing the value object itself is not worth the risk.
 - Getters are not own properties, so `snapshot` and JSON do not see them.
   Persisted data should be own `readonly` fields or explicit serializers.
-- Service objects that happen to be stored alongside state (the active
-  `ConnectionClient`) are marked raw. Otherwise the store proxies them, breaks
-  identity comparisons with raw instances and adds a trap to every method call.
+- `ConnectionClient` is immutable and is stored like any other class value. The
+  plain store serves the same proxy for the same backing value, so identity
+  comparisons and `WeakMap` keys stay stable. Only a projection/family store
+  re-wraps a value from another family; if the client is ever kept there, key
+  that state by `url`/`connectionKey` (or mark the client raw deliberately).
 
 ### 5. Structural sharing
 

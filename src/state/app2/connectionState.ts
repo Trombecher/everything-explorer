@@ -1,15 +1,8 @@
 import type {Accessor} from "solid-js";
-import {createStore, markRaw} from "solid-js";
+import {createStore} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {ConnectionClient} from "@/connect";
-
-/**
- * A connection client is a service object, not reactive data. Keeping it raw
- * preserves its identity (it is used as a `WeakMap` key and compared with
- * `===`) and avoids proxying every method call.
- */
-markRaw(ConnectionClient);
 
 /**
  * A local knowledge base file.
