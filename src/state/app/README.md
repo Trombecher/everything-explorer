@@ -64,7 +64,8 @@ identity comparisons and `WeakMap` keys stay stable.
 provides each context separately; it is not a global state object.
 
 The browser language is runtime environment state, so it has its own signal
-(`BrowserLanguageContext`) next to the preferences store.
+(`BrowserLanguageContext`) in `browserLanguage.ts` next to the preferences
+store.
 
 ## Derived state
 

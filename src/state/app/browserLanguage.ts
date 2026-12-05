@@ -1,4 +1,8 @@
+import {createContext, useContext} from "solid-js";
+
 import {Language} from "@/i18n";
+
+import type {SignalStateHandle} from "./stateHandle";
 
 export type BrowserLanguage = Language | undefined;
 
@@ -12,3 +16,8 @@ export const detectBrowserLanguage = (): BrowserLanguage => {
             return undefined;
     }
 };
+
+export const BrowserLanguageContext =
+    createContext<SignalStateHandle<BrowserLanguage>>();
+
+export const useBrowserLanguage = () => useContext(BrowserLanguageContext);

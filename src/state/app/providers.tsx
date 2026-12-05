@@ -2,7 +2,7 @@ import {createSignal, createStore, onSettled} from "solid-js";
 import type {ParentComponent} from "solid-js";
 
 import {AtomSearch, AtomSearchStateContext} from "./atomSearchState";
-import {detectBrowserLanguage} from "./browserLanguage";
+import {BrowserLanguageContext, detectBrowserLanguage} from "./browserLanguage";
 import {Clipboard, ClipboardStateContext} from "./clipboardState";
 import {ConnectionStateContext} from "./connectionState";
 import {
@@ -12,11 +12,7 @@ import {
 import type {InitialAppStates} from "./initialStates";
 import {PanelLayout, LayoutStateContext} from "./layoutState";
 import {defaultNavigation, NavigationStateContext} from "./navigationState";
-import {
-    defaultPreferences,
-    BrowserLanguageContext,
-    PreferencesStateContext,
-} from "./preferencesState";
+import {defaultPreferences, PreferencesStateContext} from "./preferencesState";
 import {signalStateHandle, storeStateHandle} from "./stateHandle";
 import {Validation, ValidationStateContext} from "./validationState";
 

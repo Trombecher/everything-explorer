@@ -5,8 +5,8 @@ import type {Phrase} from "@/i18n/phrases";
 import {System} from "@/state/common";
 import type {ThemeSetting} from "@/state/theme";
 
-import type {BrowserLanguage} from "./browserLanguage";
-import type {SignalStateHandle, StoreStateHandle} from "./stateHandle";
+import {type BrowserLanguage, useBrowserLanguage} from "./browserLanguage";
+import type {StoreStateHandle} from "./stateHandle";
 
 export type LanguageSetting = Language | typeof System;
 
@@ -83,11 +83,6 @@ export const PreferencesStateContext =
     createContext<StoreStateHandle<Preferences>>();
 
 export const usePreferencesState = () => useContext(PreferencesStateContext);
-
-export const BrowserLanguageContext =
-    createContext<SignalStateHandle<BrowserLanguage>>();
-
-export const useBrowserLanguage = () => useContext(BrowserLanguageContext);
 
 /**
  * The resolved language of the app.
