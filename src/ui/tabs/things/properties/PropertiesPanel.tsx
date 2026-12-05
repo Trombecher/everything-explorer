@@ -1,8 +1,9 @@
 import {Button as KobalteButton} from "@kobalte/core/button";
 import PlusIcon from "@lucide/solid/icons/plus";
+import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
 import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
-import {createMemo, For, Loading, Show} from "solid-js";
+import {createMemo, Errored, For, Loading, refresh, Show} from "solid-js";
 
 import {useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -75,14 +76,51 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                     </p>
                 }
             >
-                <Show when={properties()}>
-                    {properties => (
-                        <PropertiesContent
-                            selectedAtom={props.selectedAtom}
-                            properties={properties()}
-                        />
-                    )}
-                </Show>
+                <Errored
+                    fallback={error => {
+                        // A function fallback suppresses the boundary's own
+                        // console log.
+                        console.error(error());
+
+                        return (
+                            <div class="flex flex-col items-start gap-2 px-2">
+                                <p class="text-sm text-fg-muted">
+                                    {preferences.translate(
+                                        Phrase.PropertiesLoadFailed,
+                                        undefined,
+                                    )}
+                                </p>
+                                <p class="max-w-full overflow-auto font-mono text-xs text-fg-subtle">
+                                    {String(error())}
+                                </p>
+                                <Button
+                                    onClick={() => {
+                                        void refresh(properties).catch(
+                                            () => {},
+                                        );
+                                    }}
+                                >
+                                    <RefreshCwIcon />
+                                    <span class="pr-1">
+                                        {preferences.translate(
+                                            Phrase.Retry,
+                                            undefined,
+                                        )}
+                                    </span>
+                                </Button>
+                            </div>
+                        );
+                    }}
+                >
+                    <Show when={properties()}>
+                        {properties => (
+                            <PropertiesContent
+                                selectedAtom={props.selectedAtom}
+                                properties={properties()}
+                            />
+                        )}
+                    </Show>
+                </Errored>
             </Loading>
         </div>
     );

@@ -79,6 +79,12 @@ export const english = {
     [Phrase.NoProperties]: () =>
         "This atom has no properties yet. It is only stored in the knowledge base once it has at least one property, so add one or copy its id before closing this panel.",
     [Phrase.Reload]: () => "Reload",
+    [Phrase.Retry]: () => "Try again",
+    [Phrase.UnexpectedError]: () => "Something went wrong",
+    [Phrase.UnexpectedErrorDescription]: () =>
+        "The app ran into an unexpected error. Try to continue, or reload the app if it keeps happening.",
+    [Phrase.AtomsLoadFailed]: () => "The things could not be loaded.",
+    [Phrase.PropertiesLoadFailed]: () => "The properties could not be loaded.",
     [Phrase.Views]: () => "Views",
     [Phrase.Connection]: () => "Connection",
     [Phrase.ConnectTo]: ({forName}) => `Connect to ${forName}`,

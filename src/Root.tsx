@@ -1,6 +1,9 @@
-import {createEffect} from "solid-js";
+import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
+import {createEffect, Errored} from "solid-js";
 
 import * as backend from "@/backend/api";
+import {Phrase} from "@/i18n/phrases";
+import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
 import {AppStateContext} from "./context";
 import type {InternalAppState} from "./state/app";
@@ -46,7 +49,57 @@ export default () => {
     return (
         <AppStateContext value={appState}>
             <AtomNamesContext value={atomNames}>
-                <App />
+                <Errored
+                    fallback={(error, reset) => {
+                        // A function fallback suppresses the boundary's own
+                        // console log, so keep the error visible there.
+                        console.error(error());
+
+                        return (
+                            <div class="flex h-dvh w-full flex-col items-center justify-center gap-4 bg-surface-app p-8 text-center">
+                                <h1 class="text-2xl font-semibold text-fg-strong">
+                                    {appState.preferences.translate(
+                                        Phrase.UnexpectedError,
+                                        undefined,
+                                    )}
+                                </h1>
+                                <p class="max-w-prose text-fg-muted">
+                                    {appState.preferences.translate(
+                                        Phrase.UnexpectedErrorDescription,
+                                        undefined,
+                                    )}
+                                </p>
+                                <pre class="max-h-64 max-w-full overflow-auto rounded-2xl bg-surface-sunken p-3 text-left font-mono text-xs text-fg-muted">
+                                    {String(error())}
+                                </pre>
+                                <div class="flex flex-wrap items-center justify-center gap-2">
+                                    <Button onClick={reset}>
+                                        <RefreshCwIcon />
+                                        <span class="pr-1">
+                                            {appState.preferences.translate(
+                                                Phrase.Retry,
+                                                undefined,
+                                            )}
+                                        </span>
+                                    </Button>
+                                    <Button
+                                        severity={ButtonSeverity.Secondary}
+                                        onClick={() => {
+                                            window.location.reload();
+                                        }}
+                                    >
+                                        {appState.preferences.translate(
+                                            Phrase.Reload,
+                                            undefined,
+                                        )}
+                                    </Button>
+                                </div>
+                            </div>
+                        );
+                    }}
+                >
+                    <App />
+                </Errored>
             </AtomNamesContext>
         </AppStateContext>
     );

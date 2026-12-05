@@ -12,6 +12,8 @@ const AddProperty = Symbol();
 const RemoveProperty = Symbol();
 const NoProperties = Symbol();
 const New = Symbol();
+const AtomsLoadFailed = Symbol();
+const PropertiesLoadFailed = Symbol();
 
 export const thingsPhrases = {
     Things,
@@ -28,6 +30,8 @@ export const thingsPhrases = {
     RemoveProperty,
     NoProperties,
     New,
+    AtomsLoadFailed,
+    PropertiesLoadFailed,
 } as const;
 
 export type ThingsTranslationArguments = {
@@ -45,4 +49,6 @@ export type ThingsTranslationArguments = {
     [RemoveProperty]: undefined;
     [NoProperties]: undefined;
     [New]: undefined;
+    [AtomsLoadFailed]: undefined;
+    [PropertiesLoadFailed]: undefined;
 };

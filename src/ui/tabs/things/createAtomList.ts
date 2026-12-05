@@ -6,17 +6,14 @@ import type {Atom} from "@/model/atoms";
 export const createAtomList = () => {
     const connections = useConnections();
 
-    const atoms = createMemo<Atom[]>(async previous => {
+    // Let a failed fetch throw: the previous list may belong to another
+    // connection, and an empty result would look like an empty knowledge base.
+    // `ThingsView` shows the error and can retry the same question.
+    const atoms = createMemo<Atom[]>(async () => {
         const client = connections.connectionClient();
         if (!client) return [];
 
-        try {
-            return await client.knownAtoms(100);
-        } catch {
-            // A failed fetch keeps the last list visible, like the Solid 1
-            // resource's `latest`. There is no error UI to replace it with.
-            return previous ?? [];
-        }
+        return await client.knownAtoms(100);
     });
 
     return {atoms};

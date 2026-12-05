@@ -18,6 +18,9 @@ const WelcomeBack = Symbol();
 const Debug = Symbol();
 const Loading = Symbol();
 const Reload = Symbol();
+const Retry = Symbol();
+const UnexpectedError = Symbol();
+const UnexpectedErrorDescription = Symbol();
 const Views = Symbol();
 const SidePanel = Symbol();
 
@@ -42,6 +45,9 @@ export const commonPhrases = {
     Debug,
     Loading,
     Reload,
+    Retry,
+    UnexpectedError,
+    UnexpectedErrorDescription,
     Views,
     SidePanel,
 } as const;
@@ -67,6 +73,9 @@ export type CommonTranslationArguments = {
     [Debug]: undefined;
     [Loading]: undefined;
     [Reload]: undefined;
+    [Retry]: undefined;
+    [UnexpectedError]: undefined;
+    [UnexpectedErrorDescription]: undefined;
     [Views]: undefined;
     [SidePanel]: undefined;
 };

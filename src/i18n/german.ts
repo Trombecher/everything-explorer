@@ -83,6 +83,13 @@ export const german = {
     [Phrase.NoProperties]: () =>
         "Dieses Atom hat noch keine Eigenschaften. Es wird erst in der Wissensbasis gespeichert, sobald es mindestens eine Eigenschaft hat. Füge also eine hinzu oder kopiere seine ID, bevor du diesen Bereich schließt.",
     [Phrase.Reload]: () => "Neu laden",
+    [Phrase.Retry]: () => "Erneut versuchen",
+    [Phrase.UnexpectedError]: () => "Etwas ist schiefgelaufen",
+    [Phrase.UnexpectedErrorDescription]: () =>
+        "Die App ist auf einen unerwarteten Fehler gestoßen. Versuche fortzufahren oder lade die App neu, wenn der Fehler erneut auftritt.",
+    [Phrase.AtomsLoadFailed]: () => "Die Dinge konnten nicht geladen werden.",
+    [Phrase.PropertiesLoadFailed]: () =>
+        "Die Eigenschaften konnten nicht geladen werden.",
     [Phrase.Views]: () => "Ansichten",
     [Phrase.Connection]: () => "Verbindung",
     [Phrase.ConnectTo]: ({forName}) => `Mit ${forName} verbinden`,

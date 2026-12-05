@@ -1,8 +1,18 @@
-import {createMemo, createSignal, For, Loading, Show} from "solid-js";
+import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
+import {
+    createMemo,
+    createSignal,
+    Errored,
+    For,
+    Loading,
+    refresh,
+    Show,
+} from "solid-js";
 
 import {useAppState, useConnections, usePreferences} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
+import Button from "@/ui/reuse/Button";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 
 import AtomCard from "./AtomCard";
@@ -85,15 +95,52 @@ export default () => {
                             undefined,
                         )}
                     >
-                        <For each={atoms()}>
-                            {atom => (
-                                <AtomCard
-                                    atom={atom}
-                                    selectedAtom={selectedAtom()}
-                                    setSelectedAtom={selectAtom}
-                                />
-                            )}
-                        </For>
+                        <Errored
+                            fallback={error => {
+                                // A function fallback suppresses the
+                                // boundary's own console log.
+                                console.error(error());
+
+                                return (
+                                    <div class="flex w-full flex-col items-start gap-2 px-2">
+                                        <p class="text-sm text-fg-muted">
+                                            {preferences.translate(
+                                                Phrase.AtomsLoadFailed,
+                                                undefined,
+                                            )}
+                                        </p>
+                                        <p class="max-w-full overflow-auto font-mono text-xs text-fg-subtle">
+                                            {String(error())}
+                                        </p>
+                                        <Button
+                                            onClick={() => {
+                                                void refresh(atoms).catch(
+                                                    () => {},
+                                                );
+                                            }}
+                                        >
+                                            <RefreshCwIcon />
+                                            <span class="pr-1">
+                                                {preferences.translate(
+                                                    Phrase.Retry,
+                                                    undefined,
+                                                )}
+                                            </span>
+                                        </Button>
+                                    </div>
+                                );
+                            }}
+                        >
+                            <For each={atoms()}>
+                                {atom => (
+                                    <AtomCard
+                                        atom={atom}
+                                        selectedAtom={selectedAtom()}
+                                        setSelectedAtom={selectAtom}
+                                    />
+                                )}
+                            </For>
+                        </Errored>
                     </Loading>
                 </div>
             </div>
