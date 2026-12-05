@@ -1,17 +1,8 @@
-import {createEffect, Match, onSettled, Switch} from "solid-js";
+import {Match, Switch} from "solid-js";
 
-import * as backend from "@/backend/api";
-import {
-    useConnectionOperations,
-    useCurrentTab,
-    useLayoutState,
-    usePreferencesState,
-    useTranslate,
-} from "@/context";
+import {useCurrentTab, useLayoutState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {System, Tab} from "@/state/common";
-import type {ThemeSetting} from "@/state/theme";
-import {Theme} from "@/state/theme";
+import {Tab} from "@/state/common";
 
 import ClipboardPanel from "./clipboard/ClipboardPanel";
 import {
@@ -31,70 +22,12 @@ import ThingsView from "./tabs/things/ThingsView";
 import ValidationView from "./tabs/validation/ValidationView";
 
 export default () => {
-    const [preferences] = usePreferencesState();
     const [layout, setLayout] = useLayoutState();
     const currentTab = useCurrentTab();
     const translate = useTranslate();
-    const connectionOperations = useConnectionOperations();
 
     const {setContainer, maximumClipboardPanelWidth} =
         createClipboardPanelResize();
-
-    const darkModeMediaQuery = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-    );
-
-    const applyTheme = (themeSetting: ThemeSetting) => {
-        const resolvedTheme =
-            themeSetting === System
-                ? darkModeMediaQuery.matches
-                    ? Theme.Dark
-                    : Theme.Light
-                : themeSetting;
-
-        document.documentElement.style.colorScheme =
-            document.documentElement.dataset.theme =
-                resolvedTheme === Theme.Dark ? "dark" : "light";
-    };
-
-    onSettled(() => {
-        const listener = () => {
-            if (preferences().themeSetting === System) {
-                applyTheme(System);
-            }
-        };
-
-        darkModeMediaQuery.addEventListener("change", listener);
-
-        return () => darkModeMediaQuery.removeEventListener("change", listener);
-    });
-
-    if (backend.isApp()) {
-        createEffect(
-            () => preferences().themeSetting,
-            themeSetting => {
-                backend.applyThemeSetting(themeSetting);
-            },
-        );
-
-        onSettled(() => {
-            void connectionOperations
-                .tryReconnectToLocalServer()
-                .catch(cause =>
-                    console.error(
-                        "failed to reconnect to the local server",
-                        cause,
-                    ),
-                );
-        });
-    }
-
-    createEffect(
-        () => preferences().themeSetting,
-        themeSetting => {
-            applyTheme(themeSetting);
-        },
-    );
 
     return (
         <>

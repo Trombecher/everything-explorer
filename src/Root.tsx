@@ -1,25 +1,18 @@
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
-import {createEffect, Errored} from "solid-js";
+import {Errored} from "solid-js";
 
-import * as backend from "@/backend/api";
 import {Phrase} from "@/i18n/phrases";
 import {
     AppStateProvider,
     type InitialAppStates,
-    useClipboardState,
     useConnectionState,
-    usePreferencesState,
     useTranslate,
 } from "@/state/app";
-import {
-    localStorageAppStateKey,
-    serializeAppState,
-    type StoredAppState,
-} from "@/state/stored";
 import {
     ConnectionOperationsContext,
     createConnectionOperations,
 } from "@/ui/connectionOperations";
+import {createEnvironmentSync} from "@/ui/environmentSync";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
 import App from "./ui/App";
@@ -33,8 +26,6 @@ export default (props: {initialState: InitialAppStates}) => (
 
 const AppShell = () => {
     const [connections, setConnections] = useConnectionState();
-    const [preferences] = usePreferencesState();
-    const [clipboard] = useClipboardState();
     const translate = useTranslate();
 
     const connectionOperations = createConnectionOperations([
@@ -44,60 +35,10 @@ const AppShell = () => {
 
     const atomNames = createAtomNames(() => connections().connectionClient);
 
-    // State sync. Persistence failures must not stop the reactive system, but
-    // they are still worth seeing in the console.
-    const persist = backend.isApp()
-        ? (state: StoredAppState) => {
-              void backend
-                  .setAppSettings(JSON.stringify(state))
-                  .catch(cause =>
-                      console.error("failed to persist app settings", cause),
-                  );
-          }
-        : (state: StoredAppState) => {
-              try {
-                  localStorage.setItem(
-                      localStorageAppStateKey,
-                      JSON.stringify(state),
-                  );
-              } catch (cause) {
-                  console.error(
-                      "failed to persist app settings in localStorage",
-                      cause,
-                  );
-              }
-          };
-
-    // Coalesce writes within one flush: the effect still serializes on every
-    // tracked change, but only the latest state is persisted. The microtask is
-    // intentionally not cancelled on disposal so that a final pending write is
-    // not lost.
-    let pendingState: StoredAppState | undefined;
-    let writeScheduled = false;
-
-    createEffect(
-        () =>
-            serializeAppState({
-                connectionState: connections(),
-                preferences: preferences(),
-                clipboard: clipboard(),
-            }),
-        state => {
-            pendingState = state;
-            if (writeScheduled) return;
-
-            writeScheduled = true;
-            queueMicrotask(() => {
-                writeScheduled = false;
-
-                const latest = pendingState;
-                pendingState = undefined;
-                if (latest === undefined) return;
-
-                persist(latest);
-            });
-        },
-    );
+    // All state <-> environment syncing (persistence, theme, local server)
+    // happens here, in the shell that outlives the views. See
+    // `createEnvironmentSync` for why it must not live in `App`.
+    createEnvironmentSync(connectionOperations);
 
     return (
         <ConnectionOperationsContext value={connectionOperations}>

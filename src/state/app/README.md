@@ -124,8 +124,9 @@ the state modules, so state remains a pure immutable value layer.
 `../stored/v1.ts` maps the versioned storage format directly to and from the
 classes in this folder. `PersistedAppStates` is the explicit allow-list of
 serialized state; runtime fields such as the active client, search text and
-validation never get into it. `Root.tsx` reads the three stores and writes one
-coalesced document.
+validation never get into it. `AppShell` (via `createEnvironmentSync` in
+`src/ui/environmentSync.ts`) reads the three stores and writes one coalesced
+document.
 
 The intended end state is one serializer per module and one effect per module
 (or one coalesced effect over the allow-listed snapshots). Do **not** serialize
@@ -236,7 +237,7 @@ or assert the result. Do not use `create` for untrusted persisted data; use
 
 ### 9. Persistence migration
 
-`../stored/v1.ts` maps to the old v1 format, and `Root.tsx` still writes the
+`../stored/v1.ts` maps to the old v1 format, and the shell still writes the
 single `appState` key. Keep that compatibility until a deliberate storage
 migration, then either:
 
