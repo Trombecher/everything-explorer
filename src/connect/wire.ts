@@ -284,6 +284,28 @@ export type JsonChangeStatementsRequest = {
 };
 
 /**
+ * A blob id in its wire representation, mirroring `JsonBlobId` in the
+ * `everything_wire` crate.
+ *
+ * Blob ids are exactly 64 lowercase hexadecimal characters, the same form in
+ * which they appear in URLs.
+ */
+export type JsonBlobId = string;
+
+export const jsonBlobIdSchema: z.ZodType<JsonBlobId> = z
+    .string()
+    .regex(/^[0-9a-f]{64}$/);
+
+/**
+ * The response of a successful blob upload, mirroring `UploadBlobResponse` in
+ * the `everything_server` crate.
+ */
+export type JsonBlobUploadResponse = {readonly id: JsonBlobId};
+
+export const jsonBlobUploadResponseSchema: z.ZodType<JsonBlobUploadResponse> =
+    z.object({id: jsonBlobIdSchema});
+
+/**
  * Converts a wire object into the internal object model.
  */
 export const jsonObjectToObject = (json: JsonObject): KnowledgeObject => {

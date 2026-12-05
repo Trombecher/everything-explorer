@@ -8,6 +8,8 @@ import {
     type KnowledgeValidationResult,
 } from "./validation";
 import {
+    jsonBlobIdSchema,
+    jsonBlobUploadResponseSchema,
     jsonEvaluateResponseSchema,
     jsonIteratorPageSchema,
     jsonObjectToObject,
@@ -15,6 +17,7 @@ import {
     jsonValidationEventSchema,
     jsonValidationResponseSchema,
     objectToJsonObject,
+    type JsonBlobId,
     type JsonChangeStatementsRequest,
 } from "./wire";
 
@@ -386,5 +389,70 @@ export class ConnectionClient {
      */
     public async servingPath(): Promise<string> {
         return (await fetch(`${this.url}/api/v1/servingPath`)).text();
+    }
+
+    /**
+     * Uploads a blob and returns its id.
+     *
+     * Blobs are content-addressed, so uploading the same bytes twice yields the
+     * same id.
+     */
+    public async putBlob(data: Uint8Array): Promise<JsonBlobId> {
+        const response = await fetch(`${this.url}/api/v1/blobs`, {
+            method: "POST",
+            headers: {"Content-Type": "application/octet-stream"},
+            // The DOM types only spell the non-shared case, but `fetch`
+            // accepts any binary view.
+            body: data as Uint8Array<ArrayBuffer>,
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                `failed to upload blob (${response.status}): ${await response.text()}`,
+            );
+        }
+
+        return jsonBlobUploadResponseSchema.parse(await response.json()).id;
+    }
+
+    /**
+     * Downloads the bytes of a blob.
+     */
+    public async getBlob(id: JsonBlobId): Promise<Uint8Array> {
+        const response = await fetch(this.blobUrl(id));
+
+        if (!response.ok) {
+            throw new Error(
+                `failed to fetch blob (${response.status}): ${await response.text()}`,
+            );
+        }
+
+        return new Uint8Array(await response.arrayBuffer());
+    }
+
+    /**
+     * Returns the URL of a blob.
+     *
+     * The id must come from the server and is validated against
+     * {@link jsonBlobIdSchema}. Never build it from raw user text, because it is
+     * placed directly into the URL path.
+     */
+    public blobUrl(id: JsonBlobId): string {
+        return `${this.url}/api/v1/blobs/${id}`;
+    }
+
+    /**
+     * Returns the ids of all stored blobs.
+     */
+    public async blobIds(): Promise<JsonBlobId[]> {
+        const response = await fetch(`${this.url}/api/v1/blobs`);
+
+        if (!response.ok) {
+            throw new Error(
+                `failed to list blobs (${response.status}): ${await response.text()}`,
+            );
+        }
+
+        return z.array(jsonBlobIdSchema).parse(await response.json());
     }
 }
