@@ -204,6 +204,19 @@ const objectToNodeWithoutCache = (
         };
     }
 
+    some = singleAtomPropertyValue(object, Atom.NodeListLength.value);
+    if (some) {
+        if (finalNode) return NotANode;
+
+        finalNode = {
+            type: NodeType.ListLength,
+            inner: some,
+            rest: withoutAtomConstructors(object.properties, [
+                Atom.NodeListLength.value,
+            ]),
+        };
+    }
+
     some = singleAtomPropertyValue(object, Atom.NodeSetUnionFirst.value);
     if (some) {
         const second = singleAtomPropertyValue(
@@ -631,6 +644,19 @@ const objectToNodeWithoutCache = (
         };
     }
 
+    some = singleAtomPropertyValue(object, Atom.NodeIsBytes.value);
+    if (some) {
+        if (finalNode) return NotANode;
+
+        finalNode = {
+            type: NodeType.IsBytes,
+            inner: some,
+            rest: withoutAtomConstructors(object.properties, [
+                Atom.NodeIsBytes.value,
+            ]),
+        };
+    }
+
     some = singleAtomPropertyValue(object, Atom.NodeIsNode.value);
     if (some) {
         if (finalNode) return NotANode;
@@ -640,6 +666,19 @@ const objectToNodeWithoutCache = (
             inner: some,
             rest: withoutAtomConstructors(object.properties, [
                 Atom.NodeIsNode.value,
+            ]),
+        };
+    }
+
+    some = singleAtomPropertyValue(object, Atom.NodeIsCanonicalList.value);
+    if (some) {
+        if (finalNode) return NotANode;
+
+        finalNode = {
+            type: NodeType.IsCanonicalList,
+            inner: some,
+            rest: withoutAtomConstructors(object.properties, [
+                Atom.NodeIsCanonicalList.value,
             ]),
         };
     }

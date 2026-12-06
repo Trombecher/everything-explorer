@@ -142,6 +142,7 @@ const contentByType: Partial<Record<Block["type"], Component<ContentProps>>> = {
             setObject={props.setObject}
         />
     )),
+    [NodeType.ListLength]: unaryContent(NodeType.ListLength),
     [NodeType.SetUnion]: binaryContent(NodeType.SetUnion),
     [NodeType.SetIntersection]: binaryContent(NodeType.SetIntersection),
     [NodeType.SetDifference]: binaryContent(NodeType.SetDifference),
@@ -192,7 +193,9 @@ const contentByType: Partial<Record<Block["type"], Component<ContentProps>>> = {
     [NodeType.IsCharacter]: unaryContent(NodeType.IsCharacter),
     [NodeType.IsText]: unaryContent(NodeType.IsText),
     [NodeType.IsByte]: unaryContent(NodeType.IsByte),
+    [NodeType.IsBytes]: unaryContent(NodeType.IsBytes),
     [NodeType.IsNode]: unaryContent(NodeType.IsNode),
+    [NodeType.IsCanonicalList]: unaryContent(NodeType.IsCanonicalList),
     [NodeType.QueryConstructionValues]: binaryContent(
         NodeType.QueryConstructionValues,
     ),

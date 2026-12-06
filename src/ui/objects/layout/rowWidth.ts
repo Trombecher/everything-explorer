@@ -455,10 +455,43 @@ const calculateRowLayoutWidthOfBlockWithoutCache = (
                 ],
                 options,
             );
+        case NodeType.IsBytes:
+            return rowLayoutWidth(
+                [
+                    blockIconWidthInPixels.isBytes,
+                    calculateRowLayoutWidthOfBlock(
+                        objectToBlock(block.inner),
+                        options,
+                    ),
+                ],
+                options,
+            );
+        case NodeType.IsCanonicalList:
+            return rowLayoutWidth(
+                [
+                    blockIconWidthInPixels.isCanonicalList,
+                    calculateRowLayoutWidthOfBlock(
+                        objectToBlock(block.inner),
+                        options,
+                    ),
+                ],
+                options,
+            );
         case NodeType.IsNode:
             return rowLayoutWidth(
                 [
                     blockIconWidthInPixels.isNode,
+                    calculateRowLayoutWidthOfBlock(
+                        objectToBlock(block.inner),
+                        options,
+                    ),
+                ],
+                options,
+            );
+        case NodeType.ListLength:
+            return rowLayoutWidth(
+                [
+                    blockIconWidthInPixels.listLength,
                     calculateRowLayoutWidthOfBlock(
                         objectToBlock(block.inner),
                         options,

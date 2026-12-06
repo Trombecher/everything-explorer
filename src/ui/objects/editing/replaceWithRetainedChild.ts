@@ -42,6 +42,7 @@ export const replaceWithRetainedChild = (
         case NodeType.Not:
             return node.operand;
         case NodeType.SetCount:
+        case NodeType.ListLength:
             return node.inner;
         case NodeType.QueryAtomsWithProperty:
             return node.property;
@@ -73,7 +74,11 @@ export const replaceWithRetainedChild = (
             return node.inner;
         case NodeType.IsByte:
             return node.inner;
+        case NodeType.IsBytes:
+            return node.inner;
         case NodeType.IsNode:
+            return node.inner;
+        case NodeType.IsCanonicalList:
             return node.inner;
         case NodeType.ConstructionConstructor:
             return node.construction;

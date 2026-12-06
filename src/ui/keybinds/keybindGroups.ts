@@ -83,6 +83,7 @@ export const keybindGroups: readonly KeybindGroup[] = [
             {chords: [["X"]], label: Phrase.KeybindInsertXor},
             {chords: [["!"]], label: Phrase.KeybindInsertNot},
             {chords: [["C"]], label: Phrase.KeybindInsertSetCount},
+            {chords: [["L"]], label: Phrase.KeybindInsertListLength},
             {chords: [["H"]], label: Phrase.KeybindInsertHasProperty},
             {chords: [["e"]], label: Phrase.KeybindInsertContains},
         ],
@@ -119,6 +120,8 @@ export const keybindGroups: readonly KeybindGroup[] = [
             {chords: [['"']], label: Phrase.KeybindInsertIsCharacter},
             {chords: [["Z"]], label: Phrase.KeybindInsertIsInteger},
             {chords: [["B"]], label: Phrase.KeybindInsertIsByte},
+            {chords: [["Y"]], label: Phrase.KeybindInsertIsBytes},
+            {chords: [["Q"]], label: Phrase.KeybindInsertIsCanonicalList},
         ],
     },
     {

@@ -17,6 +17,7 @@ export const childCountOfBlock = (block: Block): number => {
         case NodeType.Literal:
         case NodeType.SetCount:
         case NodeType.HasASetItem:
+        case NodeType.ListLength:
         case NodeType.Not:
         case NodeType.QueryAtomsWithConstructor:
         case NodeType.QueryAtomsWithProperty:
@@ -31,7 +32,9 @@ export const childCountOfBlock = (block: Block): number => {
         case NodeType.IsCharacter:
         case NodeType.IsText:
         case NodeType.IsByte:
+        case NodeType.IsBytes:
         case NodeType.IsNode:
+        case NodeType.IsCanonicalList:
         case NodeType.ConstructionConstructor:
         case NodeType.ConstructionValue:
             return 1;

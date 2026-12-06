@@ -34,6 +34,7 @@ const KeybindInsertOr = Symbol();
 const KeybindInsertXor = Symbol();
 const KeybindInsertNot = Symbol();
 const KeybindInsertSetCount = Symbol();
+const KeybindInsertListLength = Symbol();
 const KeybindInsertHasProperty = Symbol();
 const KeybindInsertContains = Symbol();
 const KeybindInsertSetUnion = Symbol();
@@ -60,6 +61,8 @@ const KeybindInsertIsText = Symbol();
 const KeybindInsertIsCharacter = Symbol();
 const KeybindInsertIsInteger = Symbol();
 const KeybindInsertIsByte = Symbol();
+const KeybindInsertIsBytes = Symbol();
+const KeybindInsertIsCanonicalList = Symbol();
 const KeybindInsertConstruction = Symbol();
 const KeybindInsertNewConstruction = Symbol();
 const KeybindInsertConstructor = Symbol();
@@ -111,6 +114,7 @@ export const keybindPhrases = {
     KeybindInsertXor,
     KeybindInsertNot,
     KeybindInsertSetCount,
+    KeybindInsertListLength,
     KeybindInsertHasProperty,
     KeybindInsertContains,
     KeybindInsertSetUnion,
@@ -137,6 +141,8 @@ export const keybindPhrases = {
     KeybindInsertIsCharacter,
     KeybindInsertIsInteger,
     KeybindInsertIsByte,
+    KeybindInsertIsBytes,
+    KeybindInsertIsCanonicalList,
     KeybindInsertConstruction,
     KeybindInsertNewConstruction,
     KeybindInsertConstructor,
@@ -189,6 +195,7 @@ export type KeybindTranslationArguments = {
     [KeybindInsertXor]: undefined;
     [KeybindInsertNot]: undefined;
     [KeybindInsertSetCount]: undefined;
+    [KeybindInsertListLength]: undefined;
     [KeybindInsertHasProperty]: undefined;
     [KeybindInsertContains]: undefined;
     [KeybindInsertSetUnion]: undefined;
@@ -215,6 +222,8 @@ export type KeybindTranslationArguments = {
     [KeybindInsertIsCharacter]: undefined;
     [KeybindInsertIsInteger]: undefined;
     [KeybindInsertIsByte]: undefined;
+    [KeybindInsertIsBytes]: undefined;
+    [KeybindInsertIsCanonicalList]: undefined;
     [KeybindInsertConstruction]: undefined;
     [KeybindInsertNewConstruction]: undefined;
     [KeybindInsertConstructor]: undefined;

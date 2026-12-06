@@ -209,6 +209,36 @@ export const calculateIsNodeNodeOperandWidthBudgetInPixels = (
         blockIconWidthInPixels.isNode,
     );
 
+export const calculateListLengthNodeOperandWidthBudgetInPixels = (
+    widthBudgetInPixels: number,
+    layoutOptions: LayoutOptions,
+): number =>
+    iconOperandWidthBudgetInPixels(
+        widthBudgetInPixels,
+        layoutOptions,
+        blockIconWidthInPixels.listLength,
+    );
+
+export const calculateIsBytesNodeOperandWidthBudgetInPixels = (
+    widthBudgetInPixels: number,
+    layoutOptions: LayoutOptions,
+): number =>
+    iconOperandWidthBudgetInPixels(
+        widthBudgetInPixels,
+        layoutOptions,
+        blockIconWidthInPixels.isBytes,
+    );
+
+export const calculateIsCanonicalListNodeOperandWidthBudgetInPixels = (
+    widthBudgetInPixels: number,
+    layoutOptions: LayoutOptions,
+): number =>
+    iconOperandWidthBudgetInPixels(
+        widthBudgetInPixels,
+        layoutOptions,
+        blockIconWidthInPixels.isCanonicalList,
+    );
+
 export const calculateSetCountNodeOperandWidthBudgetInPixels = (
     widthBudgetInPixels: number,
     layoutOptions: LayoutOptions,

@@ -94,6 +94,11 @@ export const createInitialObject2 = (): EverythingObject => ({
             },
             rest: [],
         }),
+        nodeToObject({
+            type: NodeType.ListLength,
+            inner: {type: ObjectType.Text, text: "list"},
+            rest: [],
+        }),
 
         // Boolean
         nodeToObject({
@@ -143,6 +148,12 @@ export const createInitialObject2 = (): EverythingObject => ({
             rest: [],
         }),
         nodeToObject({type: NodeType.IsByte, inner: defaultObject, rest: []}),
+        nodeToObject({type: NodeType.IsBytes, inner: defaultObject, rest: []}),
+        nodeToObject({
+            type: NodeType.IsCanonicalList,
+            inner: defaultObject,
+            rest: [],
+        }),
         nodeToObject({
             type: NodeType.HasASetItem,
             inner: {type: ObjectType.Atom, value: 1n},

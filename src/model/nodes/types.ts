@@ -14,6 +14,7 @@ export namespace NodeType {
     export const Xor = Symbol("NodeType.Xor");
     export const Not = Symbol("NodeType.Not");
     export const SetCount = Symbol("NodeType.SetCount");
+    export const ListLength = Symbol("NodeType.ListLength");
     export const SetUnion = Symbol("NodeType.SetUnion");
     export const SetIntersection = Symbol("NodeType.SetIntersection");
     export const SetDifference = Symbol("NodeType.SetDifference");
@@ -43,7 +44,9 @@ export namespace NodeType {
     export const IsCharacter = Symbol("NodeType.IsCharacter");
     export const IsText = Symbol("NodeType.IsText");
     export const IsByte = Symbol("NodeType.IsByte");
+    export const IsBytes = Symbol("NodeType.IsBytes");
     export const IsNode = Symbol("NodeType.IsNode");
+    export const IsCanonicalList = Symbol("NodeType.IsCanonicalList");
     export const QueryConstructionValues = Symbol(
         "NodeType.QueryConstructionValues",
     );
@@ -142,6 +145,12 @@ export type NotNode = {
 
 export type SetCountNode = {
     readonly type: typeof NodeType.SetCount;
+    readonly inner: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
+export type ListLengthNode = {
+    readonly type: typeof NodeType.ListLength;
     readonly inner: EverythingObject;
     readonly rest: readonly EverythingObject[];
 };
@@ -307,8 +316,20 @@ export type IsByteNode = {
     readonly rest: readonly EverythingObject[];
 };
 
+export type IsBytesNode = {
+    readonly type: typeof NodeType.IsBytes;
+    readonly inner: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
 export type IsNodeNode = {
     readonly type: typeof NodeType.IsNode;
+    readonly inner: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
+export type IsCanonicalListNode = {
+    readonly type: typeof NodeType.IsCanonicalList;
     readonly inner: EverythingObject;
     readonly rest: readonly EverythingObject[];
 };
@@ -373,6 +394,7 @@ export type Node =
     | XorNode
     | NotNode
     | SetCountNode
+    | ListLengthNode
     | SetUnionNode
     | SetIntersectionNode
     | SetDifferenceNode
@@ -398,7 +420,9 @@ export type Node =
     | IsCharacterNode
     | IsTextNode
     | IsByteNode
+    | IsBytesNode
     | IsNodeNode
+    | IsCanonicalListNode
     | QueryConstructionValuesNode
     | QueryConstructionsNode
     | ConstructionConstructorNode

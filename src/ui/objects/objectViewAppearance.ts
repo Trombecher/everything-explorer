@@ -69,6 +69,7 @@ export const objectViewColorCategory = (
         case NodeType.Less:
         case NodeType.Equal:
         case NodeType.SetCount:
+        case NodeType.ListLength:
             return ObjectViewColorCategory.Computation;
 
         case NodeType.Not:
@@ -83,7 +84,9 @@ export const objectViewColorCategory = (
         case NodeType.IsCharacter:
         case NodeType.IsText:
         case NodeType.IsByte:
+        case NodeType.IsBytes:
         case NodeType.IsNode:
+        case NodeType.IsCanonicalList:
         case NodeType.HasASetItem:
         case NodeType.HasProperty:
             return ObjectViewColorCategory.Boolean;

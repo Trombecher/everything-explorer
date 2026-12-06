@@ -117,6 +117,14 @@ export const nodeToObject = (node: Node): EverythingObject => {
                     ...node.rest,
                 ],
             };
+        case NodeType.ListLength:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeListLength, node.inner),
+                    ...node.rest,
+                ],
+            };
         case NodeType.SetUnion:
             return {
                 type: ObjectType.Composite,
@@ -343,6 +351,22 @@ export const nodeToObject = (node: Node): EverythingObject => {
                 type: ObjectType.Composite,
                 properties: [
                     construction(Atom.NodeIsByte, node.inner),
+                    ...node.rest,
+                ],
+            };
+        case NodeType.IsBytes:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeIsBytes, node.inner),
+                    ...node.rest,
+                ],
+            };
+        case NodeType.IsCanonicalList:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeIsCanonicalList, node.inner),
                     ...node.rest,
                 ],
             };

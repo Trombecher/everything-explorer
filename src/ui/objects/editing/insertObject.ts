@@ -164,6 +164,7 @@ const insertions: Readonly<Record<string, Inserter | undefined>> = {
     }),
     "!": unary(object => ({type: NodeType.Not, operand: object, rest: []})),
     C: unary(object => ({type: NodeType.SetCount, inner: object, rest: []})),
+    L: unary(object => ({type: NodeType.ListLength, inner: object, rest: []})),
     q: unary(object => ({
         type: NodeType.QueryAtomsWithProperty,
         property: object,
@@ -197,6 +198,12 @@ const insertions: Readonly<Record<string, Inserter | undefined>> = {
     })),
     Z: unary(object => ({type: NodeType.IsInteger, inner: object, rest: []})),
     B: unary(object => ({type: NodeType.IsByte, inner: object, rest: []})),
+    Y: unary(object => ({type: NodeType.IsBytes, inner: object, rest: []})),
+    Q: unary(object => ({
+        type: NodeType.IsCanonicalList,
+        inner: object,
+        rest: [],
+    })),
     k: unary(object => ({
         type: NodeType.ConstructionConstructor,
         construction: object,

@@ -15,7 +15,10 @@ import {
     type IsCharacterNode,
     type IsTextNode,
     type IsByteNode,
+    type IsBytesNode,
+    type IsCanonicalListNode,
     type IsNodeNode,
+    type ListLengthNode,
     type NotNode,
     type QueryAtomsWithConstructorNode,
     type QueryAtomsWithPropertyNode,
@@ -37,8 +40,11 @@ import SearchValuesIcon from "../../../icons/query/SearchValuesIcon";
 import CompositeFromSetIcon from "../../../icons/sets/CompositeFromSetIcon";
 import IsCompositeIcon from "../../../icons/sets/IsCompositeIcon";
 import IsNodeIcon from "../../../icons/sets/IsNodeIcon";
+import ListLengthIcon from "../../../icons/sets/ListLengthIcon";
 import UnwrapIcon from "../../../icons/sets/UnwrapIcon";
 import IsByteIcon from "../../../icons/types/IsByteIcon";
+import IsBytesIcon from "../../../icons/types/IsBytesIcon";
+import IsCanonicalListIcon from "../../../icons/types/IsCanonicalListIcon";
 import IsCharacterIcon from "../../../icons/types/IsCharacterIcon";
 import IsIntegerIcon from "../../../icons/types/IsIntegerIcon";
 import IsTextIcon from "../../../icons/types/IsTextIcon";
@@ -56,7 +62,10 @@ import {
     calculateIsCharacterNodeOperandWidthBudgetInPixels,
     calculateIsTextNodeOperandWidthBudgetInPixels,
     calculateIsByteNodeOperandWidthBudgetInPixels,
+    calculateIsBytesNodeOperandWidthBudgetInPixels,
+    calculateIsCanonicalListNodeOperandWidthBudgetInPixels,
     calculateIsNodeNodeOperandWidthBudgetInPixels,
+    calculateListLengthNodeOperandWidthBudgetInPixels,
     calculateNotNodeOperandWidthBudgetInPixels,
     calculateQueryAtomsWithConstructorNodeOperandWidthBudgetInPixels,
     calculateQueryAtomsWithPropertyNodeOperandWidthBudgetInPixels,
@@ -79,7 +88,10 @@ export type UnaryOperationBlock =
     | IsCharacterNode
     | IsTextNode
     | IsByteNode
+    | IsBytesNode
     | IsNodeNode
+    | IsCanonicalListNode
+    | ListLengthNode
     | NotNode
     | QueryAtomsWithConstructorNode
     | QueryAtomsWithPropertyNode
@@ -99,7 +111,10 @@ const BlockIcon = {
     [NodeType.IsCharacter]: IsCharacterIcon,
     [NodeType.IsText]: IsTextIcon,
     [NodeType.IsByte]: IsByteIcon,
+    [NodeType.IsBytes]: IsBytesIcon,
     [NodeType.IsNode]: IsNodeIcon,
+    [NodeType.IsCanonicalList]: IsCanonicalListIcon,
+    [NodeType.ListLength]: ListLengthIcon,
     [NodeType.Not]: NotIcon,
     [NodeType.QueryAtomsWithConstructor]: AtomsWithConstructorIcon,
     [NodeType.QueryAtomsWithProperty]: AtomsWithPropertyIcon,
@@ -132,7 +147,13 @@ const operandOf = (block: UnaryOperationBlock): EverythingObject => {
             return block.inner;
         case NodeType.IsByte:
             return block.inner;
+        case NodeType.IsBytes:
+            return block.inner;
         case NodeType.IsNode:
+            return block.inner;
+        case NodeType.IsCanonicalList:
+            return block.inner;
+        case NodeType.ListLength:
             return block.inner;
         case NodeType.Not:
             return block.operand;
@@ -176,7 +197,13 @@ const withOperand = (
             return nodeToObject({...block, inner: operand});
         case NodeType.IsByte:
             return nodeToObject({...block, inner: operand});
+        case NodeType.IsBytes:
+            return nodeToObject({...block, inner: operand});
         case NodeType.IsNode:
+            return nodeToObject({...block, inner: operand});
+        case NodeType.IsCanonicalList:
+            return nodeToObject({...block, inner: operand});
+        case NodeType.ListLength:
             return nodeToObject({...block, inner: operand});
         case NodeType.Not:
             return nodeToObject({...block, operand});
@@ -270,8 +297,23 @@ export default (props: {
                     props.wholeWidthBudgetInPixels,
                     layoutOptions,
                 );
+            case NodeType.IsBytes:
+                return calculateIsBytesNodeOperandWidthBudgetInPixels(
+                    props.wholeWidthBudgetInPixels,
+                    layoutOptions,
+                );
             case NodeType.IsNode:
                 return calculateIsNodeNodeOperandWidthBudgetInPixels(
+                    props.wholeWidthBudgetInPixels,
+                    layoutOptions,
+                );
+            case NodeType.IsCanonicalList:
+                return calculateIsCanonicalListNodeOperandWidthBudgetInPixels(
+                    props.wholeWidthBudgetInPixels,
+                    layoutOptions,
+                );
+            case NodeType.ListLength:
+                return calculateListLengthNodeOperandWidthBudgetInPixels(
                     props.wholeWidthBudgetInPixels,
                     layoutOptions,
                 );
