@@ -30,12 +30,13 @@ other items stay valid.
   for recently accessed things?
 
 - (15) The atom properties are not reactive. This leads to objects not appearing
-  in the view (when they should, sometimes). Make them reactive with websocket
-  (worth?, subscribe / unsubscribe on unmount). Should we just refetch or do
-  optimistic updates in the UI? The remote server is mostly trusted and private
-  (because we can run code on it), so we can send a little more requests. Add a
-  button to refetch or automatic? Reactive via websockets would be really nice
-  (then only for server->client updates? or whole apis?).
+  in the view (when they should, sometimes). Change them to be reactive with
+  websocket (worth?, subscribe / unsubscribe on unmount)? Should we just refetch
+  or do optimistic updates in the UI? The remote server is mostly trusted and
+  private (because we can run code on it), so we can send a little more
+  requests. Add a button to refetch or automatic? Reactive via websockets would
+  be really nice (then only for server->client updates? or whole apis?). SolidJS
+  2.0 has first-class optimistic transitions.
 
 - (16) Double click on atoms to open their properties in the things view.
 
