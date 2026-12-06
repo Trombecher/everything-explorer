@@ -7,6 +7,7 @@ mod user;
 pub(crate) use blobs::{
     download_blob, download_local_blob, move_blob_out_of_storage, move_blob_to_trash,
     move_files_into_blob_storage, move_files_into_local_blob_storage,
+    upload_files_into_blob_storage, upload_files_into_local_blob_storage,
 };
 pub(crate) use dialogs::{pick_knowledge_base_file, pick_new_knowledge_base_file};
 pub(crate) use server::{

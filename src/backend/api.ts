@@ -103,3 +103,19 @@ export const moveFilesIntoBlobStorage = (serverUrl: string) =>
  */
 export const moveFilesIntoLocalBlobStorage = (knowledgePath: string) =>
     invoke<number>("move_files_into_local_blob_storage", {knowledgePath});
+
+/**
+ * Picks local files, uploads them to the active server over HTTP and keeps the
+ * originals in place. Returns the number of uploaded files.
+ *
+ * Use {@link uploadFilesIntoLocalBlobStorage} for a local knowledge base.
+ */
+export const uploadFilesIntoBlobStorage = (serverUrl: string) =>
+    invoke<number>("upload_files_into_blob_storage", {serverUrl});
+
+/**
+ * Picks local files and copies them directly into the blob store of a local
+ * knowledge base. Returns the number of uploaded files.
+ */
+export const uploadFilesIntoLocalBlobStorage = (knowledgePath: string) =>
+    invoke<number>("upload_files_into_local_blob_storage", {knowledgePath});

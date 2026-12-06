@@ -227,6 +227,154 @@ pub(crate) async fn download_blob(
     Ok(Some(destination.to_string_lossy().into_owned()))
 }
 
+/// Whether picked files are moved into blob storage or copied there.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum BlobTransfer {
+    /// Move the originals into blob storage.
+    Move,
+    /// Copy the originals into blob storage, keeping them where they are.
+    Upload,
+}
+
+impl BlobTransfer {
+    /// The dialog title that describes the transfer.
+    fn title(self) -> &'static str {
+        match self {
+            Self::Move => "Move files into blob storage",
+            Self::Upload => "Upload files into blob storage",
+        }
+    }
+
+    /// The verb used for this transfer in error messages.
+    fn verb(self) -> &'static str {
+        match self {
+            Self::Move => "move",
+            Self::Upload => "upload",
+        }
+    }
+}
+
+/// Picks files to transfer into blob storage, or `None` when the dialog is
+/// cancelled.
+async fn pick_files_for_blob_transfer(
+    window: &WebviewWindow,
+    transfer: BlobTransfer,
+) -> Option<Vec<PathBuf>> {
+    AsyncFileDialog::new()
+        .add_filter("All Files", &["*"])
+        .set_directory(window.path().home_dir().unwrap_or_default())
+        .set_parent(window)
+        .set_title(transfer.title())
+        .pick_files()
+        .await
+        .map(|files| {
+            files
+                .into_iter()
+                .map(|file| file.path().to_path_buf())
+                .collect()
+        })
+}
+
+/// Picks files and transfers them directly into the blob store of a local
+/// knowledge base.
+///
+/// No HTTP request is involved. Returns the number of transferred files.
+async fn transfer_files_into_local_blob_storage(
+    window: WebviewWindow,
+    knowledge_path: String,
+    transfer: BlobTransfer,
+) -> Result<usize, String> {
+    let Some(paths) = pick_files_for_blob_transfer(&window, transfer).await else {
+        return Ok(0);
+    };
+
+    let store = blob_store(&knowledge_path);
+    let verb = transfer.verb();
+
+    tokio::task::spawn_blocking(move || {
+        let mut transferred = 0;
+
+        for path in paths {
+            let result = match transfer {
+                BlobTransfer::Move => store.put_file_move(&path),
+                BlobTransfer::Upload => store.put_file_copy(&path),
+            };
+
+            result.map_err(|error| {
+                format!(
+                    "failed to {verb} {} into blob storage: {error}",
+                    path.display()
+                )
+            })?;
+
+            transferred += 1;
+        }
+
+        Ok::<_, String>(transferred)
+    })
+    .await
+    .map_err(|error| format!("failed to {verb} files into blob storage: {error}"))?
+}
+
+/// Picks files and transfers them to the server over HTTP.
+///
+/// The bytes travel directly from the backend to the server, so they do not
+/// travel over Tauri IPC. Only a move removes the local originals. Returns the
+/// number of transferred files.
+async fn transfer_files_into_blob_storage(
+    window: WebviewWindow,
+    server_url: String,
+    transfer: BlobTransfer,
+) -> Result<usize, String> {
+    ensure_http_url(&server_url)?;
+
+    let Some(paths) = pick_files_for_blob_transfer(&window, transfer).await else {
+        return Ok(0);
+    };
+
+    let upload_url = format!("{}/api/v1/blobs", server_url.trim_end_matches('/'));
+    let client = reqwest::Client::new();
+    let verb = transfer.verb();
+    let mut transferred = 0;
+
+    for path in paths {
+        let bytes = fs::read(&path)
+            .await
+            .map_err(|error| format!("failed to read {}: {error}", path.display()))?;
+
+        let response = client
+            .post(&upload_url)
+            .header(reqwest::header::CONTENT_TYPE, "application/octet-stream")
+            .body(bytes)
+            .send()
+            .await
+            .map_err(|error| format!("failed to {verb} {}: {error}", path.display()))?;
+
+        if !response.status().is_success() {
+            let status = response.status();
+            let body = response.text().await.unwrap_or_default();
+
+            return Err(format!(
+                "failed to {verb} {} ({status}): {body}",
+                path.display()
+            ));
+        }
+
+        if transfer == BlobTransfer::Move {
+            fs::remove_file(&path).await.map_err(|error| {
+                format!(
+                    "failed to remove {} after uploading it: {error}",
+                    path.display()
+                )
+            })?;
+        }
+
+        transferred += 1;
+    }
+
+    Ok(transferred)
+}
+
 /// Moves files of a local knowledge base into its blob store.
 ///
 /// The files are moved directly on disk through the blob store; no HTTP request
@@ -236,41 +384,19 @@ pub(crate) async fn move_files_into_local_blob_storage(
     window: WebviewWindow,
     knowledge_path: String,
 ) -> Result<usize, String> {
-    let Some(files) = AsyncFileDialog::new()
-        .add_filter("All Files", &["*"])
-        .set_directory(window.path().home_dir().unwrap_or_default())
-        .set_parent(&window)
-        .set_title("Move files into blob storage")
-        .pick_files()
-        .await
-    else {
-        return Ok(0);
-    };
+    transfer_files_into_local_blob_storage(window, knowledge_path, BlobTransfer::Move).await
+}
 
-    let paths = files
-        .into_iter()
-        .map(|file| file.path().to_path_buf())
-        .collect::<Vec<_>>();
-    let store = blob_store(&knowledge_path);
-
-    tokio::task::spawn_blocking(move || {
-        let mut moved = 0;
-
-        for path in paths {
-            store.put_file_move(&path).map_err(|error| {
-                format!(
-                    "failed to move {} into blob storage: {error}",
-                    path.display()
-                )
-            })?;
-
-            moved += 1;
-        }
-
-        Ok::<_, String>(moved)
-    })
-    .await
-    .map_err(|error| format!("failed to move files into blob storage: {error}"))?
+/// Copies files of a local knowledge base into its blob store.
+///
+/// The files are copied directly on disk through the blob store; no HTTP
+/// request is involved. Returns the number of uploaded files.
+#[tauri::command]
+pub(crate) async fn upload_files_into_local_blob_storage(
+    window: WebviewWindow,
+    knowledge_path: String,
+) -> Result<usize, String> {
+    transfer_files_into_local_blob_storage(window, knowledge_path, BlobTransfer::Upload).await
 }
 
 /// Picks files in a dialog, uploads them to the server, and then removes the
@@ -284,57 +410,19 @@ pub(crate) async fn move_files_into_blob_storage(
     window: WebviewWindow,
     server_url: String,
 ) -> Result<usize, String> {
-    ensure_http_url(&server_url)?;
+    transfer_files_into_blob_storage(window, server_url, BlobTransfer::Move).await
+}
 
-    let Some(files) = AsyncFileDialog::new()
-        .add_filter("All Files", &["*"])
-        .set_directory(window.path().home_dir().unwrap_or_default())
-        .set_parent(&window)
-        .set_title("Move files into blob storage")
-        .pick_files()
-        .await
-    else {
-        return Ok(0);
-    };
-
-    let upload_url = format!("{}/api/v1/blobs", server_url.trim_end_matches('/'));
-    let client = reqwest::Client::new();
-    let mut moved = 0;
-
-    for file in files {
-        let path = file.path().to_path_buf();
-
-        let bytes = fs::read(&path)
-            .await
-            .map_err(|error| format!("failed to read {}: {error}", path.display()))?;
-
-        let response = client
-            .post(&upload_url)
-            .header(reqwest::header::CONTENT_TYPE, "application/octet-stream")
-            .body(bytes)
-            .send()
-            .await
-            .map_err(|error| format!("failed to upload {}: {error}", path.display()))?;
-
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-
-            return Err(format!(
-                "failed to upload {} ({status}): {body}",
-                path.display()
-            ));
-        }
-
-        fs::remove_file(&path).await.map_err(|error| {
-            format!(
-                "failed to remove {} after uploading it: {error}",
-                path.display()
-            )
-        })?;
-
-        moved += 1;
-    }
-
-    Ok(moved)
+/// Picks files in a dialog and uploads them to the server, keeping the local
+/// originals in place.
+///
+/// The bytes travel directly from the backend to the server over HTTP, so they
+/// do not travel over Tauri IPC. Use [`upload_files_into_local_blob_storage`]
+/// for a local knowledge base. Returns the number of uploaded files.
+#[tauri::command]
+pub(crate) async fn upload_files_into_blob_storage(
+    window: WebviewWindow,
+    server_url: String,
+) -> Result<usize, String> {
+    transfer_files_into_blob_storage(window, server_url, BlobTransfer::Upload).await
 }

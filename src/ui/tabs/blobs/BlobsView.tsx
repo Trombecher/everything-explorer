@@ -298,35 +298,60 @@ export default () => {
         }
     });
 
-    const moveFromFileSystem = createAsyncAction(async () => {
-        const client = connections().connectionClient;
-        if (!client) return;
+    // Inside the app the dialogs are opened by the backend so that they use the
+    // same native picker as the other commands instead of the webview's GTK3
+    // file chooser. Browsers keep using the hidden file input below.
+    const transferFilesFromFileSystem = (
+        transfer: (
+            knowledgePath: string | undefined,
+            serverUrl: string,
+        ) => Promise<unknown>,
+    ) =>
+        createAsyncAction(async () => {
+            const client = connections().connectionClient;
+            if (!client) return;
 
-        const knowledgePath = localKnowledgePath();
-
-        try {
-            if (knowledgePath !== undefined) {
-                await backend.moveFilesIntoLocalBlobStorage(knowledgePath);
-            } else {
-                await backend.moveFilesIntoBlobStorage(client.url);
+            try {
+                await transfer(localKnowledgePath(), client.url);
+            } finally {
+                // Some files may have been transferred before a later one
+                // failed.
+                if (connections().connectionClient === client) reload();
             }
-        } finally {
-            // Some files may have been moved before a later one failed.
-            if (connections().connectionClient === client) reload();
-        }
-    });
+        });
+
+    const uploadFromFileSystem = transferFilesFromFileSystem(
+        (knowledgePath, serverUrl) =>
+            knowledgePath !== undefined
+                ? backend.uploadFilesIntoLocalBlobStorage(knowledgePath)
+                : backend.uploadFilesIntoBlobStorage(serverUrl),
+    );
+
+    const moveFromFileSystem = transferFilesFromFileSystem(
+        (knowledgePath, serverUrl) =>
+            knowledgePath !== undefined
+                ? backend.moveFilesIntoLocalBlobStorage(knowledgePath)
+                : backend.moveFilesIntoBlobStorage(serverUrl),
+    );
 
     const openFilePicker = () => {
-        fileInput?.click();
+        if (backend.isApp()) {
+            void uploadFromFileSystem.run();
+        } else {
+            fileInput?.click();
+        }
     };
 
-    const busy = () => upload.pending() || moveFromFileSystem.pending();
+    const busy = () =>
+        upload.pending()
+        || uploadFromFileSystem.pending()
+        || moveFromFileSystem.pending();
 
     const uploadLabel = () =>
         translate(
             moveFromFileSystem.pending()
                 ? Phrase.MovingBlobs
-                : upload.pending()
+                : upload.pending() || uploadFromFileSystem.pending()
                   ? Phrase.UploadingBlobs
                   : Phrase.UploadBlobs,
             undefined,
@@ -403,7 +428,7 @@ export default () => {
                 {translate(Phrase.BlobGallery, undefined)}
             </p>
 
-            <Show when={upload.error()}>
+            <Show when={upload.error() ?? uploadFromFileSystem.error()}>
                 {error => (
                     <ErrorNotice
                         error={error()}
