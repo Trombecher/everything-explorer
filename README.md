@@ -64,9 +64,8 @@ instead of `--base` to also add names for the built-in atoms.
 
 ### Generated frontend modules
 
-Some frontend modules mirror data owned by the Rust backend: the base knowledge
-(`src/generated/baseKnowledge.ts`) and the built-in atoms
-(`src/model/atoms.ts`). `nub run fix` regenerates them, formats the code,
+A frontend module mirrors data owned by the Rust backend: the built-in atoms
+(`src/model/atoms.ts`). `nub run fix` regenerates it, formats the code,
 type-checks it, and applies lint fixes. To only run the code generator, use:
 
 ```sh

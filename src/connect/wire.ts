@@ -274,6 +274,12 @@ export const jsonValidationEventSchema: z.ZodType<JsonValidationEvent> =
     ]);
 
 /**
+ * The JSON representation of a request to add base knowledge, mirroring
+ * `JsonAddBaseKnowledgeRequest` in the `everything_wire` crate.
+ */
+export type JsonAddBaseKnowledgeRequest = {readonly withNames: boolean};
+
+/**
  * The JSON representation of a request to change the statements of one atom,
  * mirroring `JsonChangeStatementsRequest` in the `everything_wire` crate.
  */

@@ -8,13 +8,11 @@ import {createSignal, Show} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
 import {useConnectionState, useTranslate} from "@/context";
-import {baseKnowledge} from "@/generated/baseKnowledge";
 import {Phrase} from "@/i18n/phrases";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
 import {createAsyncAction} from "../reuse/createAsyncAction";
 import ErrorNotice from "../reuse/ErrorNotice";
-import {addBaseKnowledge} from "./addBaseKnowledge";
 
 namespace KnowledgeChange {
     export const AddBase = Symbol();
@@ -53,10 +51,10 @@ const changeKnowledge = async (
 ) => {
     switch (change) {
         case KnowledgeChange.AddBase:
-            await addBaseKnowledge(client, baseKnowledge);
+            await client.addBaseKnowledge(false);
             break;
         case KnowledgeChange.AddBaseWithNames:
-            await client.addBaseKnowledgeWithNames();
+            await client.addBaseKnowledge(true);
             break;
         case KnowledgeChange.Clear:
             await client.clearKnowledge();

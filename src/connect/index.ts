@@ -17,6 +17,7 @@ import {
     jsonValidationEventSchema,
     jsonValidationResponseSchema,
     objectToJsonObject,
+    type JsonAddBaseKnowledgeRequest,
     type JsonBlobId,
     type JsonChangeStatementsRequest,
 } from "./wire";
@@ -250,20 +251,27 @@ export class ConnectionClient {
     }
 
     /**
-     * Adds the base knowledge with names to the knowledge base.
+     * Adds base knowledge to the knowledge base.
+     *
+     * `withNames` selects the optional base knowledge that also names every
+     * built-in atom; without it the minimal base knowledge that is required for
+     * a valid knowledge base is added.
      *
      * Existing statements are kept, and statements that are already present are
      * not added again, so this is idempotent.
      */
-    public async addBaseKnowledgeWithNames(): Promise<void> {
-        const response = await fetch(
-            `${this.url}/api/v1/addBaseKnowledgeWithNames`,
-            {method: "POST"},
-        );
+    public async addBaseKnowledge(withNames: boolean): Promise<void> {
+        const body: JsonAddBaseKnowledgeRequest = {withNames};
+
+        const response = await fetch(`${this.url}/api/v1/addBaseKnowledge`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body),
+        });
 
         if (!response.ok) {
             throw new Error(
-                `failed to add base knowledge with names (${response.status}): ${await response.text()}`,
+                `failed to add base knowledge (${response.status}): ${await response.text()}`,
             );
         }
     }
