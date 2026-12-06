@@ -15,6 +15,11 @@ directory, with the source being in `src` (classic Vite setup).
 The frontend uses SolidJS 2.0, Vite, and TailwindCSS. Formatting is done via
 rustfmt for the backend and the oxfmt / oxlint for the frontend.
 
+The application version is owned by
+`crates/everything_explorer/tauri.conf.json`. Do not add a `version` field to
+`package.json`; the frontend `APP_VERSION` global is defined from the Tauri
+config in `vite.config.ts`.
+
 **Whenever you write SolidJS / TSX, use the skill in this repo.**
 
 ### Codegen, Formatting, Typechecking, and Linting

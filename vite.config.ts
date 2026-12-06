@@ -4,7 +4,7 @@ import process from "node:process";
 import solid from "@solidjs/vite-plugin";
 import {defineConfig} from "vite";
 
-import packageJson from "./package.json" with {type: "json"};
+import tauriConfig from "./crates/everything_explorer/tauri.conf.json" with {type: "json"};
 
 const host = process.env.TAURI_DEV_HOST;
 
@@ -29,6 +29,6 @@ export default defineConfig(() => ({
             ignored: ["**/crates/**"],
         },
     },
-    define: {APP_VERSION: JSON.stringify(packageJson.version)},
+    define: {APP_VERSION: JSON.stringify(tauriConfig.version)},
     resolve: {tsconfigPaths: true},
 }));
