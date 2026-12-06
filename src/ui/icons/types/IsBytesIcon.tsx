@@ -1,6 +1,7 @@
 import BinaryIcon from "@lucide/solid/icons/binary";
-import ListIcon from "@lucide/solid/icons/list";
 import QuestionMarkIcon from "@lucide/solid/icons/question-mark";
+
+import ListIcon from "../sets/ListIcon";
 
 export default () => {
     return (

@@ -1,5 +1,6 @@
-import ListIcon from "@lucide/solid/icons/list";
 import RulerIcon from "@lucide/solid/icons/ruler";
+
+import ListIcon from "./ListIcon";
 
 export default () => {
     return (
