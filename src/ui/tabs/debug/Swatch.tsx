@@ -56,7 +56,6 @@ export default () => {
                     "bg-fg",
                     "bg-fg-muted",
                     "bg-fg-subtle",
-                    "bg-line-emphasis",
                     "bg-line-strong",
                     "bg-line-subtle",
                 ]}
@@ -73,6 +72,20 @@ export default () => {
                     "bg-obj-constructions",
                     "bg-obj-atom",
                     "bg-obj-values",
+                ]}
+            />
+            <Strip
+                classes={[
+                    "bg-obj-functional-border",
+                    "bg-obj-computation-border",
+                    "bg-obj-boolean-border",
+                    "bg-obj-set-border",
+                    "bg-obj-literal-border",
+                    "bg-obj-query-border",
+                    "bg-obj-control-border",
+                    "bg-obj-constructions-border",
+                    "bg-obj-atom-border",
+                    "bg-obj-values-border",
                 ]}
             />
             <div class="mt-2 flex gap-2">

@@ -65,11 +65,10 @@ add a third fill; they separate from the panel with a border and
 
 ### Lines
 
-| Token           | Role                                    | Constraints and intent                                                       |
-| --------------- | --------------------------------------- | ---------------------------------------------------------------------------- |
-| `line-subtle`   | Default borders and separators          | Use for most borders.                                                        |
-| `line-strong`   | Emphasized borders, dashed empty states | Stronger emphasis than `line-subtle`; do not use it for every border.        |
-| `line-emphasis` | Object-view borders on tinted blocks    | Only for `ObjectView` on top of `obj-*` tints; not a general-purpose border. |
+| Token         | Role                                    | Constraints and intent                                                |
+| ------------- | --------------------------------------- | --------------------------------------------------------------------- |
+| `line-subtle` | Default borders and separators          | Use for most borders.                                                 |
+| `line-strong` | Emphasized borders, dashed empty states | Stronger emphasis than `line-subtle`; do not use it for every border. |
 
 ### Text
 
@@ -118,6 +117,13 @@ a separate semantic layer for object-view backgrounds. They intentionally use
 different values per mode and only the hue encodes the category. They are
 selected through `src/ui/objects/objectViewAppearance.ts`. Do not replace them
 with general surface tokens.
+
+Each background has a matching `obj-*-border` token produced with `color-mix` in
+`src/global.css`. The border is a darker shade of the background in light mode
+and a lighter shade in dark mode. Object views use these for their border so
+that the outline stays in the category's hue. The border tokens are selected
+through the same `objectViewAppearance.ts` module; do not pair an object-view
+background with `line-*` tokens.
 
 ## Adding or changing a token
 

@@ -50,6 +50,24 @@ const colorCategoryClasses: Record<ObjectViewColorCategory, string> = {
 };
 
 /**
+ * The border class per category. The border is a shade of the matching
+ * background: darker in light mode and lighter in dark mode. The class names
+ * are spelled out literally so that the Tailwind source scanner picks them up.
+ */
+const colorCategoryBorderClasses: Record<ObjectViewColorCategory, string> = {
+    [ObjectViewColorCategory.Functional]: "border-obj-functional-border",
+    [ObjectViewColorCategory.Computation]: "border-obj-computation-border",
+    [ObjectViewColorCategory.Boolean]: "border-obj-boolean-border",
+    [ObjectViewColorCategory.Set]: "border-obj-set-border",
+    [ObjectViewColorCategory.Literal]: "border-obj-literal-border",
+    [ObjectViewColorCategory.Query]: "border-obj-query-border",
+    [ObjectViewColorCategory.Control]: "border-obj-control-border",
+    [ObjectViewColorCategory.Constructions]: "border-obj-constructions-border",
+    [ObjectViewColorCategory.Atom]: "border-obj-atom-border",
+    [ObjectViewColorCategory.Values]: "border-obj-values-border",
+};
+
+/**
  * The semantic color category of a block type, covering both node types and
  * object types. A new block type must be categorized here, otherwise the
  * missing return statement fails type checking.
@@ -142,6 +160,12 @@ export const objectViewColorCategory = (
  */
 export const objectViewBackgroundClass = (blockType: Block["type"]): string =>
     colorCategoryClasses[objectViewColorCategory(blockType)];
+
+/**
+ * The border class for an object view, derived from its color category.
+ */
+export const objectViewBorderClass = (blockType: Block["type"]): string =>
+    colorCategoryBorderClasses[objectViewColorCategory(blockType)];
 
 export const blockInColumnModeIsItemsCenter = (blockType: Block["type"]) => {
     switch (blockType) {

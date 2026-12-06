@@ -13,6 +13,7 @@ import {calculateLayoutModeOfBlock, LayoutMode} from "./layout";
 import {
     blockInColumnModeIsItemsCenter,
     objectViewBackgroundClass,
+    objectViewBorderClass,
 } from "./objectViewAppearance";
 import type {ObjectSelectionPath} from "./selection";
 import {useObjectSelection} from "./selection";
@@ -146,7 +147,7 @@ export const ObjectView = (props: {
                 gap: `${blockOptions().itemGapInPixels}px`,
                 padding: `4px ${blockOptions().blockPaddingRightInPixels}px 4px ${blockOptions().blockPaddingLeftInPixels}px`,
             }}
-            class={`flex rounded-xl border-solid border-line-emphasis text-fg outline-none ${preview ? "select-text" : "select-none"} ${objectViewBackgroundClass(block().type)} ${layoutMode() === LayoutMode.Column ? `flex-col ${blockInColumnModeIsItemsCenter(block().type) ? "items-center" : "items-start"}` : "items-center"}`}
+            class={`flex rounded-xl border-solid ${objectViewBorderClass(block().type)} text-fg outline-none ${preview ? "select-text" : "select-none"} ${objectViewBackgroundClass(block().type)} ${layoutMode() === LayoutMode.Column ? `flex-col ${blockInColumnModeIsItemsCenter(block().type) ? "items-center" : "items-start"}` : "items-center"}`}
         >
             <ObjectViewContent
                 block={block()}

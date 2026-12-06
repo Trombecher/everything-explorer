@@ -35,7 +35,6 @@
     /* Separators, input borders and outlines. */
     --color-line-subtle: oklch(0.92 0.0066 40.59);
     --color-line-strong: oklch(0.871 0.006 40.59);
-    --color-line-emphasis: oklch(0.705 0.015 40.59);
 
     /* Text. */
     --color-fg: oklch(0.274 0.006 40.59);
@@ -95,6 +94,59 @@
     --color-obj-constructions: oklch(0.92 0.07 70);
     --color-obj-atom: oklch(0.92 0.07 185);
     --color-obj-values: oklch(0.92 0.07 255);
+
+    /* Object view borders, darker than the background tint in light mode and
+       lighter than it in dark mode. */
+    --color-obj-functional-border: color-mix(
+        in oklab,
+        var(--color-obj-functional),
+        black 22%
+    );
+    --color-obj-computation-border: color-mix(
+        in oklab,
+        var(--color-obj-computation),
+        black 22%
+    );
+    --color-obj-boolean-border: color-mix(
+        in oklab,
+        var(--color-obj-boolean),
+        black 22%
+    );
+    --color-obj-set-border: color-mix(
+        in oklab,
+        var(--color-obj-set),
+        black 22%
+    );
+    --color-obj-literal-border: color-mix(
+        in oklab,
+        var(--color-obj-literal),
+        black 22%
+    );
+    --color-obj-query-border: color-mix(
+        in oklab,
+        var(--color-obj-query),
+        black 22%
+    );
+    --color-obj-control-border: color-mix(
+        in oklab,
+        var(--color-obj-control),
+        black 22%
+    );
+    --color-obj-constructions-border: color-mix(
+        in oklab,
+        var(--color-obj-constructions),
+        black 22%
+    );
+    --color-obj-atom-border: color-mix(
+        in oklab,
+        var(--color-obj-atom),
+        black 22%
+    );
+    --color-obj-values-border: color-mix(
+        in oklab,
+        var(--color-obj-values),
+        black 22%
+    );
 }
 
 html[data-theme="dark"] {
@@ -112,7 +164,6 @@ html[data-theme="dark"] {
 
     --color-line-subtle: oklch(0.26 0 none);
     --color-line-strong: oklch(0.371 0 none);
-    --color-line-emphasis: oklch(0.439 0 none);
 
     --color-fg: oklch(0.922 0 none);
     --color-fg-strong: oklch(0.97 0 none);
@@ -158,6 +209,57 @@ html[data-theme="dark"] {
     --color-obj-constructions: oklch(0.35 0.1 70);
     --color-obj-atom: oklch(0.35 0.1 185);
     --color-obj-values: oklch(0.35 0.1 255);
+
+    --color-obj-functional-border: color-mix(
+        in oklab,
+        var(--color-obj-functional),
+        white 25%
+    );
+    --color-obj-computation-border: color-mix(
+        in oklab,
+        var(--color-obj-computation),
+        white 25%
+    );
+    --color-obj-boolean-border: color-mix(
+        in oklab,
+        var(--color-obj-boolean),
+        white 25%
+    );
+    --color-obj-set-border: color-mix(
+        in oklab,
+        var(--color-obj-set),
+        white 25%
+    );
+    --color-obj-literal-border: color-mix(
+        in oklab,
+        var(--color-obj-literal),
+        white 25%
+    );
+    --color-obj-query-border: color-mix(
+        in oklab,
+        var(--color-obj-query),
+        white 25%
+    );
+    --color-obj-control-border: color-mix(
+        in oklab,
+        var(--color-obj-control),
+        white 25%
+    );
+    --color-obj-constructions-border: color-mix(
+        in oklab,
+        var(--color-obj-constructions),
+        white 25%
+    );
+    --color-obj-atom-border: color-mix(
+        in oklab,
+        var(--color-obj-atom),
+        white 25%
+    );
+    --color-obj-values-border: color-mix(
+        in oklab,
+        var(--color-obj-values),
+        white 25%
+    );
 }
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
