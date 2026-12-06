@@ -109,6 +109,7 @@ export const Atom = {
     NodeAndSecond: {type: ObjectType.Atom, value: 2150546484857217536175129940420364334n},
     NodeParameter: {type: ObjectType.Atom, value: 2148623964016728126166347458070520202n},
     NodeSetCount: {type: ObjectType.Atom, value: 2148623971839749022702961541901456532n},
+    NodeListLength: {type: ObjectType.Atom, value: 2171853143886422413599188791704817530n},
     NodePropertiesOf: {type: ObjectType.Atom, value: 2169866792562131836262938477060325203n},
     NodeCompositeFromSet: {type: ObjectType.Atom, value: 2171081097952192872480462959190472491n},
     NodeHasASetItem: {type: ObjectType.Atom, value: 2169868497815503720673833180838489269n},
@@ -174,6 +175,8 @@ export const Atom = {
     NodeIsCharacter: {type: ObjectType.Atom, value: 2171287327642203857302095100615850309n},
     NodeIsText: {type: ObjectType.Atom, value: 2171287327641989578012709623677677488n},
     NodeIsByte: {type: ObjectType.Atom, value: 2171287327641682672823863293169737484n},
+    NodeIsBytes: {type: ObjectType.Atom, value: 2171852527229892236499411457430114927n},
+    NodeIsCanonicalList: {type: ObjectType.Atom, value: 2171856473270487322858571109387545737n},
     NodeIsNode: {type: ObjectType.Atom, value: 2171028566323798747218439132407824159n},
     NodeNewConstructionConstructor: {type: ObjectType.Atom, value: 2166944102907028846001820613799425787n},
     NodeNewConstructionValue: {type: ObjectType.Atom, value: 2166944102906836737095248839738218859n},
@@ -207,14 +210,17 @@ export const Atom = {
      */
     Contains: {type: ObjectType.Atom, value: CONTAINS_ATOM_VALUE},
     /**
-     * The property constructor that refers to a blob.
+     * The property constructor for a canonical blob reference.
      *
-     * The value is the 64-character lowercase hexadecimal BLAKE3-256 id of
-     * a blob stored beside the knowledge base file. Blob ids are not atoms
-     * and never appear in `evaluate` or `valuesOf`; this atom is how a
-     * statement refers to one.
+     * The value is a canonical list of exactly 32 bytes: the BLAKE3-256
+     * id of a blob stored beside the knowledge base file, in hash order.
+     * A `blob_reference` object is the reference itself: a composite with
+     * exactly one `blob_reference` property whose value is that list.
+     * Host objects stay open and associate with a blob through ordinary
+     * properties whose values are these reference objects. Blob ids are
+     * not atoms and never appear in `evaluate` or `valuesOf`.
      */
-    Blob: {type: ObjectType.Atom, value: 2171839762326955086048896291912425936n},
+    BlobReference: {type: ObjectType.Atom, value: 2171839762326955086048896291912425936n},
     /**
      * Numerator in a fraction.
      */
