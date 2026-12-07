@@ -144,7 +144,7 @@ export default () => {
     };
 
     return (
-        <div class="mx-auto my-2 flex min-h-0 w-full max-w-3xl min-w-0 grow flex-col gap-4 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4">
+        <div class="my-2 flex min-h-0 w-full min-w-0 grow flex-col gap-4 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4">
             <div class="flex items-center gap-2">
                 <ShieldCheckIcon />
                 <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
