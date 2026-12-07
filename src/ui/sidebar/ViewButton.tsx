@@ -40,7 +40,7 @@ export default (props: {view: View; icon: Element; compact?: boolean}) => {
 
     return (
         <Button
-            class={`flex w-full touch-manipulation gap-2 rounded-3xl p-2 text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "justify-center" : ""} ${isActive() ? "bg-primary-subtle font-medium text-primary-fg" : "hover:bg-surface-hover"}`}
+            class={`flex touch-manipulation gap-2 rounded-3xl p-2 text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "size-10 shrink-0 justify-center self-center" : "w-full"} ${isActive() ? "bg-primary-subtle font-medium text-primary-fg" : "hover:bg-surface-hover"}`}
             title={props.compact ? label() : undefined}
             aria-label={label()}
             aria-current={isActive() ? "page" : undefined}

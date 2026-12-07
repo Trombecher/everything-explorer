@@ -29,7 +29,6 @@ const menuItemClass =
 export default (props: {
     id: DocumentId;
     title: string;
-    ordinal: number;
     index: number;
     active: boolean;
     tabIndex: number;
@@ -134,21 +133,12 @@ export default (props: {
                     aria-label={props.title}
                     title={props.compact ? props.title : undefined}
                     tabindex={props.tabIndex}
-                    class={`flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "w-full justify-center gap-1 p-1" : "grow gap-2 p-2 pr-9"} ${props.active ? "bg-primary-subtle font-medium text-primary-fg" : "group-hover:bg-surface-hover"}`}
+                    class={`flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "size-10 shrink-0 justify-center p-2" : "grow gap-2 p-2 pr-9"} ${props.active ? "bg-primary-subtle font-medium text-primary-fg" : "group-hover:bg-surface-hover"}`}
                     onClick={activateOnClick}
                     onPointerDown={activateOnPress}
                 >
-                    <FlaskConicalIcon
-                        class={props.compact ? "size-4 shrink-0" : "shrink-0"}
-                    />
-                    <Show
-                        when={!props.compact}
-                        fallback={
-                            <span class="text-[0.625rem] font-semibold text-fg-muted">
-                                {props.ordinal}
-                            </span>
-                        }
-                    >
+                    <FlaskConicalIcon class="shrink-0" />
+                    <Show when={!props.compact}>
                         <span class="truncate">{props.title}</span>
                     </Show>
                 </button>

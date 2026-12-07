@@ -10,7 +10,7 @@ export default (props: {compact?: boolean}) => {
     const translate = useTranslate();
 
     return (
-        <div class="shrink-0 px-2">
+        <div class={props.compact ? "shrink-0" : "shrink-0 px-2"}>
             <Show
                 when={!props.compact}
                 fallback={
