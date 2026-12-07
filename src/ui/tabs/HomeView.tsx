@@ -51,7 +51,7 @@ export default () => {
     });
 
     return (
-        <div class="flex min-h-0 grow flex-col items-center justify-center gap-8 overflow-y-auto p-8 text-center">
+        <div class="@container flex min-h-0 grow flex-col items-center justify-center gap-8 overflow-y-auto p-8 text-center">
             <h2 class="text-3xl font-semibold tracking-tight text-balance text-fg-strong">
                 {translate(Phrase.WelcomeBack, undefined)}
                 {/*
@@ -89,7 +89,7 @@ export default () => {
                 !
             </h2>
 
-            <div class="grid w-full max-w-xl grid-cols-2 gap-3">
+            <div class="grid w-full max-w-xl grid-cols-2 gap-3 @max-sm:grid-cols-1">
                 <Button
                     class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
                     severity={
