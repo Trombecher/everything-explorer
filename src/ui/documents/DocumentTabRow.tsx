@@ -89,7 +89,7 @@ export default (props: {
                 role="presentation"
                 draggable="true"
                 data-dragging={dragging() ? "" : undefined}
-                class={`flex items-center data-dragging:opacity-50 ${props.compact ? "flex-col gap-0.5" : "gap-1"}`}
+                class={`group relative flex items-center data-dragging:opacity-50 ${props.compact ? "flex-col" : ""}`}
                 onAuxClick={closeOnMiddleClick}
                 onDragStart={startDrag}
                 onDragOver={dragOver}
@@ -105,7 +105,7 @@ export default (props: {
                     aria-label={props.title}
                     title={props.compact ? props.title : undefined}
                     tabindex={props.tabIndex}
-                    class={`flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "w-full justify-center gap-1 p-1" : "grow gap-2 p-2"} ${props.active ? "bg-primary-subtle font-medium text-primary-fg" : "hover:bg-surface-hover"}`}
+                    class={`flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "w-full justify-center gap-1 p-1" : "grow gap-2 p-2 pr-9"} ${props.active ? "bg-primary-subtle font-medium text-primary-fg" : "hover:bg-surface-hover"}`}
                     onClick={event => {
                         if (event.button !== 0) return;
 
@@ -128,7 +128,7 @@ export default (props: {
                 </button>
                 <button
                     type="button"
-                    class={`shrink-0 cursor-pointer rounded-2xl text-fg-muted hover:bg-surface-hover hover:text-fg active:scale-97 ${props.compact ? "p-1" : "p-2"}`}
+                    class={`pointer-events-none absolute cursor-pointer rounded-2xl text-fg-muted opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 hover:bg-surface-hover hover:text-fg focus:pointer-events-auto focus:opacity-100 active:scale-97 ${props.compact ? "top-0.5 right-0.5 p-0.5" : "top-1/2 right-1 -translate-y-1/2 p-1.5"}`}
                     aria-label={translate(Phrase.CloseTab, {
                         title: props.title,
                     })}
@@ -139,7 +139,7 @@ export default (props: {
                         props.onClose();
                     }}
                 >
-                    <XIcon class={props.compact ? "size-4" : undefined} />
+                    <XIcon class={props.compact ? "size-3" : "size-4"} />
                 </button>
             </ContextMenu.Trigger>
             <ContextMenu.Portal>
