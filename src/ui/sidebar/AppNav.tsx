@@ -7,7 +7,7 @@ import {View} from "@/state/common";
 import ViewButton from "./ViewButton";
 
 export default (props: {compact?: boolean}) => (
-    <div class="mt-auto flex shrink-0 flex-col rounded-4xl border border-line-subtle bg-surface-panel p-2">
+    <div class="flex shrink-0 flex-col">
         <ViewButton
             compact={props.compact}
             icon={<CableIcon />}

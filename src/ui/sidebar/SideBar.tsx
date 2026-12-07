@@ -19,13 +19,14 @@ export default () => {
             id="app-sidebar"
             class={`flex min-h-0 shrink-0 flex-col gap-2 p-2 transition-[width] duration-150 ${navigation().sidebarCollapsed ? "w-18.5" : "w-64"}`}
         >
-            <AppInfo compact={navigation().sidebarCollapsed} />
-            <div class="shrink-0 rounded-4xl border border-line-subtle bg-surface-panel p-2">
+            <div class="flex shrink-0 flex-col rounded-4xl border border-line-subtle bg-surface-panel p-2">
+                <AppInfo compact={navigation().sidebarCollapsed} />
                 <ViewButton
                     compact={navigation().sidebarCollapsed}
                     icon={<HouseIcon />}
                     view={View.Home}
                 />
+                <AppNav compact={navigation().sidebarCollapsed} />
             </div>
             <Show when={connections().isConnected()}>
                 <ViewList compact={navigation().sidebarCollapsed} />
@@ -33,7 +34,6 @@ export default () => {
             <Show when={connections().isConnected()}>
                 <DocumentTabs compact={navigation().sidebarCollapsed} />
             </Show>
-            <AppNav compact={navigation().sidebarCollapsed} />
         </aside>
     );
 };

@@ -10,16 +10,16 @@ export default (props: {compact?: boolean}) => {
     const translate = useTranslate();
 
     return (
-        <div class="shrink-0 rounded-4xl border border-line-subtle bg-surface-panel p-2">
+        <div class="shrink-0">
             <Show
                 when={!props.compact}
                 fallback={
-                    <div class="flex justify-center">
+                    <div class="mb-1 flex justify-center">
                         <SideBarToggle />
                     </div>
                 }
             >
-                <div class="flex items-start justify-between gap-2">
+                <div class="mb-2 flex items-start justify-between gap-2">
                     <div class="pt-2 pl-2">
                         <h1 class="text-lg font-bold text-fg-strong">
                             Everything
