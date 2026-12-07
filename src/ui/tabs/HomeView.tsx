@@ -116,13 +116,13 @@ export default () => {
                     <span>{connectionLabel()}</span>
                 </Button>
                 <Button
-                    class="relative flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
+                    class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
                     severity={ButtonSeverity.Secondary}
                     onClick={() => showView(View.Connections)}
                 >
                     <CableIcon class="shrink-0" />
                     <span>{translate(Phrase.Connections, undefined)}</span>
-                    <ChevronRightIcon class="absolute top-1/2 right-4 shrink-0 -translate-y-1/2" />
+                    <ChevronRightIcon class="shrink-0" />
                 </Button>
             </div>
 
