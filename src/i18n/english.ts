@@ -60,6 +60,14 @@ export const english = {
     [Phrase.Dark]: () => "Dark",
     [Phrase.Light]: () => "Light",
     [Phrase.Theme]: () => "Theme",
+    [Phrase.AppSettingsFile]: () => "Settings file",
+    [Phrase.OpenSettingsFile]: () => "Open",
+    [Phrase.OpenSettingsFileFailed]: () =>
+        "The settings file could not be opened.",
+    [Phrase.SettingsFilePathLoadFailed]: () =>
+        "The path of the settings file could not be loaded.",
+    [Phrase.AppSettingsFileNotForManualEditing]: () =>
+        "This file is managed by the app and is not intended to be edited by hand.",
     [Phrase.WelcomeBack]: () => "Welcome back",
     [Phrase.Debug]: () => "Debug",
     [Phrase.ParameterName]: () => "Parameter name",

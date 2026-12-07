@@ -7,6 +7,11 @@ const Dark = Symbol();
 const Theme = Symbol();
 const UnknownFallbackToEnglish = Symbol();
 const Detected = Symbol();
+const AppSettingsFile = Symbol();
+const OpenSettingsFile = Symbol();
+const OpenSettingsFileFailed = Symbol();
+const SettingsFilePathLoadFailed = Symbol();
+const AppSettingsFileNotForManualEditing = Symbol();
 
 export const settingsPhrases = {
     German,
@@ -18,6 +23,11 @@ export const settingsPhrases = {
     Theme,
     UnknownFallbackToEnglish,
     Detected,
+    AppSettingsFile,
+    OpenSettingsFile,
+    OpenSettingsFileFailed,
+    SettingsFilePathLoadFailed,
+    AppSettingsFileNotForManualEditing,
 } as const;
 
 export type SettingsTranslationArguments = {
@@ -30,4 +40,9 @@ export type SettingsTranslationArguments = {
     [Theme]: undefined;
     [UnknownFallbackToEnglish]: undefined;
     [Detected]: undefined;
+    [AppSettingsFile]: undefined;
+    [OpenSettingsFile]: undefined;
+    [OpenSettingsFileFailed]: undefined;
+    [SettingsFilePathLoadFailed]: undefined;
+    [AppSettingsFileNotForManualEditing]: undefined;
 };

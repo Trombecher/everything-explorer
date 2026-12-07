@@ -29,6 +29,20 @@ fn app_settings_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .map_err(|error| error.to_string())
 }
 
+/// Returns the path of the app settings file.
+#[tauri::command]
+pub(crate) fn get_app_settings_path(app: tauri::AppHandle) -> Result<String, String> {
+    app_settings_path(&app).map(|path| path.to_string_lossy().into_owned())
+}
+
+/// Opens the app settings file with the default application for its file type.
+#[tauri::command]
+pub(crate) fn open_app_settings_file(app: tauri::AppHandle) -> Result<(), String> {
+    let path = app_settings_path(&app)?;
+
+    tauri_plugin_opener::open_path(path, None::<&str>).map_err(|error| error.to_string())
+}
+
 /// Returns the stored app settings as a JSON string, or `None` if nothing has been stored yet.
 #[tauri::command]
 pub(crate) async fn get_app_settings(app: tauri::AppHandle) -> Result<Option<String>, String> {

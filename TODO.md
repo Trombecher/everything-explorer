@@ -36,8 +36,6 @@ other items stay valid.
 
 - (17) Decide whether to store tab information in the persisted app settings.
 
-- (19) Show app settings file path (with open button) in app settings page.
-
 - (20) Show more app info (either on homescreen or app settings), like commit
   hash, repo URL, project lead, when published and where the web is pulled from
   (just the URL).

@@ -25,6 +25,16 @@ export const applyThemeSetting = (themeSetting: ThemeSetting) => {
 export const getAppSettings = () => invoke<string | null>("get_app_settings");
 
 /**
+ * Returns the path of the app settings file.
+ */
+export const getAppSettingsPath = () => invoke<string>("get_app_settings_path");
+
+/**
+ * Opens the app settings file with the default application for its file type.
+ */
+export const openAppSettingsFile = () => invoke<void>("open_app_settings_file");
+
+/**
  * Stores app settings, which must be a JSON object serialized as a string.
  */
 export const setAppSettings = (settings: string) =>

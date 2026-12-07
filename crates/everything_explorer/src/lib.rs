@@ -4,11 +4,11 @@ use crate::state::AppState;
 
 use commands::{
     apply_theme_setting, download_blob, download_local_blob, get_app_settings,
-    move_blob_out_of_storage, move_blob_to_trash, move_files_into_blob_storage,
-    move_files_into_local_blob_storage, os_user_full_name, pick_knowledge_base_file,
-    pick_new_knowledge_base_file, serve_knowledge_base, server_is_running_on_port,
-    set_app_settings, stop_serving_knowledge_base, upload_files_into_blob_storage,
-    upload_files_into_local_blob_storage,
+    get_app_settings_path, move_blob_out_of_storage, move_blob_to_trash,
+    move_files_into_blob_storage, move_files_into_local_blob_storage, open_app_settings_file,
+    os_user_full_name, pick_knowledge_base_file, pick_new_knowledge_base_file,
+    serve_knowledge_base, server_is_running_on_port, set_app_settings, stop_serving_knowledge_base,
+    upload_files_into_blob_storage, upload_files_into_local_blob_storage,
 };
 
 mod commands;
@@ -33,6 +33,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             apply_theme_setting,
             get_app_settings,
+            get_app_settings_path,
+            open_app_settings_file,
             set_app_settings,
             pick_new_knowledge_base_file,
             pick_knowledge_base_file,

@@ -63,6 +63,14 @@ export const german = {
     [Phrase.Dark]: () => "Dunkel",
     [Phrase.Light]: () => "Hell",
     [Phrase.Theme]: () => "Farbschema",
+    [Phrase.AppSettingsFile]: () => "Einstellungsdatei",
+    [Phrase.OpenSettingsFile]: () => "Öffnen",
+    [Phrase.OpenSettingsFileFailed]: () =>
+        "Die Einstellungsdatei konnte nicht geöffnet werden.",
+    [Phrase.SettingsFilePathLoadFailed]: () =>
+        "Der Pfad der Einstellungsdatei konnte nicht geladen werden.",
+    [Phrase.AppSettingsFileNotForManualEditing]: () =>
+        "Diese Datei wird von der App verwaltet und ist nicht für manuelle Bearbeitung vorgesehen.",
     [Phrase.WelcomeBack]: () => "Willkommen zurück",
     [Phrase.Debug]: () => "Debug",
     [Phrase.ParameterName]: () => "Parametername",
