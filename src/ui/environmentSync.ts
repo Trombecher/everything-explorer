@@ -4,6 +4,7 @@ import * as backend from "@/backend/api";
 import {
     useClipboardState,
     useConnectionState,
+    useDocumentsState,
     usePreferencesState,
     useSystemTheme,
 } from "@/state/app";
@@ -37,6 +38,7 @@ export const createEnvironmentSync = (
     const [connections] = useConnectionState();
     const [preferences] = usePreferencesState();
     const [clipboard] = useClipboardState();
+    const [documents] = useDocumentsState();
     const [systemTheme] = useSystemTheme();
 
     // Persistence failures must not stop the reactive system, but they are
@@ -76,6 +78,7 @@ export const createEnvironmentSync = (
                 connectionState: connections(),
                 preferences: preferences(),
                 clipboard: clipboard(),
+                documents: documents(),
             }),
         state => {
             pendingState = state;

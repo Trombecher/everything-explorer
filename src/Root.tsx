@@ -6,6 +6,7 @@ import {
     AppStateProvider,
     type InitialAppStates,
     useConnectionState,
+    useDocumentsState,
     useTranslate,
 } from "@/state/app";
 import {
@@ -46,20 +47,23 @@ const DocumentShortcuts = () => {
 
 const AppShell = () => {
     const [connections, setConnections] = useConnectionState();
+    const [documents, setDocuments] = useDocumentsState();
     const translate = useTranslate();
 
-    const connectionOperations = createConnectionOperations([
-        connections,
-        setConnections,
-    ]);
-
-    const atomNames = createAtomNames(() => connections().connectionClient);
-
     // The registry owns document runtimes for the app lifetime, including the
-    // page-unload and teardown sweeps that delete outstanding iterators.
+    // page-unload and teardown sweeps that delete outstanding iterators. It is
+    // created before the connection operations because removing a connection
+    // disposes that connection's runtimes.
     const documentRuntimes = createDocumentRuntimes(
         () => connections().connectionClient,
     );
+
+    const connectionOperations = createConnectionOperations(
+        [connections, setConnections],
+        {documents, setDocuments, documentRuntimes},
+    );
+
+    const atomNames = createAtomNames(() => connections().connectionClient);
 
     useForgetActiveDocumentOnDisconnect();
 

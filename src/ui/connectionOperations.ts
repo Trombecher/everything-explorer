@@ -1,14 +1,17 @@
 import {createContext, useContext} from "solid-js";
+import type {Accessor} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {ConnectionClient} from "@/connect";
 import {
     type Connection,
     type ConnectionState,
+    type Documents,
     LocalConnection,
     connectionKey,
 } from "@/state/app";
-import type {StoreStateHandle} from "@/state/app";
+import type {StoreStateHandle, StoreStateSetter} from "@/state/app";
+import type {DocumentRuntimes} from "@/ui/documents/documentRuntimes";
 
 export type ConnectionOperations = {
     connect(connectionIndex: number): Promise<void>;
@@ -20,6 +23,19 @@ export type ConnectionOperations = {
 };
 
 /**
+ * The document handles the connection operations need on removal.
+ *
+ * They are passed in instead of being read from their contexts because the
+ * component that creates the operations also provides those contexts, and a
+ * context is only visible to descendants.
+ */
+export type ConnectionOperationsDocuments = {
+    readonly documents: Accessor<Documents>;
+    readonly setDocuments: StoreStateSetter<Documents>;
+    readonly documentRuntimes: DocumentRuntimes;
+};
+
+/**
  * Creates the imperative connection operations.
  *
  * This is deliberately outside the state modules: it owns the backend calls,
@@ -27,10 +43,10 @@ export type ConnectionOperations = {
  * results from publishing a client. Every mutation still goes through the
  * connection state setter and returns a new immutable `ConnectionState`.
  */
-export const createConnectionOperations = ([
-    connections,
-    setConnections,
-]: StoreStateHandle<ConnectionState>): ConnectionOperations => {
+export const createConnectionOperations = (
+    [connections, setConnections]: StoreStateHandle<ConnectionState>,
+    {documents, setDocuments, documentRuntimes}: ConnectionOperationsDocuments,
+): ConnectionOperations => {
     let generation = 0;
     let operationQueue: Promise<unknown> = Promise.resolve();
 
@@ -167,6 +183,15 @@ export const createConnectionOperations = ([
                     ? current
                     : (current.withRemovedConnection(index) ?? current);
             });
+
+            // Dispose only this connection's runtimes, then drop its documents.
+            // `dispose` is idempotent, so this is a no-op for runtimes that the
+            // active-client sweep already released.
+            for (const id of documents().documentIdsFor(key)) {
+                documentRuntimes.dispose(id);
+            }
+
+            setDocuments(current => current.withoutConnection(key));
 
             if (disconnectError !== undefined) throw disconnectError;
         });

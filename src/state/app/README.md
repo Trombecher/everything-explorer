@@ -139,18 +139,23 @@ the state modules, so state remains a pure immutable value layer.
 
 ## Persistence
 
-`../stored/v1.ts` maps the versioned storage format directly to and from the
-classes in this folder. `PersistedAppStates` is the explicit allow-list of
+`../stored/v1.ts` maps the v1 versioned storage format directly to and from the
+classes in this folder; `../stored/v2.ts` extends it with the open documents and
+is the current writer. `PersistedAppStates` is the explicit allow-list of
 serialized state; runtime fields such as the active client, search text and
 validation never get into it. `AppShell` (via `createEnvironmentSync` in
-`src/ui/environmentSync.ts`) reads the three persisted stores and writes one
+`src/ui/environmentSync.ts`) reads the four persisted stores and writes one
 coalesced document.
 
-Documents are **not** persisted yet. The expression of a document is the only
-document data intended for persistence (see the v2 work in the document-tabs
-plan); the active document, results, iterators, undo history and result
-selection stay runtime-only. Until v2 is wired, closing or reloading the app
-loses the document list, and `Documents.restore` is unused by the shell.
+The open documents are persisted in v2, but only their expressions (the document
+payload). The active document, results, iterators, undo history and result
+selection stay runtime-only: a restart restores the tab list and every
+expression, but lands on `Home` (or `Debug` in dev) with no active document and
+no results. A v1 file still loads; it has no document list, so the provider
+fills in `Documents.empty()`. `Documents.restore` is the lenient reader: it
+drops invalid entries, duplicate ids and documents of connections that no longer
+exist. Removing a connection disposes its document runtimes and drops its
+documents via `Documents.withoutConnection`.
 
 The intended end state is one serializer per module and one effect per module
 (or one coalesced effect over the allow-listed snapshots). Do **not** serialize
@@ -261,8 +266,9 @@ or assert the result. Do not use `create` for untrusted persisted data; use
 
 ### 9. Persistence migration
 
-`../stored/v1.ts` maps to the old v1 format, and the shell still writes the
-single `appState` key. Keep that compatibility until a deliberate storage
+`../stored/v1.ts` maps to the old v1 format and `../stored/v2.ts` to the current
+one, and the shell still writes the single `appState` key (the version field
+selects the reader). Keep that compatibility until a deliberate storage
 migration, then either:
 
 - write one JSON document with one version and a section per module, or

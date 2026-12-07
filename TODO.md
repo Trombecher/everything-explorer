@@ -32,8 +32,6 @@ other items stay valid.
   be really nice (then only for server->client updates? or whole apis?). SolidJS
   2.0 has first-class optimistic transitions.
 
-- (17) Decide whether to store tab information in the persisted app settings.
-
 - (20) Show more app info (either on homescreen or app settings), like commit
   hash, repo URL, project lead, when published and where the web is pulled from
   (just the URL).
