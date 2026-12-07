@@ -26,7 +26,7 @@ import {documentTitle} from "./documentTitle";
 /**
  * The document tab list of the active connection.
  *
- * The card is the only scrolling sidebar group. Its `+` button shows `Home`,
+ * The list is the only scrolling sidebar group. Its `+` button shows `Home`,
  * which is both the landing page and the launcher for new documents.
  */
 export default (props: {compact?: boolean}) => {
@@ -238,14 +238,14 @@ export default (props: {compact?: boolean}) => {
     return (
         <section
             aria-label={translate(Phrase.OpenTabs, undefined)}
-            class="flex min-h-0 flex-1 flex-col rounded-4xl border border-line-subtle bg-surface-panel p-2"
+            class="flex min-h-0 flex-1 flex-col"
         >
             <div
-                class={`flex items-center gap-2 ${props.compact ? "justify-center" : "justify-between"}`}
+                class={`flex items-center gap-2 px-2 py-1 ${props.compact ? "justify-center" : "justify-between"}`}
             >
                 <h2
                     id="document-tabs-heading"
-                    class={props.compact ? "sr-only" : "m-2 font-semibold"}
+                    class={props.compact ? "sr-only" : "font-semibold"}
                 >
                     {translate(Phrase.Tabs, undefined)}
                 </h2>
