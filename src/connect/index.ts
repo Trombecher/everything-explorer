@@ -93,11 +93,15 @@ export class LazyObjectIterator {
      * Deletes the iterator on the server.
      *
      * This is idempotent: deleting an already deleted iterator succeeds.
+     *
+     * `keepalive` lets the request outlive the document during page unload. The
+     * body is tiny, so the 64 KiB keepalive limit is irrelevant.
      */
-    public async delete(): Promise<void> {
+    public async delete(options?: {keepalive?: boolean}): Promise<void> {
         const response = await fetch(`${this.url}/api/v1/deleteIterator`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
+            keepalive: options?.keepalive ?? false,
             body: JSON.stringify({token: this.token}),
         });
 

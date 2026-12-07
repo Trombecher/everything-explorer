@@ -285,4 +285,9 @@ export const german = {
         "Diese Eigenschaft hat keine eindeutige Bedingung für nicht konstruierte Eigenschaften.",
     [Phrase.IssueRejectedByConstraint]: () =>
         "Die Bedingung lehnt diese Eigenschaft für das Objekt ab.",
+    [Phrase.Tabs]: () => "Tabs",
+    [Phrase.NewEvaluationTab]: () => "Neuer Auswertungs-Tab",
+    [Phrase.CloseTab]: ({title}) => `${title} schließen`,
+    [Phrase.OpenTabs]: () => "Offene Tabs",
+    [Phrase.NoOpenTabs]: () => "Noch keine offenen Tabs.",
 } as const satisfies TranslationTable;

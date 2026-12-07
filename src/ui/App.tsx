@@ -1,6 +1,11 @@
-import {Match, Switch} from "solid-js";
+import {Match, Show, Switch} from "solid-js";
 
-import {useCurrentView, useLayoutState, useTranslate} from "@/context";
+import {
+    useActiveDocumentId,
+    useCurrentView,
+    useLayoutState,
+    useTranslate,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {View} from "@/state/common";
 
@@ -9,6 +14,7 @@ import {
     MIN_CLIPBOARD_PANEL_WIDTH,
     createClipboardPanelResize,
 } from "./clipboard/createClipboardPanelResize";
+import DocumentPane from "./documents/DocumentPane";
 import KeybindsPanel from "./keybinds/KeybindsPanel";
 import ResizeSeparator from "./reuse/ResizeSeparator";
 import SideBar from "./sidebar/SideBar";
@@ -24,6 +30,7 @@ import ValidationView from "./tabs/validation/ValidationView";
 export default () => {
     const [layout, setLayout] = useLayoutState();
     const currentView = useCurrentView();
+    const activeDocumentId = useActiveDocumentId();
     const translate = useTranslate();
 
     const {setContainer, maximumClipboardPanelWidth} =
@@ -36,34 +43,51 @@ export default () => {
                 class="flex min-h-0 min-w-0 grow gap-2"
                 ref={element => setContainer(element)}
             >
-                <div class="flex min-h-0 min-w-0 grow">
-                    <Switch>
-                        <Match when={currentView() === View.Things}>
-                            <ThingsView />
-                        </Match>
-                        <Match when={currentView() === View.Validation}>
-                            <ValidationView />
-                        </Match>
-                        <Match when={currentView() === View.Blobs}>
-                            <BlobsView />
-                        </Match>
-                        <Match when={currentView() === View.InstanceProperties}>
-                            <InstancePropertiesView />
-                        </Match>
-                        <Match when={currentView() === View.Connections}>
-                            <ConnectionsView />
-                        </Match>
-                        <Match when={currentView() === View.AppSettings}>
-                            <SettingsView />
-                        </Match>
-                        <Match when={currentView() === View.Home}>
-                            <Home />
-                        </Match>
-                        <Match when={currentView() === View.Debug}>
-                            <DebugView />
-                        </Match>
-                    </Switch>
-                </div>
+                <Show
+                    when={activeDocumentId()}
+                    keyed
+                    fallback={
+                        <div class="flex min-h-0 min-w-0 grow">
+                            <Switch>
+                                <Match when={currentView() === View.Things}>
+                                    <ThingsView />
+                                </Match>
+                                <Match when={currentView() === View.Validation}>
+                                    <ValidationView />
+                                </Match>
+                                <Match when={currentView() === View.Blobs}>
+                                    <BlobsView />
+                                </Match>
+                                <Match
+                                    when={
+                                        currentView()
+                                        === View.InstanceProperties
+                                    }
+                                >
+                                    <InstancePropertiesView />
+                                </Match>
+                                <Match
+                                    when={currentView() === View.Connections}
+                                >
+                                    <ConnectionsView />
+                                </Match>
+                                <Match
+                                    when={currentView() === View.AppSettings}
+                                >
+                                    <SettingsView />
+                                </Match>
+                                <Match when={currentView() === View.Home}>
+                                    <Home />
+                                </Match>
+                                <Match when={currentView() === View.Debug}>
+                                    <DebugView />
+                                </Match>
+                            </Switch>
+                        </div>
+                    }
+                >
+                    {id => <DocumentPane id={id} />}
+                </Show>
 
                 <ResizeSeparator
                     label={translate(Phrase.ResizeClipboardPanel, undefined)}

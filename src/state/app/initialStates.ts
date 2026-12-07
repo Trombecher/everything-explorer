@@ -1,6 +1,7 @@
 import type {AtomSearch} from "./atomSearchState";
 import type {Clipboard} from "./clipboardState";
 import type {ConnectionState} from "./connectionState";
+import type {Documents} from "./documentState";
 import type {PanelLayout} from "./layoutState";
 import type {Navigation} from "./navigationState";
 import type {Preferences} from "./preferencesState";
@@ -22,4 +23,5 @@ export type InitialAppStates = {
     readonly validation?: Validation;
     readonly clipboard?: Clipboard;
     readonly layout?: PanelLayout;
+    readonly documents?: Documents;
 };

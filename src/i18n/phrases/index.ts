@@ -8,6 +8,7 @@ import {
     connectionPhrases,
     type ConnectionTranslationArguments,
 } from "./connections";
+import {documentPhrases, type DocumentTranslationArguments} from "./documents";
 import {evaluatePhrases, type EvaluateTranslationArguments} from "./evaluate";
 import {keybindPhrases, type KeybindTranslationArguments} from "./keybinds";
 import {objectsPhrases, type ObjectsTranslationArguments} from "./objects";
@@ -29,6 +30,7 @@ const phrases = {
     ...clipboardPhrases,
     ...keybindPhrases,
     ...validationPhrases,
+    ...documentPhrases,
 } as const;
 
 export const Phrase = phrases;
@@ -50,5 +52,6 @@ export namespace Phrase {
             & ClipboardTranslationArguments
             & KeybindTranslationArguments
             & ValidationTranslationArguments
+            & DocumentTranslationArguments
     >;
 }

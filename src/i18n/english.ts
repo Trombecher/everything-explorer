@@ -274,4 +274,9 @@ export const english = {
         "This property has no unique constraint for non-constructed properties.",
     [Phrase.IssueRejectedByConstraint]: () =>
         "The constraint rejects this property for the object.",
+    [Phrase.Tabs]: () => "Tabs",
+    [Phrase.NewEvaluationTab]: () => "New evaluation tab",
+    [Phrase.CloseTab]: ({title}) => `Close ${title}`,
+    [Phrase.OpenTabs]: () => "Open tabs",
+    [Phrase.NoOpenTabs]: () => "No open tabs yet.",
 } as const satisfies TranslationTable;

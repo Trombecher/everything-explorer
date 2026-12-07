@@ -12,6 +12,11 @@ import {
     ConnectionOperationsContext,
     createConnectionOperations,
 } from "@/ui/connectionOperations";
+import {useForgetActiveDocumentOnDisconnect} from "@/ui/documents/documentActions";
+import {
+    createDocumentRuntimes,
+    DocumentRuntimesContext,
+} from "@/ui/documents/documentRuntimes";
 import {createEnvironmentSync} from "@/ui/environmentSync";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
@@ -36,6 +41,14 @@ const AppShell = () => {
 
     const atomNames = createAtomNames(() => connections().connectionClient);
 
+    // The registry owns document runtimes for the app lifetime, including the
+    // page-unload and teardown sweeps that delete outstanding iterators.
+    const documentRuntimes = createDocumentRuntimes(
+        () => connections().connectionClient,
+    );
+
+    useForgetActiveDocumentOnDisconnect();
+
     // All state <-> environment syncing (persistence, theme, local server)
     // happens here, in the shell that outlives the views. See
     // `createEnvironmentSync` for why it must not live in `App`.
@@ -45,51 +58,59 @@ const AppShell = () => {
     return (
         <ConnectionOperationsContext value={connectionOperations}>
             <AtomNamesContext value={atomNames}>
-                <Errored
-                    fallback={(error, reset) => {
-                        // A function fallback suppresses the boundary's own
-                        // console log, so keep the error visible there.
-                        console.error(error());
+                <DocumentRuntimesContext value={documentRuntimes}>
+                    <Errored
+                        fallback={(error, reset) => {
+                            // A function fallback suppresses the boundary's own
+                            // console log, so keep the error visible there.
+                            console.error(error());
 
-                        return (
-                            <div class="flex h-dvh w-full flex-col items-center justify-center gap-4 bg-surface-app p-8 text-center">
-                                <h1 class="text-2xl font-semibold text-fg-strong">
-                                    {translate(
-                                        Phrase.UnexpectedError,
-                                        undefined,
-                                    )}
-                                </h1>
-                                <p class="max-w-prose text-fg-muted">
-                                    {translate(
-                                        Phrase.UnexpectedErrorDescription,
-                                        undefined,
-                                    )}
-                                </p>
-                                <pre class="max-h-64 max-w-full overflow-auto rounded-2xl bg-surface-sunken p-3 text-left font-mono text-xs text-fg-muted">
-                                    {String(error())}
-                                </pre>
-                                <div class="flex flex-wrap items-center justify-center gap-2">
-                                    <Button onClick={reset}>
-                                        <RefreshCwIcon />
-                                        <span class="pr-1">
-                                            {translate(Phrase.Retry, undefined)}
-                                        </span>
-                                    </Button>
-                                    <Button
-                                        severity={ButtonSeverity.Secondary}
-                                        onClick={() => {
-                                            window.location.reload();
-                                        }}
-                                    >
-                                        {translate(Phrase.Reload, undefined)}
-                                    </Button>
+                            return (
+                                <div class="flex h-dvh w-full flex-col items-center justify-center gap-4 bg-surface-app p-8 text-center">
+                                    <h1 class="text-2xl font-semibold text-fg-strong">
+                                        {translate(
+                                            Phrase.UnexpectedError,
+                                            undefined,
+                                        )}
+                                    </h1>
+                                    <p class="max-w-prose text-fg-muted">
+                                        {translate(
+                                            Phrase.UnexpectedErrorDescription,
+                                            undefined,
+                                        )}
+                                    </p>
+                                    <pre class="max-h-64 max-w-full overflow-auto rounded-2xl bg-surface-sunken p-3 text-left font-mono text-xs text-fg-muted">
+                                        {String(error())}
+                                    </pre>
+                                    <div class="flex flex-wrap items-center justify-center gap-2">
+                                        <Button onClick={reset}>
+                                            <RefreshCwIcon />
+                                            <span class="pr-1">
+                                                {translate(
+                                                    Phrase.Retry,
+                                                    undefined,
+                                                )}
+                                            </span>
+                                        </Button>
+                                        <Button
+                                            severity={ButtonSeverity.Secondary}
+                                            onClick={() => {
+                                                window.location.reload();
+                                            }}
+                                        >
+                                            {translate(
+                                                Phrase.Reload,
+                                                undefined,
+                                            )}
+                                        </Button>
+                                    </div>
                                 </div>
-                            </div>
-                        );
-                    }}
-                >
-                    <App />
-                </Errored>
+                            );
+                        }}
+                    >
+                        <App />
+                    </Errored>
+                </DocumentRuntimesContext>
             </AtomNamesContext>
         </ConnectionOperationsContext>
     );

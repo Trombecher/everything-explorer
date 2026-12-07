@@ -1,0 +1,216 @@
+import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
+import PlayIcon from "@lucide/solid/icons/play";
+import {createEffect, Match, Show, Switch} from "solid-js";
+
+import {useConnectionState, useDocumentsState, useTranslate} from "@/context";
+import {Phrase} from "@/i18n/phrases";
+import {defaultObject, type EverythingObject} from "@/model";
+import type {DocumentId} from "@/state/app";
+import {DocumentKind} from "@/state/common";
+import {createObjectSelectionFocus} from "@/ui/objects/focus";
+import {LayoutMode} from "@/ui/objects/layout";
+import ObjectView from "@/ui/objects/ObjectView";
+import {ObjectSelectionContext} from "@/ui/objects/selection";
+import {handleHistoryKeyDown} from "@/ui/objects/undoRedoKeys";
+import Button from "@/ui/reuse/Button";
+import ErrorNotice from "@/ui/reuse/ErrorNotice";
+import WidthMeasurer from "@/ui/reuse/WidthMeasurer";
+
+import type {EvaluateRuntime} from "./evaluateRuntime";
+import LazyResultView from "./LazyResultView";
+
+/**
+ * Renders the editable expression and result of one evaluate document.
+ *
+ * The pane is a projection of a runtime that outlives it. The only state this
+ * component owns is the DOM container that focus management needs; switching
+ * documents or views unmounts the pane without discarding the expression, the
+ * result or the loaded lazy pages.
+ */
+export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
+    const [connections] = useConnectionState();
+    const [, setDocuments] = useDocumentsState();
+    const translate = useTranslate();
+
+    const evaluate = () => {
+        const client = connections().connectionClient;
+        if (client === undefined) return;
+
+        props.runtime.evaluate(client);
+    };
+
+    const setObject = (newObject: EverythingObject | undefined) => {
+        props.runtime.clearResult();
+        props.runtime.history.pushObject(0, newObject ?? defaultObject);
+    };
+
+    /**
+     * Writes expression edits back to the document payload so a later mount (or
+     * a persisted state) sees the last expression. `withPayload` compares with
+     * `objectsEqual`, so the mount-time write is a no-op.
+     */
+    createEffect(
+        () => props.runtime.history.object(0),
+        object => {
+            setDocuments(current =>
+                current.withPayload(props.id, {
+                    kind: DocumentKind.Evaluate,
+                    object,
+                }),
+            );
+        },
+    );
+
+    const errorState = () => {
+        const state = props.runtime.state();
+
+        return state.kind === "error" ? state : undefined;
+    };
+
+    const objectState = () => {
+        const state = props.runtime.state();
+
+        return state.kind === "object" ? state : undefined;
+    };
+
+    const lazyState = () => {
+        const state = props.runtime.state();
+
+        return state.kind === "lazy" ? state : undefined;
+    };
+
+    let editorContainer: HTMLDivElement | undefined;
+    let resultContainer: HTMLDivElement | undefined;
+
+    createObjectSelectionFocus(
+        props.runtime.history.objectSelection,
+        () => editorContainer,
+    );
+    createObjectSelectionFocus(
+        props.runtime.resultSelection,
+        () => resultContainer,
+    );
+
+    return (
+        <div class="flex min-h-0 min-w-0 grow py-2">
+            <div
+                class="mx-auto flex min-h-0 w-full max-w-3xl min-w-0 grow flex-col gap-3 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4"
+                tabindex={0}
+                onKeyDown={event =>
+                    handleHistoryKeyDown(event, props.runtime.history)
+                }
+            >
+                <div class="flex items-center gap-2">
+                    <FlaskConicalIcon class="shrink-0" />
+                    <h2 class="text-xl font-semibold text-fg-strong">
+                        {translate(Phrase.Evaluate, undefined)}
+                    </h2>
+                </div>
+
+                <div ref={element => (editorContainer = element)}>
+                    <WidthMeasurer class="min-w-0">
+                        {widthBudgetInPixels => (
+                            <ObjectSelectionContext
+                                value={props.runtime.history.objectSelection}
+                            >
+                                <ObjectView
+                                    indentLeft={false}
+                                    siblingCount={1}
+                                    object={props.runtime.history.object(0)}
+                                    setObject={setObject}
+                                    path={[]}
+                                    widthBudgetInPixels={widthBudgetInPixels()}
+                                    replaceParentWithThis={undefined}
+                                    parentObjectLayoutMode={LayoutMode.Row}
+                                />
+                            </ObjectSelectionContext>
+                        )}
+                    </WidthMeasurer>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <Button
+                        class="flex items-center gap-0.5"
+                        disabled={
+                            props.runtime.state().kind === "loading"
+                            || !connections().isConnected()
+                        }
+                        onClick={evaluate}
+                    >
+                        <PlayIcon />
+                        <span class="pr-1">
+                            {translate(Phrase.Evaluate, undefined)}
+                        </span>
+                    </Button>
+                </div>
+
+                <Show when={props.runtime.state().kind !== "idle"}>
+                    <div
+                        class="flex flex-col gap-2 border-t border-line-subtle pt-3"
+                        ref={element => (resultContainer = element)}
+                    >
+                        <h3 class="font-semibold text-fg-strong">
+                            {translate(Phrase.Result, undefined)}
+                        </h3>
+                        <Switch>
+                            <Match
+                                when={props.runtime.state().kind === "loading"}
+                            >
+                                <p class="text-sm text-fg-muted">
+                                    {translate(Phrase.Loading, undefined)}
+                                </p>
+                            </Match>
+                            <Match when={errorState()} keyed>
+                                {state => (
+                                    <ErrorNotice
+                                        error={state.message}
+                                        title={Phrase.EvaluateFailed}
+                                        onRetry={evaluate}
+                                    />
+                                )}
+                            </Match>
+                            <Match when={objectState()} keyed>
+                                {state => (
+                                    <WidthMeasurer class="min-w-0">
+                                        {widthBudgetInPixels => (
+                                            <ObjectSelectionContext
+                                                value={
+                                                    props.runtime
+                                                        .resultSelection
+                                                }
+                                            >
+                                                <ObjectView
+                                                    indentLeft={false}
+                                                    siblingCount={1}
+                                                    object={state.object}
+                                                    setObject={undefined}
+                                                    path={[0]}
+                                                    widthBudgetInPixels={widthBudgetInPixels()}
+                                                    replaceParentWithThis={
+                                                        undefined
+                                                    }
+                                                    parentObjectLayoutMode={
+                                                        LayoutMode.Row
+                                                    }
+                                                />
+                                            </ObjectSelectionContext>
+                                        )}
+                                    </WidthMeasurer>
+                                )}
+                            </Match>
+                            <Match when={lazyState()} keyed>
+                                {state => (
+                                    <ObjectSelectionContext
+                                        value={props.runtime.resultSelection}
+                                    >
+                                        <LazyResultView lazy={state.lazy} />
+                                    </ObjectSelectionContext>
+                                )}
+                            </Match>
+                        </Switch>
+                    </div>
+                </Show>
+            </div>
+        </div>
+    );
+};

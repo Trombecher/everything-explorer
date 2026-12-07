@@ -7,10 +7,7 @@ import {AtomSearch, AtomSearchStateContext} from "./atomSearchState";
 import {BrowserLanguageContext, detectBrowserLanguage} from "./browserLanguage";
 import {Clipboard, ClipboardStateContext} from "./clipboardState";
 import {ConnectionStateContext} from "./connectionState";
-import {
-    createInitialEvaluateHistory,
-    EvaluateHistoryContext,
-} from "./evaluateState";
+import {Documents, DocumentsStateContext} from "./documentState";
 import type {InitialAppStates} from "./initialStates";
 import {PanelLayout, LayoutStateContext} from "./layoutState";
 import {defaultNavigation, NavigationStateContext} from "./navigationState";
@@ -65,6 +62,10 @@ export const AppStateProvider: ParentComponent<{
         props.initial.layout ?? PanelLayout.default(),
     );
 
+    const [documents, setDocuments] = createStore(
+        props.initial.documents ?? Documents.empty(),
+    );
+
     const [browserLanguage, setBrowserLanguage] = createSignal(
         detectBrowserLanguage(),
     );
@@ -73,8 +74,6 @@ export const AppStateProvider: ParentComponent<{
     const [systemTheme, setSystemTheme] = createSignal(
         systemThemeOf(systemThemeMediaQueryList),
     );
-
-    const evaluateHistory = createInitialEvaluateHistory();
 
     onSettled(() => {
         const updateBrowserLanguage = () => {
@@ -117,6 +116,8 @@ export const AppStateProvider: ParentComponent<{
 
     const layoutHandle = storeStateHandle(() => layout, setLayout);
 
+    const documentsHandle = storeStateHandle(() => documents, setDocuments);
+
     const browserLanguageHandle = signalStateHandle(
         browserLanguage,
         setBrowserLanguage,
@@ -140,11 +141,11 @@ export const AppStateProvider: ParentComponent<{
                                         <LayoutStateContext
                                             value={layoutHandle}
                                         >
-                                            <EvaluateHistoryContext
-                                                value={evaluateHistory}
+                                            <DocumentsStateContext
+                                                value={documentsHandle}
                                             >
                                                 {props.children}
-                                            </EvaluateHistoryContext>
+                                            </DocumentsStateContext>
                                         </LayoutStateContext>
                                     </ClipboardStateContext>
                                 </ValidationStateContext>

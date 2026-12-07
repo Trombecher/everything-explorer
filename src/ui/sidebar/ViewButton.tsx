@@ -2,9 +2,10 @@ import {Button} from "@kobalte/core/button";
 import type {Element} from "solid-js";
 import {Show} from "solid-js";
 
-import {useCurrentView, useNavigationState, useTranslate} from "@/context";
+import {useCurrentView, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {View} from "@/state/common";
+import {useShowView} from "@/ui/documents/documentActions";
 
 export const viewToPhrase = {
     [View.Things]: Phrase.Things,
@@ -18,16 +19,16 @@ export const viewToPhrase = {
 } as const satisfies Record<View, Phrase>;
 
 export default (props: {view: View; icon: Element; compact?: boolean}) => {
-    const [, setNavigation] = useNavigationState();
     const currentView = useCurrentView();
     const translate = useTranslate();
+    const showView = useShowView();
 
     const label = () => translate(viewToPhrase[props.view], undefined);
 
     const isActive = () => currentView() === props.view;
 
     const select = () => {
-        setNavigation(current => current.withRequestedView(props.view));
+        showView(props.view);
     };
 
     // Whether the last pointer press already selected this view. The click that
@@ -36,7 +37,7 @@ export default (props: {view: View; icon: Element; compact?: boolean}) => {
 
     return (
         <Button
-            class={`flex w-full touch-manipulation gap-2 rounded-3xl p-2 text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.view === View.InstanceProperties ? "mt-auto" : ""} ${props.compact ? "justify-center" : ""} ${isActive() ? "bg-primary-subtle font-medium text-primary-fg" : "hover:bg-surface-hover"}`}
+            class={`flex w-full touch-manipulation gap-2 rounded-3xl p-2 text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "justify-center" : ""} ${isActive() ? "bg-primary-subtle font-medium text-primary-fg" : "hover:bg-surface-hover"}`}
             title={props.compact ? label() : undefined}
             aria-label={label()}
             aria-current={isActive() ? "page" : undefined}

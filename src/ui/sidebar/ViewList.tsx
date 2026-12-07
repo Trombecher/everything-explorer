@@ -14,7 +14,7 @@ export default (props: {compact?: boolean}) => {
     const translate = useTranslate();
 
     return (
-        <div class="flex grow flex-col rounded-4xl border border-line-subtle bg-surface-panel p-2">
+        <div class="flex shrink-0 flex-col rounded-4xl border border-line-subtle bg-surface-panel p-2">
             <Show when={!props.compact}>
                 <h2 class="m-2 font-semibold">
                     {translate(Phrase.Views, undefined)}

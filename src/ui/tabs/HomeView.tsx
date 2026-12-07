@@ -1,4 +1,5 @@
 import CableIcon from "@lucide/solid/icons/cable";
+import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import UnplugIcon from "@lucide/solid/icons/unplug";
 import {createMemo, Errored, Loading, Show} from "solid-js";
 
@@ -6,11 +7,14 @@ import * as backend from "@/backend/api";
 import {
     useConnectionOperations,
     useConnectionState,
-    useNavigationState,
     useTranslate,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {View} from "@/state/common";
+import {
+    useOpenEvaluateDocument,
+    useShowView,
+} from "@/ui/documents/documentActions";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
 import {createAsyncAction} from "../reuse/createAsyncAction";
@@ -20,7 +24,8 @@ export default () => {
     const translate = useTranslate();
     const [connections] = useConnectionState();
     const connectionOperations = useConnectionOperations();
-    const [, setNavigation] = useNavigationState();
+    const openEvaluateDocument = useOpenEvaluateDocument();
+    const showView = useShowView();
 
     const userName = createMemo(async () => {
         if (backend.isApp()) return backend.osUserFullName();
@@ -111,16 +116,27 @@ export default () => {
                 <Button
                     class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
                     severity={ButtonSeverity.Secondary}
-                    onClick={() => {
-                        setNavigation(current =>
-                            current.withRequestedView(View.Connections),
-                        );
-                    }}
+                    onClick={() => showView(View.Connections)}
                 >
                     <CableIcon class="size-5 shrink-0" />
                     <span>{translate(Phrase.Connections, undefined)}</span>
                 </Button>
             </div>
+
+            <Show when={isConnected()}>
+                <div class="w-full max-w-xl">
+                    <Button
+                        class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
+                        severity={ButtonSeverity.Secondary}
+                        onClick={() => openEvaluateDocument()}
+                    >
+                        <FlaskConicalIcon class="size-5 shrink-0" />
+                        <span>
+                            {translate(Phrase.NewEvaluationTab, undefined)}
+                        </span>
+                    </Button>
+                </div>
+            </Show>
 
             <Show when={connectionAction.error()}>
                 {message => (

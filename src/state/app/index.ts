@@ -2,7 +2,7 @@ export * from "./atomSearchState";
 export * from "./browserLanguage";
 export * from "./clipboardState";
 export * from "./connectionState";
-export * from "./evaluateState";
+export * from "./documentState";
 export * from "./initialStates";
 export * from "./layoutState";
 export * from "./navigationState";
