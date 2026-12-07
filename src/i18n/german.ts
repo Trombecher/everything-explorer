@@ -291,6 +291,8 @@ export const german = {
     [Phrase.Tabs]: () => "Tabs",
     [Phrase.NewEvaluationTab]: () => "Neuer Auswertungs-Tab",
     [Phrase.CloseTab]: ({title}) => `${title} schließen`,
+    [Phrase.CloseOtherTabs]: () => "Andere Tabs schließen",
+    [Phrase.CloseAllTabs]: () => "Alle Tabs schließen",
     [Phrase.OpenTabs]: () => "Offene Tabs",
     [Phrase.NoOpenTabs]: () => "Noch keine offenen Tabs.",
 } as const satisfies TranslationTable;

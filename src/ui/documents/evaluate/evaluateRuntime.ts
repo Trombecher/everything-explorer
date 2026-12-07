@@ -139,6 +139,15 @@ export class EvaluateRuntime {
 
     public readonly state: Accessor<EvaluateState>;
 
+    /**
+     * The scroll offset of the editor pane in pixels.
+     *
+     * A plain field on purpose: scroll events must not re-run derivations, and
+     * the pane only reads it once after (re)mounting. It lives in the runtime
+     * because the pane unmounts whenever another document becomes visible.
+     */
+    public editorScrollTop = 0;
+
     private readonly setState: Setter<EvaluateState>;
 
     private requestToken = 0;

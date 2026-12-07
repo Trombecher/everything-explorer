@@ -14,7 +14,10 @@ import {useAtomNames} from "@/ui/objects/atomNames";
 
 import {
     useActivateDocument,
+    useCloseAllDocuments,
     useCloseDocument,
+    useCloseOtherDocuments,
+    useReorderDocument,
     useShowView,
 } from "./documentActions";
 import DocumentTabRow from "./DocumentTabRow";
@@ -35,6 +38,9 @@ export default (props: {compact?: boolean}) => {
     const showView = useShowView();
     const activateDocument = useActivateDocument();
     const closeDocument = useCloseDocument();
+    const closeOtherDocuments = useCloseOtherDocuments();
+    const closeAllDocuments = useCloseAllDocuments();
+    const reorderDocument = useReorderDocument();
 
     let addButton: HTMLButtonElement | undefined;
 
@@ -96,6 +102,50 @@ export default (props: {compact?: boolean}) => {
         focusTab(focusTarget);
     };
 
+    const closeOthersAndFocus = (id: DocumentId) => {
+        closeOtherDocuments(id);
+
+        // The row survives, but re-run the update before moving focus.
+        flush();
+        focusTab(id);
+    };
+
+    const closeAllAndFocus = () => {
+        closeAllDocuments();
+
+        flush();
+        addButton?.focus();
+    };
+
+    /**
+     * Moves a document to a target index and keeps focus on it, so a keyboard
+     * reorder does not have to be re-found after the DOM moved.
+     */
+    const reorderAndFocus = (id: DocumentId, targetIndex: number) => {
+        reorderDocument(id, targetIndex);
+
+        // Apply the new order before moving focus in the DOM.
+        flush();
+        focusTab(id);
+    };
+
+    /**
+     * The document id of the tab that contains the focused element, if any.
+     */
+    const focusedDocumentId = (
+        target: EventTarget | null,
+    ): DocumentId | undefined => {
+        const focusedTab =
+            target instanceof Element ? target.closest('[role="tab"]') : null;
+
+        const prefix = "document-tab-";
+        if (focusedTab?.id.startsWith(prefix) !== true) return undefined;
+
+        const id = Number(focusedTab.id.slice(prefix.length));
+
+        return Number.isSafeInteger(id) ? id : undefined;
+    };
+
     const handleKeyDown = (event: KeyboardEvent) => {
         const ids = documentIds();
         if (ids.length === 0) return;
@@ -103,6 +153,35 @@ export default (props: {compact?: boolean}) => {
         const active = activeDocumentId();
         const currentIndex = active === undefined ? 0 : ids.indexOf(active);
         const index = currentIndex === -1 ? 0 : currentIndex;
+        const focused = focusedDocumentId(event.target) ?? active;
+
+        // Move instead of navigate. Handled before the plain arrow cases so
+        // Ctrl+Shift+Arrow never falls through to automatic activation.
+        if (
+            event.ctrlKey
+            && event.shiftKey
+            && (event.key === "ArrowUp" || event.key === "ArrowDown")
+        ) {
+            event.preventDefault();
+
+            if (focused === undefined) return;
+
+            const focusedIndex = ids.indexOf(focused);
+            const targetIndex =
+                focusedIndex + (event.key === "ArrowUp" ? -1 : 1);
+
+            // Ignore the ends instead of wrapping.
+            if (
+                focusedIndex === -1
+                || targetIndex < 0
+                || targetIndex >= ids.length
+            ) {
+                return;
+            }
+
+            reorderAndFocus(focused, targetIndex);
+            return;
+        }
 
         switch (event.key) {
             case "ArrowDown": {
@@ -146,22 +225,7 @@ export default (props: {compact?: boolean}) => {
                 return;
             }
             case "Delete": {
-                const target = event.target;
-                const focusedTab =
-                    target instanceof Element
-                        ? target.closest('[role="tab"]')
-                        : null;
-
-                const prefix = "document-tab-";
-                const focusedId =
-                    focusedTab?.id.startsWith(prefix) === true
-                        ? Number(focusedTab.id.slice(prefix.length))
-                        : undefined;
-
-                const id =
-                    focusedId !== undefined && Number.isSafeInteger(focusedId)
-                        ? focusedId
-                        : active;
+                const id = focusedDocumentId(event.target) ?? active;
                 if (id === undefined) return;
 
                 event.preventDefault();
@@ -222,11 +286,15 @@ export default (props: {compact?: boolean}) => {
                                     ?? translate(Phrase.Evaluate, undefined)
                                 }
                                 ordinal={index() + 1}
+                                index={index()}
                                 active={id === activeDocumentId()}
                                 tabIndex={id === tabbableId() ? 0 : -1}
                                 compact={props.compact}
                                 onActivate={() => activateDocument(id)}
                                 onClose={() => closeAndFocus(id)}
+                                onCloseOthers={() => closeOthersAndFocus(id)}
+                                onCloseAll={closeAllAndFocus}
+                                onReorder={reorderAndFocus}
                             />
                         )}
                     </For>

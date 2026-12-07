@@ -280,6 +280,8 @@ export const english = {
     [Phrase.Tabs]: () => "Tabs",
     [Phrase.NewEvaluationTab]: () => "New evaluation tab",
     [Phrase.CloseTab]: ({title}) => `Close ${title}`,
+    [Phrase.CloseOtherTabs]: () => "Close other tabs",
+    [Phrase.CloseAllTabs]: () => "Close all tabs",
     [Phrase.OpenTabs]: () => "Open tabs",
     [Phrase.NoOpenTabs]: () => "No open tabs yet.",
 } as const satisfies TranslationTable;

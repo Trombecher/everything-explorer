@@ -218,6 +218,63 @@ export class Documents {
     }
 
     /**
+     * Moves a document within the document list of its own connection.
+     *
+     * `targetIndex` is the index in that connection's derived document list.
+     * The document is removed from its old position before it is inserted, so
+     * `0` always means "first" and `length - 1` always means "last" for that
+     * connection. Documents of other connections keep both their relative order
+     * and their positions in `open`; only the subsequence of the document's
+     * connection is replaced.
+     *
+     * Unknown ids, indices outside that connection's list and moves that do not
+     * change the order return `this`.
+     */
+    public withReorderedDocument(
+        id: DocumentId,
+        targetIndex: number,
+    ): Documents {
+        const document = this.documentById(id);
+        if (document === undefined) return this;
+        if (!Number.isInteger(targetIndex)) return this;
+
+        const connectionDocuments = this.open.filter(
+            candidate => candidate.connectionKey === document.connectionKey,
+        );
+        const sourceIndex = connectionDocuments.indexOf(document);
+
+        if (
+            sourceIndex === -1
+            || targetIndex < 0
+            || targetIndex >= connectionDocuments.length
+            || targetIndex === sourceIndex
+        ) {
+            return this;
+        }
+
+        const reordered = [...connectionDocuments];
+        reordered.splice(sourceIndex, 1);
+        reordered.splice(targetIndex, 0, document);
+
+        // Fill the connection's own slots with the new subsequence. Every other
+        // document stays at the same index, so reordering one connection never
+        // disturbs another one.
+        let next = 0;
+        const open = this.open.map(candidate => {
+            if (candidate.connectionKey !== document.connectionKey) {
+                return candidate;
+            }
+
+            const replacement = reordered[next];
+            next += 1;
+
+            return replacement ?? candidate;
+        });
+
+        return new Documents(open, this.activeByConnection, this.nextId);
+    }
+
+    /**
      * Sets or clears the active document of one connection.
      *
      * An id that is not an open document of that connection is ignored.

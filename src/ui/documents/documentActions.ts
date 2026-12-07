@@ -105,6 +105,92 @@ export const useCloseDocument = () => {
 };
 
 /**
+ * Moves a document of the active connection to a target index.
+ *
+ * The index refers to the connection's derived document list, so the reorder
+ * never touches the documents of another connection. Does nothing while
+ * disconnected or for a document of another connection.
+ */
+export const useReorderDocument = () => {
+    const [, setDocuments] = useDocumentsState();
+    const [connections] = useConnectionState();
+
+    return (id: DocumentId, targetIndex: number) => {
+        const key = activeConnectionKey(connections());
+        if (key === undefined) return;
+
+        setDocuments(current => {
+            if (current.documentById(id)?.connectionKey !== key) return current;
+
+            return current.withReorderedDocument(id, targetIndex);
+        });
+    };
+};
+
+/**
+ * Closes every other document of the document's connection, disposes their
+ * runtimes and keeps the document active.
+ *
+ * Documents of other connections are never touched.
+ */
+export const useCloseOtherDocuments = () => {
+    const [documents, setDocuments] = useDocumentsState();
+    const runtimes = useDocumentRuntimes();
+
+    return (id: DocumentId) => {
+        const document = documents().documentById(id);
+        if (document === undefined) return;
+
+        const otherIds = documents()
+            .documentIdsFor(document.connectionKey)
+            .filter(otherId => otherId !== id);
+
+        for (const otherId of otherIds) runtimes.dispose(otherId);
+
+        setDocuments(current => {
+            const closed = otherIds.reduce(
+                (state, otherId) => state.withClosedDocument(otherId),
+                current,
+            );
+
+            return closed.withActiveDocument(document.connectionKey, id);
+        });
+    };
+};
+
+/**
+ * Closes every document of the active connection, disposes their runtimes,
+ * clears the active document and shows `Home`.
+ *
+ * Documents of other connections are never touched.
+ */
+export const useCloseAllDocuments = () => {
+    const [documents, setDocuments] = useDocumentsState();
+    const [connections] = useConnectionState();
+    const [, setNavigation] = useNavigationState();
+    const runtimes = useDocumentRuntimes();
+
+    return () => {
+        const key = activeConnectionKey(connections());
+        if (key === undefined) return;
+
+        const ids = documents().documentIdsFor(key);
+        for (const id of ids) runtimes.dispose(id);
+
+        setDocuments(current => {
+            const closed = ids.reduce(
+                (state, id) => state.withClosedDocument(id),
+                current,
+            );
+
+            return closed.withActiveDocument(key, undefined);
+        });
+
+        setNavigation(current => current.withRequestedView(View.Home));
+    };
+};
+
+/**
  * Makes the document active for the active connection.
  */
 export const useActivateDocument = () => {

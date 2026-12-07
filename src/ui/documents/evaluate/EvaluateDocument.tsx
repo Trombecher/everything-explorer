@@ -1,6 +1,6 @@
 import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import PlayIcon from "@lucide/solid/icons/play";
-import {createEffect, Match, Show, Switch} from "solid-js";
+import {createEffect, Match, onSettled, Show, Switch} from "solid-js";
 
 import {useConnectionState, useDocumentsState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -81,6 +81,18 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
 
     let editorContainer: HTMLDivElement | undefined;
     let resultContainer: HTMLDivElement | undefined;
+    let scrollContainer: HTMLDivElement | undefined;
+
+    /**
+     * Restores the scroll offset of the previous mount. The offset is written
+     * on every scroll event into the runtime, which outlives this pane, so the
+     * pane only has to read it back once after rendering.
+     */
+    onSettled(() => {
+        if (scrollContainer === undefined) return;
+
+        scrollContainer.scrollTop = props.runtime.editorScrollTop;
+    });
 
     createObjectSelectionFocus(
         props.runtime.history.objectSelection,
@@ -95,7 +107,12 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
         <div class="flex min-h-0 min-w-0 grow py-2">
             <div
                 class="mx-auto flex min-h-0 w-full max-w-3xl min-w-0 grow flex-col gap-3 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4"
+                ref={element => (scrollContainer = element)}
                 tabindex={0}
+                onScroll={event => {
+                    props.runtime.editorScrollTop =
+                        event.currentTarget.scrollTop;
+                }}
                 onKeyDown={event =>
                     handleHistoryKeyDown(event, props.runtime.history)
                 }
