@@ -1,6 +1,5 @@
+import QuestionMarkIcon from "@lucide/solid/icons/question-mark";
 import TagIcon from "@lucide/solid/icons/tag";
-
-import QuestionMarkIcon from "../syntax/QuestionMarkIcon";
 
 export default () => {
     return (

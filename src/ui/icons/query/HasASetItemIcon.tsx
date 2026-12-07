@@ -1,7 +1,7 @@
 import EllipsisIcon from "@lucide/solid/icons/ellipsis";
+import QuestionMarkIcon from "@lucide/solid/icons/question-mark";
 
 import BraceIcon from "../sets/BraceIcon";
-import QuestionMarkIcon from "../syntax/QuestionMarkIcon";
 
 export default () => {
     return (
