@@ -10,6 +10,7 @@ const KeybindsQueries = Symbol();
 const KeybindsConstructions = Symbol();
 const KeybindsFunctions = Symbol();
 const KeybindsValues = Symbol();
+const KeybindsTabs = Symbol();
 
 const KeybindPreviousSibling = Symbol();
 const KeybindNextSibling = Symbol();
@@ -24,6 +25,8 @@ const KeybindUndo = Symbol();
 const KeybindRedo = Symbol();
 const KeybindUseClipboardSlot = Symbol();
 const KeybindCopyToClipboard = Symbol();
+const KeybindNewTab = Symbol();
+const KeybindCloseTab = Symbol();
 
 const KeybindInsertPlus = Symbol();
 const KeybindInsertTimes = Symbol();
@@ -92,6 +95,7 @@ export const keybindPhrases = {
     KeybindsConstructions,
     KeybindsFunctions,
     KeybindsValues,
+    KeybindsTabs,
     KeybindPreviousSibling,
     KeybindNextSibling,
     KeybindFirstChild,
@@ -105,6 +109,8 @@ export const keybindPhrases = {
     KeybindRedo,
     KeybindUseClipboardSlot,
     KeybindCopyToClipboard,
+    KeybindNewTab,
+    KeybindCloseTab,
     KeybindInsertPlus,
     KeybindInsertTimes,
     KeybindInsertEquality,
@@ -173,6 +179,7 @@ export type KeybindTranslationArguments = {
     [KeybindsConstructions]: undefined;
     [KeybindsFunctions]: undefined;
     [KeybindsValues]: undefined;
+    [KeybindsTabs]: undefined;
     [KeybindPreviousSibling]: undefined;
     [KeybindNextSibling]: undefined;
     [KeybindFirstChild]: undefined;
@@ -186,6 +193,8 @@ export type KeybindTranslationArguments = {
     [KeybindRedo]: undefined;
     [KeybindUseClipboardSlot]: undefined;
     [KeybindCopyToClipboard]: undefined;
+    [KeybindNewTab]: undefined;
+    [KeybindCloseTab]: undefined;
     [KeybindInsertPlus]: undefined;
     [KeybindInsertTimes]: undefined;
     [KeybindInsertEquality]: undefined;

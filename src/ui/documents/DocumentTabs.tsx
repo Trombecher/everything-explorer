@@ -1,14 +1,16 @@
 import PlusIcon from "@lucide/solid/icons/plus";
-import {flush, For, Show} from "solid-js";
+import {createMemo, flush, For, Show} from "solid-js";
 
 import {
     useActiveDocumentId,
     useDocumentIdsOfActiveConnection,
+    useDocumentsState,
     useTranslate,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {DocumentId} from "@/state/app";
-import {View} from "@/state/common";
+import {DocumentKind, View} from "@/state/common";
+import {useAtomNames} from "@/ui/objects/atomNames";
 
 import {
     useActivateDocument,
@@ -16,6 +18,7 @@ import {
     useShowView,
 } from "./documentActions";
 import DocumentTabRow from "./DocumentTabRow";
+import {documentTitle} from "./documentTitle";
 
 /**
  * The document tab list of the active connection.
@@ -25,6 +28,8 @@ import DocumentTabRow from "./DocumentTabRow";
  */
 export default (props: {compact?: boolean}) => {
     const translate = useTranslate();
+    const [documents] = useDocumentsState();
+    const atomNames = useAtomNames();
     const documentIds = useDocumentIdsOfActiveConnection();
     const activeDocumentId = useActiveDocumentId();
     const showView = useShowView();
@@ -33,7 +38,28 @@ export default (props: {compact?: boolean}) => {
 
     let addButton: HTMLButtonElement | undefined;
 
-    const title = () => translate(Phrase.Evaluate, undefined);
+    /**
+     * One title per open document of the active connection.
+     *
+     * The atom names are read here so the titles update when a name is
+     * resolved; the title function itself stays pure.
+     */
+    const titles = createMemo(() => {
+        const state = documents();
+        const byId = new Map<DocumentId, string>();
+
+        for (const id of documentIds()) {
+            const document = state.documentById(id);
+            const title =
+                document?.payload.kind === DocumentKind.Evaluate
+                    ? documentTitle(document.payload.object, atomNames.name)
+                    : undefined;
+
+            byId.set(id, title ?? translate(Phrase.Evaluate, undefined));
+        }
+
+        return byId;
+    });
 
     const tabbableId = (): DocumentId | undefined => {
         const active = activeDocumentId();
@@ -191,7 +217,10 @@ export default (props: {compact?: boolean}) => {
                         {(id, index) => (
                             <DocumentTabRow
                                 id={id}
-                                title={title()}
+                                title={
+                                    titles().get(id)
+                                    ?? translate(Phrase.Evaluate, undefined)
+                                }
                                 ordinal={index() + 1}
                                 active={id === activeDocumentId()}
                                 tabIndex={id === tabbableId() ? 0 : -1}

@@ -58,10 +58,14 @@ identity comparisons and `WeakMap` keys stay stable.
 | `atomSearchState.ts`  | `AtomSearch`      | `createStore` | connections |
 | `validationState.ts`  | `Validation`      | `createStore` | connections |
 | `layoutState.ts`      | `PanelLayout`     | `createStore` | —           |
-| `evaluateState.ts`    | `ObjectHistory`   | own signals   | —           |
+| `documentState.ts`    | `Documents`       | `createStore` | connections |
 
 `providers.tsx` is the composition root. It creates the stores and signals and
 provides each context separately; it is not a global state object.
+
+Document pane runtimes are deliberately **not** part of this layer: they live in
+`src/ui/documents/documentRuntimes.ts` (see “Documents” in the derived state
+section).
 
 The browser language is runtime environment state, so it has its own signal
 (`BrowserLanguageContext`) in `browserLanguage.ts` next to the preferences
@@ -84,10 +88,24 @@ derive:
   that produced it. `useValidationStatus()` only exposes the snapshot when the
   tag equals the active client. Results from an old client can never be shown
   for a new one.
+- **Documents.** `Documents` keeps the open documents per `connectionKey` and
+  remembers an active document per connection. `useActiveDocumentId()` derives
+  the active document from the active connection key (so there is none while
+  disconnected, without mutating the lists), and
+  `useDocumentIdsOfActiveConnection()` returns the render list for the active
+  connection. Switching connections only swaps the derived list and active id;
+  it never mutates another connection's documents.
+
+The state module owns documents, not their panes. Evaluation results, iterators,
+the undo history and the result selection live in the document runtimes in
+`src/ui/documents/`, keyed by document id and bound to the `ConnectionClient`
+that created them. They are outside the state layer because they are
+runtime-only: a client change disposes them, and none of it may be persisted.
 
 The pure selectors (`currentViewFor`, `atomSearchTextFor`,
-`validationStatusFor`, `resolvedLanguageFor`) are available for tests and
-non-component code. The `use…` hooks are thin `createMemo` wrappers.
+`validationStatusFor`, `resolvedLanguageFor`, `activeConnectionKey`) are
+available for tests and non-component code. The `use…` hooks are thin
+`createMemo` wrappers.
 
 ## Async operations
 
@@ -125,8 +143,14 @@ the state modules, so state remains a pure immutable value layer.
 classes in this folder. `PersistedAppStates` is the explicit allow-list of
 serialized state; runtime fields such as the active client, search text and
 validation never get into it. `AppShell` (via `createEnvironmentSync` in
-`src/ui/environmentSync.ts`) reads the three stores and writes one coalesced
-document.
+`src/ui/environmentSync.ts`) reads the three persisted stores and writes one
+coalesced document.
+
+Documents are **not** persisted yet. The expression of a document is the only
+document data intended for persistence (see the v2 work in the document-tabs
+plan); the active document, results, iterators, undo history and result
+selection stay runtime-only. Until v2 is wired, closing or reloading the app
+loses the document list, and `Documents.restore` is unused by the shell.
 
 The intended end state is one serializer per module and one effect per module
 (or one coalesced effect over the allow-listed snapshots). Do **not** serialize
@@ -204,10 +228,10 @@ on stable child identity and non-keyed `<For>`.
 
 ### 6. Cross-module dependencies
 
-Dependencies point one way: navigation/search/validation → connections.
-Connections must not import them, or the modules become a hidden global state
-again. If a module needs to react to another module, prefer derivation over an
-imperative callback.
+Dependencies point one way: navigation/search/validation/documents →
+connections. Connections must not import them, or the modules become a hidden
+global state again. If a module needs to react to another module, prefer
+derivation over an imperative callback.
 
 The search texts and clipboard entries for removed connections currently stay in
 their stores. They are small and unreachable, but they are a leak. A later
@@ -221,8 +245,8 @@ on connection change” behaviour. If the product later wants to keep a result p
 knowledge base, switch to a keyed store. Do not store promises or iterators in
 that store; only the serializable snapshot belongs there.
 
-An in-flight validation still keeps running after disconnect or tab change. That
-is intentional (the old app did the same), but it means the server can send
+An in-flight validation still keeps running after disconnect or switching views.
+That is intentional (the old app did the same), but it means the server can send
 progress after the UI no longer shows it. Cancellation needs an
 `AbortController`/request token on `ConnectionClient`, not a state module.
 

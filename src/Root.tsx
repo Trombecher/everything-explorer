@@ -12,6 +12,7 @@ import {
     ConnectionOperationsContext,
     createConnectionOperations,
 } from "@/ui/connectionOperations";
+import {createDocumentShortcuts} from "@/ui/documents/createDocumentShortcuts";
 import {useForgetActiveDocumentOnDisconnect} from "@/ui/documents/documentActions";
 import {
     createDocumentRuntimes,
@@ -29,6 +30,19 @@ export default (props: {initialState: InitialAppStates}) => (
         <AppShell />
     </AppStateProvider>
 );
+
+/**
+ * Installs the document shortcuts inside the runtime registry.
+ *
+ * Closing a document disposes its runtime, so the shortcuts need
+ * `DocumentRuntimesContext`. That context is provided by `AppShell` itself and
+ * is only visible to descendants, hence this small child component.
+ */
+const DocumentShortcuts = () => {
+    createDocumentShortcuts();
+
+    return null;
+};
 
 const AppShell = () => {
     const [connections, setConnections] = useConnectionState();
@@ -59,6 +73,7 @@ const AppShell = () => {
         <ConnectionOperationsContext value={connectionOperations}>
             <AtomNamesContext value={atomNames}>
                 <DocumentRuntimesContext value={documentRuntimes}>
+                    <DocumentShortcuts />
                     <Errored
                         fallback={(error, reset) => {
                             // A function fallback suppresses the boundary's own

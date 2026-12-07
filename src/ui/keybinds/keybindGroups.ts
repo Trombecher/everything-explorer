@@ -32,6 +32,15 @@ export type KeybindGroup = {
  */
 export const keybindGroups: readonly KeybindGroup[] = [
     {
+        // App-level shortcuts: unlike the object keybinds below, these work
+        // regardless of focus.
+        title: Phrase.KeybindsTabs,
+        rows: [
+            {chords: [["Ctrl", "T"]], label: Phrase.KeybindNewTab},
+            {chords: [["Ctrl", "W"]], label: Phrase.KeybindCloseTab},
+        ],
+    },
+    {
         title: Phrase.KeybindsSelection,
         rows: [
             {chords: [["↑"], ["←"]], label: Phrase.KeybindPreviousSibling},
