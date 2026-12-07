@@ -31,15 +31,6 @@ export default () => {
             <div class="grid grid-cols-2 items-center gap-4">
                 <LanguageSelector />
                 <ThemeSelector />
-                <Button
-                    onClick={() => {
-                        location.href = "/";
-                    }}
-                >
-                    <span class="px-2">
-                        {translate(Phrase.Reload, undefined)}
-                    </span>
-                </Button>
             </div>
 
             <Show when={backend.isApp()}>

@@ -91,7 +91,7 @@ export default () => {
 
             <div class="grid w-full max-w-xl grid-cols-2 gap-3">
                 <Button
-                    class="flex w-full items-center justify-center gap-2 text-base leading-tight p-4"
+                    class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
                     severity={
                         isConnected()
                             ? ButtonSeverity.Danger
@@ -109,7 +109,7 @@ export default () => {
                     <span>{connectionLabel()}</span>
                 </Button>
                 <Button
-                    class="flex w-full items-center justify-center gap-2 text-base leading-tight p-4"
+                    class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
                     severity={ButtonSeverity.Secondary}
                     onClick={() => {
                         setNavigation(current =>
