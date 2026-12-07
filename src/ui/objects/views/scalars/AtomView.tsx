@@ -5,6 +5,7 @@ import {useConnectionState} from "@/context";
 import {ObjectType} from "@/model";
 import type {Atom} from "@/model/atoms";
 import BigIntTextField from "@/ui/reuse/BigIntTextField";
+import {useSelectAtomInThingsView} from "@/ui/selectAtomInThingsView";
 
 import {useAtomNames} from "../../atomNames";
 import {createAtomName} from "../../createAtomName";
@@ -18,6 +19,8 @@ export default (props: {
     const atomNames = useAtomNames();
     const [connections] = useConnectionState();
     const name = createAtomName(() => props.atom);
+
+    const selectInThingsView = useSelectAtomInThingsView();
 
     const label = () => name() ?? String(props.atom.value);
 
@@ -37,7 +40,13 @@ export default (props: {
     );
 
     return (
-        <>
+        // `contents` keeps the icon and field as direct layout children of the
+        // surrounding object view while still giving them a common element for
+        // the double-click gesture.
+        <span
+            class="contents"
+            onDblClick={() => selectInThingsView(props.atom)}
+        >
             <AtomIcon />
             <BigIntTextField
                 value={props.atom.value}
@@ -51,6 +60,6 @@ export default (props: {
                 isValid={value => value >= 0n && value <= MAX_ATOM_VALUE}
                 title={label()}
             />
-        </>
+        </span>
     );
 };

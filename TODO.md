@@ -32,8 +32,6 @@ other items stay valid.
   be really nice (then only for server->client updates? or whole apis?). SolidJS
   2.0 has first-class optimistic transitions.
 
-- (16) Double click on atoms to open their properties in the things view.
-
 - (17) Decide whether to store tab information in the persisted app settings.
 
 - (20) Show more app info (either on homescreen or app settings), like commit
