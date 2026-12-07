@@ -2,7 +2,7 @@ import {Button} from "@kobalte/core/button";
 import type {Element} from "solid-js";
 import {Show} from "solid-js";
 
-import {useCurrentView, useTranslate} from "@/context";
+import {useActiveDocumentId, useCurrentView, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {View} from "@/state/common";
 import {useShowView} from "@/ui/documents/documentActions";
@@ -20,12 +20,15 @@ export const viewToPhrase = {
 
 export default (props: {view: View; icon: Element; compact?: boolean}) => {
     const currentView = useCurrentView();
+    const activeDocumentId = useActiveDocumentId();
     const translate = useTranslate();
     const showView = useShowView();
 
     const label = () => translate(viewToPhrase[props.view], undefined);
 
-    const isActive = () => currentView() === props.view;
+    // An active document owns the content area, so no view is selected then.
+    const isActive = () =>
+        activeDocumentId() === undefined && currentView() === props.view;
 
     const select = () => {
         showView(props.view);
