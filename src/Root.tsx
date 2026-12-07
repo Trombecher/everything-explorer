@@ -17,6 +17,7 @@ import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
 import App from "./ui/App";
 import {AtomNamesContext, createAtomNames} from "./ui/objects/atomNames";
+import {createReloadShortcut} from "./ui/reloadShortcut";
 
 export default (props: {initialState: InitialAppStates}) => (
     <AppStateProvider initial={props.initialState}>
@@ -39,6 +40,7 @@ const AppShell = () => {
     // happens here, in the shell that outlives the views. See
     // `createEnvironmentSync` for why it must not live in `App`.
     createEnvironmentSync(connectionOperations);
+    createReloadShortcut();
 
     return (
         <ConnectionOperationsContext value={connectionOperations}>
