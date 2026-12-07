@@ -1,4 +1,5 @@
 import BugIcon from "@lucide/solid/icons/bug";
+import CableIcon from "@lucide/solid/icons/cable";
 import HouseIcon from "@lucide/solid/icons/house";
 import SettingsIcon from "@lucide/solid/icons/settings";
 import {Show} from "solid-js";
@@ -50,6 +51,11 @@ export default (props: {compact?: boolean}) => {
                 compact={props.compact}
                 icon={<HouseIcon />}
                 tab={Tab.Home}
+            />
+            <TabButton
+                compact={props.compact}
+                icon={<CableIcon />}
+                tab={Tab.Connections}
             />
             <TabButton
                 compact={props.compact}

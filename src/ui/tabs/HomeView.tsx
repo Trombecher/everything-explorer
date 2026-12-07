@@ -1,20 +1,58 @@
+import CableIcon from "@lucide/solid/icons/cable";
+import UnplugIcon from "@lucide/solid/icons/unplug";
 import {createMemo, Errored, Loading, Show} from "solid-js";
 
 import * as backend from "@/backend/api";
-import {useTranslate} from "@/context";
+import {
+    useConnectionOperations,
+    useConnectionState,
+    useNavigationState,
+    useTranslate,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
+import {Tab} from "@/state/common";
+
+import Button, {ButtonSeverity} from "../reuse/Button";
+import {createAsyncAction} from "../reuse/createAsyncAction";
+import ErrorNotice from "../reuse/ErrorNotice";
 
 export default () => {
     const translate = useTranslate();
+    const [connections] = useConnectionState();
+    const connectionOperations = useConnectionOperations();
+    const [, setNavigation] = useNavigationState();
 
     const userName = createMemo(async () => {
         if (backend.isApp()) return backend.osUserFullName();
         return undefined;
     });
 
+    const isConnected = () => connections().isConnected();
+
+    const connectionName = () =>
+        connections().lastUsedConnection()?.name
+        || translate(Phrase.UnnamedConnection, undefined);
+
+    const connectionLabel = () =>
+        translate(isConnected() ? Phrase.DisconnectFrom : Phrase.ConnectTo, {
+            forName: connectionName(),
+        });
+
+    const connectionAction = createAsyncAction(async () => {
+        if (isConnected()) {
+            await connectionOperations.disconnect();
+            return;
+        }
+
+        const connectionIndex = connections().lastUsedConnectionIndex;
+        if (connectionIndex === undefined) return;
+
+        await connectionOperations.connect(connectionIndex);
+    });
+
     return (
-        <div class="mx-auto my-2 min-h-0 max-w-3xl grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4">
-            <h2 class="mb-4 text-2xl font-semibold tracking-tight text-fg-strong">
+        <div class="flex min-h-0 grow flex-col items-center justify-center gap-8 overflow-y-auto p-8 text-center">
+            <h2 class="text-3xl font-semibold tracking-tight text-balance text-fg-strong">
                 {translate(Phrase.WelcomeBack, undefined)}
                 {/*
                  * Only the name is async; the greeting itself is stable chrome
@@ -50,6 +88,50 @@ export default () => {
                 </Loading>
                 !
             </h2>
+
+            <div class="grid w-full max-w-xl grid-cols-2 gap-3">
+                <Button
+                    class="flex w-full items-center justify-center gap-2 text-base leading-tight p-4"
+                    severity={
+                        isConnected()
+                            ? ButtonSeverity.Danger
+                            : ButtonSeverity.Primary
+                    }
+                    disabled={
+                        connectionAction.pending()
+                        || (!isConnected()
+                            && connections().lastUsedConnectionIndex
+                                === undefined)
+                    }
+                    onClick={() => void connectionAction.run()}
+                >
+                    <UnplugIcon class="size-5 shrink-0" />
+                    <span>{connectionLabel()}</span>
+                </Button>
+                <Button
+                    class="flex w-full items-center justify-center gap-2 text-base leading-tight p-4"
+                    severity={ButtonSeverity.Secondary}
+                    onClick={() => {
+                        setNavigation(current =>
+                            current.withRequestedTab(Tab.Connections),
+                        );
+                    }}
+                >
+                    <CableIcon class="size-5 shrink-0" />
+                    <span>{translate(Phrase.Connections, undefined)}</span>
+                </Button>
+            </div>
+
+            <Show when={connectionAction.error()}>
+                {message => (
+                    <div class="w-full max-w-xl text-left">
+                        <ErrorNotice
+                            error={message()}
+                            title={Phrase.ConnectionOperationFailed}
+                        />
+                    </div>
+                )}
+            </Show>
         </div>
     );
 };
