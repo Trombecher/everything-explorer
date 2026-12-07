@@ -1,5 +1,7 @@
 import CableIcon from "@lucide/solid/icons/cable";
+import ChevronRightIcon from "@lucide/solid/icons/chevron-right";
 import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
+import PlusIcon from "@lucide/solid/icons/plus";
 import UnplugIcon from "@lucide/solid/icons/unplug";
 import {createMemo, Errored, Loading, Show} from "solid-js";
 
@@ -110,16 +112,17 @@ export default () => {
                     }
                     onClick={() => void connectionAction.run()}
                 >
-                    <UnplugIcon class="size-5 shrink-0" />
+                    <UnplugIcon class="shrink-0" />
                     <span>{connectionLabel()}</span>
                 </Button>
                 <Button
-                    class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
+                    class="relative flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
                     severity={ButtonSeverity.Secondary}
                     onClick={() => showView(View.Connections)}
                 >
-                    <CableIcon class="size-5 shrink-0" />
+                    <CableIcon class="shrink-0" />
                     <span>{translate(Phrase.Connections, undefined)}</span>
+                    <ChevronRightIcon class="absolute top-1/2 right-4 shrink-0 -translate-y-1/2" />
                 </Button>
             </div>
 
@@ -130,7 +133,8 @@ export default () => {
                         severity={ButtonSeverity.Secondary}
                         onClick={() => openEvaluateDocument()}
                     >
-                        <FlaskConicalIcon class="size-5 shrink-0" />
+                        <PlusIcon class="shrink-0" />
+                        <FlaskConicalIcon class="shrink-0" />
                         <span>
                             {translate(Phrase.NewEvaluationTab, undefined)}
                         </span>
