@@ -3,7 +3,7 @@ import {Show} from "solid-js";
 import {useConnectionState, useNavigationState} from "@/context";
 
 import AppInfo from "./AppInfo";
-import Views from "./Views";
+import ViewList from "./ViewList";
 
 export default () => {
     const [connections] = useConnectionState();
@@ -16,7 +16,7 @@ export default () => {
         >
             <AppInfo compact={navigation().sidebarCollapsed} />
             <Show when={connections().isConnected()}>
-                <Views compact={navigation().sidebarCollapsed} />
+                <ViewList compact={navigation().sidebarCollapsed} />
             </Show>
         </aside>
     );

@@ -1,4 +1,3 @@
-import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import ImagesIcon from "@lucide/solid/icons/images";
 import LayoutGrid from "@lucide/solid/icons/layout-grid";
 import Settings2Icon from "@lucide/solid/icons/settings-2";
@@ -7,9 +6,9 @@ import {Show} from "solid-js";
 
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {Tab} from "@/state/common";
+import {View} from "@/state/common";
 
-import TabButton from "./TabButton";
+import ViewButton from "./ViewButton";
 
 export default (props: {compact?: boolean}) => {
     const translate = useTranslate();
@@ -23,14 +22,13 @@ export default (props: {compact?: boolean}) => {
             </Show>
             {(
                 [
-                    [Tab.Things, <LayoutGrid />],
-                    [Tab.Evaluate, <FlaskConicalIcon />],
-                    [Tab.Validation, <ShieldCheckIcon />],
-                    [Tab.Blobs, <ImagesIcon />],
-                    [Tab.InstanceProperties, <Settings2Icon />],
+                    [View.Things, <LayoutGrid />],
+                    [View.Validation, <ShieldCheckIcon />],
+                    [View.Blobs, <ImagesIcon />],
+                    [View.InstanceProperties, <Settings2Icon />],
                 ] as const
-            ).map(([tab, icon]) => (
-                <TabButton compact={props.compact} icon={icon} tab={tab} />
+            ).map(([view, icon]) => (
+                <ViewButton compact={props.compact} icon={icon} view={view} />
             ))}
         </div>
     );

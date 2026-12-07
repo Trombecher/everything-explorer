@@ -1,8 +1,8 @@
 import {Match, Switch} from "solid-js";
 
-import {useCurrentTab, useLayoutState, useTranslate} from "@/context";
+import {useCurrentView, useLayoutState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {Tab} from "@/state/common";
+import {View} from "@/state/common";
 
 import ClipboardPanel from "./clipboard/ClipboardPanel";
 import {
@@ -15,7 +15,6 @@ import SideBar from "./sidebar/SideBar";
 import BlobsView from "./tabs/blobs/BlobsView";
 import ConnectionsView from "./tabs/connections/ConnectionsView";
 import DebugView from "./tabs/debug/DebugView";
-import EvaluateView from "./tabs/EvaluateView";
 import Home from "./tabs/HomeView";
 import InstancePropertiesView from "./tabs/InstancePropertiesView";
 import SettingsView from "./tabs/settings/SettingsView";
@@ -24,7 +23,7 @@ import ValidationView from "./tabs/validation/ValidationView";
 
 export default () => {
     const [layout, setLayout] = useLayoutState();
-    const currentTab = useCurrentTab();
+    const currentView = useCurrentView();
     const translate = useTranslate();
 
     const {setContainer, maximumClipboardPanelWidth} =
@@ -39,31 +38,28 @@ export default () => {
             >
                 <div class="flex min-h-0 min-w-0 grow">
                     <Switch>
-                        <Match when={currentTab() === Tab.Things}>
+                        <Match when={currentView() === View.Things}>
                             <ThingsView />
                         </Match>
-                        <Match when={currentTab() === Tab.Evaluate}>
-                            <EvaluateView />
-                        </Match>
-                        <Match when={currentTab() === Tab.Validation}>
+                        <Match when={currentView() === View.Validation}>
                             <ValidationView />
                         </Match>
-                        <Match when={currentTab() === Tab.Blobs}>
+                        <Match when={currentView() === View.Blobs}>
                             <BlobsView />
                         </Match>
-                        <Match when={currentTab() === Tab.InstanceProperties}>
+                        <Match when={currentView() === View.InstanceProperties}>
                             <InstancePropertiesView />
                         </Match>
-                        <Match when={currentTab() === Tab.Connections}>
+                        <Match when={currentView() === View.Connections}>
                             <ConnectionsView />
                         </Match>
-                        <Match when={currentTab() === Tab.AppSettings}>
+                        <Match when={currentView() === View.AppSettings}>
                             <SettingsView />
                         </Match>
-                        <Match when={currentTab() === Tab.Home}>
+                        <Match when={currentView() === View.Home}>
                             <Home />
                         </Match>
-                        <Match when={currentTab() === Tab.Debug}>
+                        <Match when={currentView() === View.Debug}>
                             <DebugView />
                         </Match>
                     </Switch>

@@ -10,7 +10,7 @@ import {
     useTranslate,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {Tab} from "@/state/common";
+import {View} from "@/state/common";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
 import {createAsyncAction} from "../reuse/createAsyncAction";
@@ -113,7 +113,7 @@ export default () => {
                     severity={ButtonSeverity.Secondary}
                     onClick={() => {
                         setNavigation(current =>
-                            current.withRequestedTab(Tab.Connections),
+                            current.withRequestedView(View.Connections),
                         );
                     }}
                 >

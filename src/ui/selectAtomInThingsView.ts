@@ -5,10 +5,10 @@ import {
 } from "@/context";
 import type {Atom} from "@/model/atoms";
 import {activeConnectionKey} from "@/state/app";
-import {Tab} from "@/state/common";
+import {View} from "@/state/common";
 
 /**
- * Selects an atom in the things view and switches to that tab.
+ * Selects an atom in the things view and switches to that view.
  *
  * The atom search field is the things view's single source of truth for the
  * selected atom (see `ThingsView`), so writing the id there is enough to both
@@ -24,6 +24,6 @@ export const useSelectAtomInThingsView = () => {
         if (key === undefined) return;
 
         setSearch(current => current.withText(key, atom.value.toString()));
-        setNavigation(current => current.withRequestedTab(Tab.Things));
+        setNavigation(current => current.withRequestedView(View.Things));
     };
 };

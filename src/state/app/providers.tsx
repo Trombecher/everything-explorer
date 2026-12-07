@@ -1,6 +1,8 @@
 import {createSignal, createStore, onSettled} from "solid-js";
 import type {ParentComponent} from "solid-js";
 
+import {View} from "@/state/common";
+
 import {AtomSearch, AtomSearchStateContext} from "./atomSearchState";
 import {BrowserLanguageContext, detectBrowserLanguage} from "./browserLanguage";
 import {Clipboard, ClipboardStateContext} from "./clipboardState";
@@ -41,7 +43,10 @@ export const AppStateProvider: ParentComponent<{
     );
 
     const [navigation, setNavigation] = createStore(
-        props.initial.navigation ?? defaultNavigation(),
+        // Debug is the starting view only in dev builds; release builds start
+        // on Home.
+        props.initial.navigation
+            ?? defaultNavigation(import.meta.env.DEV ? View.Debug : View.Home),
     );
 
     const [atomSearch, setAtomSearch] = createStore(

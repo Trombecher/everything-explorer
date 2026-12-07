@@ -7,10 +7,10 @@ import {Show} from "solid-js";
 import * as backend from "@/backend/api";
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {Tab} from "@/state/common";
+import {View} from "@/state/common";
 
 import SideBarToggle from "./SideBarToggle";
-import TabButton from "./TabButton";
+import ViewButton from "./ViewButton";
 
 export default (props: {compact?: boolean}) => {
     const translate = useTranslate();
@@ -47,25 +47,25 @@ export default (props: {compact?: boolean}) => {
                     <SideBarToggle />
                 </div>
             </Show>
-            <TabButton
+            <ViewButton
                 compact={props.compact}
                 icon={<HouseIcon />}
-                tab={Tab.Home}
+                view={View.Home}
             />
-            <TabButton
+            <ViewButton
                 compact={props.compact}
                 icon={<CableIcon />}
-                tab={Tab.Connections}
+                view={View.Connections}
             />
-            <TabButton
+            <ViewButton
                 compact={props.compact}
                 icon={<SettingsIcon />}
-                tab={Tab.AppSettings}
+                view={View.AppSettings}
             />
-            <TabButton
+            <ViewButton
                 compact={props.compact}
                 icon={<BugIcon />}
-                tab={Tab.Debug}
+                view={View.Debug}
             />
         </div>
     );

@@ -1,24 +1,28 @@
 export const System = Symbol();
 
-export namespace Tab {
+export namespace View {
+    export const Home = Symbol();
     export const Things = Symbol();
-    export const Evaluate = Symbol();
     export const Validation = Symbol();
     export const Blobs = Symbol();
     export const InstanceProperties = Symbol();
     export const Connections = Symbol();
     export const AppSettings = Symbol();
-    export const Home = Symbol();
     export const Debug = Symbol();
 }
 
-export type Tab =
-    | typeof Tab.Things
-    | typeof Tab.Evaluate
-    | typeof Tab.Validation
-    | typeof Tab.Blobs
-    | typeof Tab.InstanceProperties
-    | typeof Tab.Connections
-    | typeof Tab.AppSettings
-    | typeof Tab.Home
-    | typeof Tab.Debug;
+export type View =
+    | typeof View.Home
+    | typeof View.Things
+    | typeof View.Validation
+    | typeof View.Blobs
+    | typeof View.InstanceProperties
+    | typeof View.Connections
+    | typeof View.AppSettings
+    | typeof View.Debug;
+
+export namespace DocumentKind {
+    export const Evaluate = Symbol();
+}
+
+export type DocumentKind = typeof DocumentKind.Evaluate;

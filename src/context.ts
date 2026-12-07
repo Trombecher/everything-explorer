@@ -4,7 +4,7 @@ export {
     useBrowserLanguage,
     useClipboardState,
     useConnectionState,
-    useCurrentTab,
+    useCurrentView,
     useEvaluateHistory,
     useLanguage,
     useLayoutState,

@@ -73,10 +73,10 @@ The old `AppState` reset `currentTab`, `atomsSearchText` and `validation` from
 an `onConnectionChanged` callback. None of the new modules has a callback. They
 derive:
 
-- **Navigation.** `Navigation.requestedTab` is what the user selected.
-  `useCurrentTab()` returns a memo: a knowledge-base tab falls back to
-  `Tab.Home` while disconnected and becomes visible again on reconnect. The
-  requested value is never lost, so reconnecting returns to the old tab.
+- **Navigation.** `Navigation.requestedView` is what the user selected.
+  `useCurrentView()` returns a memo: a knowledge-base view falls back to
+  `View.Home` while disconnected and becomes visible again on reconnect. The
+  requested value is never lost, so reconnecting returns to the old view.
 - **Atom search.** `AtomSearch` stores one text per `connectionKey`.
   `useAtomSearchText()` reads the active connection's key and returns `""` when
   there is none. A connect/disconnect does not mutate the search state at all.
@@ -85,9 +85,9 @@ derive:
   tag equals the active client. Results from an old client can never be shown
   for a new one.
 
-The pure selectors (`currentTabFor`, `atomSearchTextFor`, `validationStatusFor`,
-`resolvedLanguageFor`) are available for tests and non-component code. The
-`use…` hooks are thin `createMemo` wrappers.
+The pure selectors (`currentViewFor`, `atomSearchTextFor`,
+`validationStatusFor`, `resolvedLanguageFor`) are available for tests and
+non-component code. The `use…` hooks are thin `createMemo` wrappers.
 
 ## Async operations
 
