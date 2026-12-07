@@ -82,6 +82,35 @@ export default (props: {
         props.onClose();
     };
 
+    // Whether the last pointer press already activated this tab. The click that
+    // follows a pointer press would otherwise activate it a second time.
+    let activatedOnPress = false;
+
+    const activateOnPress = (event: PointerEvent) => {
+        activatedOnPress = false;
+
+        // Mouse presses commit right away, so the tab feels responsive. Touch
+        // and pen presses can turn into a scroll gesture (in which case no
+        // click is emitted), so they are handled on click.
+        if (event.pointerType !== "mouse" || event.button !== 0) return;
+
+        activatedOnPress = true;
+        props.onActivate();
+    };
+
+    const activateOnClick = (event: MouseEvent) => {
+        if (event.button !== 0) return;
+
+        // Keyboard and assistive tech also end up here, with the press never
+        // having been handled above.
+        if (activatedOnPress) {
+            activatedOnPress = false;
+            return;
+        }
+
+        props.onActivate();
+    };
+
     return (
         <ContextMenu>
             <ContextMenu.Trigger
@@ -105,12 +134,9 @@ export default (props: {
                     aria-label={props.title}
                     title={props.compact ? props.title : undefined}
                     tabindex={props.tabIndex}
-                    class={`flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "w-full justify-center gap-1 p-1" : "grow gap-2 p-2 pr-9"} ${props.active ? "bg-primary-subtle font-medium text-primary-fg" : "hover:bg-surface-hover"}`}
-                    onClick={event => {
-                        if (event.button !== 0) return;
-
-                        props.onActivate();
-                    }}
+                    class={`flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "w-full justify-center gap-1 p-1" : "grow gap-2 p-2 pr-9"} ${props.active ? "bg-primary-subtle font-medium text-primary-fg" : "group-hover:bg-surface-hover"}`}
+                    onClick={activateOnClick}
+                    onPointerDown={activateOnPress}
                 >
                     <FlaskConicalIcon
                         class={props.compact ? "size-4 shrink-0" : "shrink-0"}
@@ -128,7 +154,7 @@ export default (props: {
                 </button>
                 <button
                     type="button"
-                    class={`pointer-events-none absolute cursor-pointer rounded-2xl text-fg-muted opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 hover:bg-surface-hover hover:text-fg focus:pointer-events-auto focus:opacity-100 active:scale-97 ${props.compact ? "top-0.5 right-0.5 p-0.5" : "top-1/2 right-1 -translate-y-1/2 p-1.5"}`}
+                    class={`pointer-events-none absolute cursor-pointer rounded-2xl text-fg-muted opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus:pointer-events-auto focus:opacity-100 active:scale-97 ${props.active ? "hover:bg-primary/20" : "hover:bg-surface-active"} hover:text-fg ${props.compact ? "top-0.5 right-0.5 p-0.5" : "top-1/2 right-1.5 -translate-y-1/2 p-1.5"}`}
                     aria-label={translate(Phrase.CloseTab, {
                         title: props.title,
                     })}
