@@ -11,14 +11,9 @@ other items stay valid.
 
 - (1) Revise some object icons, specifically
 
-    - `QueryConstructionsIcon`
-    - `QueryConstructionValuesIcon`
-    - `SetMapIcon`
-    - `HasASetItemIcon`
-    - `UnwrapIcon`
-    - `AtomsWithConstructorIcon`
-    - `SetMapIcon` (is it really that intuitive?)
-    - `AtomsWithPropertyIcon`.
+    - `QueryConstructionsIcon` (!)
+    - `HasASetItemIcon` (!)
+    - `SetMapIcon` (!) (is it really that intuitive?)
 
     This may need human assistance.
 
