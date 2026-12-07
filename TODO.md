@@ -11,8 +11,8 @@ other items stay valid.
 
 - (1) Revise some object icons, specifically
 
+    - standardize question mark icon
     - `QueryConstructionsIcon` (!)
-    - `HasASetItemIcon` (!)
     - `SetMapIcon` (!) (is it really that intuitive?)
 
     This may need human assistance.
