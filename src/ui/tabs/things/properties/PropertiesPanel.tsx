@@ -149,11 +149,18 @@ const PropertiesContent = (props: {
      * before the loaded properties are applied to it.
      */
     createEffect(
-        () => ({
-            client: connections().connectionClient,
-            objects: history.objects(),
-        }),
-        ({client, objects}) => {
+        () => {
+            // The translation is read in the compute so a language change
+            // updates the cached name, too (the apply callback is untracked).
+            const placeholder = translate(Phrase.ObjectPlaceholder, undefined);
+
+            return {
+                client: connections().connectionClient,
+                objects: history.objects(),
+                placeholder,
+            };
+        },
+        ({client, objects, placeholder}) => {
             if (!client) return;
 
             const values = nameValuesOfProperties(objects);
@@ -164,10 +171,7 @@ const PropertiesContent = (props: {
                 props.selectedAtom.value,
                 values.length === 0
                     ? undefined
-                    : formatAtomNames(
-                          values,
-                          translate(Phrase.ObjectPlaceholder, undefined),
-                      ),
+                    : formatAtomNames(values, placeholder),
             );
         },
         {defer: true},
