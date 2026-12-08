@@ -9,32 +9,27 @@ classes here.
 
 Every class-state module exposes an immutable value class, a context, and an
 accessor/setter pair. The provider creates one independent primitive per module
-at the root: a signal for `ConnectionState`, and a store for the list-heavy
-states.
+at the root: a signal for `Workspace`, and a store for the list-heavy states.
 
 ```ts
-const [connectionState, setConnectionState] = createSignal(initial);
-<ConnectionStateContext
-    value={signalStateHandle(connectionState, setConnectionState)}
->
+const [workspace, setWorkspace] = createSignal(initial.workspace);
+<WorkspaceStateContext value={signalStateHandle(workspace, setWorkspace)}>
     …
-</ConnectionStateContext>;
+</WorkspaceStateContext>;
 ```
 
-`ConnectionState` uses a signal because its transitions always replace the whole
-value. Connection changes are user-driven and rare, so coarse notification is
-cheaper and simpler than mirroring the transitions into a store draft. The
-store-backed modules use `createStore` so that a change to one item does not
-re-run readers of the other items.
-
-Consumers read the current value and return the next immutable value themselves:
+`Workspace` uses a signal because its transitions always replace the whole value
+and the value carries the runtime-only `ConnectionClient` whose identity must
+not be proxied. The store-backed modules use `createStore` so that a change to
+one item does not re-run readers of the other items. Consumers read the current
+value and return the next immutable value themselves:
 
 ```ts
-const [state, setState] = useConnectionState();
+const [workspace, setWorkspace] = useWorkspaceState();
 
 const add = (connection: Connection) => {
-    const next = state().withAddedConnection(connection);
-    if (next !== ConnectionAlreadyExists) setState(() => next);
+    const next = workspace().withAddedConnection(connection);
+    if (next !== ConnectionAlreadyExists) setWorkspace(() => next);
 };
 ```
 
@@ -53,44 +48,54 @@ The class is the invariant boundary:
 The store-backed classes are wrappable by Solid's store (their prototype chain
 ends at `Object.prototype`), so `instanceof`, getters and methods keep working
 on the store proxy. Plain stores serve the same proxy for the same backing
-value, so identity comparisons and `WeakMap` keys stay stable. `ConnectionState`
-is not proxied because it lives in a signal; consumers read the immutable value
-itself.
+value, so identity comparisons and `WeakMap` keys stay stable.
 
 ## Modules
 
-| Module                | State class       | Primitive      | Depends on  |
-| --------------------- | ----------------- | -------------- | ----------- |
-| `connectionState.ts`  | `ConnectionState` | `createSignal` | —           |
-| `preferencesState.ts` | `Preferences`     | `createStore`  | —           |
-| `clipboardState.ts`   | `Clipboard`       | `createStore`  | —           |
-| `navigationState.ts`  | `Navigation`      | `createStore`  | connections |
-| `atomSearchState.ts`  | `AtomSearch`      | `createStore`  | connections |
-| `validationState.ts`  | `Validation`      | `createStore`  | connections |
-| `layoutState.ts`      | `PanelLayout`     | `createStore`  | —           |
-| `documentState.ts`    | `Documents`       | `createStore`  | connections |
+| Module                | State class   | Primitive      | Depends on |
+| --------------------- | ------------- | -------------- | ---------- |
+| `workspaceState.ts`   | `Workspace`   | `createStore`  | —          |
+| `preferencesState.ts` | `Preferences` | `createStore`  | —          |
+| `clipboardState.ts`   | `Clipboard`   | `createStore`  | —          |
+| `atomSearchState.ts`  | `AtomSearch`  | `createStore`  | workspace  |
+| `validationState.ts`  | `Validation`  | `createSignal` | workspace  |
+| `layoutState.ts`      | `PanelLayout` | `createStore`  | —          |
+
+`connection.ts` holds the immutable connection value types and `connectionKey`;
+it does not hold state.
 
 `providers.tsx` is the composition root. It creates the stores and signals and
 provides each context separately; it is not a global state object.
 
-Document pane runtimes are deliberately **not** part of this layer: they live in
-`src/ui/documents/documentRuntimes.ts` (see “Documents” in the derived state
+Tab page pane runtimes are deliberately **not** part of this layer: they live in
+`src/ui/tabPages/tabPageRuntimes.ts` (see “Tab pages” in the derived state
 section).
 
 The browser language is runtime environment state, so it has its own signal
 (`BrowserLanguageContext`) in `browserLanguage.ts` next to the preferences
 store.
 
-## Derived state
+## Pages and derived state
 
-The old `AppState` reset `currentTab`, `atomsSearchText` and `validation` from
-an `onConnectionChanged` callback. None of the new modules has a callback. They
-derive:
+A **page** is either a **fixed page** (the app-wide pages such as Home, Things,
+or Connections) or a **tab page** (an open evaluate tab). `Workspace` owns both
+kinds together with the connections, because the invariant “a tab page may only
+be current while its connection is active” is not local to either concern.
 
-- **Navigation.** `Navigation.requestedView` is what the user selected.
-  `useCurrentView()` returns a memo: a knowledge-base view falls back to
-  `View.Home` while disconnected and becomes visible again on reconnect. The
-  requested value is never lost, so reconnecting returns to the old view.
+`Workspace.currentPage` is the single authoritative field. It is not derived and
+there is no “active document wins over current view” fallback in the renderer.
+The connection transitions repair the page in the same immutable transition:
+
+- `withActiveConnection` restores the connection's remembered tab page,
+  otherwise the last fixed page.
+- `withoutActiveConnection` forgets the connection's tab page, keeps
+  `lastFixedPage`, and shows a fixed page that is valid while disconnected.
+- `withRemovedConnection` drops the connection's tab pages and repairs the page.
+- `withClosedTabPage` activates the right neighbour, otherwise the left one, or
+  shows Home when the last tab page is gone.
+
+Other state derives from the workspace:
+
 - **Atom search.** `AtomSearch` stores one text per `connectionKey`.
   `useAtomSearchText()` reads the active connection's key and returns `""` when
   there is none. A connect/disconnect does not mutate the search state at all.
@@ -98,24 +103,16 @@ derive:
   that produced it. `useValidationStatus()` only exposes the snapshot when the
   tag equals the active client. Results from an old client can never be shown
   for a new one.
-- **Documents.** `Documents` keeps the open documents per `connectionKey` and
-  remembers an active document per connection. `useActiveDocumentId()` derives
-  the active document from the active connection key (so there is none while
-  disconnected, without mutating the lists), and
-  `useDocumentIdsOfActiveConnection()` returns the render list for the active
-  connection. Switching connections only swaps the derived list and active id;
-  it never mutates another connection's documents.
 
-The state module owns documents, not their panes. Evaluation results, iterators,
-the undo history and the result selection live in the document runtimes in
-`src/ui/documents/`, keyed by document id and bound to the `ConnectionClient`
+The state module owns tab pages, not their panes. Evaluation results, iterators,
+the undo history and the result selection live in the tab page runtimes in
+`src/ui/tabPages/`, keyed by tab page id and bound to the `ConnectionClient`
 that created them. They are outside the state layer because they are
 runtime-only: a client change disposes them, and none of it may be persisted.
 
-The pure selectors (`currentViewFor`, `atomSearchTextFor`,
-`validationStatusFor`, `resolvedLanguageFor`, `activeConnectionKey`) are
-available for tests and non-component code. The `use…` hooks are thin
-`createMemo` wrappers.
+The pure selectors (`atomSearchTextFor`, `validationStatusFor`,
+`resolvedLanguageFor`, `fixedPageOf`, `tabPageIdOf`) are available for tests and
+non-component code. The `use…` hooks are thin `createMemo` wrappers.
 
 ## Async operations
 
@@ -127,19 +124,19 @@ the operation queue and generation counter and publishes through the same
 setter:
 
 ```ts
-const [state, setState] = useConnectionState();
+const [workspace, setWorkspace] = useWorkspaceState();
 
 const connect = async (connectionIndex: number) => {
-    const selected = state().connections[connectionIndex];
+    const selected = workspace().connections[connectionIndex];
     if (selected === undefined) return;
 
     const port = await backend.servePath(selected.filePath);
-    const next = state().withActiveConnection(
+    const next = workspace().withActiveConnection(
         connectionIndex,
         new ConnectionClient(`http://localhost:${port}`),
     );
 
-    if (next !== ConnectionDoesNotExist) setState(() => next);
+    if (next !== ConnectionDoesNotExist) setWorkspace(() => next);
 };
 ```
 
@@ -150,22 +147,22 @@ the state modules, so state remains a pure immutable value layer.
 ## Persistence
 
 `../stored/v1.ts` maps the v1 versioned storage format directly to and from the
-classes in this folder; `../stored/v2.ts` extends it with the open documents and
+classes in this folder; `../stored/v2.ts` extends it with the open tab pages and
 is the current writer. `PersistedAppStates` is the explicit allow-list of
 serialized state; runtime fields such as the active client, search text and
 validation never get into it. `AppShell` (via `createEnvironmentSync` in
-`src/ui/environmentSync.ts`) reads the four persisted stores and writes one
-coalesced document.
+`src/ui/environmentSync.ts`) reads the persisted stores and writes one coalesced
+storage document.
 
-The open documents are persisted in v2, but only their expressions (the document
-payload). The active document, results, iterators, undo history and result
+The open tab pages are persisted in v2, but only their expressions (the tab page
+payload). The current page, results, iterators, undo history and result
 selection stay runtime-only: a restart restores the tab list and every
-expression, but lands on `Home` (or `Debug` in dev) with no active document and
-no results. A v1 file still loads; it has no document list, so the provider
-fills in `Documents.empty()`. `Documents.restore` is the lenient reader: it
-drops invalid entries, duplicate ids and documents of connections that no longer
-exist. Removing a connection disposes its document runtimes and drops its
-documents via `Documents.withoutConnection`.
+expression, but lands on `Home` (or `Debug` in dev) with no tab page current and
+no results. A v1 file still loads; it has no tab page list, so
+`Workspace.restore` starts empty. `Workspace.restore` is the lenient reader: it
+drops invalid entries, duplicate ids and tab pages of connections that no longer
+exist. Removing a connection disposes its tab page runtimes and drops its tab
+pages in `withRemovedConnection`.
 
 The intended end state is one serializer per module and one effect per module
 (or one coalesced effect over the allow-listed snapshots). Do **not** serialize
@@ -176,7 +173,7 @@ into JSON.
 
 ### 1. Index-based identity
 
-`ConnectionState.lastUsedConnectionIndex` is an index. Inserting or removing a
+`Workspace.lastUsedConnectionIndex` is an index. Inserting or removing a
 connection shifts it, and every transition has to adjust it. The code does that,
 but the invariant is fragile. `connectionKey` is the better identity.
 
@@ -213,8 +210,7 @@ module deliberately:
 
 ### 4. Store proxies and class instances
 
-These notes apply to the store-backed classes (`Documents`, `Clipboard`, …).
-`ConnectionState` is held in a signal and is never proxied.
+These notes apply to the store-backed classes (`Clipboard`, `AtomSearch`, …).
 
 - `instanceof` and methods work through the store proxy, but **do not
   destructure methods**: `const {withName} = state` loses `this`.
@@ -226,13 +222,10 @@ These notes apply to the store-backed classes (`Documents`, `Clipboard`, …).
   backing; freezing arrays/records that are replaced wholesale is fine.
 - Getters are not own properties, so `snapshot` and JSON do not see them.
   Persisted data should be own `readonly` fields or explicit serializers.
-- `ConnectionClient` is immutable. Inside `ConnectionState` it is the raw object
-  created by `connect`, so identity comparisons are plain object identity. In
-  the store-backed modules the plain store serves the same proxy for the same
-  backing value, so identity comparisons and `WeakMap` keys stay stable there
-  too. Only a projection/family store re-wraps a value from another family; if
-  the client is ever kept there, key that state by `url`/`connectionKey` (or
-  mark the client raw deliberately).
+- `ConnectionClient` is immutable and `Workspace` is not proxied, so reads
+  return the raw client and identity comparisons are plain object identity. Only
+  a projection/family store re-wraps a value from another family; keep the
+  client out of those, or key that state by `url`/`connectionKey`.
 
 ### 5. Structural sharing
 
@@ -241,10 +234,11 @@ Every `with…` method maps/filters and reuses unchanged connection and slot
 objects. If a method rebuilds all children, every `<For>` row re-runs on every
 unrelated transition.
 
-`ConnectionState` is the exception: it is a signal, so any connection transition
-notifies every reader of `connections()`. That is intentional; transitions are
-user-driven and rare. If a reader becomes hot, derive a memo for the field it
-needs instead of reintroducing a store for the whole state.
+`Workspace` is one store: a transition that replaces a top-level field notifies
+its readers, while a payload edit only notifies readers of that tab page. That
+is intentional; transitions are user-driven and rare. If a reader becomes hot,
+derive a memo for the field it needs instead of reintroducing a store for the
+whole state.
 
 A top-level replacement still invalidates readers of the changed top-level
 field. For keyed lists, a projected store (`createStore(fn, seed, {key})` or
@@ -253,10 +247,9 @@ on stable child identity and non-keyed `<For>`.
 
 ### 6. Cross-module dependencies
 
-Dependencies point one way: navigation/search/validation/documents →
-connections. Connections must not import them, or the modules become a hidden
-global state again. If a module needs to react to another module, prefer
-derivation over an imperative callback.
+Dependencies point one way: search/validation → workspace. The workspace must
+not import them, or the modules become a hidden global state again. If a module
+needs to react to another module, prefer derivation over an imperative callback.
 
 The search texts and clipboard entries for removed connections currently stay in
 their stores. They are small and unreachable, but they are a leak. A later
@@ -270,7 +263,7 @@ on connection change” behaviour. If the product later wants to keep a result p
 knowledge base, switch to a keyed store. Do not store promises or iterators in
 that store; only the serializable snapshot belongs there.
 
-An in-flight validation still keeps running after disconnect or switching views.
+An in-flight validation still keeps running after disconnect or switching pages.
 That is intentional (the old app did the same), but it means the server can send
 progress after the UI no longer shows it. Cancellation needs an
 `AbortController`/request token on `ConnectionClient`, not a state module.
@@ -278,9 +271,9 @@ progress after the UI no longer shows it. Cancellation needs an
 ### 8. Invalid transitions are symbols
 
 A function that accepts caller-supplied values is total: invalid input returns a
-module-local error symbol, never a throw. For example, `ConnectionState.create`
-returns `ConnectionAlreadyExists`, `ConnectionDoesNotExist` or
-`InvalidConnectionState`, and `PanelLayout.withPropertiesPanelWidth` returns
+module-local error symbol, never a throw. For example, `Workspace` transitions
+return `ConnectionAlreadyExists`, `ConnectionDoesNotExist` or
+`InvalidWorkspace`, and `PanelLayout.withPropertiesPanelWidth` returns
 `InvalidPanelWidth`. The symbols are declared next to the class they protect and
 are exported with it.
 
@@ -324,8 +317,8 @@ migration, then either:
 - write one key per module (`connections`, `preferences`, `clipboard`).
 
 The second option gives independent failure domains but needs a migration for
-the existing single `appState` key. `ConnectionState.connectionClient` must be
-dropped by either serializer; it is runtime-only.
+the existing single `appState` key. `Workspace.connectionClient` must be dropped
+by either serializer; it is runtime-only.
 
 ### 10. Ownership
 

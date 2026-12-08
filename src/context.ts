@@ -1,21 +1,19 @@
 export {
-    useActiveDocumentId,
     useAtomSearchState,
     useAtomSearchText,
+    useActiveConnectionClient,
     useBrowserLanguage,
     useClipboardState,
-    useConnectionState,
-    useCurrentView,
-    useDocumentIdsOfActiveConnection,
-    useDocumentsState,
+    useCurrentPage,
     useLanguage,
     useLayoutState,
-    useNavigationState,
     usePreferencesState,
     useSystemTheme,
+    useTabPagesOfActiveConnection,
     useTranslate,
     useValidationState,
     useValidationStatus,
+    useWorkspaceState,
 } from "./state/app";
 
 export {useConnectionOperations} from "./ui/connectionOperations";

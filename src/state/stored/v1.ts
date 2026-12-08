@@ -3,13 +3,13 @@ import z from "zod";
 import {Language} from "@/i18n";
 import {Clipboard, type ClipboardSlot} from "@/state/app/clipboardState";
 import {
-    ConnectionState,
     LocalConnection,
     RemoteConnection,
     type Connection,
-} from "@/state/app/connectionState";
+} from "@/state/app/connection";
 import type {InitialAppStates} from "@/state/app/initialStates";
 import {Preferences, type LanguageSetting} from "@/state/app/preferencesState";
+import {Workspace} from "@/state/app/workspaceState";
 import {System} from "@/state/common";
 import {Theme, type ThemeSetting} from "@/state/theme";
 
@@ -82,7 +82,7 @@ export type StoredConnection = z.infer<typeof storedConnectionSchema>;
  * browser language) is not part of this snapshot.
  */
 export type PersistedAppStates = {
-    readonly connectionState: ConnectionState;
+    readonly workspace: Workspace;
     readonly preferences: Preferences;
     readonly clipboard: Clipboard;
 };
@@ -163,8 +163,8 @@ export const serializeAppState = (
     return {
         ...(languageSetting === undefined ? {} : {languageSetting}),
         ...(themeSetting === undefined ? {} : {themeSetting}),
-        connections: states.connectionState.connections.map(connectionToStored),
-        lastUsedConnectionIndex: states.connectionState.lastUsedConnectionIndex,
+        connections: states.workspace.connections.map(connectionToStored),
+        lastUsedConnectionIndex: states.workspace.lastUsedConnectionIndex,
         clipboard: states.clipboard.slots.map(slot => ({
             name: slot.name,
             object: objectToStoredObject(slot.object),
@@ -175,14 +175,14 @@ export const serializeAppState = (
 /**
  * Converts stored app state into the initial app states.
  *
- * Falls back to an empty connection state if the stored value is invalid. The
- * provider fills in the default preferences, clipboard, navigation, and other
- * runtime-only modules.
+ * Falls back to an empty workspace if the stored value is invalid. The provider
+ * fills in the default preferences, clipboard, layout, and other runtime-only
+ * modules.
  */
 export const deserializeAppState = (stored: unknown): InitialAppStates => {
     const result = storedAppStateSchema.safeParse(stored);
 
-    if (!result.success) return {connectionState: ConnectionState.empty()};
+    if (!result.success) return {workspace: Workspace.empty()};
 
     const {
         languageSetting,
@@ -209,9 +209,11 @@ export const deserializeAppState = (stored: unknown): InitialAppStates => {
     }
 
     return {
-        connectionState: ConnectionState.restore(
+        workspace: Workspace.restore(
             (connections ?? []).map(connectionFromStored),
             lastUsedConnectionIndex,
+            [],
+            1,
         ),
         preferences: new Preferences(
             languageSettingFromStored(languageSetting),

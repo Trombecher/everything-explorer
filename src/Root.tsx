@@ -1,25 +1,25 @@
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
-import {createMemo, Errored} from "solid-js";
+import {Errored} from "solid-js";
 
 import {Phrase} from "@/i18n/phrases";
 import {
     AppStateProvider,
     type InitialAppStates,
-    useConnectionState,
-    useDocumentsState,
+    useActiveConnectionClient,
     useTranslate,
+    useWorkspaceState,
 } from "@/state/app";
 import {
     ConnectionOperationsContext,
     createConnectionOperations,
 } from "@/ui/connectionOperations";
-import {createDocumentShortcuts} from "@/ui/documents/createDocumentShortcuts";
-import {
-    createDocumentRuntimes,
-    DocumentRuntimesContext,
-} from "@/ui/documents/documentRuntimes";
 import {createEnvironmentSync} from "@/ui/environmentSync";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
+import {createTabPageShortcuts} from "@/ui/tabPages/createTabPageShortcuts";
+import {
+    createTabPageRuntimes,
+    TabPageRuntimesContext,
+} from "@/ui/tabPages/tabPageRuntimes";
 
 import App from "./ui/App";
 import {AtomNamesContext, createAtomNames} from "./ui/objects/atomNames";
@@ -32,44 +32,42 @@ export default (props: {readonly initialState: InitialAppStates}) => (
 );
 
 /**
- * Installs the document shortcuts inside the runtime registry.
+ * Installs the tab page shortcuts inside the runtime registry.
  *
- * Closing a document disposes its runtime, so the shortcuts need
- * `DocumentRuntimesContext`. That context is provided by `AppShell` itself and
+ * Closing a tab page disposes its runtime, so the shortcuts need
+ * `TabPageRuntimesContext`. That context is provided by `AppShell` itself and
  * is only visible to descendants, hence this small child component.
  */
-const DocumentShortcuts = () => {
-    createDocumentShortcuts();
+const TabPageShortcuts = () => {
+    createTabPageShortcuts();
 
     return null;
 };
 
 const AppShell = () => {
-    const [connections, setConnections] = useConnectionState();
-    const [documents, setDocuments] = useDocumentsState();
+    const [workspace, setWorkspace] = useWorkspaceState();
     const translate = useTranslate();
 
-    // The connection state is a signal, so readers of `connections()` re-run on
-    // every transition. Runtime owners only care about the client identity;
-    // this memo keeps a rename, add or remove from sweeping runtimes or
+    // Runtime owners only care about the client identity; the memo keeps a
+    // payload edit, rename, add or remove from sweeping runtimes or
     // invalidating layout caches for an unchanged knowledge base.
-    const connectionClient = createMemo(() => connections().connectionClient);
+    const connectionClient = useActiveConnectionClient();
 
-    // The registry owns document runtimes for the app lifetime, including the
+    // The registry owns tab page runtimes for the app lifetime, including the
     // page-unload and teardown sweeps that delete outstanding iterators. It is
     // created before the connection operations because removing a connection
     // disposes that connection's runtimes.
-    const documentRuntimes = createDocumentRuntimes(connectionClient);
+    const tabPageRuntimes = createTabPageRuntimes(connectionClient);
 
     const connectionOperations = createConnectionOperations(
-        [connections, setConnections],
-        {documents, setDocuments, documentRuntimes},
+        [workspace, setWorkspace],
+        {tabPageRuntimes},
     );
 
     const atomNames = createAtomNames(connectionClient);
 
     // All state <-> environment syncing (persistence, theme, local server)
-    // happens here, in the shell that outlives the views. See
+    // happens here, in the shell that outlives the pages. See
     // `createEnvironmentSync` for why it must not live in `App`.
     createEnvironmentSync(connectionOperations);
     createReloadShortcut();
@@ -77,8 +75,8 @@ const AppShell = () => {
     return (
         <ConnectionOperationsContext value={connectionOperations}>
             <AtomNamesContext value={atomNames}>
-                <DocumentRuntimesContext value={documentRuntimes}>
-                    <DocumentShortcuts />
+                <TabPageRuntimesContext value={tabPageRuntimes}>
+                    <TabPageShortcuts />
                     <Errored
                         fallback={(error, reset) => {
                             // A function fallback suppresses the boundary's own
@@ -130,7 +128,7 @@ const AppShell = () => {
                     >
                         <App />
                     </Errored>
-                </DocumentRuntimesContext>
+                </TabPageRuntimesContext>
             </AtomNamesContext>
         </ConnectionOperationsContext>
     );

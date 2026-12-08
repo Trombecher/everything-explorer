@@ -1,16 +1,11 @@
 import {createSignal, createStore, onSettled} from "solid-js";
 import type {ParentComponent} from "solid-js";
 
-import {View} from "@/state/common";
-
 import {AtomSearch, AtomSearchStateContext} from "./atomSearchState";
 import {BrowserLanguageContext, detectBrowserLanguage} from "./browserLanguage";
 import {Clipboard, ClipboardStateContext} from "./clipboardState";
-import {ConnectionStateContext} from "./connectionState";
-import {Documents, DocumentsStateContext} from "./documentState";
 import type {InitialAppStates} from "./initialStates";
 import {PanelLayout, LayoutStateContext} from "./layoutState";
-import {defaultNavigation, NavigationStateContext} from "./navigationState";
 import {defaultPreferences, PreferencesStateContext} from "./preferencesState";
 import {signalStateHandle, storeStateHandle} from "./stateHandle";
 import {
@@ -19,6 +14,7 @@ import {
     systemThemeOf,
 } from "./systemTheme";
 import {Validation, ValidationStateContext} from "./validationState";
+import {WorkspaceStateContext} from "./workspaceState";
 
 /**
  * Creates one independent store (or signal) per state module and provides the
@@ -31,20 +27,13 @@ import {Validation, ValidationStateContext} from "./validationState";
 export const AppStateProvider: ParentComponent<{
     initial: InitialAppStates;
 }> = props => {
-    // The connection state is a single immutable value with rare, user-driven
-    // transitions. A signal keeps it unproxied and every consumer reads the
-    // same value; the store's per-leaf tracking would buy almost nothing here.
-    const [connectionState, setConnectionState] = createSignal(
-        props.initial.connectionState,
-    );
+    // The workspace is one immutable value with user-driven connection, page
+    // and payload transitions. A signal keeps the value unproxied, so the
+    // `ConnectionClient` identity used by validation and caches stays intact.
+    const [workspace, setWorkspace] = createSignal(props.initial.workspace);
 
     const [preferences, setPreferences] = createStore(
         props.initial.preferences ?? defaultPreferences(),
-    );
-
-    const [navigation, setNavigation] = createStore(
-        // Home is the starting view in every build.
-        props.initial.navigation ?? defaultNavigation(View.Home),
     );
 
     const [atomSearch, setAtomSearch] = createStore(
@@ -65,10 +54,6 @@ export const AppStateProvider: ParentComponent<{
 
     const [layout, setLayout] = createStore(
         props.initial.layout ?? PanelLayout.default(),
-    );
-
-    const [documents, setDocuments] = createStore(
-        props.initial.documents ?? Documents.empty(),
     );
 
     const [browserLanguage, setBrowserLanguage] = createSignal(
@@ -101,17 +86,12 @@ export const AppStateProvider: ParentComponent<{
         };
     });
 
-    const connectionHandle = signalStateHandle(
-        connectionState,
-        setConnectionState,
-    );
+    const workspaceHandle = signalStateHandle(workspace, setWorkspace);
 
     const preferencesHandle = storeStateHandle(
         () => preferences,
         setPreferences,
     );
-
-    const navigationHandle = storeStateHandle(() => navigation, setNavigation);
 
     const atomSearchHandle = storeStateHandle(() => atomSearch, setAtomSearch);
 
@@ -121,8 +101,6 @@ export const AppStateProvider: ParentComponent<{
 
     const layoutHandle = storeStateHandle(() => layout, setLayout);
 
-    const documentsHandle = storeStateHandle(() => documents, setDocuments);
-
     const browserLanguageHandle = signalStateHandle(
         browserLanguage,
         setBrowserLanguage,
@@ -131,34 +109,22 @@ export const AppStateProvider: ParentComponent<{
     const systemThemeHandle = signalStateHandle(systemTheme, setSystemTheme);
 
     return (
-        <ConnectionStateContext value={connectionHandle}>
+        <WorkspaceStateContext value={workspaceHandle}>
             <PreferencesStateContext value={preferencesHandle}>
                 <BrowserLanguageContext value={browserLanguageHandle}>
                     <SystemThemeContext value={systemThemeHandle}>
-                        <NavigationStateContext value={navigationHandle}>
-                            <AtomSearchStateContext value={atomSearchHandle}>
-                                <ValidationStateContext
-                                    value={validationHandle}
-                                >
-                                    <ClipboardStateContext
-                                        value={clipboardHandle}
-                                    >
-                                        <LayoutStateContext
-                                            value={layoutHandle}
-                                        >
-                                            <DocumentsStateContext
-                                                value={documentsHandle}
-                                            >
-                                                {props.children}
-                                            </DocumentsStateContext>
-                                        </LayoutStateContext>
-                                    </ClipboardStateContext>
-                                </ValidationStateContext>
-                            </AtomSearchStateContext>
-                        </NavigationStateContext>
+                        <AtomSearchStateContext value={atomSearchHandle}>
+                            <ValidationStateContext value={validationHandle}>
+                                <ClipboardStateContext value={clipboardHandle}>
+                                    <LayoutStateContext value={layoutHandle}>
+                                        {props.children}
+                                    </LayoutStateContext>
+                                </ClipboardStateContext>
+                            </ValidationStateContext>
+                        </AtomSearchStateContext>
                     </SystemThemeContext>
                 </BrowserLanguageContext>
             </PreferencesStateContext>
-        </ConnectionStateContext>
+        </WorkspaceStateContext>
     );
 };

@@ -1,11 +1,11 @@
 import AtomIcon from "@lucide/solid/icons/atom";
 import {createEffect} from "solid-js";
 
-import {useConnectionState} from "@/context";
+import {useWorkspaceState} from "@/context";
 import {ObjectType} from "@/model";
 import type {Atom} from "@/model/atoms";
 import BigIntTextField from "@/ui/reuse/BigIntTextField";
-import {useSelectAtomInThingsView} from "@/ui/selectAtomInThingsView";
+import {useSelectAtomInThingsPage} from "@/ui/selectAtomInThingsPage";
 
 import {useAtomNames} from "../../atomNames";
 import {createAtomName} from "../../createAtomName";
@@ -17,10 +17,10 @@ export default (props: {
     readonly setAtom: ((newAtom: Atom) => void) | undefined;
 }) => {
     const atomNames = useAtomNames();
-    const [connections] = useConnectionState();
+    const [workspace] = useWorkspaceState();
     const name = createAtomName(() => props.atom);
 
-    const selectInThingsView = useSelectAtomInThingsView();
+    const selectInThingsPage = useSelectAtomInThingsPage();
 
     const label = () => name() ?? String(props.atom.value);
 
@@ -28,7 +28,7 @@ export default (props: {
         () => ({
             value: props.atom.value,
             name: name(),
-            client: connections().connectionClient,
+            client: workspace().connectionClient,
         }),
         ({value, name, client}) => {
             if (name === undefined || client === undefined) return;
@@ -45,7 +45,7 @@ export default (props: {
         // the double-click gesture.
         <span
             class="contents"
-            onDblClick={() => selectInThingsView(props.atom)}
+            onDblClick={() => selectInThingsPage(props.atom)}
         >
             <AtomIcon />
             <BigIntTextField

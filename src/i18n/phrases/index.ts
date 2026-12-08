@@ -8,11 +8,11 @@ import {
     connectionPhrases,
     type ConnectionTranslationArguments,
 } from "./connections";
-import {documentPhrases, type DocumentTranslationArguments} from "./documents";
 import {evaluatePhrases, type EvaluateTranslationArguments} from "./evaluate";
 import {keybindPhrases, type KeybindTranslationArguments} from "./keybinds";
 import {objectsPhrases, type ObjectsTranslationArguments} from "./objects";
 import {settingsPhrases, type SettingsTranslationArguments} from "./settings";
+import {tabPagePhrases, type TabPageTranslationArguments} from "./tabPages";
 import {thingsPhrases, type ThingsTranslationArguments} from "./things";
 import {
     validationPhrases,
@@ -30,7 +30,7 @@ const phrases = {
     ...clipboardPhrases,
     ...keybindPhrases,
     ...validationPhrases,
-    ...documentPhrases,
+    ...tabPagePhrases,
 } as const;
 
 export const Phrase = phrases;
@@ -52,6 +52,6 @@ export namespace Phrase {
             & ClipboardTranslationArguments
             & KeybindTranslationArguments
             & ValidationTranslationArguments
-            & DocumentTranslationArguments
+            & TabPageTranslationArguments
     >;
 }

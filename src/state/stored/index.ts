@@ -1,5 +1,5 @@
-import {ConnectionState} from "@/state/app/connectionState";
 import type {InitialAppStates} from "@/state/app/initialStates";
+import {Workspace} from "@/state/app/workspaceState";
 import {isRecord} from "@/util";
 
 import * as v1 from "./v1";
@@ -19,9 +19,9 @@ const storedVersion = (stored: unknown): unknown =>
 /**
  * Converts versioned stored app state into the initial app states.
  *
- * Falls back to an empty connection state if the version is unknown or the
- * stored value is invalid. The provider fills in the remaining defaults; a v1
- * file has no documents, so the provider also fills in an empty document list.
+ * Falls back to an empty workspace if the version is unknown or the stored
+ * value is invalid. The provider fills in the remaining defaults; a v1 file has
+ * no tab pages, so the provider also fills in an empty tab page list.
  */
 export const deserializeAppState = (stored: unknown): InitialAppStates => {
     switch (storedVersion(stored)) {
@@ -30,7 +30,7 @@ export const deserializeAppState = (stored: unknown): InitialAppStates => {
         case "2":
             return v2.deserializeAppState(stored);
         default:
-            return {connectionState: ConnectionState.empty()};
+            return {workspace: Workspace.empty()};
     }
 };
 

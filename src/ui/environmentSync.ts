@@ -3,10 +3,9 @@ import {createEffect, onSettled} from "solid-js";
 import * as backend from "@/backend/api";
 import {
     useClipboardState,
-    useConnectionState,
-    useDocumentsState,
     usePreferencesState,
     useSystemTheme,
+    useWorkspaceState,
 } from "@/state/app";
 import {System} from "@/state/common";
 import {
@@ -19,12 +18,12 @@ import {Theme} from "@/state/theme";
 import type {ConnectionOperations} from "./connectionOperations";
 
 /**
- * Synchronizes the app state with the environment: the persisted document, the
+ * Synchronizes the app state with the environment: the persisted workspace, the
  * DOM theme, the native window theme and the local knowledge server.
  *
  * This belongs to the shell that stays mounted for the app lifetime, not to a
- * view. The effects are deliberately created above the root error boundary: a
- * view that throws must not stop the theme from being applied (the boundary's
+ * page. The effects are deliberately created above the root error boundary: a
+ * page that throws must not stop the theme from being applied (the boundary's
  * fallback uses it) and must not lose a pending persistence write.
  *
  * The connection operations are passed in instead of read from their context
@@ -34,10 +33,9 @@ import type {ConnectionOperations} from "./connectionOperations";
 export const createEnvironmentSync = (
     connectionOperations: ConnectionOperations,
 ) => {
-    const [connections] = useConnectionState();
+    const [workspace] = useWorkspaceState();
     const [preferences] = usePreferencesState();
     const [clipboard] = useClipboardState();
-    const [documents] = useDocumentsState();
     const [systemTheme] = useSystemTheme();
 
     // Persistence failures must not stop the reactive system, but they are
@@ -74,10 +72,9 @@ export const createEnvironmentSync = (
     createEffect(
         () =>
             serializeAppState({
-                connectionState: connections(),
+                workspace: workspace(),
                 preferences: preferences(),
                 clipboard: clipboard(),
-                documents: documents(),
             }),
         state => {
             pendingState = state;
@@ -124,9 +121,9 @@ export const createEnvironmentSync = (
                     if (failure === undefined) return;
 
                     // Automatic reconnect is best-effort: at this point no
-                    // view is mounted to show a failure, and the stored
+                    // page is mounted to show a failure, and the stored
                     // connections are unchanged. The failure is intentionally
-                    // dropped; the user can connect from the connections view.
+                    // dropped; the user can connect from the connections page.
                     // (`NotInApp` is impossible because this block only runs
                     // inside the app.)
                 });

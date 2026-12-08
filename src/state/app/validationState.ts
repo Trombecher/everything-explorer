@@ -4,9 +4,9 @@ import type {ConnectionClient, KnowledgeValidationResult} from "@/connect";
 import type {RequestFailure} from "@/connect/errors";
 import {assertNever} from "@/util";
 
-import type {ConnectionState} from "./connectionState";
-import {useConnectionState} from "./connectionState";
 import type {SignalStateHandle} from "./stateHandle";
+import type {Workspace} from "./workspaceState";
+import {useWorkspaceState} from "./workspaceState";
 
 /**
  * The progress of an ongoing knowledge validation.
@@ -76,7 +76,7 @@ const visibleResult = (
  * of clearing it from a connection-change callback lets the visible status
  * derive from the active client: after a reconnect the old snapshot is simply
  * not visible. The transitions only accept writes from the tagged client, so an
- * old in-flight request can never overwrite the new connection's view.
+ * old in-flight request can never overwrite the new connection's page.
  */
 export class Validation {
     public static idle(): Validation {
@@ -156,8 +156,8 @@ export class Validation {
  */
 export const validationStatusFor = (
     validation: Validation,
-    connections: ConnectionState,
-): ValidationSnapshot => validation.statusFor(connections.connectionClient);
+    workspace: Workspace,
+): ValidationSnapshot => validation.statusFor(workspace.connectionClient);
 
 export const ValidationStateContext =
     createContext<SignalStateHandle<Validation>>();
@@ -166,12 +166,12 @@ export const useValidationState = () => useContext(ValidationStateContext);
 
 /**
  * The validation status of the active connection. Components call this inside
- * their owner; the memo tracks both the validation state and the connection
+ * their owner; the memo tracks both the validation state and the workspace
  * state.
  */
 export const useValidationStatus = () => {
     const [validation] = useValidationState();
-    const [connections] = useConnectionState();
+    const [workspace] = useWorkspaceState();
 
-    return createMemo(() => validationStatusFor(validation(), connections()));
+    return createMemo(() => validationStatusFor(validation(), workspace()));
 };

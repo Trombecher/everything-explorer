@@ -2,7 +2,7 @@ import {createMemo, isPending, type Accessor} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
 import {isRequestFailure} from "@/connect/errors";
-import {useConnectionState, useTranslate} from "@/context";
+import {useActiveConnectionClient, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
@@ -34,24 +34,24 @@ const isResolvedNames = (
 export const createAtomName = (
     atom: Accessor<Atom>,
 ): Accessor<string | undefined> => {
-    const [connections] = useConnectionState();
+    const connectionClient = useActiveConnectionClient();
     const translate = useTranslate();
     const atomNames = useAtomNames();
 
     const loadedNames = createMemo<LoadedNames | undefined>(
         () => {
-            const connectionClient = connections().connectionClient;
-            if (!connectionClient) return undefined;
+            const client = connectionClient();
+            if (!client) return undefined;
 
             // Read the atom outside the fetch error handling: a pending or
             // failed atom read must not be confused with a failed names fetch.
             const atomValue = atom();
-            const values = atomNames.nameValues(connectionClient, atomValue);
+            const values = atomNames.nameValues(client, atomValue);
 
             // Resolved values (including ones another view already fetched)
             // commit synchronously instead of taking the loading path again.
             if (isResolvedNames(values)) {
-                return {connectionClient, names: values};
+                return {connectionClient: client, names: values};
             }
 
             // A failed request is an expected outcome: treat unavailable names
@@ -61,7 +61,7 @@ export const createAtomName = (
             return values.then(resolved =>
                 isRequestFailure(resolved)
                     ? undefined
-                    : {connectionClient, names: resolved},
+                    : {connectionClient: client, names: resolved},
             );
         },
         {
@@ -85,10 +85,7 @@ export const createAtomName = (
         const loaded = loadedNames();
 
         // The memo keeps its last value when the connection disappears.
-        if (
-            !loaded
-            || loaded.connectionClient !== connections().connectionClient
-        ) {
+        if (!loaded || loaded.connectionClient !== connectionClient()) {
             return undefined;
         }
 

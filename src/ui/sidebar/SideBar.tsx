@@ -1,38 +1,38 @@
 import HouseIcon from "@lucide/solid/icons/house";
 import {Show} from "solid-js";
 
-import {useConnectionState, useNavigationState} from "@/context";
-import {View} from "@/state/common";
-import DocumentTabs from "@/ui/documents/DocumentTabs";
+import {useLayoutState, useWorkspaceState} from "@/context";
+import {FixedPage} from "@/state/common";
+import TabPageList from "@/ui/tabPages/TabPageList";
 
 import AppInfo from "./AppInfo";
 import AppNav from "./AppNav";
-import ViewButton from "./ViewButton";
-import ViewList from "./ViewList";
+import FixedPageButton from "./FixedPageButton";
+import FixedPageList from "./FixedPageList";
 
 export default () => {
-    const [connections] = useConnectionState();
-    const [navigation] = useNavigationState();
+    const [workspace] = useWorkspaceState();
+    const [layout] = useLayoutState();
 
     return (
         <aside
             id="app-sidebar"
-            class={`flex min-h-0 shrink-0 flex-col gap-4 p-2 transition-[width] duration-150 ${navigation().sidebarCollapsed ? "w-14" : "w-64"}`}
+            class={`flex min-h-0 shrink-0 flex-col gap-4 p-2 transition-[width] duration-150 ${layout().sidebarCollapsed ? "w-14" : "w-64"}`}
         >
-            <AppInfo compact={navigation().sidebarCollapsed} />
+            <AppInfo compact={layout().sidebarCollapsed} />
             <div class="flex shrink-0 flex-col gap-0.5">
-                <ViewButton
-                    compact={navigation().sidebarCollapsed}
+                <FixedPageButton
+                    compact={layout().sidebarCollapsed}
                     icon={<HouseIcon />}
-                    view={View.Home}
+                    page={FixedPage.Home}
                 />
-                <AppNav compact={navigation().sidebarCollapsed} />
+                <AppNav compact={layout().sidebarCollapsed} />
             </div>
-            <Show when={connections().isConnected()}>
-                <ViewList compact={navigation().sidebarCollapsed} />
+            <Show when={workspace().isConnected()}>
+                <FixedPageList compact={layout().sidebarCollapsed} />
             </Show>
-            <Show when={connections().isConnected()}>
-                <DocumentTabs compact={navigation().sidebarCollapsed} />
+            <Show when={workspace().isConnected()}>
+                <TabPageList compact={layout().sidebarCollapsed} />
             </Show>
         </aside>
     );

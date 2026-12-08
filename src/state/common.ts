@@ -1,6 +1,10 @@
 export const System = Symbol();
 
-export namespace View {
+/**
+ * A fixed page: a page that is not a tab and has no per-connection content of
+ * its own beyond what the fixed page renders.
+ */
+export namespace FixedPage {
     export const Home = Symbol();
     export const Things = Symbol();
     export const Validation = Symbol();
@@ -11,18 +15,18 @@ export namespace View {
     export const Debug = Symbol();
 }
 
-export type View =
-    | typeof View.Home
-    | typeof View.Things
-    | typeof View.Validation
-    | typeof View.Blobs
-    | typeof View.InstanceProperties
-    | typeof View.Connections
-    | typeof View.AppSettings
-    | typeof View.Debug;
+export type FixedPage =
+    | typeof FixedPage.Home
+    | typeof FixedPage.Things
+    | typeof FixedPage.Validation
+    | typeof FixedPage.Blobs
+    | typeof FixedPage.InstanceProperties
+    | typeof FixedPage.Connections
+    | typeof FixedPage.AppSettings
+    | typeof FixedPage.Debug;
 
-export namespace DocumentKind {
+export namespace TabPageKind {
     export const Evaluate = Symbol();
 }
 
-export type DocumentKind = typeof DocumentKind.Evaluate;
+export type TabPageKind = typeof TabPageKind.Evaluate;

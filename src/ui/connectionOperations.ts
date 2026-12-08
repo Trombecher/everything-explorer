@@ -1,5 +1,4 @@
 import {createContext, useContext} from "solid-js";
-import type {Accessor} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {ConnectionClient} from "@/connect";
@@ -10,15 +9,14 @@ import {
 } from "@/connect/errors";
 import {
     type Connection,
-    type ConnectionState,
-    type Documents,
+    type Workspace,
     ConnectionAlreadyExists,
     ConnectionDoesNotExist,
     LocalConnection,
     connectionKey,
 } from "@/state/app";
-import type {SignalStateHandle, StoreStateSetter} from "@/state/app";
-import type {DocumentRuntimes} from "@/ui/documents/documentRuntimes";
+import type {SignalStateHandle} from "@/state/app";
+import type {TabPageRuntimes} from "@/ui/tabPages/tabPageRuntimes";
 import {assertNever, errorMessage} from "@/util";
 
 /**
@@ -89,16 +87,14 @@ export type ConnectionOperations = {
 };
 
 /**
- * The document handles the connection operations need on removal.
+ * The tab page runtime registry the connection operations need on removal.
  *
- * They are passed in instead of being read from their contexts because the
- * component that creates the operations also provides those contexts, and a
- * context is only visible to descendants.
+ * It is passed in instead of being read from its context because the component
+ * that creates the operations also provides that context, and a context is only
+ * visible to descendants.
  */
-export type ConnectionOperationsDocuments = {
-    readonly documents: Accessor<Documents>;
-    readonly setDocuments: StoreStateSetter<Documents>;
-    readonly documentRuntimes: DocumentRuntimes;
+export type ConnectionOperationsTabPages = {
+    readonly tabPageRuntimes: TabPageRuntimes;
 };
 
 /**
@@ -107,11 +103,11 @@ export type ConnectionOperationsDocuments = {
  * This is deliberately outside the state modules: it owns the backend calls,
  * the operation queue and the generation counter that prevents stale async
  * results from publishing a client. Every mutation still goes through the
- * connection state setter and returns a new immutable `ConnectionState`.
+ * workspace setter and returns a new immutable `Workspace`.
  */
 export const createConnectionOperations = (
-    [connections, setConnections]: SignalStateHandle<ConnectionState>,
-    {documents, setDocuments, documentRuntimes}: ConnectionOperationsDocuments,
+    [workspace, setWorkspace]: SignalStateHandle<Workspace>,
+    {tabPageRuntimes}: ConnectionOperationsTabPages,
 ): ConnectionOperations => {
     let generation = 0;
     let operationQueue: Promise<unknown> = Promise.resolve();
@@ -130,13 +126,13 @@ export const createConnectionOperations = (
     const connection = (
         connectionIndex: number,
     ): Connection | typeof ConnectionDoesNotExist => {
-        const value = connections().connections[connectionIndex];
+        const value = workspace().connections[connectionIndex];
 
         return value === undefined ? ConnectionDoesNotExist : value;
     };
 
     const publishClient = (key: string, client: ConnectionClient) => {
-        setConnections(current => {
+        setWorkspace(current => {
             const currentIndex = current.indexOfConnectionKey(key);
             if (currentIndex === undefined) return current;
 
@@ -167,24 +163,11 @@ export const createConnectionOperations = (
             }
         }
 
-        // Read the connection before clearing it: `withoutActiveConnection`
-        // keeps the remembered index but drops the client, so the state can no
-        // longer name an active connection afterwards.
-        const active = connections().activeConnection();
-
         // The active connection is cleared even when stopping the server
-        // failed: the client can no longer be used either way.
-        setConnections(current => current.withoutActiveConnection());
-
-        // A disconnect must show the document list again on the next connect,
-        // while a switch between two connections keeps each connection's
-        // remembered document. Forgetting the active document belongs to the
-        // disconnect that causes it, not to a reaction to the state change.
-        if (active !== undefined) {
-            const key = connectionKey(active);
-
-            setDocuments(current => current.withActiveDocument(key, undefined));
-        }
+        // failed: the client can no longer be used either way. The workspace
+        // transition also forgets the connection's displayed tab page while
+        // keeping the last fixed page, so a later connect returns to it.
+        setWorkspace(current => current.withoutActiveConnection());
 
         return failure;
     };
@@ -203,10 +186,10 @@ export const createConnectionOperations = (
         return runExclusive(async () => {
             if (request !== generation) return;
 
-            const currentIndex = connections().indexOfConnectionKey(key);
+            const currentIndex = workspace().indexOfConnectionKey(key);
             if (currentIndex === undefined) return;
 
-            const current = connections().connections[currentIndex];
+            const current = workspace().connections[currentIndex];
             if (current === undefined) return;
 
             if (current instanceof LocalConnection) {
@@ -247,10 +230,10 @@ export const createConnectionOperations = (
     };
 
     const add = (value: Connection): number => {
-        const existingIndex = connections().indexOfConnection(value);
+        const existingIndex = workspace().indexOfConnection(value);
         if (existingIndex !== undefined) return existingIndex;
 
-        setConnections(current => {
+        setWorkspace(current => {
             const next = current.withAddedConnection(value);
 
             if (next === ConnectionAlreadyExists) return current;
@@ -262,7 +245,7 @@ export const createConnectionOperations = (
     };
 
     const rename = (connectionIndex: number, newName: string): void => {
-        setConnections(current => {
+        setWorkspace(current => {
             const next = current.withRenamedConnection(
                 connectionIndex,
                 newName,
@@ -288,12 +271,12 @@ export const createConnectionOperations = (
         return runExclusive(async () => {
             if (request !== generation) return;
 
-            const currentIndex = connections().indexOfConnectionKey(key);
+            const currentIndex = workspace().indexOfConnectionKey(key);
             if (currentIndex === undefined) return;
 
             const wasActive =
-                connections().lastUsedConnectionIndex === currentIndex
-                && connections().isConnected();
+                workspace().lastUsedConnectionIndex === currentIndex
+                && workspace().isConnected();
 
             let disconnectFailure: ConnectionOperationFailure | undefined;
 
@@ -301,7 +284,13 @@ export const createConnectionOperations = (
                 disconnectFailure = await stopServerAndClear();
             }
 
-            setConnections(current => {
+            // Dispose only this connection's runtimes. Collect the ids before
+            // the transition drops the tab pages. `dispose` is idempotent, so
+            // this is a no-op for runtimes that the active-client sweep already
+            // released.
+            const tabPageIds = workspace().tabPageIdsFor(key);
+
+            setWorkspace(current => {
                 const index = current.indexOfConnectionKey(key);
                 if (index === undefined) return current;
 
@@ -315,14 +304,9 @@ export const createConnectionOperations = (
                 return next;
             });
 
-            // Dispose only this connection's runtimes, then drop its documents.
-            // `dispose` is idempotent, so this is a no-op for runtimes that the
-            // active-client sweep already released.
-            for (const id of documents().documentIdsFor(key)) {
-                documentRuntimes.dispose(id);
+            for (const id of tabPageIds) {
+                tabPageRuntimes.dispose(id);
             }
-
-            setDocuments(current => current.withoutConnection(key));
 
             return disconnectFailure;
         });
@@ -337,8 +321,7 @@ export const createConnectionOperations = (
             const request = ++generation;
 
             return runExclusive(async () => {
-                if (request !== generation || connections().isConnected())
-                    return;
+                if (request !== generation || workspace().isConnected()) return;
 
                 let port: number | null;
                 try {
@@ -363,7 +346,7 @@ export const createConnectionOperations = (
                     };
                 }
 
-                setConnections(current => {
+                setWorkspace(current => {
                     const existingIndex = current.connections.findIndex(
                         candidate =>
                             candidate instanceof LocalConnection

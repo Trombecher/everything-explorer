@@ -1,8 +1,8 @@
 import {createContext, createMemo, useContext} from "solid-js";
 
-import type {ConnectionState} from "./connectionState";
-import {activeConnectionKey, useConnectionState} from "./connectionState";
 import type {StoreStateHandle} from "./stateHandle";
+import type {Workspace} from "./workspaceState";
+import {useWorkspaceState} from "./workspaceState";
 
 /**
  * A search entry has an empty connection key or a non-string text.
@@ -10,7 +10,7 @@ import type {StoreStateHandle} from "./stateHandle";
 export const InvalidSearchEntry = Symbol();
 
 /**
- * The atom search field of the things tab, one text per knowledge base.
+ * The atom search field of the things page, one text per knowledge base.
  *
  * The text belongs to one connection key. Instead of resetting a single value
  * when the connection changes, {@link atomSearchTextFor} derives the visible
@@ -77,8 +77,8 @@ export class AtomSearch {
  */
 export const atomSearchTextFor = (
     search: AtomSearch,
-    connections: ConnectionState,
-): string => search.textFor(activeConnectionKey(connections));
+    workspace: Workspace,
+): string => search.textFor(workspace.activeConnectionKey());
 
 export const AtomSearchStateContext =
     createContext<StoreStateHandle<AtomSearch>>();
@@ -87,11 +87,11 @@ export const useAtomSearchState = () => useContext(AtomSearchStateContext);
 
 /**
  * The search text of the active connection. Components call this inside their
- * owner; the memo tracks both the search state and the connection state.
+ * owner; the memo tracks both the search state and the workspace state.
  */
 export const useAtomSearchText = () => {
     const [search] = useAtomSearchState();
-    const [connections] = useConnectionState();
+    const [workspace] = useWorkspaceState();
 
-    return createMemo(() => atomSearchTextFor(search(), connections()));
+    return createMemo(() => atomSearchTextFor(search(), workspace()));
 };
