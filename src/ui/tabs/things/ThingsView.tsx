@@ -81,6 +81,10 @@ export default () => {
         setSearchValue(generateAtomId().toString());
     };
 
+    const refreshAtoms = () => {
+        void refresh(atoms).catch(() => {});
+    };
+
     return (
         <div
             class="flex min-h-0 min-w-0 grow gap-2 py-2"
@@ -95,6 +99,10 @@ export default () => {
                         onSearchExpandedChange={setIsSearchExpanded}
                         onAddThing={generateAndSearchNewAtom}
                         addThingDisabled={
+                            connections().connectionClient === undefined
+                        }
+                        onRefreshThings={refreshAtoms}
+                        refreshThingsDisabled={
                             connections().connectionClient === undefined
                         }
                     />
@@ -142,15 +150,14 @@ export default () => {
                             }}
                         >
                             {/*
-                             * Selection is passed as a value to every card.
-                             * At the current list size (~100) re-running all
-                             * cards on a selection change is cheap; a store
-                             * map would add complexity for no measurable win.
+                             * Keyed by atom value so a refresh that returns
+                             * the same atoms keeps their cards instead of
+                             * rebuilding every row.
                              */}
-                            <For each={atoms()}>
+                            <For each={atoms()} keyed={atom => atom.value}>
                                 {atom => (
                                     <AtomCard
-                                        atom={atom}
+                                        atom={atom()}
                                         selectedAtom={selectedAtom()}
                                         setSelectedAtom={selectAtom}
                                     />

@@ -4,6 +4,7 @@ const SearchByAtomId = Symbol();
 const SearchThings = Symbol();
 const CloseSearch = Symbol();
 const AddThing = Symbol();
+const RefreshThings = Symbol();
 const LoadingProperties = Symbol();
 const ResizePropertiesPanel = Symbol();
 const PropertiesOf = Symbol();
@@ -23,6 +24,7 @@ export const thingsPhrases = {
     SearchThings,
     CloseSearch,
     AddThing,
+    RefreshThings,
     LoadingProperties,
     ResizePropertiesPanel,
     PropertiesOf,
@@ -43,6 +45,7 @@ export type ThingsTranslationArguments = {
     [SearchThings]: undefined;
     [CloseSearch]: undefined;
     [AddThing]: undefined;
+    [RefreshThings]: undefined;
     [LoadingProperties]: undefined;
     [ResizePropertiesPanel]: undefined;
     [PropertiesOf]: undefined;

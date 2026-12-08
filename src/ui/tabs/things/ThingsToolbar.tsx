@@ -1,12 +1,13 @@
 import LayoutGridIcon from "@lucide/solid/icons/layout-grid";
 import PlusIcon from "@lucide/solid/icons/plus";
+import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
 import SearchIcon from "@lucide/solid/icons/search";
 import XIcon from "@lucide/solid/icons/x";
 import {Show} from "solid-js";
 
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import Button from "@/ui/reuse/Button";
+import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
 export default (props: {
     searchValue: string;
@@ -15,6 +16,8 @@ export default (props: {
     onSearchExpandedChange: (expanded: boolean) => void;
     onAddThing: () => void;
     addThingDisabled: boolean;
+    onRefreshThings: () => void;
+    refreshThingsDisabled: boolean;
 }) => {
     const translate = useTranslate();
 
@@ -61,6 +64,15 @@ export default (props: {
                         <XIcon />
                     </Show>
                 </button>
+                <Button
+                    severity={ButtonSeverity.Secondary}
+                    onClick={props.onRefreshThings}
+                    disabled={props.refreshThingsDisabled}
+                    aria-label={translate(Phrase.RefreshThings, undefined)}
+                    title={translate(Phrase.RefreshThings, undefined)}
+                >
+                    <RefreshCwIcon />
+                </Button>
                 <Button
                     onClick={props.onAddThing}
                     disabled={props.addThingDisabled}

@@ -77,6 +77,7 @@ export const english = {
     [Phrase.SearchThings]: () => "Search things",
     [Phrase.CloseSearch]: () => "Close search",
     [Phrase.AddThing]: () => "Add thing",
+    [Phrase.RefreshThings]: () => "Refresh things",
     [Phrase.Loading]: () => "Loading...",
     [Phrase.LoadingProperties]: () => "Loading properties...",
     [Phrase.ResizePropertiesPanel]: () => "Resize properties panel",

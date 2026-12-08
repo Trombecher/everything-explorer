@@ -1,8 +1,14 @@
 import type {Accessor} from "solid-js";
-import {createContext, createStore, untrack, useContext} from "solid-js";
+import {
+    createContext,
+    createSignal,
+    createStore,
+    untrack,
+    useContext,
+} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
-import type {EverythingObject} from "@/model";
+import {ObjectType, type EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
 
 import {defaultBlockLayoutOptions, type LayoutOptions} from "./layout/options";
@@ -36,8 +42,15 @@ export type AtomNames = {
      * The connection is passed in (instead of read here) so that callers can
      * read it in a tracking scope and the write does not depend on an untracked
      * read in an effect callback.
+     *
+     * Pass `undefined` to forget the name, e.g. when the name property of the
+     * atom was removed.
      */
-    setName(client: ConnectionClient, value: bigint, name: string): void;
+    setName(
+        client: ConnectionClient,
+        value: bigint,
+        name: string | undefined,
+    ): void;
 
     /**
      * Returns the values of the `name` construction of the atom for the given
@@ -53,7 +66,39 @@ export type AtomNames = {
         client: ConnectionClient,
         atom: Atom,
     ): NameValues | NameValuesRequest;
+
+    /**
+     * Replaces the cached name values of the atom with locally edited values.
+     *
+     * Used by the properties editor so name displays update immediately after
+     * an edit without waiting for (or refetching from) the server. Pending
+     * requests are superseded so a late response cannot restore the old name.
+     */
+    setNameValues(
+        client: ConnectionClient,
+        atom: Atom,
+        values: NameValues,
+    ): void;
 };
+
+/**
+ * Returns the values of the `name` construction properties of the given
+ * property list.
+ *
+ * This mirrors `ConnectionClient.constructionValuesOfObject(atom, Atom.Name)`
+ * for properties that are already known locally, so edited names can be shown
+ * without a server round trip.
+ */
+export const nameValuesOfProperties = (
+    properties: readonly EverythingObject[],
+): EverythingObject[] =>
+    properties.flatMap(property =>
+        property.type === ObjectType.Construction
+        && property.constructor.type === ObjectType.Atom
+        && property.constructor.value === Atom.Name.value
+            ? [property.value]
+            : [],
+    );
 
 /**
  * The atom display names that layout measurement uses.
@@ -69,9 +114,18 @@ export type AtomNames = {
 export const createAtomNames = (
     connectionClient: Accessor<ConnectionClient | undefined>,
 ): AtomNames => {
-    const [entries, setEntries] = createStore<Record<string, AtomNameEntry>>(
-        {},
-    );
+    const [entries, setEntries] = createStore<
+        Record<string, AtomNameEntry | undefined>
+    >({});
+
+    /**
+     * Bumped whenever the name values of an atom change locally.
+     *
+     * The resolved value maps are plain maps (they are not part of the reactive
+     * graph), so `nameValues` reads this signal to be invalidated by
+     * `setNameValues`.
+     */
+    const [nameValuesRevision, setNameValuesRevision] = createSignal(0);
 
     const name = (value: bigint): string | undefined => {
         const client = connectionClient();
@@ -85,7 +139,7 @@ export const createAtomNames = (
     const setName = (
         client: ConnectionClient,
         value: bigint,
-        atomName: string,
+        atomName: string | undefined,
     ) => {
         const key = String(value);
 
@@ -94,12 +148,19 @@ export const createAtomNames = (
         const unchanged = untrack(() => {
             const current = entries[key];
 
-            return current?.client === client && current.name === atomName;
+            if (current === undefined) return atomName === undefined;
+
+            return current.client === client && current.name === atomName;
         });
 
         if (unchanged) return;
 
         setEntries(draft => {
+            if (atomName === undefined) {
+                delete draft[key];
+                return;
+            }
+
             const entry = draft[key];
 
             // Write the leaves instead of replacing the entry: a fresh object
@@ -136,6 +197,10 @@ export const createAtomNames = (
         client: ConnectionClient,
         atom: Atom,
     ): NameValues | NameValuesRequest => {
+        // Track local replacements. Without this read, an update to the plain
+        // maps below would not invalidate `createAtomName` readers.
+        nameValuesRevision();
+
         const key = String(atom.value);
 
         const resolved = resolvedNames.get(client)?.get(key);
@@ -150,8 +215,13 @@ export const createAtomNames = (
         const pending = pendingByAtom.get(key);
         if (pending !== undefined) return pending;
 
-        const request = client.constructionValuesOfObject(atom, Atom.Name).then(
+        let request: NameValuesRequest;
+        request = client.constructionValuesOfObject(atom, Atom.Name).then(
             values => {
+                // The request was superseded by a local edit, or replaced by
+                // another request. Do not overwrite newer values.
+                if (pendingByAtom.get(key) !== request) return values;
+
                 let resolvedByAtom = resolvedNames.get(client);
                 if (resolvedByAtom === undefined) {
                     resolvedByAtom = new Map();
@@ -164,8 +234,11 @@ export const createAtomNames = (
                 return values;
             },
             cause => {
-                // Do not cache failures so a later view can retry.
-                pendingByAtom.delete(key);
+                // Do not cache failures so a later view can retry. Only drop
+                // the entry if it still belongs to this request.
+                if (pendingByAtom.get(key) === request) {
+                    pendingByAtom.delete(key);
+                }
                 throw cause;
             },
         );
@@ -174,11 +247,33 @@ export const createAtomNames = (
         return request;
     };
 
+    const setNameValues = (
+        client: ConnectionClient,
+        atom: Atom,
+        values: NameValues,
+    ) => {
+        const key = String(atom.value);
+
+        let resolvedByAtom = resolvedNames.get(client);
+        if (resolvedByAtom === undefined) {
+            resolvedByAtom = new Map();
+            resolvedNames.set(client, resolvedByAtom);
+        }
+
+        resolvedByAtom.set(key, values);
+
+        // A request started before the edit must not restore the old name.
+        pendingNames.get(client)?.delete(key);
+
+        setNameValuesRevision(revision => revision + 1);
+    };
+
     return {
         layoutOptions: {block: defaultBlockLayoutOptions, atomName: name},
         name,
         nameValues,
         setName,
+        setNameValues,
     };
 };
 

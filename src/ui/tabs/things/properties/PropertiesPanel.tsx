@@ -3,14 +3,24 @@ import PlusIcon from "@lucide/solid/icons/plus";
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
 import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
-import {createMemo, Errored, For, Loading, refresh, Show} from "solid-js";
+import {
+    createEffect,
+    createMemo,
+    Errored,
+    For,
+    Loading,
+    refresh,
+    Show,
+} from "solid-js";
 
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
+import {nameValuesOfProperties, useAtomNames} from "@/ui/objects/atomNames";
 import {createAtomName} from "@/ui/objects/createAtomName";
 import {createObjectSelectionFocus} from "@/ui/objects/focus";
+import {formatAtomNames} from "@/ui/objects/formatAtomNames";
 import {ObjectSelectionContext} from "@/ui/objects/selection";
 import {handleHistoryKeyDown} from "@/ui/objects/undoRedoKeys";
 import Button from "@/ui/reuse/Button";
@@ -124,6 +134,7 @@ const PropertiesContent = (props: {
 }) => {
     const [connections] = useConnectionState();
     const translate = useTranslate();
+    const atomNames = useAtomNames();
     const {
         history,
         error: syncError,
@@ -131,6 +142,39 @@ const PropertiesContent = (props: {
     } = createPropertySync(
         () => props.selectedAtom,
         () => props.properties,
+    );
+
+    /**
+     * Mirrors local property edits into the shared name cache, so the name of
+     * the atom updates in the things view and in the panel header immediately
+     * instead of only after a refetch.
+     *
+     * Deferred: the first run would otherwise see the empty initial history
+     * before the loaded properties are applied to it.
+     */
+    createEffect(
+        () => ({
+            client: connections().connectionClient,
+            objects: history.objects(),
+        }),
+        ({client, objects}) => {
+            if (!client) return;
+
+            const values = nameValuesOfProperties(objects);
+
+            atomNames.setNameValues(client, props.selectedAtom, values);
+            atomNames.setName(
+                client,
+                props.selectedAtom.value,
+                values.length === 0
+                    ? undefined
+                    : formatAtomNames(
+                          values,
+                          translate(Phrase.ObjectPlaceholder, undefined),
+                      ),
+            );
+        },
+        {defer: true},
     );
 
     let focusContainer: HTMLDivElement | undefined;

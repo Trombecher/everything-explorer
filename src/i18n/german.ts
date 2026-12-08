@@ -80,6 +80,7 @@ export const german = {
     [Phrase.SearchThings]: () => "Dinge durchsuchen",
     [Phrase.CloseSearch]: () => "Suche schließen",
     [Phrase.AddThing]: () => "Ding hinzufügen",
+    [Phrase.RefreshThings]: () => "Dinge aktualisieren",
     [Phrase.Loading]: () => "Wird geladen...",
     [Phrase.LoadingProperties]: () => "Eigenschaften werden geladen...",
     [Phrase.ResizePropertiesPanel]: () =>
