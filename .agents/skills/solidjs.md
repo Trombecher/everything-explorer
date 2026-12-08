@@ -49,21 +49,32 @@ Names that no longer exist, and what to use:
 - `Context.Provider` -> `<Context value={...}>`; `equalFn` -> `isEqual`;
   `getListener` -> `getObserver`
 
-Tooling:
+Tooling and verification:
 
-- Skills: `node_modules/solid-js/skills/solid-2.0/SKILL.md` (primer),
-  `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md` (every warning
-  code and its fix),
-  `node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md` (capture
-  evidence, assert budgets),
-  `node_modules/@solidjs/web/skills/server-components/SKILL.md` (server
-  components and slots).
+- The dev server autostarts the Solid diagnostics bridge. With the app open,
+  `GET http://localhost:1420/__solid/diagnostics` reports status, and
+  `POST {"method":"begin"}` ... `POST {"method":"end"}` captures an artifact.
+  Perform the interaction between the two calls, then read the returned
+  diagnostics (and `whyDidRun`/`costs`) as evidence instead of assuming the
+  change is correct. Keep one app tab under test; with several, the first
+  responder wins.
+- Where a test runner exists, `captureArtifact` plus `expectNoDiagnostics` (and
+  `assertBudget`/`expectNoSilentHolds`) from `@solidjs/diagnostics` assert the
+  same evidence in CI. This repo has no frontend test files; use the live
+  endpoint above.
+- The upstream docs live in `node_modules`, which OpenCode does not discover on
+  its own, so `opencode.json` registers their directories as skill sources. Load
+  them with the `skill` tool by ID (or read the file directly) as needed:
+    - `solid-2.0` — the 2.0 primer.
+    - `solid-2.0-cheatsheet` — the full API cheatsheet.
+    - `reactivity-diagnostics` — every diagnostic code and its repair.
+    - `agent-loops` — the capture, budget and attribution loops. Read the
+      matching loop before a non-trivial verification: generation/codes,
+      budgets, why-did-it-run, holds/responsiveness, or SSR.
+    - `server-components` — server components and slots.
 - A console warning with a bracketed code, such as
   `[REACTIVE_WRITE_IN_OWNED_SCOPE]`, is a defect. Look it up in the repair
   guide; do not suppress it.
-- Verify a reactive change with `captureArtifact` and `expectNoDiagnostics` from
-  `@solidjs/diagnostics`, or `POST /__solid/diagnostics` on the dev server with
-  `{"method":"begin"}` ... `{"method":"end"}`.
 - Lint with `eslint-plugin-solid/configs/v2` (or `v2-strict`).
 - Docs: https://docs.solidjs.com/llms.txt; append `.md` to any page URL for its
   Markdown.

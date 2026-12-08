@@ -1,0 +1,8 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "skills": [
+        "./node_modules/solid-js/skills",
+        "./node_modules/@solidjs/diagnostics/skills",
+        "./node_modules/@solidjs/web/skills"
+    ]
+}
