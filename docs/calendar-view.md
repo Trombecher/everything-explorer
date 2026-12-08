@@ -13,19 +13,19 @@ capability-scoped knowledge access, a permission manifest, integrity/trust UX,
 and a stable public API. The built-in optional view exercises the same seam
 without that risk.
 
-The calendar uses a **fixed domain model**, not a per-knowledge-base schema.
-The feature owns fixed atom ids and validates the required vocabulary in the
-active knowledge base. If the vocabulary is missing or invalid, the view shows
-the specific problems and offers a repair action. It never silently presents an
+The calendar uses a **fixed domain model**, not a per-knowledge-base schema. The
+feature owns fixed atom ids and validates the required vocabulary in the active
+knowledge base. If the vocabulary is missing or invalid, the view shows the
+specific problems and offers a repair action. It never silently presents an
 invalid model as an empty calendar.
 
 ## 2. Settled model decisions
 
 - An **event is any atom** with:
-  - a `starts_at` property,
-  - an `ends_at` property,
-  - a `name` property,
-  - plus arbitrary other properties ("stuff") that must be preserved by edits.
+    - a `starts_at` property,
+    - an `ends_at` property,
+    - a `name` property,
+    - plus arbitrary other properties ("stuff") that must be preserved by edits.
 - There is **no separate event marker**. An event is identified by its
   `starts_at`/`ends_at` properties.
 - The event title is the atom's `name`. The first `name` is the displayed title.
@@ -37,41 +37,41 @@ invalid model as an empty calendar.
   `date_time_unix` construction whose value is a composite containing a
   `duration` construction:
 
-  ```
-  %event% is starts_at ·· (
-      date_time_unix ·· ⟨
-          duration ·· <rational seconds since epoch>
-      ⟩
-  )
+    ```
+    %event% is starts_at ·· (
+        date_time_unix ·· ⟨
+            duration ·· <rational seconds since epoch>
+        ⟩
+    )
 
-  %event% is ends_at ·· (
-      date_time_unix ·· ⟨
-          duration ·· <rational seconds since epoch>
-      ⟩
-  )
+    %event% is ends_at ·· (
+        date_time_unix ·· ⟨
+            duration ·· <rational seconds since epoch>
+        ⟩
+    )
 
-  %event% is name ·· "Title"
+    %event% is name ·· "Title"
 
-  # arbitrary additional properties are allowed
-  ```
+    # arbitrary additional properties are allowed
+    ```
 
-  Expanded:
+    Expanded:
 
-  - `starts_at ·· X` is a construction whose value is `X`.
-  - `X = date_time_unix ·· Y` is a bare construction.
-  - `Y = ⟨duration ·· R⟩` is a composite containing a `duration` property.
-  - `R` is a rational number (integer or canonical `numerator`/`denominator`
-    composite).
+    - `starts_at ·· X` is a construction whose value is `X`.
+    - `X = date_time_unix ·· Y` is a bare construction.
+    - `Y = ⟨duration ·· R⟩` is a composite containing a `duration` property.
+    - `R` is a rational number (integer or canonical `numerator`/`denominator`
+      composite).
 
-  This means `date_time_unix` is a value (its constraint is only checked
-  structurally), while `duration` is a property of a composite (its constraint
-  fires with that composite as subject).
+    This means `date_time_unix` is a value (its constraint is only checked
+    structurally), while `duration` is a property of a composite (its constraint
+    fires with that composite as subject).
 
 - A rational number is represented exactly:
-  - an integer object when the denominator is `1`,
-  - otherwise the canonical composite with one `numerator` and one
-    `denominator` property, reduced by `gcd`, denominator positive, numerator
-    non-zero.
+    - an integer object when the denominator is `1`,
+    - otherwise the canonical composite with one `numerator` and one
+      `denominator` property, reduced by `gcd`, denominator positive, numerator
+      non-zero.
 - Delete means **delete the entire event atom**: remove all of its properties,
   after confirmation that shows how many properties will be lost. "Stuff" is
   deleted too.
@@ -89,7 +89,7 @@ Add `src/state/viewCatalog.ts`:
 ```ts
 export type ViewDescriptor = {
     readonly view: View;
-    readonly id: string;              // stable persisted id
+    readonly id: string; // stable persisted id
     readonly requiresConnection: boolean;
     readonly optional: boolean;
 };
@@ -237,16 +237,17 @@ export const compareRational = (a: Rational, b: Rational): -1 | 0 | 1;
 Rules:
 
 - `rationalValueOf`:
-  - accepts an integer via `integerValueOf`;
-  - accepts a composite with exactly one `numerator` and one `denominator`
-    property (`Atom.Numerator`, `Atom.Denominator`), whose values are integers;
-  - validates denominator > 0, numerator != 0, and coprimality;
-  - returns `undefined` for anything else.
+    - accepts an integer via `integerValueOf`;
+    - accepts a composite with exactly one `numerator` and one `denominator`
+      property (`Atom.Numerator`, `Atom.Denominator`), whose values are
+      integers;
+    - validates denominator > 0, numerator != 0, and coprimality;
+    - returns `undefined` for anything else.
 - `rationalObject`:
-  - normalizes sign into the numerator;
-  - reduces by `gcd`;
-  - returns an integer object when the denominator is `1`;
-  - returns `Atom.Zero` for zero.
+    - normalizes sign into the numerator;
+    - reduces by `gcd`;
+    - returns an integer object when the denominator is `1`;
+    - returns `Atom.Zero` for zero.
 - `compareRational` compares by cross-multiplication with BigInts; never by
   converting to `number`.
 - Add `addRational`/`subtractRational` only if needed for overlap/duration
@@ -264,19 +265,19 @@ Add `src/views/calendar/calendarModel.ts`.
 Generate the ids once (ULIDs via `generateAtomId()`), commit them, and never
 change or reuse them:
 
-| Constant | Intended name | Id |
-|---|---|---|
-| `CalendarAtom.StartsAt` | `starts_at` | generated once, committed |
-| `CalendarAtom.EndsAt` | `ends_at` | generated once, committed |
+| Constant                    | Intended name    | Id                        |
+| --------------------------- | ---------------- | ------------------------- |
+| `CalendarAtom.StartsAt`     | `starts_at`      | generated once, committed |
+| `CalendarAtom.EndsAt`       | `ends_at`        | generated once, committed |
 | `CalendarAtom.DateTimeUnix` | `date_time_unix` | generated once, committed |
-| `CalendarAtom.Duration` | `duration` | generated once, committed |
+| `CalendarAtom.Duration`     | `duration`       | generated once, committed |
 
 `name` is the built-in `Atom.Name` and not part of the repair set.
 
 ### 5.2 Requirements
 
-Define the required properties as concrete `EverythingObject` values so the
-same data drives validation and repair:
+Define the required properties as concrete `EverythingObject` values so the same
+data drives validation and repair:
 
 ```ts
 export type CalendarRequirement = {
@@ -309,12 +310,12 @@ Add a validator (in `calendarModel.ts` or `knowledge.ts`) that, for each
 requirement:
 
 1. Calls `client.propertiesOfObject(requirement.atom)`.
-2. Checks that every required property exists with the exact expected
-   structure, using `objectsEqual`.
+2. Checks that every required property exists with the exact expected structure,
+   using `objectsEqual`.
 3. Collects issues:
-   - atom has none of the required properties (effectively missing),
-   - property missing,
-   - property value incompatible (wrong constraint object, etc.).
+    - atom has none of the required properties (effectively missing),
+    - property missing,
+    - property value incompatible (wrong constraint object, etc.).
 
 Run the validation on the active-connection key and on explicit recheck. Do not
 load or write events until it passes.
@@ -362,7 +363,7 @@ export type CalendarEvent = {
     readonly atom: Atom;
     readonly title: string;
     readonly start: Rational; // seconds since epoch, UTC
-    readonly end: Rational;   // seconds since epoch, UTC
+    readonly end: Rational; // seconds since epoch, UTC
 };
 ```
 
@@ -378,18 +379,18 @@ model:
 
 1. Query atoms carrying the `starts_at` constructor:
 
-   ```ts
-   client.evaluateObject(
-       nodeToObject({
-           type: NodeType.QueryAtomsWithConstructor,
-           constructor: CalendarAtom.StartsAt,
-           rest: [],
-       }),
-   );
-   ```
+    ```ts
+    client.evaluateObject(
+        nodeToObject({
+            type: NodeType.QueryAtomsWithConstructor,
+            constructor: CalendarAtom.StartsAt,
+            rest: [],
+        }),
+    );
+    ```
 
-   Page through a lazy iterator until exhausted. Delete the iterator if the
-   view is disposed before exhaustion.
+    Page through a lazy iterator until exhausted. Delete the iterator if the
+    view is disposed before exhaustion.
 
 2. For each candidate atom, fetch `propertiesOfObject(atom)` with bounded
    concurrency (e.g. 8 in flight) so large knowledge bases do not flood the
@@ -401,26 +402,25 @@ model:
 
 4. Decode the temporal value using the **option 3** shape:
 
-   ```ts
-   // starts_at ·· (date_time_unix ·· ⟨duration ·· r⟩)
-   const outer = startsAtConstruction;
-   const dateTime = outer.value;                 // must be a construction
-   const durationComposite = dateTime.value;     // must be a composite
-   const durationProperty = findConstruction(
-       durationComposite,
-       CalendarAtom.Duration,
-   );
-   const seconds = rationalValueOf(durationProperty.value);
-   ```
+    ```ts
+    // starts_at ·· (date_time_unix ·· ⟨duration ·· r⟩)
+    const outer = startsAtConstruction;
+    const dateTime = outer.value; // must be a construction
+    const durationComposite = dateTime.value; // must be a composite
+    const durationProperty = findConstruction(
+        durationComposite,
+        CalendarAtom.Duration,
+    );
+    const seconds = rationalValueOf(durationProperty.value);
+    ```
 
-   - The outer construction's constructor must be
-     `CalendarAtom.DateTimeUnix`.
-   - The date-time value must be a composite.
-   - The composite must contain exactly one `duration` property.
-   - The duration value must decode with `rationalValueOf`.
+    - The outer construction's constructor must be `CalendarAtom.DateTimeUnix`.
+    - The date-time value must be a composite.
+    - The composite must contain exactly one `duration` property.
+    - The duration value must decode with `rationalValueOf`.
 
-   Any failure marks the event malformed; it is skipped and reported, not
-   allowed to crash the view.
+    Any failure marks the event malformed; it is skipped and reported, not
+    allowed to crash the view.
 
 5. Read the title from the first `name` construction with a text value. Fall
    back to the atom id if there is no name.
@@ -440,9 +440,7 @@ Build the option 3 temporal object exactly:
 ```ts
 const durationComposite: EverythingObject = {
     type: ObjectType.Composite,
-    properties: [
-        construction(CalendarAtom.Duration, rationalObject(seconds)),
-    ],
+    properties: [construction(CalendarAtom.Duration, rationalObject(seconds))],
 };
 
 const temporalValue: EverythingObject = construction(
@@ -457,35 +455,36 @@ const endsAt = construction(CalendarAtom.EndsAt, temporalValue);
 Operations:
 
 - **Create**
-  - `generateAtomId()`
-  - add `construction(Atom.Name, text(title))`
-  - add `starts_at`, `ends_at`
-  - `changeStatements(atom, {add: [...], remove: []})`
+    - `generateAtomId()`
+    - add `construction(Atom.Name, text(title))`
+    - add `starts_at`, `ends_at`
+    - `changeStatements(atom, {add: [...], remove: []})`
 - **Edit title**
-  - replace the displayed `name` construction; keep other names/aliases.
+    - replace the displayed `name` construction; keep other names/aliases.
 - **Edit start/end**
-  - re-read the atom's properties before writing;
-  - remove all top-level constructions using `starts_at`/`ends_at` (the model
-    expects one each; removing all prevents duplicates after concurrent edits);
-  - add the newly built start/end;
-  - preserve every other property.
+    - re-read the atom's properties before writing;
+    - remove all top-level constructions using `starts_at`/`ends_at` (the model
+      expects one each; removing all prevents duplicates after concurrent
+      edits);
+    - add the newly built start/end;
+    - preserve every other property.
 - **Move**
-  - shift both start and end by the same local calendar-day delta, preserving
-    wall-clock time and duration;
-  - do the arithmetic with local date components and DST-safe day increments,
-    not by adding fixed 86400-second offsets;
-  - use the editor's date-time field as the reliable path; drag-to-move is an
-    optional enhancement.
+    - shift both start and end by the same local calendar-day delta, preserving
+      wall-clock time and duration;
+    - do the arithmetic with local date components and DST-safe day increments,
+      not by adding fixed 86400-second offsets;
+    - use the editor's date-time field as the reliable path; drag-to-move is an
+      optional enhancement.
 - **Delete entire atom**
-  - read all current properties;
-  - confirm, showing the property count and warning that "stuff" is removed;
-  - `changeStatements(atom, {add: [], remove: allProperties})`;
-  - the server drops the atom when its property map becomes empty.
+    - read all current properties;
+    - confirm, showing the property count and warning that "stuff" is removed;
+    - `changeStatements(atom, {add: [], remove: allProperties})`;
+    - the server drops the atom when its property map becomes empty.
 
 Serialization and refresh:
 
-- Serialize calendar writes through one async action per view; do not
-  interleave add/remove requests.
+- Serialize calendar writes through one async action per view; do not interleave
+  add/remove requests.
 - Refetch the event list after every successful write.
 - Keep write errors visible in the editor; do not optimistically remove or
   mutate the event list on failure.
@@ -587,58 +586,59 @@ ids live in `calendarModel.ts`, not the generated built-in atom module.
 ## 8. Implementation order
 
 1. **View infrastructure**
-   - catalog, registry, availability guard, lazy + error boundary;
-   - `enabledOptionalViews`, settings toggles, stored field, i18n;
-   - verify the calendar entry stays hidden by default and appears only when
-     connected + enabled.
+    - catalog, registry, availability guard, lazy + error boundary;
+    - `enabledOptionalViews`, settings toggles, stored field, i18n;
+    - verify the calendar entry stays hidden by default and appears only when
+      connected + enabled.
 2. **Rational model**
-   - `rationalValueOf`, `rationalObject`, `compareRational`;
-   - no frontend test files (project rule); cover through manual and any
-     existing debug fixtures if useful.
+    - `rationalValueOf`, `rationalObject`, `compareRational`;
+    - no frontend test files (project rule); cover through manual and any
+      existing debug fixtures if useful.
 3. **Calendar model**
-   - fixed ids and requirement objects;
-   - validation and repair;
-   - model-invalid panel and recheck flow.
+    - fixed ids and requirement objects;
+    - validation and repair;
+    - model-invalid panel and recheck flow.
 4. **Read-only calendar**
-   - query, unwrap option 3, malformed-event reporting, local day bucketing,
-     month grid, jump-to-Things.
+    - query, unwrap option 3, malformed-event reporting, local day bucketing,
+      month grid, jump-to-Things.
 5. **Editing**
-   - create/update/move/delete, confirmations, serialized writes, refetch,
-     error states.
+    - create/update/move/delete, confirmations, serialized writes, refetch,
+      error states.
 6. **Hardening**
-   - DST behavior, ambiguous/malformed events, large-knowledge loading
-     concurrency, dispose/cancellation, remote write failures.
+    - DST behavior, ambiguous/malformed events, large-knowledge loading
+      concurrency, dispose/cancellation, remote write failures.
 7. **Verification**
-   - `nub run fix`;
-   - manual browser-skill pass against `http://localhost:3000`.
+    - `nub run fix`;
+    - manual browser-skill pass against `http://localhost:3000`.
 
 ## 9. Verification checklist
 
-- `nub run fix` passes (codegen, formatting, typecheck, lint; backend unchanged).
+- `nub run fix` passes (codegen, formatting, typecheck, lint; backend
+  unchanged).
 - Calendar is hidden until enabled in App Settings.
 - Calendar appears in the connection-scoped sidebar only while connected.
 - Toggle persists through app reload (app settings file or localStorage).
 - Invalid model:
-  - shows specific missing/incompatible requirements;
-  - repair is idempotent;
-  - recheck succeeds;
-  - event editing is disabled until valid.
+    - shows specific missing/incompatible requirements;
+    - repair is idempotent;
+    - recheck succeeds;
+    - event editing is disabled until valid.
 - Create:
-  - event atom gets `name`, `starts_at`, `ends_at`;
-  - stored times are rational epoch seconds in UTC;
-  - other properties are untouched.
+    - event atom gets `name`, `starts_at`, `ends_at`;
+    - stored times are rational epoch seconds in UTC;
+    - other properties are untouched.
 - Edit/move:
-  - start and end change consistently;
-  - duration and local time of day are preserved by day moves;
-  - unrelated properties survive.
+    - start and end change consistently;
+    - duration and local time of day are preserved by day moves;
+    - unrelated properties survive.
 - Delete:
-  - confirmation shows property count;
-  - all properties are removed;
-  - atom disappears from the calendar and Things.
+    - confirmation shows property count;
+    - all properties are removed;
+    - atom disappears from the calendar and Things.
 - Multi-day events appear on each overlapped local day; events ending at local
   midnight do not spill into the next day.
-- Malformed event (missing end, invalid rational, multiple start/end) is reported
-  and does not break the calendar.
+- Malformed event (missing end, invalid rational, multiple start/end) is
+  reported and does not break the calendar.
 - Remote write failure shows an error and does not lose the editor contents.
 - Switching connections revalidates the model and reloads events.
 - No regressions in existing core views, document tabs, persistence, settings,
