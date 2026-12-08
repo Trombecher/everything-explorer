@@ -2,7 +2,7 @@ import ImagesIcon from "@lucide/solid/icons/images";
 import LayoutGrid from "@lucide/solid/icons/layout-grid";
 import Settings2Icon from "@lucide/solid/icons/settings-2";
 import ShieldCheckIcon from "@lucide/solid/icons/shield-check";
-import {Show} from "solid-js";
+import {For, Show} from "solid-js";
 
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -20,20 +20,24 @@ export default (props: {readonly compact?: boolean}) => {
                     {translate(Phrase.Views, undefined)}
                 </h2>
             </Show>
-            {(
-                [
-                    [FixedPage.Things, <LayoutGrid />],
-                    [FixedPage.Validation, <ShieldCheckIcon />],
-                    [FixedPage.Blobs, <ImagesIcon />],
-                    [FixedPage.InstanceProperties, <Settings2Icon />],
-                ] as const
-            ).map(([page, icon]) => (
-                <FixedPageButton
-                    compact={props.compact}
-                    icon={icon}
-                    page={page}
-                />
-            ))}
+            <For
+                each={
+                    [
+                        [FixedPage.Things, <LayoutGrid />],
+                        [FixedPage.Validation, <ShieldCheckIcon />],
+                        [FixedPage.Blobs, <ImagesIcon />],
+                        [FixedPage.InstanceProperties, <Settings2Icon />],
+                    ] as const
+                }
+            >
+                {([page, icon]) => (
+                    <FixedPageButton
+                        compact={props.compact}
+                        icon={icon}
+                        page={page}
+                    />
+                )}
+            </For>
         </div>
     );
 };

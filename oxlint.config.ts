@@ -1,9 +1,15 @@
-{
-    "$schema": "./node_modules/oxlint/configuration_schema.json",
-    "ignorePatterns": ["src/generated/**"],
-    "jsPlugins": ["oxlint-tailwindcss"],
-    "settings": {"tailwindcss": {"entryPoint": "src/global.css"}},
-    "rules": {
+import solidV2 from "eslint-plugin-solid/configs/v2";
+import {defineConfig} from "oxlint";
+
+// Solid 2.0 config: https://docs.solidjs.com/guides/ai-tools#lint
+export default defineConfig({
+    ignorePatterns: ["src/generated/**"],
+    jsPlugins: ["oxlint-tailwindcss", "eslint-plugin-solid"],
+    settings: {
+        tailwindcss: {entryPoint: "src/global.css"},
+        ...solidV2.settings,
+    },
+    rules: {
         // Correctness
         "tailwindcss/no-conflicting-classes": "error",
         "tailwindcss/no-contradicting-variants": "warn",
@@ -24,6 +30,7 @@
         "tailwindcss/enforce-sort-order": "warn",
         "tailwindcss/no-unnecessary-whitespace": "warn",
         // Design-system guardrails
-        "tailwindcss/no-hardcoded-colors": "warn"
-    }
-}
+        "tailwindcss/no-hardcoded-colors": "warn",
+        ...solidV2.rules,
+    },
+});

@@ -1,8 +1,10 @@
+import {For} from "solid-js";
+
 const Strip = (props: {readonly classes: readonly string[]}) => (
     <div class="flex h-16 items-stretch overflow-hidden rounded-3xl border border-line-subtle">
-        {props.classes.map(className => (
-            <div class={`grow ${className}`} />
-        ))}
+        <For each={props.classes}>
+            {className => <div class={`grow ${className}`} />}
+        </For>
     </div>
 );
 

@@ -39,7 +39,7 @@ export default (props: {
                     class="min-w-0 grow rounded-lg bg-transparent px-1 py-0.5 font-medium text-fg-strong outline-none hover:bg-surface-hover focus:bg-surface-control"
                     value={props.slot.name}
                     aria-label={translate(Phrase.ClipboardSlotName, undefined)}
-                    spellcheck={false}
+                    spellcheck="false"
                     onChange={event => {
                         const name = event.currentTarget.value.trim();
 
