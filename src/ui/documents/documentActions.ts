@@ -1,10 +1,7 @@
-import {createEffect, untrack} from "solid-js";
-
 import {ObjectType, type EverythingObject} from "@/model";
 import {nodeToObject, NodeType} from "@/model/nodes";
 import {
     activeConnectionKey,
-    connectionKey,
     type DocumentId,
     useConnectionState,
     useDocumentsState,
@@ -222,44 +219,4 @@ export const useShowView = () => {
 
         setNavigation(current => current.withRequestedView(view));
     };
-};
-
-/**
- * Forgets the remembered active document of the connection that was just
- * disconnected from.
- *
- * A reconnect must return to the document list with no active document, while
- * switching directly between connections keeps each connection's remembered
- * document. The difference is derived from the client identity: a transition
- * from a defined client to `undefined` is a disconnect, while a transition
- * between two defined clients is a switch. The initial client is read untracked
- * so the first effect run never clears anything.
- */
-export const useForgetActiveDocumentOnDisconnect = () => {
-    const [connections] = useConnectionState();
-    const [, setDocuments] = useDocumentsState();
-
-    let previousClient = untrack(() => connections().connectionClient);
-
-    createEffect(
-        () => {
-            const state = connections();
-
-            return {
-                client: state.connectionClient,
-                lastUsedConnection: state.lastUsedConnection(),
-            };
-        },
-        ({client, lastUsedConnection}) => {
-            const wasConnected = previousClient !== undefined;
-            previousClient = client;
-
-            if (!wasConnected || client !== undefined) return;
-            if (lastUsedConnection === undefined) return;
-
-            const key = connectionKey(lastUsedConnection);
-
-            setDocuments(current => current.withActiveDocument(key, undefined));
-        },
-    );
 };

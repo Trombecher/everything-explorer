@@ -167,9 +167,24 @@ export const createConnectionOperations = (
             }
         }
 
+        // Read the connection before clearing it: `withoutActiveConnection`
+        // keeps the remembered index but drops the client, so the state can no
+        // longer name an active connection afterwards.
+        const active = connections().activeConnection();
+
         // The active connection is cleared even when stopping the server
         // failed: the client can no longer be used either way.
         setConnections(current => current.withoutActiveConnection());
+
+        // A disconnect must show the document list again on the next connect,
+        // while a switch between two connections keeps each connection's
+        // remembered document. Forgetting the active document belongs to the
+        // disconnect that causes it, not to a reaction to the state change.
+        if (active !== undefined) {
+            const key = connectionKey(active);
+
+            setDocuments(current => current.withActiveDocument(key, undefined));
+        }
 
         return failure;
     };

@@ -119,9 +119,11 @@ const hasConnectionKey = (key: string): boolean =>
  * - Every `activeByConnection` entry points at an open document of that
  *   connection.
  *
- * `activeByConnection` is deliberately allowed to contain an entry while no
- * connection is active; the active document is derived from the active
- * connection key, so a disconnect hides documents without mutating the list.
+ * `activeByConnection` does not depend on a connection being active: the active
+ * document is derived from the active connection key, so a disconnect could
+ * hide the documents without touching the list. The disconnect operation still
+ * forgets the active document explicitly, so reconnecting returns to the
+ * document list with no active document.
  */
 export class Documents {
     public static empty(): Documents {

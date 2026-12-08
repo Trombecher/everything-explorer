@@ -14,7 +14,6 @@ import {
     createConnectionOperations,
 } from "@/ui/connectionOperations";
 import {createDocumentShortcuts} from "@/ui/documents/createDocumentShortcuts";
-import {useForgetActiveDocumentOnDisconnect} from "@/ui/documents/documentActions";
 import {
     createDocumentRuntimes,
     DocumentRuntimesContext,
@@ -68,8 +67,6 @@ const AppShell = () => {
     );
 
     const atomNames = createAtomNames(connectionClient);
-
-    useForgetActiveDocumentOnDisconnect();
 
     // All state <-> environment syncing (persistence, theme, local server)
     // happens here, in the shell that outlives the views. See
