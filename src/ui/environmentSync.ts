@@ -14,7 +14,6 @@ import {
     serializeAppState,
     type StoredAppState,
 } from "@/state/stored";
-import type {ThemeSetting} from "@/state/theme";
 import {Theme} from "@/state/theme";
 
 import type {ConnectionOperations} from "./connectionOperations";
@@ -97,21 +96,18 @@ export const createEnvironmentSync = (
         },
     );
 
-    const applyTheme = (themeSetting: ThemeSetting) => {
-        const resolvedTheme =
-            themeSetting === System ? systemTheme() : themeSetting;
-
+    const applyTheme = (theme: Theme) => {
         document.documentElement.style.colorScheme =
             document.documentElement.dataset.theme =
-                resolvedTheme === Theme.Dark ? "dark" : "light";
+                theme === Theme.Dark ? "dark" : "light";
     };
 
-    createEffect(
-        () => preferences().themeSetting,
-        themeSetting => {
-            applyTheme(themeSetting);
-        },
-    );
+    // The OS theme is read in the compute so that it is tracked: while the
+    // setting is `System`, a change of the OS theme must update the DOM too.
+    createEffect(() => {
+        const themeSetting = preferences().themeSetting;
+        return themeSetting === System ? systemTheme() : themeSetting;
+    }, applyTheme);
 
     if (backend.isApp()) {
         createEffect(
