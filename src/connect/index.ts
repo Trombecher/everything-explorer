@@ -8,6 +8,7 @@ import {
     type KnowledgeValidationResult,
 } from "./validation";
 import {
+    decimalIntegerStringSchema,
     jsonBlobIdSchema,
     jsonBlobUploadResponseSchema,
     jsonEvaluateResponseSchema,
@@ -29,7 +30,7 @@ export {
     PropertyIssue,
 } from "./validation";
 
-const knownAtomsEndpointResponse = z.array(z.string());
+const knownAtomsEndpointResponse = z.array(decimalIntegerStringSchema);
 
 /**
  * The result of evaluating an object.
@@ -131,6 +132,7 @@ export class ConnectionClient {
             .parse(await response.json())
             .map(atomString => ({
                 type: ObjectType.Atom,
+                // The response schema validates the decimal integer format.
                 value: BigInt(atomString),
             }));
     }

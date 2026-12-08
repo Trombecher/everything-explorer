@@ -118,6 +118,8 @@ export type PropertyIssue =
           readonly constraint: EverythingObject;
       };
 
+// The wire schema validates the atom string against the decimal integer format,
+// so `BigInt` cannot throw here.
 const atomFromJson = (value: string): Atom => ({
     type: ObjectType.Atom,
     value: BigInt(value),

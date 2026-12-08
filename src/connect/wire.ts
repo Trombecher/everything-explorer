@@ -7,6 +7,14 @@ import {
 } from "@/model";
 
 /**
+ * A decimal integer encoded as a string, optionally signed.
+ *
+ * The format is validated exactly because the value is later passed to
+ * `BigInt`, which throws for anything that is not a decimal integer.
+ */
+export const decimalIntegerStringSchema = z.string().regex(/^[+-]?[0-9]+$/);
+
+/**
  * The JSON representation of an object, mirroring `JsonObject` in the
  * `everything_wire` crate.
  *
@@ -29,8 +37,11 @@ export type JsonObject =
 
 export const jsonObjectSchema: z.ZodType<JsonObject> = z.lazy(() =>
     z.discriminatedUnion("type", [
-        z.object({type: z.literal("atom"), value: z.string()}),
-        z.object({type: z.literal("integer"), value: z.string()}),
+        z.object({type: z.literal("atom"), value: decimalIntegerStringSchema}),
+        z.object({
+            type: z.literal("integer"),
+            value: decimalIntegerStringSchema,
+        }),
         z.object({type: z.literal("character"), value: z.string()}),
         z.object({
             type: z.literal("byte"),
@@ -209,15 +220,15 @@ export const jsonInvalidKnowledgeErrorSchema: z.ZodType<JsonInvalidKnowledgeErro
         z.discriminatedUnion("kind", [
             z.object({
                 kind: z.literal("baseAtomNotPropertyConstructor"),
-                atom: z.string(),
+                atom: decimalIntegerStringSchema,
             }),
             z.object({
                 kind: z.literal("baseConstraintNotPinned"),
-                atom: z.string(),
+                atom: decimalIntegerStringSchema,
             }),
             z.object({
                 kind: z.literal("invalidStatement"),
-                atom: z.string(),
+                atom: decimalIntegerStringSchema,
                 property: jsonObjectSchema,
                 cause: jsonInvalidPropertyErrorSchema,
             }),

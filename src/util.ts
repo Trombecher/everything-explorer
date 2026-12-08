@@ -1,4 +1,21 @@
 /**
+ * Asserts that a value from an exhaustiveness-checked union is unreachable.
+ *
+ * Use this as the final `default` arm of a `switch` over a discriminated union.
+ * Adding a variant is then a compile error at the call site, and a violation at
+ * runtime can only come from a bug, so the thrown message names the invariant.
+ */
+export const assertNever = (value: never): never => {
+    // The parameter type is `never`, which by definition has no values, so a
+    // reachable call proves that the caller's exhaustiveness check is wrong.
+    throw new Error(
+        `there is a bug in the code; invariant \`a value of type never is never reached\` is violated: ${String(
+            value,
+        )}`,
+    );
+};
+
+/**
  * Formats an unknown thrown value for display to the user.
  *
  * The technical detail is preserved; callers decide how to present it next to a

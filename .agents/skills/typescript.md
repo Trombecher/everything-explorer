@@ -9,8 +9,8 @@ Use immutable data structures, like classes and objects with readonly fields and
 values, wherever possible. VERY important for data that functions input and
 output.
 
-- Mark fields `readonly`, including the fields of a `props` object whose shape we
-  declare. Use `readonly T[]` (or `ReadonlyArray<T>`) and
+- Mark fields `readonly`, including the fields of a `props` object whose shape
+  we declare. Use `readonly T[]` (or `ReadonlyArray<T>`) and
   `Readonly<Record<...>>` for collections in parameters and return types, even
   when current callers do not mutate them.
 - Never expose an internal mutable array or object.
@@ -25,8 +25,8 @@ output.
   otherwise do not claim the invariant.
 - Use `readonly`, private constructors and factories for immutability, not
   `Object.freeze`. `readonly` is compile-time only; do not rely on
-  `Object.freeze` for deep immutability, and do not freeze some comparable values
-  but not others.
+  `Object.freeze` for deep immutability, and do not freeze some comparable
+  values but not others.
 
 _Local_ mutability of data structures in a function's body is allowed, since we
 can reason about this data more easily and it does not escape the function. One
@@ -47,9 +47,9 @@ Expected failures are error values, not rejections:
   `Promise<T | ErrorValue>`.
 - Promises MUST NOT reject for expected failures. Reject only for a proven bug /
   proven-unreachable invariant (see the defensive throw below).
-- If a value that may fail escapes the place that handles it (another function, a
-  hook/`use*`, shared state), its type MUST include the error value and callers
-  MUST handle it.
+- If a value that may fail escapes the place that handles it (another function,
+  a hook/`use*`, shared state), its type MUST include the error value and
+  callers MUST handle it.
 - Component-local async work whose only consumer is a SolidJS `<Errored/>`
   boundary MAY reject the error value. This is the local UI exception: a
   `Promise<T | ErrorValue>` may be narrowed to `Promise<T>` by rejecting the
@@ -115,10 +115,10 @@ the error value (symbol), instead of stuff like `typeof ... === "symbol"`.
 ### Exhaustiveness
 
 - Every `switch`/conditional over a variant union must be exhaustive.
-- Do not use a `default` branch (or a final catch-all `case`) to handle more than
-  one real variant, and do not rely on fallthrough.
-- List every variant explicitly. If the compiler cannot see exhaustiveness, add a
-  final `default` that asserts the value is `never` (for example via an
+- Do not use a `default` branch (or a final catch-all `case`) to handle more
+  than one real variant, and do not rely on fallthrough.
+- List every variant explicitly. If the compiler cannot see exhaustiveness, add
+  a final `default` that asserts the value is `never` (for example via an
   `assertNever(value: never)` helper), so adding a variant is a compile error.
 
 For errors that carry data, use a discriminated union whose discriminant is a
@@ -181,3 +181,4 @@ const factorial = (n: number): number | typeof NotANonNegativeSafeInteger => {
 
     return n * inner;
 };
+```
