@@ -4,6 +4,18 @@ import {ObjectType, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 
 import {
+    httpStatusFailure,
+    isRequestFailure,
+    malformedResponse,
+    networkFailure,
+    parseJsonLine,
+    parseJsonResponse,
+    readResponseBytes,
+    readResponseText,
+    requestResponse,
+    type RequestFailure,
+} from "./errors";
+import {
     knowledgeValidationResultFromJson,
     type KnowledgeValidationResult,
 } from "./validation";
@@ -33,6 +45,19 @@ export {
 const knownAtomsEndpointResponse = z.array(decimalIntegerStringSchema);
 
 /**
+ * Reads one chunk of a response body, translating a transport failure.
+ */
+const readChunk = async <T>(
+    reader: ReadableStreamDefaultReader<T>,
+): Promise<ReadableStreamReadResult<T> | RequestFailure> => {
+    try {
+        return await reader.read();
+    } catch (error) {
+        return networkFailure(error);
+    }
+};
+
+/**
  * The result of evaluating an object.
  *
  * A lazy set is represented by a server-side iterator. Use
@@ -43,7 +68,7 @@ export type EvaluationResult =
     | {readonly kind: "iterator"; readonly iterator: LazyObjectIterator};
 
 export type LazyObjectIteratorPage = {
-    readonly objects: EverythingObject[];
+    readonly objects: readonly EverythingObject[];
     readonly exhausted: boolean;
 };
 
@@ -65,24 +90,28 @@ export class LazyObjectIterator {
      *
      * When the returned page reports `exhausted`, the iterator has been deleted
      * on the server and the token must not be used again.
+     *
+     * Returns a {@link RequestFailure} if the page could not be fetched.
      */
     public async next(
         limit: number,
         skip = 0,
-    ): Promise<LazyObjectIteratorPage> {
-        const response = await fetch(`${this.url}/api/v1/iteratorValues`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({token: this.token, skip, limit}),
-        });
+    ): Promise<LazyObjectIteratorPage | RequestFailure> {
+        const response = await requestResponse(
+            `${this.url}/api/v1/iteratorValues`,
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({token: this.token, skip, limit}),
+            },
+        );
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to fetch iterator values (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
 
-        const page = jsonIteratorPageSchema.parse(await response.json());
+        const page = await parseJsonResponse(response, jsonIteratorPageSchema);
+
+        if (isRequestFailure(page)) return page;
 
         return {
             objects: page.objects.map(jsonObjectToObject),
@@ -97,20 +126,24 @@ export class LazyObjectIterator {
      *
      * `keepalive` lets the request outlive the document during page unload. The
      * body is tiny, so the 64 KiB keepalive limit is irrelevant.
+     *
+     * Returns a {@link RequestFailure} if the request failed.
      */
-    public async delete(options?: {keepalive?: boolean}): Promise<void> {
-        const response = await fetch(`${this.url}/api/v1/deleteIterator`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            keepalive: options?.keepalive ?? false,
-            body: JSON.stringify({token: this.token}),
-        });
+    public async delete(options?: {
+        keepalive?: boolean;
+    }): Promise<void | RequestFailure> {
+        const response = await requestResponse(
+            `${this.url}/api/v1/deleteIterator`,
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                keepalive: options?.keepalive ?? false,
+                body: JSON.stringify({token: this.token}),
+            },
+        );
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to delete iterator (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
     }
 }
 
@@ -121,70 +154,89 @@ export class ConnectionClient {
         this.url = url;
     }
 
-    public async knownAtoms(limit: number): Promise<Atom[]> {
-        const response = await fetch(
+    public async knownAtoms(
+        limit: number,
+    ): Promise<readonly Atom[] | RequestFailure> {
+        const response = await requestResponse(
             `${this.url}/api/v1/knownAtoms?limit=${limit}`,
         );
 
-        if (!response.ok) throw new Error("error while fetching known atoms");
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
 
-        return knownAtomsEndpointResponse
-            .parse(await response.json())
-            .map(atomString => ({
-                type: ObjectType.Atom,
-                // The response schema validates the decimal integer format.
-                value: BigInt(atomString),
-            }));
+        const atomStrings = await parseJsonResponse(
+            response,
+            knownAtomsEndpointResponse,
+        );
+
+        if (isRequestFailure(atomStrings)) return atomStrings;
+
+        return atomStrings.map(atomString => ({
+            type: ObjectType.Atom,
+            // The response schema validates the decimal integer format.
+            value: BigInt(atomString),
+        }));
     }
 
     /**
      * Returns the properties of the given object in the knowledge base.
+     *
+     * Returns a {@link RequestFailure} if the properties could not be fetched.
      */
     public async propertiesOfObject(
         object: EverythingObject,
-    ): Promise<EverythingObject[]> {
-        const response = await fetch(`${this.url}/api/v1/valuesOf`, {
+    ): Promise<readonly EverythingObject[] | RequestFailure> {
+        const response = await requestResponse(`${this.url}/api/v1/valuesOf`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(objectToJsonObject(object)),
         });
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to query properties of object (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
 
-        return jsonObjectsSchema
-            .parse(await response.json())
-            .map(jsonObjectToObject);
+        const jsonObjects = await parseJsonResponse(
+            response,
+            jsonObjectsSchema,
+        );
+
+        if (isRequestFailure(jsonObjects)) return jsonObjects;
+
+        return jsonObjects.map(jsonObjectToObject);
     }
 
     /**
      * Returns all values `x` such that `constructor x` is a value of `object`.
+     *
+     * Returns a {@link RequestFailure} if the values could not be fetched.
      */
     public async constructionValuesOfObject(
         object: EverythingObject,
         constructor: EverythingObject,
-    ): Promise<EverythingObject[]> {
-        const response = await fetch(`${this.url}/api/v1/constructionValues`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                object: objectToJsonObject(object),
-                constructor: objectToJsonObject(constructor),
-            }),
-        });
+    ): Promise<readonly EverythingObject[] | RequestFailure> {
+        const response = await requestResponse(
+            `${this.url}/api/v1/constructionValues`,
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    object: objectToJsonObject(object),
+                    constructor: objectToJsonObject(constructor),
+                }),
+            },
+        );
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to query construction values (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
 
-        return jsonObjectsSchema
-            .parse(await response.json())
-            .map(jsonObjectToObject);
+        const jsonObjects = await parseJsonResponse(
+            response,
+            jsonObjectsSchema,
+        );
+
+        if (isRequestFailure(jsonObjects)) return jsonObjects;
+
+        return jsonObjects.map(jsonObjectToObject);
     }
 
     /**
@@ -192,23 +244,27 @@ export class ConnectionClient {
      *
      * If the result is a lazy set, the server returns a token instead of
      * materializing the set. The returned iterator can then be paged through.
+     *
+     * Returns a {@link RequestFailure} if the object could not be evaluated.
      */
     public async evaluateObject(
         object: EverythingObject,
-    ): Promise<EvaluationResult> {
-        const response = await fetch(`${this.url}/api/v1/evaluate`, {
+    ): Promise<EvaluationResult | RequestFailure> {
+        const response = await requestResponse(`${this.url}/api/v1/evaluate`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(objectToJsonObject(object)),
         });
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to evaluate object (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
 
-        const result = jsonEvaluateResponseSchema.parse(await response.json());
+        const result = await parseJsonResponse(
+            response,
+            jsonEvaluateResponseSchema,
+        );
+
+        if (isRequestFailure(result)) return result;
 
         switch (result.kind) {
             case "object":
@@ -229,6 +285,8 @@ export class ConnectionClient {
      *
      * The removed objects are applied before the added objects. If the same
      * canonical object occurs in both lists, it remains a value of the atom.
+     *
+     * Returns a {@link RequestFailure} if the change was not applied.
      */
     public async changeStatements(
         atom: Atom,
@@ -236,24 +294,24 @@ export class ConnectionClient {
             readonly add: readonly EverythingObject[];
             readonly remove: readonly EverythingObject[];
         },
-    ): Promise<void> {
+    ): Promise<void | RequestFailure> {
         const body: JsonChangeStatementsRequest = {
             atom: atom.value.toString(),
             add: changes.add.map(objectToJsonObject),
             remove: changes.remove.map(objectToJsonObject),
         };
 
-        const response = await fetch(`${this.url}/api/v1/changeStatements`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify(body),
-        });
+        const response = await requestResponse(
+            `${this.url}/api/v1/changeStatements`,
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(body),
+            },
+        );
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to change statements (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
     }
 
     /**
@@ -265,21 +323,25 @@ export class ConnectionClient {
      *
      * Existing statements are kept, and statements that are already present are
      * not added again, so this is idempotent.
+     *
+     * Returns a {@link RequestFailure} if the knowledge was not added.
      */
-    public async addBaseKnowledge(withNames: boolean): Promise<void> {
+    public async addBaseKnowledge(
+        withNames: boolean,
+    ): Promise<void | RequestFailure> {
         const body: JsonAddBaseKnowledgeRequest = {withNames};
 
-        const response = await fetch(`${this.url}/api/v1/addBaseKnowledge`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify(body),
-        });
+        const response = await requestResponse(
+            `${this.url}/api/v1/addBaseKnowledge`,
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(body),
+            },
+        );
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to add base knowledge (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
     }
 
     /**
@@ -289,42 +351,47 @@ export class ConnectionClient {
      * The server streams progress events followed by the result, so
      * `onProgress` is called for every received progress event. An invalid
      * knowledge is a successful validation with a negative verdict, so this
-     * only throws when the request itself fails or the stream ends early.
+     * only returns a {@link RequestFailure} when the request itself fails, the
+     * response is malformed, or the stream ends before the result.
      *
      * Servers without streamed validation respond with a single JSON result,
      * which is still supported.
      */
     public async validateKnowledge(
         onProgress?: (validated: number, total: number) => void,
-    ): Promise<KnowledgeValidationResult> {
-        const response = await fetch(`${this.url}/api/v1/validate`, {
+    ): Promise<KnowledgeValidationResult | RequestFailure> {
+        const response = await requestResponse(`${this.url}/api/v1/validate`, {
             method: "POST",
         });
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to validate knowledge (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
 
         const contentType = response.headers.get("content-type") ?? "";
 
         if (!contentType.includes("application/x-ndjson")) {
-            return knowledgeValidationResultFromJson(
-                jsonValidationResponseSchema.parse(await response.json()),
+            const json = await parseJsonResponse(
+                response,
+                jsonValidationResponseSchema,
             );
+
+            if (isRequestFailure(json)) return json;
+
+            return knowledgeValidationResultFromJson(json);
         }
 
         if (!response.body) {
-            throw new Error("the validation response has no body");
+            return malformedResponse("the validation response has no body");
         }
 
         const handleEvent = (
             line: string,
-        ): KnowledgeValidationResult | undefined => {
+        ): KnowledgeValidationResult | RequestFailure | undefined => {
             if (line.length === 0) return undefined;
 
-            const event = jsonValidationEventSchema.parse(JSON.parse(line));
+            const event = parseJsonLine(line, jsonValidationEventSchema);
+
+            if (isRequestFailure(event)) return event;
 
             switch (event.kind) {
                 case "progress":
@@ -339,70 +406,92 @@ export class ConnectionClient {
         const decoder = new TextDecoder();
         let buffer = "";
 
+        const cancel = async (): Promise<void> => {
+            try {
+                await reader.cancel();
+            } catch {
+                // Cancelling stops the rest of the stream, but the result is
+                // already known, so a cancellation failure is best-effort and
+                // must not change the outcome.
+            }
+        };
+
         for (;;) {
-            const {done, value} = await reader.read();
-            if (done) break;
+            const chunk = await readChunk(reader);
 
-            buffer += decoder.decode(value, {stream: true});
+            if (isRequestFailure(chunk)) return chunk;
+            if (chunk.done) break;
 
-            for (
-                let newline = buffer.indexOf("\n");
-                newline >= 0;
-                newline = buffer.indexOf("\n")
-            ) {
+            buffer += decoder.decode(chunk.value, {stream: true});
+
+            let newline = buffer.indexOf("\n");
+            while (newline >= 0) {
                 const result = handleEvent(buffer.slice(0, newline).trim());
                 buffer = buffer.slice(newline + 1);
 
-                if (result) {
-                    await reader.cancel();
+                if (result !== undefined) {
+                    await cancel();
                     return result;
                 }
+
+                newline = buffer.indexOf("\n");
             }
         }
 
         buffer += decoder.decode();
 
         const result = handleEvent(buffer.trim());
-        if (result) return result;
+        if (result === undefined) {
+            return malformedResponse(
+                "the validation stream ended before the result",
+            );
+        }
 
-        throw new Error("the validation stream ended before the result");
+        return result;
     }
 
     /**
      * Compacts the knowledge base, dropping the change log.
+     *
+     * Returns a {@link RequestFailure} if the knowledge base was not compacted.
      */
-    public async compact(): Promise<void> {
-        const response = await fetch(`${this.url}/api/v1/compact`, {
+    public async compact(): Promise<void | RequestFailure> {
+        const response = await requestResponse(`${this.url}/api/v1/compact`, {
             method: "POST",
         });
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to compact knowledge base (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
     }
 
     /**
      * Removes every statement from the knowledge base.
+     *
+     * Returns a {@link RequestFailure} if the knowledge base was not cleared.
      */
-    public async clearKnowledge(): Promise<void> {
-        const response = await fetch(`${this.url}/api/v1/clear`, {
+    public async clearKnowledge(): Promise<void | RequestFailure> {
+        const response = await requestResponse(`${this.url}/api/v1/clear`, {
             method: "POST",
         });
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to clear knowledge base (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
     }
 
     /**
      * Returns the path of the knowledge base file the server is serving.
+     *
+     * Returns a {@link RequestFailure} if the path could not be fetched.
      */
-    public async servingPath(): Promise<string> {
-        return (await fetch(`${this.url}/api/v1/servingPath`)).text();
+    public async servingPath(): Promise<string | RequestFailure> {
+        const response = await requestResponse(
+            `${this.url}/api/v1/servingPath`,
+        );
+
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
+
+        return readResponseText(response);
     }
 
     /**
@@ -410,38 +499,50 @@ export class ConnectionClient {
      *
      * Blobs are content-addressed, so uploading the same bytes twice yields the
      * same id.
+     *
+     * Returns a {@link RequestFailure} if the blob was not uploaded.
      */
-    public async putBlob(data: Uint8Array): Promise<JsonBlobId> {
-        const response = await fetch(`${this.url}/api/v1/blobs`, {
+    public async putBlob(
+        data: Uint8Array,
+    ): Promise<JsonBlobId | RequestFailure> {
+        const response = await requestResponse(`${this.url}/api/v1/blobs`, {
             method: "POST",
             headers: {"Content-Type": "application/octet-stream"},
-            // The DOM types only spell the non-shared case, but `fetch`
-            // accepts any binary view.
+            // `data` is only read, and `fetch` accepts any binary view. The DOM
+            // types only spell the non-shared case, so the cast widens the
+            // buffer type without changing the runtime value.
             body: data as Uint8Array<ArrayBuffer>,
         });
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to upload blob (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
 
-        return jsonBlobUploadResponseSchema.parse(await response.json()).id;
+        const upload = await parseJsonResponse(
+            response,
+            jsonBlobUploadResponseSchema,
+        );
+
+        if (isRequestFailure(upload)) return upload;
+
+        return upload.id;
     }
 
     /**
      * Downloads the bytes of a blob.
+     *
+     * Returns a {@link RequestFailure} if the blob could not be downloaded.
      */
-    public async getBlob(id: JsonBlobId): Promise<Uint8Array> {
-        const response = await fetch(this.blobUrl(id));
+    public async getBlob(id: JsonBlobId): Promise<Uint8Array | RequestFailure> {
+        const response = await requestResponse(this.blobUrl(id));
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to fetch blob (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
 
-        return new Uint8Array(await response.arrayBuffer());
+        const buffer = await readResponseBytes(response);
+
+        if (isRequestFailure(buffer)) return buffer;
+
+        return new Uint8Array(buffer);
     }
 
     /**
@@ -457,16 +558,22 @@ export class ConnectionClient {
 
     /**
      * Returns the ids of all stored blobs.
+     *
+     * Returns a {@link RequestFailure} if the ids could not be fetched.
      */
-    public async blobIds(): Promise<JsonBlobId[]> {
-        const response = await fetch(`${this.url}/api/v1/blobs`);
+    public async blobIds(): Promise<readonly JsonBlobId[] | RequestFailure> {
+        const response = await requestResponse(`${this.url}/api/v1/blobs`);
 
-        if (!response.ok) {
-            throw new Error(
-                `failed to list blobs (${response.status}): ${await response.text()}`,
-            );
-        }
+        if (isRequestFailure(response)) return response;
+        if (!response.ok) return httpStatusFailure(response);
 
-        return z.array(jsonBlobIdSchema).parse(await response.json());
+        const ids = await parseJsonResponse(
+            response,
+            z.array(jsonBlobIdSchema),
+        );
+
+        if (isRequestFailure(ids)) return ids;
+
+        return ids;
     }
 }
