@@ -1,5 +1,6 @@
 import {
     compositePropertiesToSetItems,
+    defaultObject,
     type EverythingComposite,
     type EverythingObject,
     ObjectType,
@@ -17,8 +18,9 @@ const canonicalObjectCache = new WeakMap<EverythingObject, EverythingObject>();
  * that is easiest to read, mirroring the specializations of the backend's
  * `Composite` model: integers, characters, bytes and text are represented by
  * their corresponding object variants instead of by their expanded composites.
- * A composite whose properties are all `contains` properties is shown as a
- * canonical set.
+ * A non-empty composite whose properties are all `contains` properties is shown
+ * as a canonical set. The empty set is the empty composite, so both normalize
+ * to the empty composite; this keeps editing it consistent with its meaning.
  *
  * The result is cached, so this is cheap when called repeatedly for the same
  * object.
@@ -38,9 +40,17 @@ export const canonicalizeForDisplay = (
 const canonicalizeWithoutCache = (
     object: EverythingObject,
 ): EverythingObject => {
-    if (object.type !== ObjectType.Composite) return object;
-
-    return canonicalizeComposite(object);
+    switch (object.type) {
+        case ObjectType.Composite:
+            return canonicalizeComposite(object);
+        case ObjectType.Set:
+            // The empty canonical set is the empty composite. Using the
+            // composite representation makes Enter add a composite property
+            // instead of a set item.
+            return object.items.length === 0 ? defaultObject : object;
+        default:
+            return object;
+    }
 };
 
 const canonicalizeComposite = (
@@ -74,10 +84,11 @@ const canonicalizeComposite = (
  * Recognizes a non-empty composite whose properties are all `contains`
  * properties.
  *
- * An empty generic composite is left unchanged so the default object and
- * deletion placeholders remain composites. An explicitly specialized empty set
- * still remains a set. A composite with any non-`contains` property also
- * remains a composite so that those properties are not hidden.
+ * An empty composite stays a composite because the empty set and the empty
+ * composite are the same object, and the composite representation is the one
+ * that can be edited into an arbitrary object. A composite with any
+ * non-`contains` property also remains a composite so that those properties are
+ * not hidden.
  */
 const canonicalSetOfComposite = (
     composite: EverythingComposite,

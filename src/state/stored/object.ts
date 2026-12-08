@@ -1,6 +1,6 @@
 import z from "zod";
 
-import {ObjectType, type EverythingObject} from "@/model";
+import {defaultObject, ObjectType, type EverythingObject} from "@/model";
 
 /**
  * The JSON representation of an object in the stored app state.
@@ -90,10 +90,14 @@ export const storedObjectToObject = (
             };
         case "set":
             if ("items" in stored) {
-                return {
-                    type: ObjectType.Set,
-                    items: stored.items.map(storedObjectToObject),
-                };
+                const items = stored.items.map(storedObjectToObject);
+
+                // The empty set and the empty composite are the same object.
+                // Keep the representation that can be edited into an
+                // arbitrary object.
+                return items.length === 0
+                    ? {...defaultObject}
+                    : {type: ObjectType.Set, items};
             }
 
             // Legacy v1 clipboards stored an arbitrary structural collection

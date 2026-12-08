@@ -1,6 +1,7 @@
 import {For} from "solid-js";
 
 import {
+    defaultObject,
     type EverythingComposite,
     type EverythingObject,
     type EverythingSet,
@@ -39,10 +40,16 @@ export default (props: {
 
     const withObjects = (
         objects: readonly EverythingObject[],
-    ): EverythingObject =>
-        props.collection.type === ObjectType.Composite
+    ): EverythingObject => {
+        // An empty set is the empty composite. Keeping the composite
+        // representation ensures that deleting the last child leaves an object
+        // that can be edited into an arbitrary composite.
+        if (objects.length === 0) return {...defaultObject};
+
+        return props.collection.type === ObjectType.Composite
             ? {type: ObjectType.Composite, properties: objects}
             : {type: ObjectType.Set, items: objects};
+    };
 
     const layoutMode = () =>
         calculateLayoutModeOfBlock(

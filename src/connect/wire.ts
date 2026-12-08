@@ -1,6 +1,10 @@
 import z from "zod";
 
-import {ObjectType, type EverythingObject as KnowledgeObject} from "@/model";
+import {
+    defaultObject,
+    ObjectType,
+    type EverythingObject as KnowledgeObject,
+} from "@/model";
 
 /**
  * The JSON representation of an object, mirroring `JsonObject` in the
@@ -344,11 +348,16 @@ export const jsonObjectToObject = (json: JsonObject): KnowledgeObject => {
                 type: ObjectType.Composite,
                 properties: json.properties.map(jsonObjectToObject),
             };
-        case "set":
-            return {
-                type: ObjectType.Set,
-                items: json.items.map(jsonObjectToObject),
-            };
+        case "set": {
+            const items = json.items.map(jsonObjectToObject);
+
+            // The empty set and the empty composite are the same object. The
+            // server serializes the empty composite as an empty set, so
+            // normalize it back to the representation that can be edited.
+            return items.length === 0
+                ? {...defaultObject}
+                : {type: ObjectType.Set, items};
+        }
     }
 };
 
