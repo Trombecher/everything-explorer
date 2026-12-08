@@ -2,6 +2,7 @@ import z from "zod";
 
 import {ObjectType, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
+import {assertNever} from "@/util";
 
 import {
     httpStatusFailure,
@@ -57,6 +58,11 @@ const readChunk = async <T>(
     }
 };
 
+export namespace EvaluationResult {
+    export const Object = Symbol();
+    export const Iterator = Symbol();
+}
+
 /**
  * The result of evaluating an object.
  *
@@ -64,8 +70,14 @@ const readChunk = async <T>(
  * {@link LazyObjectIterator.next} to fetch its values page by page.
  */
 export type EvaluationResult =
-    | {readonly kind: "object"; readonly object: EverythingObject}
-    | {readonly kind: "iterator"; readonly iterator: LazyObjectIterator};
+    | {
+          readonly kind: typeof EvaluationResult.Object;
+          readonly object: EverythingObject;
+      }
+    | {
+          readonly kind: typeof EvaluationResult.Iterator;
+          readonly iterator: LazyObjectIterator;
+      };
 
 export type LazyObjectIteratorPage = {
     readonly objects: readonly EverythingObject[];
@@ -269,14 +281,16 @@ export class ConnectionClient {
         switch (result.kind) {
             case "object":
                 return {
-                    kind: "object",
+                    kind: EvaluationResult.Object,
                     object: jsonObjectToObject(result.object),
                 };
             case "iterator":
                 return {
-                    kind: "iterator",
+                    kind: EvaluationResult.Iterator,
                     iterator: new LazyObjectIterator(this.url, result.token),
                 };
+            default:
+                return assertNever(result);
         }
     }
 
@@ -399,6 +413,8 @@ export class ConnectionClient {
                     return undefined;
                 case "finished":
                     return knowledgeValidationResultFromJson(event.result);
+                default:
+                    return assertNever(event);
             }
         };
 

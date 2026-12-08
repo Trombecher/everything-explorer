@@ -11,6 +11,7 @@ import type {ConnectionClient} from "@/connect";
 import {requestFailureDetail, type RequestFailure} from "@/connect/errors";
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
+import {assertNever} from "@/util";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
 import ConfirmDialog from "../reuse/ConfirmDialog";
@@ -59,6 +60,8 @@ const changeKnowledge = async (
             return client.addBaseKnowledge(true);
         case KnowledgeChange.Clear:
             return client.clearKnowledge();
+        default:
+            return assertNever(change);
     }
 };
 
@@ -160,7 +163,11 @@ export default () => {
     };
 
     const confirmationDescription = () => {
-        switch (pendingChange()) {
+        const change = pendingChange();
+
+        if (change === undefined) return undefined;
+
+        switch (change) {
             case KnowledgeChange.AddBase:
                 return Phrase.ConfirmAddBaseKnowledge;
             case KnowledgeChange.AddBaseWithNames:
@@ -168,7 +175,7 @@ export default () => {
             case KnowledgeChange.Clear:
                 return Phrase.ConfirmClearKnowledge;
             default:
-                return undefined;
+                return assertNever(change);
         }
     };
 

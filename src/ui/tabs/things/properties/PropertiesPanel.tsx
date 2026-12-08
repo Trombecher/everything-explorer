@@ -14,6 +14,7 @@ import {nameValuesOfProperties, useAtomNames} from "@/ui/objects/atomNames";
 import {createAtomName} from "@/ui/objects/createAtomName";
 import {createObjectSelectionFocus} from "@/ui/objects/focus";
 import {formatAtomNames} from "@/ui/objects/formatAtomNames";
+import {NoObjectAtIndex} from "@/ui/objects/history";
 import {ObjectSelectionContext} from "@/ui/objects/selection";
 import {handleHistoryKeyDown} from "@/ui/objects/undoRedoKeys";
 import Button from "@/ui/reuse/Button";
@@ -275,10 +276,23 @@ const PropertiesContent = (props: {
                                                     return;
                                                 }
 
-                                                history.pushObject(
-                                                    index,
-                                                    newObject,
-                                                );
+                                                const result =
+                                                    history.pushObject(
+                                                        index,
+                                                        newObject,
+                                                    );
+
+                                                if (
+                                                    result === NoObjectAtIndex
+                                                ) {
+                                                    // The non-keyed row can
+                                                    // outlive its index when the
+                                                    // property list changes
+                                                    // under it. That is a stale
+                                                    // row, so its edit is
+                                                    // ignored.
+                                                    return;
+                                                }
                                             }}
                                             remove={() => removeProperty(index)}
                                         />

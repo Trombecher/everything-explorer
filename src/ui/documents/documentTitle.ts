@@ -1,5 +1,6 @@
 import {ObjectType, type EverythingObject} from "@/model";
 import {NodeType, NotANode, objectToNode} from "@/model/nodes";
+import {assertNever} from "@/util";
 
 /**
  * Resolves the display name of an atom; `undefined` when it is not known.
@@ -58,8 +59,13 @@ const summarizeScalar = (
                 ? `#${object.value}`
                 : name;
         }
-        default:
+        // Collections and constructions have no compact scalar form.
+        case ObjectType.Composite:
+        case ObjectType.Set:
+        case ObjectType.Construction:
             return undefined;
+        default:
+            return assertNever(object);
     }
 };
 
@@ -126,8 +132,48 @@ const summarize = (
                 return unary(node.inner, inner => `listLength ${inner}`);
             case NodeType.PropertiesOf:
                 return unary(node.inner, inner => `propertiesOf ${inner}`);
-            default:
+            // Nodes without a compact prefix form fall back to their node
+            // name, for example `SetFold`.
+            case NodeType.Function:
+            case NodeType.FunctionSelf:
+            case NodeType.SetContains:
+            case NodeType.SetUnion:
+            case NodeType.SetIntersection:
+            case NodeType.SetDifference:
+            case NodeType.SetFilter:
+            case NodeType.SetMap:
+            case NodeType.SetFold:
+            case NodeType.SetEvery:
+            case NodeType.SetAny:
+            case NodeType.NewSet:
+            case NodeType.NewComposite:
+            case NodeType.NewConstruction:
+            case NodeType.QueryAtomsWithProperty:
+            case NodeType.QueryAtomsWithConstructor:
+            case NodeType.CompositeFromSet:
+            case NodeType.HasASetItem:
+            case NodeType.HasProperty:
+            case NodeType.SetUnwrap:
+            case NodeType.IsAtom:
+            case NodeType.IsConstruction:
+            case NodeType.IsComposite:
+            case NodeType.IsInteger:
+            case NodeType.IsCharacter:
+            case NodeType.IsText:
+            case NodeType.IsByte:
+            case NodeType.IsBytes:
+            case NodeType.IsNode:
+            case NodeType.IsCanonicalList:
+            case NodeType.QueryConstructionValues:
+            case NodeType.QueryConstructions:
+            case NodeType.ConstructionConstructor:
+            case NodeType.ConstructionValue:
+            case NodeType.If:
+            case NodeType.Call:
+            case NodeType.Parameter:
                 return undefined;
+            default:
+                return assertNever(node);
         }
     })();
 

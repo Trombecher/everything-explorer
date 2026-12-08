@@ -1,7 +1,7 @@
-import {defaultObject} from "@/model";
+import {defaultObject, type EverythingObject} from "@/model";
 
 import {createObjectSelectionFocus} from "../../objects/focus";
-import {ObjectHistory} from "../../objects/history";
+import {NoObjectAtIndex, ObjectHistory} from "../../objects/history";
 import {LayoutMode} from "../../objects/layout";
 import ObjectView from "../../objects/ObjectView";
 import {ObjectSelectionContext} from "../../objects/selection";
@@ -12,6 +12,23 @@ import Swatch from "./Swatch";
 
 export default () => {
     const objectHistory = new ObjectHistory([createInitialObject2()]);
+
+    /**
+     * The debug history always has one object, so index 0 exists.
+     */
+    const currentObject = (): EverythingObject => {
+        const object = objectHistory.object(0);
+
+        if (object === NoObjectAtIndex) {
+            // Proven unreachable: the history is created with exactly one
+            // object and every edit replaces index 0.
+            throw new Error(
+                "there is a bug in the code; invariant `the debug history has one object` is violated",
+            );
+        }
+
+        return object;
+    };
 
     let focusContainer: HTMLDivElement | undefined;
 
@@ -35,12 +52,19 @@ export default () => {
                         <ObjectView
                             indentLeft={false}
                             siblingCount={1}
-                            object={objectHistory.object(0)}
+                            object={currentObject()}
                             setObject={newObject => {
-                                objectHistory.pushObject(
+                                const result = objectHistory.pushObject(
                                     0,
                                     newObject ?? defaultObject,
                                 );
+
+                                if (result === NoObjectAtIndex) {
+                                    // Proven unreachable: see `currentObject`.
+                                    throw new Error(
+                                        "there is a bug in the code; invariant `the debug history has one object` is violated",
+                                    );
+                                }
                             }}
                             path={[]}
                             widthBudgetInPixels={widthBudgetInPixels()}

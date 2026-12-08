@@ -2,6 +2,7 @@ import {createContext, createMemo, useContext} from "solid-js";
 
 import {objectsEqual, type EverythingObject} from "@/model";
 import {DocumentKind} from "@/state/common";
+import {assertNever} from "@/util";
 
 import {activeConnectionKey, useConnectionState} from "./connectionState";
 import type {StoreStateHandle} from "./stateHandle";
@@ -29,13 +30,41 @@ export type EvaluatePayload = {
 export type DocumentPayload = EvaluatePayload;
 
 /**
+ * The id is not a positive safe integer.
+ */
+export const InvalidDocumentId = Symbol();
+
+/**
+ * The connection key is empty.
+ */
+export const EmptyConnectionKey = Symbol();
+
+/**
  * One open document.
  *
  * Instances are immutable. Every change returns a new instance, so a
  * `Documents` value can never contain a document that was edited in place.
  */
 export class Document {
-    public constructor(
+    /**
+     * Creates a document if-and-only-if its id and connection key are valid.
+     *
+     * Every positive safe integer is a valid id here. The stricter cap that
+     * leaves room for a restored `nextId` is a persistence concern and lives in
+     * {@link Documents.restore}.
+     */
+    public static create(
+        id: DocumentId,
+        connectionKey: string,
+        payload: DocumentPayload,
+    ): Document | typeof InvalidDocumentId | typeof EmptyConnectionKey {
+        if (!isPositiveSafeInteger(id)) return InvalidDocumentId;
+        if (!hasConnectionKey(connectionKey)) return EmptyConnectionKey;
+
+        return new Document(id, connectionKey, payload);
+    }
+
+    private constructor(
         public readonly id: DocumentId,
         /**
          * `connectionKey` of the knowledge base the document belongs to.
@@ -53,9 +82,11 @@ export class Document {
                 ) {
                     return this;
                 }
-        }
 
-        return new Document(this.id, this.connectionKey, payload);
+                return new Document(this.id, this.connectionKey, payload);
+            default:
+                return assertNever(this.payload.kind);
+        }
     }
 }
 
@@ -70,7 +101,7 @@ const isDocumentId = (value: number): boolean =>
     && value > 0
     && value <= maximumRestorableDocumentId;
 
-const isNextId = (value: number): boolean =>
+const isPositiveSafeInteger = (value: number): boolean =>
     Number.isSafeInteger(value) && value > 0;
 
 const hasConnectionKey = (key: string): boolean =>
@@ -138,7 +169,9 @@ export class Documents {
         // `maximumId + 1` is always safe. A safe input `nextId` that is already
         // greater is kept, including `Number.MAX_SAFE_INTEGER`.
         const restoredNextId =
-            isNextId(nextId) && nextId > maximumId ? nextId : maximumId + 1;
+            isPositiveSafeInteger(nextId) && nextId > maximumId
+                ? nextId
+                : maximumId + 1;
 
         return new Documents(documents, {}, restoredNextId);
     }
@@ -189,7 +222,16 @@ export class Documents {
     ): Documents {
         if (!hasConnectionKey(connectionKey)) return this;
 
-        const document = new Document(this.nextId, connectionKey, payload);
+        const document = Document.create(this.nextId, connectionKey, payload);
+
+        if (document === InvalidDocumentId || document === EmptyConnectionKey) {
+            // Proven unreachable: the connection key was checked above, and
+            // `nextId` is a positive safe integer by the `Documents` invariant
+            // (`nextId` is greater than every open id, which are positive).
+            throw new Error(
+                "there is a bug in the code; invariant `nextId is a positive safe integer and connectionKey is non-empty` is violated",
+            );
+        }
 
         return new Documents(
             [...this.open, document],

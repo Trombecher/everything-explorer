@@ -18,6 +18,7 @@ import type {EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
 import ObjectPreview from "@/ui/clipboard/ObjectPreview";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
+import {assertNever} from "@/util";
 
 import {
     baseAtomPropertyConstructorStatement,
@@ -32,10 +33,22 @@ import {requiredBaseConstraint} from "./requiredBaseConstraints";
  */
 const STEP_BATCH_SIZE = 20;
 
+namespace DiagnosticStep {
+    export const Knowledge = Symbol();
+    export const Object = Symbol();
+    export const Property = Symbol();
+}
+
 type DiagnosticStep =
-    | {readonly kind: "knowledge"; readonly issue: KnowledgeIssue}
-    | {readonly kind: "object"; readonly issue: ObjectIssue}
-    | {readonly kind: "property"; readonly issue: PropertyIssue};
+    | {
+          readonly kind: typeof DiagnosticStep.Knowledge;
+          readonly issue: KnowledgeIssue;
+      }
+    | {readonly kind: typeof DiagnosticStep.Object; readonly issue: ObjectIssue}
+    | {
+          readonly kind: typeof DiagnosticStep.Property;
+          readonly issue: PropertyIssue;
+      };
 
 /**
  * Returns the next step of the diagnostic chain, if the current step has a
@@ -49,30 +62,43 @@ const nextDiagnosticStep = (
     step: DiagnosticStep,
 ): DiagnosticStep | undefined => {
     switch (step.kind) {
-        case "knowledge":
+        case DiagnosticStep.Knowledge:
             return step.issue.kind === KnowledgeIssue.InvalidStatement
-                ? {kind: "property", issue: step.issue.cause}
+                ? {kind: DiagnosticStep.Property, issue: step.issue.cause}
                 : undefined;
-        case "object":
+        case DiagnosticStep.Object:
             switch (step.issue.kind) {
                 case ObjectIssue.InvalidConstructor:
                 case ObjectIssue.InvalidValue:
-                    return {kind: "object", issue: step.issue.cause};
+                    return {
+                        kind: DiagnosticStep.Object,
+                        issue: step.issue.cause,
+                    };
                 case ObjectIssue.InvalidCompositeProperty:
-                    return {kind: "property", issue: step.issue.cause};
+                    return {
+                        kind: DiagnosticStep.Property,
+                        issue: step.issue.cause,
+                    };
                 case ObjectIssue.NotAPropertyConstructor:
                     return undefined;
+                default:
+                    return assertNever(step.issue);
             }
-        case "property":
+        case DiagnosticStep.Property:
             return step.issue.kind === PropertyIssue.InvalidObject
-                ? {kind: "object", issue: step.issue.cause}
+                ? {kind: DiagnosticStep.Object, issue: step.issue.cause}
                 : undefined;
+        default:
+            return assertNever(step);
     }
 };
 
 const diagnosticSteps = (issue: KnowledgeIssue): DiagnosticStep[] => {
     const steps: DiagnosticStep[] = [];
-    let step: DiagnosticStep | undefined = {kind: "knowledge", issue};
+    let step: DiagnosticStep | undefined = {
+        kind: DiagnosticStep.Knowledge,
+        issue,
+    };
 
     while (step !== undefined) {
         steps.push(step);
@@ -484,7 +510,11 @@ const DiagnosticStepView = (props: {
     return (
         <Switch>
             <Match
-                when={props.step.kind === "knowledge" ? props.step : undefined}
+                when={
+                    props.step.kind === DiagnosticStep.Knowledge
+                        ? props.step
+                        : undefined
+                }
             >
                 {step => (
                     <KnowledgeIssueView
@@ -493,7 +523,13 @@ const DiagnosticStepView = (props: {
                     />
                 )}
             </Match>
-            <Match when={props.step.kind === "object" ? props.step : undefined}>
+            <Match
+                when={
+                    props.step.kind === DiagnosticStep.Object
+                        ? props.step
+                        : undefined
+                }
+            >
                 {step => (
                     <ObjectIssueView
                         issue={step().issue}
@@ -502,7 +538,11 @@ const DiagnosticStepView = (props: {
                 )}
             </Match>
             <Match
-                when={props.step.kind === "property" ? props.step : undefined}
+                when={
+                    props.step.kind === DiagnosticStep.Property
+                        ? props.step
+                        : undefined
+                }
             >
                 {step => (
                     <PropertyIssueView

@@ -1,10 +1,14 @@
 import type {Accessor, Setter} from "solid-js";
 import {createSignal} from "solid-js";
 
-import type {ConnectionClient, LazyObjectIterator} from "@/connect";
+import {
+    EvaluationResult,
+    type ConnectionClient,
+    type LazyObjectIterator,
+} from "@/connect";
 import {isRequestFailure, type RequestFailure} from "@/connect/errors";
 import {type EverythingObject} from "@/model";
-import {ObjectHistory} from "@/ui/objects/history";
+import {NoObjectAtIndex, ObjectHistory} from "@/ui/objects/history";
 import {
     createLocalObjectSelectionHandle,
     type ObjectSelectionHandle,
@@ -20,12 +24,29 @@ import {
  */
 const LAZY_PAGE_SIZE = 100;
 
+export namespace EvaluateState {
+    export const Idle = Symbol();
+    export const Loading = Symbol();
+    export const Object = Symbol();
+    export const Lazy = Symbol();
+    export const Error = Symbol();
+}
+
 export type EvaluateState =
-    | {readonly kind: "idle"}
-    | {readonly kind: "loading"}
-    | {readonly kind: "object"; readonly object: EverythingObject}
-    | {readonly kind: "lazy"; readonly lazy: LazyResultRuntime}
-    | {readonly kind: "error"; readonly failure: RequestFailure};
+    | {readonly kind: typeof EvaluateState.Idle}
+    | {readonly kind: typeof EvaluateState.Loading}
+    | {
+          readonly kind: typeof EvaluateState.Object;
+          readonly object: EverythingObject;
+      }
+    | {
+          readonly kind: typeof EvaluateState.Lazy;
+          readonly lazy: LazyResultRuntime;
+      }
+    | {
+          readonly kind: typeof EvaluateState.Error;
+          readonly failure: RequestFailure;
+      };
 
 /**
  * The paged state of a lazy evaluation result.
@@ -155,7 +176,9 @@ export class EvaluateRuntime {
     private disposed = false;
 
     public constructor(initialObject: EverythingObject) {
-        const [state, setState] = createSignal<EvaluateState>({kind: "idle"});
+        const [state, setState] = createSignal<EvaluateState>({
+            kind: EvaluateState.Idle,
+        });
 
         this.state = state;
         this.setState = setState;
@@ -174,16 +197,29 @@ export class EvaluateRuntime {
         if (this.disposed) return;
 
         const object = this.history.object(0);
+
+        if (object === NoObjectAtIndex) {
+            // Proven unreachable: the evaluate history is initialized with one
+            // object and every edit replaces index 0, so the current entry
+            // always has an object at index 0.
+            throw new Error(
+                "there is a bug in the code; invariant `the evaluate history has one object` is violated",
+            );
+        }
+
         const token = ++this.requestToken;
 
         this.disposeLazy();
-        this.setState({kind: "loading"});
+        this.setState({kind: EvaluateState.Loading});
 
         void (async () => {
             const result = await client.evaluateObject(object);
 
             if (this.disposed || token !== this.requestToken) {
-                if (!isRequestFailure(result) && result.kind === "iterator") {
+                if (
+                    !isRequestFailure(result)
+                    && result.kind === EvaluationResult.Iterator
+                ) {
                     // Deleting a stale iterator is best-effort and idempotent,
                     // so its failure value is ignored.
                     void result.iterator.delete();
@@ -193,18 +229,21 @@ export class EvaluateRuntime {
             }
 
             if (isRequestFailure(result)) {
-                this.setState({kind: "error", failure: result});
+                this.setState({kind: EvaluateState.Error, failure: result});
                 return;
             }
 
-            if (result.kind === "object") {
-                this.setState({kind: "object", object: result.object});
+            if (result.kind === EvaluationResult.Object) {
+                this.setState({
+                    kind: EvaluateState.Object,
+                    object: result.object,
+                });
                 return;
             }
 
             const lazy = new LazyResultRuntime(result.iterator);
             this.lazy = lazy;
-            this.setState({kind: "lazy", lazy});
+            this.setState({kind: EvaluateState.Lazy, lazy});
         })();
     }
 
@@ -218,7 +257,7 @@ export class EvaluateRuntime {
 
         ++this.requestToken;
         this.disposeLazy();
-        this.setState({kind: "idle"});
+        this.setState({kind: EvaluateState.Idle});
     }
 
     /**

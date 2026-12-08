@@ -11,24 +11,81 @@ export type ObjectHistoryEntry = {
     readonly selection: ObjectSelection;
 };
 
-type ObjectHistoryState = {
-    readonly entries: readonly ObjectHistoryEntry[];
+/**
+ * The state of {@link ObjectHistory}.
+ *
+ * Invariants:
+ *
+ * - `entries.length >= 1`, so there is always a current entry;
+ * - `1 <= virtualLength <= entries.length`, so the current entry exists.
+ */
+class ObjectHistoryState {
+    private constructor(
+        public readonly entries: readonly ObjectHistoryEntry[],
+
+        /**
+         * The number of entries that are part of the current history.
+         *
+         * The current entry is the one at index `virtualLength - 1`. Any
+         * entries after it are redoable and become active again by redoing.
+         */
+        public readonly virtualLength: number,
+    ) {}
 
     /**
-     * The number of entries that are part of the current history.
+     * Creates a state if-and-only-if both invariants hold.
      *
-     * The current entry is the one at index `virtualLength - 1`. Any entries
-     * after it are redoable and become active again by redoing.
+     * This factory is for values the history produces itself: every caller
+     * starts from a non-empty entry list and a transition that keeps the
+     * virtual length inside it, so the invalid branch is a bug.
      */
-    readonly virtualLength: number;
-};
+    public static create(
+        entries: readonly ObjectHistoryEntry[],
+        virtualLength: number,
+    ): ObjectHistoryState {
+        if (
+            entries.length < 1
+            || !Number.isInteger(virtualLength)
+            || virtualLength < 1
+            || virtualLength > entries.length
+        ) {
+            // Proven unreachable: `ObjectHistory` never constructs an empty
+            // entry list and only moves `virtualLength` between `1` and the
+            // current `entries.length`.
+            throw new Error(
+                "there is a bug in the code; invariant `entries.length >= 1 && 1 <= virtualLength <= entries.length` is violated",
+            );
+        }
 
-const currentEntry = (state: ObjectHistoryState): ObjectHistoryEntry => {
-    const entry = state.entries[state.virtualLength - 1];
-    if (!entry) throw new Error("object history is empty");
+        return new ObjectHistoryState(entries, virtualLength);
+    }
 
-    return entry;
-};
+    /**
+     * The entry at index `virtualLength - 1`.
+     */
+    public currentEntry(): ObjectHistoryEntry {
+        const entry = this.entries[this.virtualLength - 1];
+
+        if (entry === undefined) {
+            // Proven unreachable: the factory enforces
+            // `1 <= virtualLength <= entries.length`, so index
+            // `virtualLength - 1` is an existing entry.
+            throw new Error(
+                "there is a bug in the code; invariant `1 <= virtualLength <= entries.length` is violated",
+            );
+        }
+
+        return entry;
+    }
+}
+
+/**
+ * Returned when the requested index does not refer to an object.
+ *
+ * The history tracks a list of objects, so this is an expected lookup miss at
+ * the requested index. Callers decide how to report it.
+ */
+export const NoObjectAtIndex = Symbol("NoObjectAtIndex");
 
 const objectListsEqual = (
     left: readonly EverythingObject[],
@@ -62,12 +119,17 @@ export class ObjectHistory {
     public readonly objectSelection: ObjectSelectionHandle;
 
     constructor(initialObjects: readonly EverythingObject[]) {
-        const [state, setState] = createSignal<ObjectHistoryState>({
-            entries: [
-                {objects: initialObjects, selection: ObjectSelection.initial()},
-            ],
-            virtualLength: 1,
-        });
+        const [state, setState] = createSignal<ObjectHistoryState>(
+            ObjectHistoryState.create(
+                [
+                    {
+                        objects: initialObjects,
+                        selection: ObjectSelection.initial(),
+                    },
+                ],
+                1,
+            ),
+        );
 
         this.state = state;
         this.setState = setState;
@@ -93,14 +155,13 @@ export class ObjectHistory {
      * The entry currently shown.
      */
     public current(): ObjectHistoryEntry {
-        return currentEntry(this.state());
+        return this.state().currentEntry();
     }
 
-    public object(index: number): EverythingObject {
+    public object(index: number): EverythingObject | typeof NoObjectAtIndex {
         const object = this.objects()[index];
-        if (!object) throw new Error(`no object at index ${index}`);
 
-        return object;
+        return object === undefined ? NoObjectAtIndex : object;
     }
 
     public canUndo(): boolean {
@@ -117,9 +178,12 @@ export class ObjectHistory {
      * Replaces the object at `index` and pushes the result as a new entry. The
      * current selection is carried over to the new entry.
      */
-    public pushObject(index: number, object: EverythingObject) {
+    public pushObject(
+        index: number,
+        object: EverythingObject,
+    ): void | typeof NoObjectAtIndex {
         const objects = [...this.objects()];
-        if (!objects[index]) throw new Error(`no object at index ${index}`);
+        if (objects[index] === undefined) return NoObjectAtIndex;
 
         objects[index] = object;
         this.pushObjects(objects);
@@ -132,23 +196,26 @@ export class ObjectHistory {
     public pushObjects(objects: readonly EverythingObject[]) {
         if (objectListsEqual(this.objects(), objects)) return;
 
-        this.setState(state => ({
-            entries: [
+        this.setState(state => {
+            const entries = [
                 ...state.entries.slice(0, state.virtualLength),
-                {objects, selection: currentEntry(state).selection},
-            ],
-            virtualLength: state.virtualLength + 1,
-        }));
+                {objects, selection: state.currentEntry().selection},
+            ];
+
+            return ObjectHistoryState.create(entries, state.virtualLength + 1);
+        });
     }
 
     /**
      * Discards the history and starts over with the given objects.
      */
     public reset(objects: readonly EverythingObject[]) {
-        this.setState({
-            entries: [{objects, selection: ObjectSelection.initial()}],
-            virtualLength: 1,
-        });
+        this.setState(
+            ObjectHistoryState.create(
+                [{objects, selection: ObjectSelection.initial()}],
+                1,
+            ),
+        );
     }
 
     /**
@@ -157,7 +224,10 @@ export class ObjectHistory {
     public undo() {
         this.setState(state =>
             state.virtualLength > 1
-                ? {...state, virtualLength: state.virtualLength - 1}
+                ? ObjectHistoryState.create(
+                      state.entries,
+                      state.virtualLength - 1,
+                  )
                 : state,
         );
     }
@@ -168,7 +238,10 @@ export class ObjectHistory {
     public redo() {
         this.setState(state =>
             state.virtualLength < state.entries.length
-                ? {...state, virtualLength: state.virtualLength + 1}
+                ? ObjectHistoryState.create(
+                      state.entries,
+                      state.virtualLength + 1,
+                  )
                 : state,
         );
     }
@@ -176,11 +249,13 @@ export class ObjectHistory {
     private updateCurrent(
         transform: (entry: ObjectHistoryEntry) => ObjectHistoryEntry,
     ) {
-        this.setState(state => ({
-            ...state,
-            entries: state.entries.map((entry, i) =>
-                i === state.virtualLength - 1 ? transform(entry) : entry,
+        this.setState(state =>
+            ObjectHistoryState.create(
+                state.entries.map((entry, i) =>
+                    i === state.virtualLength - 1 ? transform(entry) : entry,
+                ),
+                state.virtualLength,
             ),
-        }));
+        );
     }
 }

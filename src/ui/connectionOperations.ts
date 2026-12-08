@@ -26,8 +26,9 @@ import {assertNever, errorMessage} from "@/util";
  *
  * The operations are triggered from event handlers, so a failure is a resolved
  * value instead of a rejection. `NotInApp` covers operations that require the
- * desktop backend, `BackendRequestFailed` wraps a rejected Tauri command and
- * `ServingPathFailed` carries the request failure of the server probe.
+ * desktop backend, `ConnectionDoesNotExist` covers an index that no longer
+ * refers to a connection, `BackendRequestFailed` wraps a rejected Tauri command
+ * and `ServingPathFailed` carries the request failure of the server probe.
  */
 export namespace ConnectionOperationFailure {
     export const NotInApp = Symbol();
@@ -37,6 +38,7 @@ export namespace ConnectionOperationFailure {
 
 export type ConnectionOperationFailure =
     | typeof ConnectionOperationFailure.NotInApp
+    | typeof ConnectionDoesNotExist
     | {
           readonly kind: typeof ConnectionOperationFailure.BackendRequestFailed;
           readonly cause: unknown;
@@ -57,6 +59,10 @@ export const describeConnectionOperationFailure = (
 ): string => {
     if (failure === ConnectionOperationFailure.NotInApp) {
         return "this operation requires the desktop app";
+    }
+
+    if (failure === ConnectionDoesNotExist) {
+        return "the connection does not exist";
     }
 
     switch (failure.kind) {
@@ -121,13 +127,12 @@ export const createConnectionOperations = (
         return result;
     };
 
-    const connection = (connectionIndex: number) => {
+    const connection = (
+        connectionIndex: number,
+    ): Connection | typeof ConnectionDoesNotExist => {
         const value = connections().connections[connectionIndex];
-        if (value === undefined) {
-            throw new Error(`invalid connection index ${connectionIndex}`);
-        }
 
-        return value;
+        return value === undefined ? ConnectionDoesNotExist : value;
     };
 
     const publishClient = (key: string, client: ConnectionClient) => {
@@ -173,6 +178,10 @@ export const createConnectionOperations = (
         connectionIndex: number,
     ): Promise<void | ConnectionOperationFailure> => {
         const selected = connection(connectionIndex);
+        if (selected === ConnectionDoesNotExist) {
+            return Promise.resolve(selected);
+        }
+
         const key = connectionKey(selected);
         const request = ++generation;
 
@@ -253,7 +262,12 @@ export const createConnectionOperations = (
     const remove = (
         connectionIndex: number,
     ): Promise<void | ConnectionOperationFailure> => {
-        const key = connectionKey(connection(connectionIndex));
+        const selected = connection(connectionIndex);
+        if (selected === ConnectionDoesNotExist) {
+            return Promise.resolve(selected);
+        }
+
+        const key = connectionKey(selected);
         const request = ++generation;
 
         return runExclusive(async () => {

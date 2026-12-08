@@ -2,6 +2,7 @@ import {createContext, createMemo, useContext} from "solid-js";
 
 import type {ConnectionClient, KnowledgeValidationResult} from "@/connect";
 import type {RequestFailure} from "@/connect/errors";
+import {assertNever} from "@/util";
 
 import type {ConnectionState} from "./connectionState";
 import {useConnectionState} from "./connectionState";
@@ -60,8 +61,11 @@ const visibleResult = (
             return snapshot.result;
         case ValidationStatus.Validating:
             return snapshot.previousResult;
-        default:
+        case ValidationStatus.Idle:
+        case ValidationStatus.Error:
             return undefined;
+        default:
+            return assertNever(snapshot);
     }
 };
 

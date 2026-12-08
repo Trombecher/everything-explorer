@@ -9,6 +9,7 @@ import {defaultObject, type EverythingObject} from "@/model";
 import type {DocumentId} from "@/state/app";
 import {DocumentKind} from "@/state/common";
 import {createObjectSelectionFocus} from "@/ui/objects/focus";
+import {NoObjectAtIndex} from "@/ui/objects/history";
 import {LayoutMode} from "@/ui/objects/layout";
 import ObjectView from "@/ui/objects/ObjectView";
 import {ObjectSelectionContext} from "@/ui/objects/selection";
@@ -17,7 +18,7 @@ import Button from "@/ui/reuse/Button";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import WidthMeasurer from "@/ui/reuse/WidthMeasurer";
 
-import type {EvaluateRuntime} from "./evaluateRuntime";
+import {EvaluateState, type EvaluateRuntime} from "./evaluateRuntime";
 import LazyResultView from "./LazyResultView";
 
 /**
@@ -42,7 +43,37 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
 
     const setObject = (newObject: EverythingObject | undefined) => {
         props.runtime.clearResult();
-        props.runtime.history.pushObject(0, newObject ?? defaultObject);
+
+        const result = props.runtime.history.pushObject(
+            0,
+            newObject ?? defaultObject,
+        );
+
+        if (result === NoObjectAtIndex) {
+            // Proven unreachable: see `currentObject`.
+            throw new Error(
+                "there is a bug in the code; invariant `the evaluate history has one object` is violated",
+            );
+        }
+    };
+
+    /**
+     * The current expression object. The evaluate history always has one
+     * object, so index 0 exists.
+     */
+    const currentObject = (): EverythingObject => {
+        const object = props.runtime.history.object(0);
+
+        if (object === NoObjectAtIndex) {
+            // Proven unreachable: `EvaluateRuntime` creates the history with
+            // exactly one object and every edit replaces index 0, so the
+            // current entry always has an object at index 0.
+            throw new Error(
+                "there is a bug in the code; invariant `the evaluate history has one object` is violated",
+            );
+        }
+
+        return object;
     };
 
     /**
@@ -51,7 +82,7 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
      * `objectsEqual`, so the mount-time write is a no-op.
      */
     createEffect(
-        () => props.runtime.history.object(0),
+        () => currentObject(),
         object => {
             setDocuments(current =>
                 current.withPayload(props.id, {
@@ -65,19 +96,19 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
     const errorState = () => {
         const state = props.runtime.state();
 
-        return state.kind === "error" ? state : undefined;
+        return state.kind === EvaluateState.Error ? state : undefined;
     };
 
     const objectState = () => {
         const state = props.runtime.state();
 
-        return state.kind === "object" ? state : undefined;
+        return state.kind === EvaluateState.Object ? state : undefined;
     };
 
     const lazyState = () => {
         const state = props.runtime.state();
 
-        return state.kind === "lazy" ? state : undefined;
+        return state.kind === EvaluateState.Lazy ? state : undefined;
     };
 
     let editorContainer: HTMLDivElement | undefined;
@@ -134,7 +165,7 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
                                 <ObjectView
                                     indentLeft={false}
                                     siblingCount={1}
-                                    object={props.runtime.history.object(0)}
+                                    object={currentObject()}
                                     setObject={setObject}
                                     path={[]}
                                     widthBudgetInPixels={widthBudgetInPixels()}
@@ -150,7 +181,7 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
                     <Button
                         class="flex items-center gap-0.5"
                         disabled={
-                            props.runtime.state().kind === "loading"
+                            props.runtime.state().kind === EvaluateState.Loading
                             || !connections().isConnected()
                         }
                         onClick={evaluate}
@@ -162,7 +193,7 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
                     </Button>
                 </div>
 
-                <Show when={props.runtime.state().kind !== "idle"}>
+                <Show when={props.runtime.state().kind !== EvaluateState.Idle}>
                     <div
                         class="flex flex-col gap-2 border-t border-line-subtle pt-3"
                         ref={element => (resultContainer = element)}
@@ -172,7 +203,10 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
                         </h3>
                         <Switch>
                             <Match
-                                when={props.runtime.state().kind === "loading"}
+                                when={
+                                    props.runtime.state().kind
+                                    === EvaluateState.Loading
+                                }
                             >
                                 <p class="text-sm text-fg-muted">
                                     {translate(Phrase.Loading, undefined)}

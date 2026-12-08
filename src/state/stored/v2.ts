@@ -4,6 +4,8 @@ import {connectionKey} from "@/state/app/connectionState";
 import {
     Document,
     Documents,
+    EmptyConnectionKey,
+    InvalidDocumentId,
     type DocumentPayload,
 } from "@/state/app/documentState";
 import type {InitialAppStates} from "@/state/app/initialStates";
@@ -147,7 +149,20 @@ const restoreDocuments = (
 
         const {id, connection, document} = entryResult.data;
 
-        open.push(new Document(id, connection, payloadFromStored(document)));
+        const candidate = Document.create(
+            id,
+            connection,
+            payloadFromStored(document),
+        );
+
+        if (
+            candidate === InvalidDocumentId
+            || candidate === EmptyConnectionKey
+        ) {
+            continue;
+        }
+
+        open.push(candidate);
     }
 
     const storedNextId = storedNextIdSchema.safeParse(parsed.data.nextId);

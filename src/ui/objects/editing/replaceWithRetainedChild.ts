@@ -8,16 +8,22 @@ import {NodeType, NotANode, objectToNode} from "@/model/nodes";
 export const NoRetainedChild = Symbol("NoRetainedChild");
 
 /**
+ * Returned when the object should be removed entirely instead of being replaced
+ * by a child.
+ */
+export const RemoveObject = Symbol("RemoveObject");
+
+/**
  * The object to keep when the user deletes `object` while retaining a child.
  *
- * Every node type retains the child that best preserves the user's data.
- * Objects that are not nodes have no child and are removed entirely.
+ * Most node types retain the child that best preserves the user's data. Objects
+ * that are not nodes, and multiplication nodes, are removed entirely.
  */
 export const replaceWithRetainedChild = (
     object: EverythingObject,
-): EverythingObject | undefined | typeof NoRetainedChild => {
+): EverythingObject | typeof RemoveObject | typeof NoRetainedChild => {
     const node = objectToNode(object);
-    if (node === NotANode) return undefined;
+    if (node === NotANode) return RemoveObject;
 
     switch (node.type) {
         case NodeType.Function:
@@ -29,6 +35,11 @@ export const replaceWithRetainedChild = (
             return node.object;
         case NodeType.Plus:
             return node.first;
+        case NodeType.Times:
+            // Multiplication has no child that preserves its meaning, so
+            // deleting the object removes it (as it did before the outcome was
+            // an explicit symbol).
+            return RemoveObject;
         case NodeType.Equal:
             return node.first;
         case NodeType.Less:

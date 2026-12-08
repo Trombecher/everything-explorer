@@ -53,9 +53,16 @@ export const createPropertiesPanelResize = () => {
                 );
 
                 if (next === InvalidPanelWidth) {
-                    console.error("invalid properties panel width", width);
-
-                    return current;
+                    // Proven unreachable: `clampWidthFor` returns
+                    // `Math.min(Math.max(width, MIN), Math.max(MIN, containerWidth - MIN_ATOM_LIST))`.
+                    // `width` is a validated finite positive panel width,
+                    // `containerWidth` is `getBoundingClientRect().width`
+                    // (finite), and both `Math.max` arms are at least `MIN`,
+                    // so the result is finite and `>= MIN`. `MIN` is a valid
+                    // panel width.
+                    throw new Error(
+                        "there is a bug in the code; invariant `clampWidthFor yields a finite width >= MIN_PROPERTIES_PANEL_WIDTH` is violated",
+                    );
                 }
 
                 return next;

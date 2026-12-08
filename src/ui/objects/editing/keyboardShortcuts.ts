@@ -12,6 +12,7 @@ import {
 } from "./queryNodeVariants";
 import {
     NoRetainedChild,
+    RemoveObject,
     replaceWithRetainedChild,
 } from "./replaceWithRetainedChild";
 
@@ -164,7 +165,14 @@ export const handleKeyDown = (props: {
 
         const replacement = replaceWithRetainedChild(props.object);
 
-        if (replacement !== NoRetainedChild) props.setObject(replacement);
+        if (replacement === NoRetainedChild) return;
+
+        if (replacement === RemoveObject) {
+            props.setObject(undefined);
+            return;
+        }
+
+        props.setObject(replacement);
     } else if (isQueryVariantKey(props.event.key)) {
         if (!props.setObject) return;
 
