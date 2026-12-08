@@ -6,7 +6,7 @@ import {assertNever} from "@/util";
 
 import type {ConnectionState} from "./connectionState";
 import {useConnectionState} from "./connectionState";
-import type {StoreStateHandle} from "./stateHandle";
+import type {SignalStateHandle} from "./stateHandle";
 
 /**
  * The progress of an ongoing knowledge validation.
@@ -160,7 +160,7 @@ export const validationStatusFor = (
 ): ValidationSnapshot => validation.statusFor(connections.connectionClient);
 
 export const ValidationStateContext =
-    createContext<StoreStateHandle<Validation>>();
+    createContext<SignalStateHandle<Validation>>();
 
 export const useValidationState = () => useContext(ValidationStateContext);
 

@@ -51,7 +51,11 @@ export const AppStateProvider: ParentComponent<{
         props.initial.atomSearch ?? AtomSearch.empty(),
     );
 
-    const [validation, setValidation] = createStore(
+    // Validation is one immutable value with rare transitions, and its
+    // snapshot is tagged with the client instance that produced it. A signal
+    // keeps the value unproxied so that tagging identity stays intact; a store
+    // would wrap `client` and make every identity check fail.
+    const [validation, setValidation] = createSignal(
         props.initial.validation ?? Validation.idle(),
     );
 
@@ -111,7 +115,7 @@ export const AppStateProvider: ParentComponent<{
 
     const atomSearchHandle = storeStateHandle(() => atomSearch, setAtomSearch);
 
-    const validationHandle = storeStateHandle(() => validation, setValidation);
+    const validationHandle = signalStateHandle(validation, setValidation);
 
     const clipboardHandle = storeStateHandle(() => clipboard, setClipboard);
 
