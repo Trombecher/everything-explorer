@@ -16,7 +16,7 @@ import EvaluateDocument from "./evaluate/EvaluateDocument";
  * tracked: a client change swaps the runtime, while an expression edit does
  * not.
  */
-export default (props: {id: DocumentId}) => {
+export default (props: {readonly id: DocumentId}) => {
     const [documents] = useDocumentsState();
     const [connections] = useConnectionState();
     const runtimes = useDocumentRuntimes();

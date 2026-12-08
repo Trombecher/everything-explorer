@@ -6,7 +6,7 @@ import {Phrase} from "@/i18n/phrases";
 
 import SideBarToggle from "./SideBarToggle";
 
-export default (props: {compact?: boolean}) => {
+export default (props: {readonly compact?: boolean}) => {
     const translate = useTranslate();
 
     return (

@@ -36,7 +36,10 @@ type RowOperation =
     | typeof RowOperation.Disconnect
     | typeof RowOperation.Remove;
 
-export default (props: {connection: Connection; connectionIndex: number}) => {
+export default (props: {
+    readonly connection: Connection;
+    readonly connectionIndex: number;
+}) => {
     const [connections] = useConnectionState();
     const connectionOperations = useConnectionOperations();
     const translate = useTranslate();

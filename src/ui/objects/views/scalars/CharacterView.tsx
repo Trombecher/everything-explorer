@@ -9,8 +9,10 @@ import {
 } from "../../scalarFormatting";
 
 export default (props: {
-    character: CharacterObject;
-    setCharacter: ((newCharacter: CharacterObject) => void) | undefined;
+    readonly character: CharacterObject;
+    readonly setCharacter:
+        | ((newCharacter: CharacterObject) => void)
+        | undefined;
 }) => {
     const [text, setText] = createSignal("");
     const [editing, setEditing] = createSignal(false);

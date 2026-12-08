@@ -39,11 +39,13 @@ import IntegerView from "./scalars/IntegerView";
 import TextView from "./scalars/TextView";
 
 type ContentProps = {
-    block: Block;
-    path: DeepReadonly<ObjectSelectionPath>;
-    setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
-    widthBudgetInPixels: number;
-    layoutMode: LayoutMode;
+    readonly block: Block;
+    readonly path: DeepReadonly<ObjectSelectionPath>;
+    readonly setObject:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
+    readonly widthBudgetInPixels: number;
+    readonly layoutMode: LayoutMode;
 };
 
 /**

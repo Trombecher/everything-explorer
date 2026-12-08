@@ -111,7 +111,10 @@ const diagnosticSteps = (issue: KnowledgeIssue): DiagnosticStep[] => {
 /**
  * A label above a rendered object in a diagnostic message.
  */
-const Field = (props: {label: Phrase; object: EverythingObject}) => {
+const Field = (props: {
+    readonly label: Phrase;
+    readonly object: EverythingObject;
+}) => {
     const translate = useTranslate();
 
     return (
@@ -131,7 +134,10 @@ const Field = (props: {label: Phrase; object: EverythingObject}) => {
 /**
  * The common frame of one diagnostic step.
  */
-const IssueCard = (props: {title: Phrase; children?: Element}) => {
+const IssueCard = (props: {
+    readonly title: Phrase;
+    readonly children?: Element;
+}) => {
     const translate = useTranslate();
 
     return (
@@ -153,8 +159,8 @@ type AddMissingStatement = (statement: MissingStatement) => Promise<boolean>;
  * The button that adds the statement a validation issue is missing.
  */
 const RepairButton = (props: {
-    statement: MissingStatement;
-    addStatement: AddMissingStatement;
+    readonly statement: MissingStatement;
+    readonly addStatement: AddMissingStatement;
 }) => {
     const translate = useTranslate();
     const [adding, setAdding] = createSignal(false);
@@ -195,8 +201,8 @@ const RepairButton = (props: {
 };
 
 const ObjectIssueView = (props: {
-    issue: ObjectIssue;
-    addStatement: AddMissingStatement;
+    readonly issue: ObjectIssue;
+    readonly addStatement: AddMissingStatement;
 }) => {
     return (
         <Switch>
@@ -286,8 +292,8 @@ const ObjectIssueView = (props: {
 };
 
 const PropertyIssueView = (props: {
-    issue: PropertyIssue;
-    addStatement: AddMissingStatement;
+    readonly issue: PropertyIssue;
+    readonly addStatement: AddMissingStatement;
 }) => {
     return (
         <Switch>
@@ -425,8 +431,8 @@ const baseAtomConstraintIssueTitle = (atom: Atom): Phrase => {
 };
 
 const KnowledgeIssueView = (props: {
-    issue: KnowledgeIssue;
-    addStatement: AddMissingStatement;
+    readonly issue: KnowledgeIssue;
+    readonly addStatement: AddMissingStatement;
 }) => {
     return (
         <Switch>
@@ -504,8 +510,8 @@ const KnowledgeIssueView = (props: {
 };
 
 const DiagnosticStepView = (props: {
-    step: DiagnosticStep;
-    addStatement: AddMissingStatement;
+    readonly step: DiagnosticStep;
+    readonly addStatement: AddMissingStatement;
 }) => {
     return (
         <Switch>
@@ -556,8 +562,8 @@ const DiagnosticStepView = (props: {
 };
 
 export default (props: {
-    issue: KnowledgeIssue;
-    addStatement: AddMissingStatement;
+    readonly issue: KnowledgeIssue;
+    readonly addStatement: AddMissingStatement;
 }) => {
     const translate = useTranslate();
 

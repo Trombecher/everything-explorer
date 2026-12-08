@@ -29,7 +29,7 @@ import {documentTitle} from "./documentTitle";
  * The list is the only scrolling sidebar group. Its `+` button shows `Home`,
  * which is both the landing page and the launcher for new documents.
  */
-export default (props: {compact?: boolean}) => {
+export default (props: {readonly compact?: boolean}) => {
     const translate = useTranslate();
     const [documents] = useDocumentsState();
     const atomNames = useAtomNames();

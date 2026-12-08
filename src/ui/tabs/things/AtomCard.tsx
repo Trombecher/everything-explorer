@@ -4,9 +4,9 @@ import type {Atom} from "@/model/atoms";
 import {createAtomName} from "@/ui/objects/createAtomName";
 
 export default (props: {
-    atom: Atom;
-    selectedAtom: Atom | undefined;
-    setSelectedAtom: (atom: Atom | undefined) => void;
+    readonly atom: Atom;
+    readonly selectedAtom: Atom | undefined;
+    readonly setSelectedAtom: (atom: Atom | undefined) => void;
 }) => {
     const name = createAtomName(() => props.atom);
 

@@ -48,11 +48,13 @@ const handled = (event: KeyboardEvent) => {
  * about selections.
  */
 export const handleClipboardKeyDown = (props: {
-    event: KeyboardEvent;
-    object: EverythingObject;
-    setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
-    clipboard: Clipboard;
-    setClipboard: StoreStateSetter<Clipboard>;
+    readonly event: KeyboardEvent;
+    readonly object: EverythingObject;
+    readonly setObject:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
+    readonly clipboard: Clipboard;
+    readonly setClipboard: StoreStateSetter<Clipboard>;
 }): boolean => {
     const {event, clipboard, setClipboard} = props;
 

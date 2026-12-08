@@ -5,12 +5,12 @@ import ObjectView from "@/ui/objects/ObjectView";
 import DeleteButton from "@/ui/reuse/DeleteButton";
 
 export default (props: {
-    object: EverythingObject;
-    index: number;
-    siblingCount: number;
-    widthBudgetInPixels: number;
-    setObject: (newObject: EverythingObject | undefined) => void;
-    remove: () => void;
+    readonly object: EverythingObject;
+    readonly index: number;
+    readonly siblingCount: number;
+    readonly widthBudgetInPixels: number;
+    readonly setObject: (newObject: EverythingObject | undefined) => void;
+    readonly remove: () => void;
 }) => {
     return (
         <div class="flex items-stretch gap-2">

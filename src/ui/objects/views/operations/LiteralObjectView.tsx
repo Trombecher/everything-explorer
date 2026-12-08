@@ -13,11 +13,13 @@ import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
 
 export default (props: {
-    node: LiteralNode;
-    path: DeepReadonly<ObjectSelectionPath>;
-    setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
-    widthBudgetInPixels: number;
-    layoutMode: LayoutMode;
+    readonly node: LiteralNode;
+    readonly path: DeepReadonly<ObjectSelectionPath>;
+    readonly setObject:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
+    readonly widthBudgetInPixels: number;
+    readonly layoutMode: LayoutMode;
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();

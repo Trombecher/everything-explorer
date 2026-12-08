@@ -23,7 +23,7 @@ export const InvalidSearchEntry = Symbol();
  */
 export class AtomSearch {
     public static empty(): AtomSearch {
-        return new AtomSearch(Object.freeze({}));
+        return new AtomSearch({});
     }
 
     public static create(
@@ -40,7 +40,7 @@ export class AtomSearch {
             copy[key] = text;
         }
 
-        return new AtomSearch(Object.freeze(copy));
+        return new AtomSearch(copy);
     }
 
     private constructor(
@@ -59,9 +59,7 @@ export class AtomSearch {
 
         if (text.length === 0) return this.withoutConnection(connectionKey);
 
-        return new AtomSearch(
-            Object.freeze({...this.texts, [connectionKey]: text}),
-        );
+        return new AtomSearch({...this.texts, [connectionKey]: text});
     }
 
     public withoutConnection(connectionKey: string): AtomSearch {
@@ -70,7 +68,7 @@ export class AtomSearch {
         const texts = {...this.texts};
         delete texts[connectionKey];
 
-        return new AtomSearch(Object.freeze(texts));
+        return new AtomSearch(texts);
     }
 }
 

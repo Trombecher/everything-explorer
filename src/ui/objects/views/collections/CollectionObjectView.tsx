@@ -22,13 +22,13 @@ import type {ObjectSelectionPath} from "../../selection";
 import {useObjectSelection} from "../../selection";
 
 export default (props: {
-    collection: EverythingComposite | EverythingSet;
-    setCollection:
+    readonly collection: EverythingComposite | EverythingSet;
+    readonly setCollection:
         | ((newCollection: EverythingObject | undefined) => void)
         | undefined;
-    path: DeepReadonly<ObjectSelectionPath>;
+    readonly path: DeepReadonly<ObjectSelectionPath>;
 
-    widthBudgetInPixels: number;
+    readonly widthBudgetInPixels: number;
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();

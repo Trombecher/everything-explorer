@@ -10,14 +10,14 @@ import {Phrase} from "@/i18n/phrases";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
 export default (props: {
-    searchValue: string;
-    onSearchValueChange: (value: string) => void;
-    isSearchExpanded: boolean;
-    onSearchExpandedChange: (expanded: boolean) => void;
-    onAddThing: () => void;
-    addThingDisabled: boolean;
-    onRefreshThings: () => void;
-    refreshThingsDisabled: boolean;
+    readonly searchValue: string;
+    readonly onSearchValueChange: (value: string) => void;
+    readonly isSearchExpanded: boolean;
+    readonly onSearchExpandedChange: (expanded: boolean) => void;
+    readonly onAddThing: () => void;
+    readonly addThingDisabled: boolean;
+    readonly onRefreshThings: () => void;
+    readonly refreshThingsDisabled: boolean;
 }) => {
     const translate = useTranslate();
 

@@ -10,7 +10,9 @@ import type {Phrase} from "@/i18n/phrases";
  * treatment so deletion looks identical everywhere. Dismissals (closing panels,
  * collapsing search) keep the X icon and must not use this.
  */
-export default (props: Parameters<typeof Button>[0] & {label: Phrase}) => {
+export default (
+    props: Parameters<typeof Button>[0] & {readonly label: Phrase},
+) => {
     const translate = useTranslate();
     const others = omit(props, "label", "class");
 

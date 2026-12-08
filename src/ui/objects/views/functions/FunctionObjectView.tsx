@@ -17,14 +17,16 @@ import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
 import ParameterNameField from "./ParameterNameField";
 
 export default (props: {
-    node: FunctionNode;
-    path: DeepReadonly<ObjectSelectionPath>;
-    setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
-    widthBudgetInPixels: number;
+    readonly node: FunctionNode;
+    readonly path: DeepReadonly<ObjectSelectionPath>;
+    readonly setObject:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
+    readonly widthBudgetInPixels: number;
     /**
      * The layout mode of the function block itself.
      */
-    layoutMode: LayoutMode;
+    readonly layoutMode: LayoutMode;
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();

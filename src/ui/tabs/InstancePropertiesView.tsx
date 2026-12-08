@@ -66,14 +66,14 @@ const changeKnowledge = async (
 };
 
 const KnowledgeActionButton = (props: {
-    change: KnowledgeChange;
-    label: Phrase;
-    busyLabel: Phrase;
-    icon: JSX.Element;
-    busy: KnowledgeChange | undefined;
-    disabled: boolean;
-    severity?: ButtonSeverity;
-    onClick: (change: KnowledgeChange) => void;
+    readonly change: KnowledgeChange;
+    readonly label: Phrase;
+    readonly busyLabel: Phrase;
+    readonly icon: JSX.Element;
+    readonly busy: KnowledgeChange | undefined;
+    readonly disabled: boolean;
+    readonly severity?: ButtonSeverity;
+    readonly onClick: (change: KnowledgeChange) => void;
 }) => {
     const translate = useTranslate();
 

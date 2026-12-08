@@ -10,8 +10,10 @@ import Select from "../../../reuse/Select";
 import {useEnclosingFunctions} from "../../enclosingFunctions";
 
 export default (props: {
-    node: ParameterNode;
-    setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
+    readonly node: ParameterNode;
+    readonly setObject:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
 }) => {
     const translate = useTranslate();
     const outerEnclosingFunctions = useEnclosingFunctions();

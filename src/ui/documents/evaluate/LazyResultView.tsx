@@ -20,7 +20,7 @@ import type {LazyResultRuntime} from "./evaluateRuntime";
  * iterator belong to the runtime, so switching away from the document and back
  * does not lose the loaded pages.
  */
-export default (props: {lazy: LazyResultRuntime}) => {
+export default (props: {readonly lazy: LazyResultRuntime}) => {
     const [connections] = useConnectionState();
     const translate = useTranslate();
 

@@ -10,7 +10,7 @@ import {View} from "@/state/common";
 
 import ViewButton from "./ViewButton";
 
-export default (props: {compact?: boolean}) => {
+export default (props: {readonly compact?: boolean}) => {
     const translate = useTranslate();
 
     return (

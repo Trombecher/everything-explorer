@@ -7,7 +7,7 @@ import type {Atom} from "@/model/atoms";
 import CopyIcon from "@/ui/icons/actions/CopyIcon";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
-export default (props: {atom: Atom}) => {
+export default (props: {readonly atom: Atom}) => {
     const translate = useTranslate();
 
     const copyIdLabel = () => translate(Phrase.CopyId, undefined);

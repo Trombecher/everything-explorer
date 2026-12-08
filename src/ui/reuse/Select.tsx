@@ -4,14 +4,14 @@ import ChevronsUpDownIcon from "@lucide/solid/icons/chevrons-up-down";
 import type {Element} from "solid-js";
 
 export default <T, I extends string>(props: {
-    options: readonly T[];
-    value: T;
-    onChange: (newValue: T) => void;
-    idFromValue: (value: T) => I;
-    idToValue: (id: I) => T;
-    class?: string;
-    stringifyValue: (value: T) => string;
-    description: Element;
+    readonly options: readonly T[];
+    readonly value: T;
+    readonly onChange: (newValue: T) => void;
+    readonly idFromValue: (value: T) => I;
+    readonly idToValue: (id: I) => T;
+    readonly class?: string;
+    readonly stringifyValue: (value: T) => string;
+    readonly description: Element;
 }) => {
     return (
         <Select<I>

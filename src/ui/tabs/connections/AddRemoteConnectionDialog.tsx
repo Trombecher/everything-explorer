@@ -38,8 +38,8 @@ const parseUrl = (text: string): string | undefined => {
  * reset effect and no reset call on the individual close paths.
  */
 const Content = (props: {
-    onAdd: (url: string, name: string) => void;
-    onClose: () => void;
+    readonly onAdd: (url: string, name: string) => void;
+    readonly onClose: () => void;
 }) => {
     const [connections] = useConnectionState();
     const translate = useTranslate();
@@ -154,9 +154,9 @@ const Content = (props: {
 };
 
 export default (props: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    onAdd: (url: string, name: string) => void;
+    readonly open: boolean;
+    readonly onOpenChange: (open: boolean) => void;
+    readonly onAdd: (url: string, name: string) => void;
 }) => (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
         <Dialog.Portal>

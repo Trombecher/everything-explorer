@@ -11,8 +11,8 @@ import {createSignal, onSettled} from "solid-js";
  * Use this to measure a whole list once instead of measuring every item.
  */
 export default (props: {
-    class?: string;
-    children: (widthInPixels: Accessor<number>) => Element;
+    readonly class?: string;
+    readonly children: (widthInPixels: Accessor<number>) => Element;
 }) => {
     // Start "wide" (Infinity) so the first paint uses the row layout instead of
     // flashing a column. The first measurement in `onSettled` then commits the

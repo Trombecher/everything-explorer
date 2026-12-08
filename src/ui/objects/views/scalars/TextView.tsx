@@ -4,8 +4,8 @@ import {createEffect, createSignal} from "solid-js";
 import {ObjectType, type TextObject} from "@/model";
 
 export default (props: {
-    text: TextObject;
-    setText: ((newText: TextObject) => void) | undefined;
+    readonly text: TextObject;
+    readonly setText: ((newText: TextObject) => void) | undefined;
 }) => {
     const [text, setText] = createSignal("");
     const [editing, setEditing] = createSignal(false);

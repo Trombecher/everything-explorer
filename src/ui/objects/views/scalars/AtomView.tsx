@@ -13,8 +13,8 @@ import {createAtomName} from "../../createAtomName";
 const MAX_ATOM_VALUE = (1n << 128n) - 1n;
 
 export default (props: {
-    atom: Atom;
-    setAtom: ((newAtom: Atom) => void) | undefined;
+    readonly atom: Atom;
+    readonly setAtom: ((newAtom: Atom) => void) | undefined;
 }) => {
     const atomNames = useAtomNames();
     const [connections] = useConnectionState();

@@ -22,7 +22,7 @@ const severityClasses: Record<ButtonSeverity, string> = {
 };
 
 export default (
-    props: Parameters<typeof Button>[0] & {severity?: ButtonSeverity},
+    props: Parameters<typeof Button>[0] & {readonly severity?: ButtonSeverity},
 ) => {
     const otherProps = omit(props, "severity");
 

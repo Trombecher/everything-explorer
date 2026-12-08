@@ -20,10 +20,10 @@ import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
 
 export default (props: {
-    block: BinaryOperationBlock;
-    path: ObjectSelectionPath;
-    wholeWidthBudgetInPixels: number;
-    setObject?: ((newObject: EverythingObject) => void) | undefined;
+    readonly block: BinaryOperationBlock;
+    readonly path: ObjectSelectionPath;
+    readonly wholeWidthBudgetInPixels: number;
+    readonly setObject?: ((newObject: EverythingObject) => void) | undefined;
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();

@@ -14,9 +14,9 @@ import Button from "@/ui/reuse/Button";
  * `action.error()`) and can keep rendering the component under its own `Show`.
  */
 export default (props: {
-    error: string;
-    title?: Phrase;
-    onRetry?: () => void;
+    readonly error: string;
+    readonly title?: Phrase;
+    readonly onRetry?: () => void;
 }) => {
     const translate = useTranslate();
 

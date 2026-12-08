@@ -27,17 +27,17 @@ const menuItemClass =
  * drop target and the context-menu trigger, so both work anywhere on the row.
  */
 export default (props: {
-    id: DocumentId;
-    title: string;
-    index: number;
-    active: boolean;
-    tabIndex: number;
-    compact?: boolean;
-    onActivate: () => void;
-    onClose: () => void;
-    onCloseOthers: () => void;
-    onCloseAll: () => void;
-    onReorder: (id: DocumentId, targetIndex: number) => void;
+    readonly id: DocumentId;
+    readonly title: string;
+    readonly index: number;
+    readonly active: boolean;
+    readonly tabIndex: number;
+    readonly compact?: boolean;
+    readonly onActivate: () => void;
+    readonly onClose: () => void;
+    readonly onCloseOthers: () => void;
+    readonly onCloseAll: () => void;
+    readonly onReorder: (id: DocumentId, targetIndex: number) => void;
 }) => {
     const translate = useTranslate();
     const [dragging, setDragging] = createSignal(false);

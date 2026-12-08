@@ -52,9 +52,7 @@ export class Clipboard {
         }
 
         return new Clipboard(
-            Object.freeze(
-                slots.map(slot => ({name: slot.name, object: slot.object})),
-            ),
+            slots.map(slot => ({name: slot.name, object: slot.object})),
         );
     }
 
@@ -72,22 +70,20 @@ export class Clipboard {
             restored.push({name, object: slot.object});
         }
 
-        return new Clipboard(Object.freeze(restored));
+        return new Clipboard(restored);
     }
 
     public static empty(): Clipboard {
-        return new Clipboard(Object.freeze([]));
+        return new Clipboard([]);
     }
 
     private constructor(public readonly slots: readonly ClipboardSlot[]) {}
 
     public withCopiedObject(object: EverythingObject): Clipboard {
-        return new Clipboard(
-            Object.freeze([
-                {name: defaultSlotName(this.slots), object},
-                ...this.slots,
-            ]),
-        );
+        return new Clipboard([
+            {name: defaultSlotName(this.slots), object},
+            ...this.slots,
+        ]);
     }
 
     public withRenamedSlot(slotIndex: number, newName: string): Clipboard {
@@ -98,12 +94,10 @@ export class Clipboard {
         if (name.length === 0 || name === slot.name) return this;
 
         return new Clipboard(
-            Object.freeze(
-                this.slots.map((candidate, index) =>
-                    index === slotIndex
-                        ? {name, object: candidate.object}
-                        : candidate,
-                ),
+            this.slots.map((candidate, index) =>
+                index === slotIndex
+                    ? {name, object: candidate.object}
+                    : candidate,
             ),
         );
     }
@@ -112,7 +106,7 @@ export class Clipboard {
         if (this.slots[slotIndex] === undefined) return this;
 
         return new Clipboard(
-            Object.freeze(this.slots.filter((_, index) => index !== slotIndex)),
+            this.slots.filter((_, index) => index !== slotIndex),
         );
     }
 }

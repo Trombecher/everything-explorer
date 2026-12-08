@@ -18,7 +18,11 @@ export const viewToPhrase = {
     [View.Debug]: Phrase.Debug,
 } as const satisfies Record<View, Phrase>;
 
-export default (props: {view: View; icon: Element; compact?: boolean}) => {
+export default (props: {
+    readonly view: View;
+    readonly icon: Element;
+    readonly compact?: boolean;
+}) => {
     const currentView = useCurrentView();
     const activeDocumentId = useActiveDocumentId();
     const translate = useTranslate();

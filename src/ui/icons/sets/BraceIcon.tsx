@@ -1,4 +1,7 @@
-export default (props: {side: "left" | "right"; class?: string}) => {
+export default (props: {
+    readonly side: "left" | "right";
+    readonly class?: string;
+}) => {
     const className = () =>
         props.side === "right"
             ? `${props.class ?? ""} -scale-x-100`.trim()

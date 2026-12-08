@@ -5,13 +5,13 @@ import type {ObjectSelectionPath} from "../../selection";
 import CollectionObjectView from "./CollectionObjectView";
 
 export default (props: {
-    composite: EverythingComposite;
-    setComposite:
+    readonly composite: EverythingComposite;
+    readonly setComposite:
         | ((newComposite: EverythingObject | undefined) => void)
         | undefined;
-    path: DeepReadonly<ObjectSelectionPath>;
+    readonly path: DeepReadonly<ObjectSelectionPath>;
 
-    widthBudgetInPixels: number;
+    readonly widthBudgetInPixels: number;
 }) => (
     <CollectionObjectView
         collection={props.composite}

@@ -5,8 +5,8 @@ import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 
 export default (props: {
-    name: string | undefined;
-    setName: ((newName: string | undefined) => void) | undefined;
+    readonly name: string | undefined;
+    readonly setName: ((newName: string | undefined) => void) | undefined;
 }) => {
     const translate = useTranslate();
 

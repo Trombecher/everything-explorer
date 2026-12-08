@@ -20,13 +20,13 @@ type NoArgumentPhrase = {
  * always reads the current `title` / `description` for the pending action.
  */
 export default (props: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    title: NoArgumentPhrase;
-    description?: NoArgumentPhrase;
-    confirmLabel: NoArgumentPhrase;
-    severity?: ButtonSeverity;
-    onConfirm: () => void;
+    readonly open: boolean;
+    readonly onOpenChange: (open: boolean) => void;
+    readonly title: NoArgumentPhrase;
+    readonly description?: NoArgumentPhrase;
+    readonly confirmLabel: NoArgumentPhrase;
+    readonly severity?: ButtonSeverity;
+    readonly onConfirm: () => void;
 }) => {
     const translate = useTranslate();
 

@@ -148,7 +148,7 @@ export class ConnectionState {
         }
 
         return new ConnectionState(
-            Object.freeze([...connections]),
+            [...connections],
             lastUsedConnectionIndex,
             connectionClient,
         );
@@ -194,14 +194,14 @@ export class ConnectionState {
                   );
 
         return new ConnectionState(
-            Object.freeze(unique),
+            unique,
             rememberedIndex === -1 ? undefined : rememberedIndex,
             undefined,
         );
     }
 
     public static empty(): ConnectionState {
-        return new ConnectionState(Object.freeze([]), undefined, undefined);
+        return new ConnectionState([], undefined, undefined);
     }
 
     private constructor(
@@ -347,7 +347,7 @@ export class ConnectionState {
 
         const next = ConnectionState.create(
             this.connectionClient,
-            Object.freeze([connection, ...this.connections]),
+            [connection, ...this.connections],
             lastUsedConnectionIndex,
         );
 

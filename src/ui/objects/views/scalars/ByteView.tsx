@@ -6,8 +6,8 @@ import {ObjectType, type ByteObject} from "@/model";
 import {formatByteValue, parseByteText} from "../../scalarFormatting";
 
 export default (props: {
-    byte: ByteObject;
-    setByte: ((newByte: ByteObject) => void) | undefined;
+    readonly byte: ByteObject;
+    readonly setByte: ((newByte: ByteObject) => void) | undefined;
 }) => {
     const [text, setText] = createSignal("");
     const [editing, setEditing] = createSignal(false);

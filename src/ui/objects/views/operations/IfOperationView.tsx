@@ -15,13 +15,15 @@ import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
 
 const IfBranchRow = (props: {
-    icon: "check" | "x";
-    object: EverythingObject;
-    path: ObjectSelectionPath;
-    widthBudgetInPixels: number;
-    replaceParentWithThis: (() => void) | undefined;
-    setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
-    leftArrowSiblingIndex: number | undefined;
+    readonly icon: "check" | "x";
+    readonly object: EverythingObject;
+    readonly path: ObjectSelectionPath;
+    readonly widthBudgetInPixels: number;
+    readonly replaceParentWithThis: (() => void) | undefined;
+    readonly setObject:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
+    readonly leftArrowSiblingIndex: number | undefined;
 }) => {
     // One row of the stacked branches, with its icon in front of the child.
     const layoutOptions = useLayoutOptions();
@@ -47,10 +49,12 @@ const IfBranchRow = (props: {
 };
 
 export default (props: {
-    block: IfNode;
-    path: ObjectSelectionPath;
-    wholeWidthBudgetInPixels: number;
-    setObject?: ((newObject: EverythingObject | undefined) => void) | undefined;
+    readonly block: IfNode;
+    readonly path: ObjectSelectionPath;
+    readonly wholeWidthBudgetInPixels: number;
+    readonly setObject?:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();

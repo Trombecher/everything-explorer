@@ -904,7 +904,7 @@ const objectToNodeWithoutCache = (
 const withoutAtomConstructors = (
     properties: readonly EverythingObject[],
     withoutAtomValues: readonly bigint[],
-): EverythingObject[] =>
+): readonly EverythingObject[] =>
     properties.filter(property => {
         if (property.type !== ObjectType.Construction) return true;
         if (property.constructor.type !== ObjectType.Atom) return true;
@@ -943,7 +943,7 @@ const singleAtomPropertyValue = (
 const atomPropertyValues = (
     composite: EverythingComposite,
     atomValue: bigint,
-): EverythingObject[] => {
+): readonly EverythingObject[] => {
     const values: EverythingObject[] = [];
 
     for (const property of composite.properties) {

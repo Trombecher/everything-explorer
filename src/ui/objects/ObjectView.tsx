@@ -29,19 +29,21 @@ import ObjectViewContent from "./views/ObjectViewContent";
 export const ObjectViewPreviewContext = createContext<boolean>(false);
 
 export const ObjectView = (props: {
-    object: EverythingObject;
-    setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
-    path: DeepReadonly<ObjectSelectionPath>;
+    readonly object: EverythingObject;
+    readonly setObject:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
+    readonly path: DeepReadonly<ObjectSelectionPath>;
 
     /**
      * How many siblings this object view has **INCLUDING ITSELF**.
      */
-    siblingCount: number;
+    readonly siblingCount: number;
 
     /**
      * Available width for this view's border box in px.
      */
-    widthBudgetInPixels: number;
+    readonly widthBudgetInPixels: number;
 
     /**
      * Tries to replace the parent with this object. Selection is handled by
@@ -49,23 +51,23 @@ export const ObjectView = (props: {
      *
      * The object view calling this function is selected.
      */
-    replaceParentWithThis: (() => void) | undefined;
+    readonly replaceParentWithThis: (() => void) | undefined;
 
     /**
      * The layout mode of the parent object.
      */
-    parentObjectLayoutMode: LayoutMode;
+    readonly parentObjectLayoutMode: LayoutMode;
 
     /**
      * Overrides which sibling the left arrow selects. This is needed for blocks
      * whose children are laid out both vertically and horizontally.
      */
-    leftArrowSiblingIndex?: number;
+    readonly leftArrowSiblingIndex?: number;
 
     /**
      * Whether to apply margin-left for indentation.
      */
-    indentLeft: boolean;
+    readonly indentLeft: boolean;
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();

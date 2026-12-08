@@ -16,40 +16,40 @@ export default (props: {
     /**
      * Label announced by screen readers.
      */
-    label: string;
+    readonly label: string;
 
     /**
      * Current width of the resized pane in px.
      */
-    width: Accessor<number>;
+    readonly width: Accessor<number>;
 
     /**
      * Called with the new width in px whenever the user resizes.
      */
-    setWidth: (width: number) => void;
+    readonly setWidth: (width: number) => void;
 
     /**
      * Lower bound of the width in px.
      */
-    minWidth: number;
+    readonly minWidth: number;
 
     /**
      * Upper bound of the width in px. May be reactive.
      */
-    maxWidth: number | Accessor<number>;
+    readonly maxWidth: number | Accessor<number>;
 
     /**
      * The side of the separator that the resized pane is on. A pane on the
      * `end` side grows when the separator is dragged left.
      */
-    resizedSide?: "start" | "end";
+    readonly resizedSide?: "start" | "end";
 
     /**
      * Width change in px per arrow key press.
      */
-    keyboardStep?: number;
+    readonly keyboardStep?: number;
 
-    class?: string;
+    readonly class?: string;
 }) => {
     const [resizing, setResizing] = createSignal(false);
 

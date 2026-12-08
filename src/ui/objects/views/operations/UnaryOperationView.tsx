@@ -221,10 +221,12 @@ const withOperand = (
 };
 
 export default (props: {
-    block: UnaryOperationBlock;
-    path: ObjectSelectionPath;
-    wholeWidthBudgetInPixels: number;
-    setObject?: ((newObject: EverythingObject | undefined) => void) | undefined;
+    readonly block: UnaryOperationBlock;
+    readonly path: ObjectSelectionPath;
+    readonly wholeWidthBudgetInPixels: number;
+    readonly setObject?:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();

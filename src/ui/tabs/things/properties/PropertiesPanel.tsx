@@ -31,7 +31,10 @@ import PropertyRow from "./PropertyRow";
  */
 const REMOVE_BUTTON_SPACE = 48;
 
-export default (props: {selectedAtom: Atom; close: () => void}) => {
+export default (props: {
+    readonly selectedAtom: Atom;
+    readonly close: () => void;
+}) => {
     const [connections] = useConnectionState();
     const translate = useTranslate();
     const name = createAtomName(() => props.selectedAtom);
@@ -122,8 +125,8 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
 };
 
 const PropertiesContent = (props: {
-    selectedAtom: Atom;
-    properties: readonly EverythingObject[];
+    readonly selectedAtom: Atom;
+    readonly properties: readonly EverythingObject[];
 }) => {
     const [connections] = useConnectionState();
     const translate = useTranslate();

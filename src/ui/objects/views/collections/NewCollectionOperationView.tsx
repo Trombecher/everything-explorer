@@ -26,10 +26,12 @@ import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
  * whether their children are set items or composite properties.
  */
 export default (props: {
-    block: NewSetNode | NewCompositeNode;
-    path: ObjectSelectionPath;
-    wholeWidthBudgetInPixels: number;
-    setObject?: ((newObject: EverythingObject | undefined) => void) | undefined;
+    readonly block: NewSetNode | NewCompositeNode;
+    readonly path: ObjectSelectionPath;
+    readonly wholeWidthBudgetInPixels: number;
+    readonly setObject?:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();

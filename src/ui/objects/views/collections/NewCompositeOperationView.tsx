@@ -5,10 +5,12 @@ import type {ObjectSelectionPath} from "../../selection";
 import NewCollectionOperationView from "./NewCollectionOperationView";
 
 export default (props: {
-    block: NewCompositeNode;
-    path: ObjectSelectionPath;
-    wholeWidthBudgetInPixels: number;
-    setObject?: ((newObject: EverythingObject | undefined) => void) | undefined;
+    readonly block: NewCompositeNode;
+    readonly path: ObjectSelectionPath;
+    readonly wholeWidthBudgetInPixels: number;
+    readonly setObject?:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
 }) => (
     <NewCollectionOperationView
         block={props.block}

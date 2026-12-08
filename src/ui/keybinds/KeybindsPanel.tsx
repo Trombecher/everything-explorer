@@ -15,7 +15,7 @@ type SearchEntry = {
     readonly groupTitle: string;
 };
 
-const KeybindRowView = (props: {row: KeybindRow}) => {
+const KeybindRowView = (props: {readonly row: KeybindRow}) => {
     const translate = useTranslate();
 
     return (

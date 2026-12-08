@@ -94,7 +94,7 @@ export const itemOfContainsProperty = (
  */
 export const setItemsToCompositeProperties = (
     items: readonly EverythingObject[],
-): EverythingObject[] => items.map(containsProperty);
+): readonly EverythingObject[] => items.map(containsProperty);
 
 /**
  * Projects the properties of a canonical set composite into its items.
@@ -105,7 +105,7 @@ export const setItemsToCompositeProperties = (
  */
 export const compositePropertiesToSetItems = (
     properties: readonly EverythingObject[],
-): EverythingObject[] | undefined => {
+): readonly EverythingObject[] | undefined => {
     const items: EverythingObject[] = [];
 
     for (const property of properties) {
@@ -125,7 +125,7 @@ export const defaultObject = {
 
 const deduplicateObjects = (
     objects: readonly EverythingObject[],
-): EverythingObject[] => {
+): readonly EverythingObject[] => {
     const unique: EverythingObject[] = [];
     for (const object of objects) {
         if (!unique.some(existing => objectsEqual(existing, object))) {

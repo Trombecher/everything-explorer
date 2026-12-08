@@ -29,7 +29,10 @@ import LazyResultView from "./LazyResultView";
  * documents or views unmounts the pane without discarding the expression, the
  * result or the loaded lazy pages.
  */
-export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
+export default (props: {
+    readonly id: DocumentId;
+    readonly runtime: EvaluateRuntime;
+}) => {
     const [connections] = useConnectionState();
     const [, setDocuments] = useDocumentsState();
     const translate = useTranslate();

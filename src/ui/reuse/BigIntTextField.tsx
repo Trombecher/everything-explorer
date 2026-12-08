@@ -20,23 +20,23 @@ const parseDecimalInteger = (
 };
 
 export default (props: {
-    value: bigint;
-    setValue: ((newValue: bigint) => void) | undefined;
+    readonly value: bigint;
+    readonly setValue: ((newValue: bigint) => void) | undefined;
 
     /**
      * Text shown while the field is not being edited. Defaults to the decimal
      * representation of the value.
      */
-    formatValue?: (value: bigint) => string;
+    readonly formatValue?: (value: bigint) => string;
 
     /**
      * Additional validation applied after parsing. Invalid input is shown with
      * a red outline and is not committed.
      */
-    isValid?: (value: bigint) => boolean;
+    readonly isValid?: (value: bigint) => boolean;
 
-    title?: string;
-    inputClass?: string;
+    readonly title?: string;
+    readonly inputClass?: string;
 }) => {
     const [text, setText] = createSignal("");
     const [editing, setEditing] = createSignal(false);

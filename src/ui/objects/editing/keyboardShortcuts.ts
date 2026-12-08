@@ -46,14 +46,19 @@ const isHandledKey = (key: string): boolean =>
     || isInsertionShortcut(key);
 
 export const handleKeyDown = (props: {
-    event: KeyboardEvent & {currentTarget: HTMLDivElement; target: Element};
-    objectSelection: ObjectSelectionHandle;
-    siblingCount: number;
-    object: EverythingObject;
-    setObject: ((newObject: EverythingObject | undefined) => void) | undefined;
-    replaceParentWithThis: (() => void) | undefined;
-    parentObjectLayoutMode: LayoutMode;
-    leftArrowSiblingIndex: number | undefined;
+    readonly event: KeyboardEvent & {
+        readonly currentTarget: HTMLDivElement;
+        readonly target: Element;
+    };
+    readonly objectSelection: ObjectSelectionHandle;
+    readonly siblingCount: number;
+    readonly object: EverythingObject;
+    readonly setObject:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
+    readonly replaceParentWithThis: (() => void) | undefined;
+    readonly parentObjectLayoutMode: LayoutMode;
+    readonly leftArrowSiblingIndex: number | undefined;
 }) => {
     if (
         props.event.target.tagName === "INPUT"

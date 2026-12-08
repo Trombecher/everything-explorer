@@ -14,7 +14,10 @@ import ObjectPreview from "./ObjectPreview";
 const keyLabel = (index: number): string =>
     index === 9 ? "0" : String(index + 1);
 
-export default (props: {slot: ClipboardSlot; index: Accessor<number>}) => {
+export default (props: {
+    readonly slot: ClipboardSlot;
+    readonly index: Accessor<number>;
+}) => {
     const [, setClipboard] = useClipboardState();
     const translate = useTranslate();
 

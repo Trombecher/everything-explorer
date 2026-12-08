@@ -11,10 +11,12 @@ import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
 
 export default (props: {
-    block: SetCountNode;
-    path: ObjectSelectionPath;
-    wholeWidthBudgetInPixels: number;
-    setObject?: ((newObject: EverythingObject | undefined) => void) | undefined;
+    readonly block: SetCountNode;
+    readonly path: ObjectSelectionPath;
+    readonly wholeWidthBudgetInPixels: number;
+    readonly setObject?:
+        | ((newObject: EverythingObject | undefined) => void)
+        | undefined;
 }) => {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();

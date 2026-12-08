@@ -3,8 +3,8 @@ import BlackBoardZIcon from "@/ui/icons/math/BlackBoardZIcon";
 import BigIntTextField from "@/ui/reuse/BigIntTextField";
 
 export default (props: {
-    integer: IntegerObject;
-    setInteger: ((newInteger: IntegerObject) => void) | undefined;
+    readonly integer: IntegerObject;
+    readonly setInteger: ((newInteger: IntegerObject) => void) | undefined;
 }) => {
     return (
         <>

@@ -26,7 +26,7 @@ import App from "./ui/App";
 import {AtomNamesContext, createAtomNames} from "./ui/objects/atomNames";
 import {createReloadShortcut} from "./ui/reloadShortcut";
 
-export default (props: {initialState: InitialAppStates}) => (
+export default (props: {readonly initialState: InitialAppStates}) => (
     <AppStateProvider initial={props.initialState}>
         <AppShell />
     </AppStateProvider>
