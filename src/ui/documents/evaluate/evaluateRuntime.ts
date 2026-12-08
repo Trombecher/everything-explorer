@@ -2,13 +2,13 @@ import type {Accessor, Setter} from "solid-js";
 import {createSignal} from "solid-js";
 
 import type {ConnectionClient, LazyObjectIterator} from "@/connect";
+import {isRequestFailure, type RequestFailure} from "@/connect/errors";
 import {type EverythingObject} from "@/model";
 import {ObjectHistory} from "@/ui/objects/history";
 import {
     createLocalObjectSelectionHandle,
     type ObjectSelectionHandle,
 } from "@/ui/objects/selection";
-import {errorMessage} from "@/util";
 
 /**
  * The number of values to request from a lazy evaluation result per page.
@@ -25,7 +25,7 @@ export type EvaluateState =
     | {readonly kind: "loading"}
     | {readonly kind: "object"; readonly object: EverythingObject}
     | {readonly kind: "lazy"; readonly lazy: LazyResultRuntime}
-    | {readonly kind: "error"; readonly message: string};
+    | {readonly kind: "error"; readonly failure: RequestFailure};
 
 /**
  * The paged state of a lazy evaluation result.
@@ -39,12 +39,12 @@ export class LazyResultRuntime {
     public readonly objects: Accessor<readonly EverythingObject[]>;
     public readonly exhausted: Accessor<boolean>;
     public readonly loading: Accessor<boolean>;
-    public readonly error: Accessor<string | undefined>;
+    public readonly error: Accessor<RequestFailure | undefined>;
 
     private readonly setObjects: Setter<readonly EverythingObject[]>;
     private readonly setExhausted: Setter<boolean>;
     private readonly setLoading: Setter<boolean>;
-    private readonly setError: Setter<string | undefined>;
+    private readonly setError: Setter<RequestFailure | undefined>;
 
     private disposed = false;
     private loadingMore = false;
@@ -55,7 +55,7 @@ export class LazyResultRuntime {
         );
         const [exhausted, setExhausted] = createSignal(false);
         const [loading, setLoading] = createSignal(false);
-        const [error, setError] = createSignal<string | undefined>();
+        const [error, setError] = createSignal<RequestFailure | undefined>();
 
         this.objects = objects;
         this.setObjects = setObjects;
@@ -84,13 +84,13 @@ export class LazyResultRuntime {
 
                 if (this.disposed) return;
 
+                if (isRequestFailure(page)) {
+                    this.setError(page);
+                    return;
+                }
+
                 this.setObjects(current => [...current, ...page.objects]);
                 this.setExhausted(page.exhausted);
-            } catch (cause) {
-                if (this.disposed) return;
-
-                console.error("failed to load more lazy results", cause);
-                this.setError(errorMessage(cause));
             } finally {
                 this.loadingMore = false;
 
@@ -105,17 +105,17 @@ export class LazyResultRuntime {
      * Idempotent: only the first call deletes it, and deletion is safe even if
      * the exhausted iterator was already deleted by the server. Disposal never
      * writes a signal.
+     *
+     * Deletion is best-effort cleanup: the iterator is gone from this runtime
+     * either way, and a failed delete leaves only a server-side iterator that
+     * the server releases on its own. Its failure value is therefore ignored.
      */
     public dispose(options?: {keepalive?: boolean}): void {
         if (this.disposed) return;
 
         this.disposed = true;
 
-        void this.iterator
-            .delete({keepalive: options?.keepalive ?? false})
-            .catch(cause =>
-                console.error("failed to delete lazy iterator", cause),
-            );
+        void this.iterator.delete({keepalive: options?.keepalive ?? false});
     }
 }
 
@@ -180,38 +180,31 @@ export class EvaluateRuntime {
         this.setState({kind: "loading"});
 
         void (async () => {
-            try {
-                const result = await client.evaluateObject(object);
+            const result = await client.evaluateObject(object);
 
-                if (this.disposed || token !== this.requestToken) {
-                    if (result.kind === "iterator") {
-                        void result.iterator
-                            .delete()
-                            .catch(cause =>
-                                console.error(
-                                    "failed to delete stale lazy iterator",
-                                    cause,
-                                ),
-                            );
-                    }
-
-                    return;
+            if (this.disposed || token !== this.requestToken) {
+                if (!isRequestFailure(result) && result.kind === "iterator") {
+                    // Deleting a stale iterator is best-effort and idempotent,
+                    // so its failure value is ignored.
+                    void result.iterator.delete();
                 }
 
-                if (result.kind === "object") {
-                    this.setState({kind: "object", object: result.object});
-                    return;
-                }
-
-                const lazy = new LazyResultRuntime(result.iterator);
-                this.lazy = lazy;
-                this.setState({kind: "lazy", lazy});
-            } catch (cause) {
-                if (this.disposed || token !== this.requestToken) return;
-
-                console.error("failed to evaluate object", cause);
-                this.setState({kind: "error", message: errorMessage(cause)});
+                return;
             }
+
+            if (isRequestFailure(result)) {
+                this.setState({kind: "error", failure: result});
+                return;
+            }
+
+            if (result.kind === "object") {
+                this.setState({kind: "object", object: result.object});
+                return;
+            }
+
+            const lazy = new LazyResultRuntime(result.iterator);
+            this.lazy = lazy;
+            this.setState({kind: "lazy", lazy});
         })();
     }
 

@@ -1,5 +1,5 @@
 import FolderOpenIcon from "@lucide/solid/icons/folder-open";
-import {createMemo, Errored, Loading, Show} from "solid-js";
+import {createMemo, Loading, Show} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {useTranslate} from "@/context";
@@ -11,12 +11,30 @@ import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import LanguageSelector from "./LanguageSelector";
 import ThemeSelector from "./ThemeSelector";
 
+/**
+ * The settings path is unavailable because the IPC request failed.
+ *
+ * `undefined` is reserved for "not running in the app", where there is no
+ * settings file at all.
+ */
+const SettingsPathUnavailable: unique symbol = Symbol();
+
+const isSettingsPathUnavailable = (value: string | symbol): value is symbol =>
+    value === SettingsPathUnavailable;
+
 export default () => {
     const translate = useTranslate();
 
-    const settingsPath = createMemo(async () => {
+    const settingsPath = createMemo<
+        string | undefined | typeof SettingsPathUnavailable
+    >(async () => {
         if (!backend.isApp()) return undefined;
-        return backend.getAppSettingsPath();
+
+        try {
+            return await backend.getAppSettingsPath();
+        } catch {
+            return SettingsPathUnavailable;
+        }
     });
 
     const openSettingsFile = createAsyncAction(() =>
@@ -41,33 +59,25 @@ export default () => {
                                 {translate(Phrase.AppSettingsFile, undefined)}
                             </p>
                             <Loading fallback={null}>
-                                <Errored
-                                    fallback={error => {
-                                        // A function fallback suppresses the
-                                        // boundary's own console log.
-                                        console.error(error());
-
-                                        return (
+                                <Show when={settingsPath()} keyed>
+                                    {path =>
+                                        isSettingsPathUnavailable(path) ? (
                                             <p class="mt-1 text-xs text-danger-fg">
                                                 {translate(
                                                     Phrase.SettingsFilePathLoadFailed,
                                                     undefined,
                                                 )}
                                             </p>
-                                        );
-                                    }}
-                                >
-                                    <Show when={settingsPath()} keyed>
-                                        {path => (
+                                        ) : (
                                             <p
                                                 class="mt-1 font-mono text-xs wrap-break-word text-fg-muted"
                                                 title={path}
                                             >
                                                 {path}
                                             </p>
-                                        )}
-                                    </Show>
-                                </Errored>
+                                        )
+                                    }
+                                </Show>
                             </Loading>
                             <p class="mt-2 text-xs text-fg-muted">
                                 {translate(

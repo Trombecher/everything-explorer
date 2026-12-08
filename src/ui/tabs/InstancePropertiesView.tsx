@@ -8,6 +8,7 @@ import {type JSX} from "@solidjs/web";
 import {createSignal, Show} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
+import {requestFailureDetail, type RequestFailure} from "@/connect/errors";
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 
@@ -50,17 +51,14 @@ type BusyOperation = KnowledgeChange | typeof CompactBusy;
 const changeKnowledge = async (
     client: ConnectionClient,
     change: KnowledgeChange,
-) => {
+): Promise<void | RequestFailure> => {
     switch (change) {
         case KnowledgeChange.AddBase:
-            await client.addBaseKnowledge(false);
-            break;
+            return client.addBaseKnowledge(false);
         case KnowledgeChange.AddBaseWithNames:
-            await client.addBaseKnowledge(true);
-            break;
+            return client.addBaseKnowledge(true);
         case KnowledgeChange.Clear:
-            await client.clearKnowledge();
-            break;
+            return client.clearKnowledge();
     }
 };
 
@@ -111,23 +109,29 @@ export default () => {
      * only ever run one operation at a time. `createAsyncAction` also drops
      * duplicate calls that arrive while a run is still in flight.
      */
-    const action = createAsyncAction(async (operation: Operation) => {
-        setBusy(
-            operation.kind === OperationKind.Change
-                ? operation.change
-                : CompactBusy,
-        );
+    const action = createAsyncAction(
+        async (operation: Operation): Promise<void | RequestFailure> => {
+            setBusy(
+                operation.kind === OperationKind.Change
+                    ? operation.change
+                    : CompactBusy,
+            );
 
-        try {
-            if (operation.kind === OperationKind.Compact) {
-                await operation.client.compact();
-            } else {
-                await changeKnowledge(operation.client, operation.change);
+            try {
+                if (operation.kind === OperationKind.Compact) {
+                    return await operation.client.compact();
+                }
+
+                return await changeKnowledge(
+                    operation.client,
+                    operation.change,
+                );
+            } finally {
+                setBusy(undefined);
             }
-        } finally {
-            setBusy(undefined);
-        }
-    });
+        },
+        requestFailureDetail,
+    );
 
     const run = (change: KnowledgeChange) => {
         const connectionClient = connections().connectionClient;

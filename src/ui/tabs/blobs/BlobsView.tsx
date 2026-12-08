@@ -14,7 +14,6 @@ import UploadIcon from "@lucide/solid/icons/upload";
 import {
     createMemo,
     createSignal,
-    Errored,
     For,
     Loading,
     onCleanup,
@@ -24,6 +23,11 @@ import {
 
 import * as backend from "@/backend/api";
 import type {ConnectionClient} from "@/connect";
+import {
+    isRequestFailure,
+    requestFailureDetail,
+    type RequestFailure,
+} from "@/connect/errors";
 import type {JsonBlobId} from "@/connect/wire";
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -261,11 +265,28 @@ export default () => {
 
     let fileInput: HTMLInputElement | undefined;
 
-    const blobs = createMemo<JsonBlobId[]>(async () => {
-        const client = connections().connectionClient;
-        if (!client) return [];
+    const blobs = createMemo<readonly JsonBlobId[] | RequestFailure>(
+        async () => {
+            const client = connections().connectionClient;
+            if (!client) return [];
 
-        return (await client.blobIds()).sort();
+            const ids = await client.blobIds();
+
+            if (isRequestFailure(ids)) return ids;
+
+            // `ids` is owned by the client and readonly, so sort a copy.
+            return [...ids].sort();
+        },
+    );
+
+    const blobsFailure = createMemo(() => {
+        const current = blobs();
+        return isRequestFailure(current) ? current : undefined;
+    });
+
+    const loadedBlobIds = createMemo<readonly JsonBlobId[]>(() => {
+        const current = blobs();
+        return isRequestFailure(current) ? [] : current;
     });
 
     const localKnowledgePath = createMemo(() => {
@@ -280,23 +301,29 @@ export default () => {
         void refresh(blobs).catch(() => {});
     };
 
-    const upload = createAsyncAction(async (files: readonly File[]) => {
-        const client = connections().connectionClient;
-        if (!client || files.length === 0) return;
+    const upload = createAsyncAction(
+        async (files: readonly File[]): Promise<void | RequestFailure> => {
+            const client = connections().connectionClient;
+            if (!client || files.length === 0) return;
 
-        try {
-            for (const file of files) {
-                const data = new Uint8Array(await file.arrayBuffer());
-                await client.putBlob(data);
+            try {
+                for (const file of files) {
+                    const data = new Uint8Array(await file.arrayBuffer());
+                    const failure = await client.putBlob(data);
+
+                    if (isRequestFailure(failure)) return failure;
+                }
+            } finally {
+                // A later file may fail after earlier ones were stored, so
+                // refresh even on failure. The view or the connection may also
+                // have been replaced while the upload was in flight; in that
+                // case the list has already reloaded itself, so only refresh
+                // the same client.
+                if (connections().connectionClient === client) reload();
             }
-        } finally {
-            // A later file may fail after earlier ones were stored, so refresh
-            // even on failure. The view or the connection may also have been
-            // replaced while the upload was in flight; in that case the list
-            // has already reloaded itself, so only refresh the same client.
-            if (connections().connectionClient === client) reload();
-        }
-    });
+        },
+        requestFailureDetail,
+    );
 
     // Inside the app the dialogs are opened by the backend so that they use the
     // same native picker as the other commands instead of the webview's GTK3
@@ -459,32 +486,28 @@ export default () => {
                 on={connections().connectionClient}
                 fallback={translate(Phrase.Loading, undefined)}
             >
-                <Errored
-                    fallback={error => {
-                        // A function fallback suppresses the boundary's own
-                        // console log, so keep the error visible there.
-                        console.error(error());
+                <Show when={connections().connectionClient}>
+                    {client => (
+                        <>
+                            <Show when={blobsFailure()} keyed>
+                                {failure => (
+                                    <ErrorNotice
+                                        error={requestFailureDetail(failure)}
+                                        title={Phrase.BlobsLoadFailed}
+                                        onRetry={reload}
+                                    />
+                                )}
+                            </Show>
 
-                        return (
-                            <ErrorNotice
-                                error={errorMessage(error())}
-                                title={Phrase.BlobsLoadFailed}
-                                onRetry={reload}
-                            />
-                        );
-                    }}
-                >
-                    <Show when={connections().connectionClient}>
-                        {client => (
-                            <>
+                            <Show when={!blobsFailure()}>
                                 <p class="text-sm font-medium text-fg-muted">
                                     {translate(Phrase.BlobCount, {
-                                        count: blobs().length,
+                                        count: loadedBlobIds().length,
                                     })}
                                 </p>
 
                                 <Show
-                                    when={blobs().length > 0}
+                                    when={loadedBlobIds().length > 0}
                                     fallback={
                                         <div class="rounded-3xl border border-dashed border-line-strong p-6 text-center">
                                             <ImagesIcon class="mx-auto mb-2 size-8 text-fg-subtle" />
@@ -504,7 +527,7 @@ export default () => {
                                     }
                                 >
                                     <div class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
-                                        <For each={blobs()}>
+                                        <For each={loadedBlobIds()}>
                                             {blobId => (
                                                 <BlobCard
                                                     client={client()}
@@ -519,10 +542,10 @@ export default () => {
                                         </For>
                                     </div>
                                 </Show>
-                            </>
-                        )}
-                    </Show>
-                </Errored>
+                            </Show>
+                        </>
+                    )}
+                </Show>
             </Loading>
 
             <input

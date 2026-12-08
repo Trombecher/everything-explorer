@@ -1,14 +1,7 @@
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
-import {
-    createMemo,
-    createSignal,
-    Errored,
-    For,
-    Loading,
-    refresh,
-    Show,
-} from "solid-js";
+import {createMemo, createSignal, For, Loading, refresh, Show} from "solid-js";
 
+import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
 import {
     useAtomSearchState,
     useAtomSearchText,
@@ -42,6 +35,16 @@ export default () => {
     const {setContainer, maximumPropertiesPanelWidth} =
         createPropertiesPanelResize();
     const {atoms} = createAtomList();
+
+    const atomsFailure = createMemo(() => {
+        const current = atoms();
+        return isRequestFailure(current) ? current : undefined;
+    });
+
+    const loadedAtoms = createMemo<readonly Atom[]>(() => {
+        const current = atoms();
+        return isRequestFailure(current) ? [] : current;
+    });
 
     /**
      * The search field is the single source of truth for the selected atom: an
@@ -113,48 +116,41 @@ export default () => {
                         on={connections().connectionClient}
                         fallback={translate(Phrase.Loading, undefined)}
                     >
-                        <Errored
-                            fallback={error => {
-                                // A function fallback suppresses the
-                                // boundary's own console log.
-                                console.error(error());
-
-                                return (
-                                    <div class="flex w-full flex-col items-start gap-2 px-2">
-                                        <p class="text-sm text-fg-muted">
-                                            {translate(
-                                                Phrase.AtomsLoadFailed,
-                                                undefined,
-                                            )}
-                                        </p>
-                                        <p class="max-w-full overflow-auto font-mono text-xs text-fg-subtle">
-                                            {String(error())}
-                                        </p>
-                                        <Button
-                                            onClick={() => {
-                                                void refresh(atoms).catch(
-                                                    () => {},
-                                                );
-                                            }}
-                                        >
-                                            <RefreshCwIcon />
-                                            <span class="pr-1">
-                                                {translate(
-                                                    Phrase.Retry,
-                                                    undefined,
-                                                )}
-                                            </span>
-                                        </Button>
-                                    </div>
-                                );
-                            }}
-                        >
+                        <Show when={atomsFailure()} keyed>
+                            {failure => (
+                                <div class="flex w-full flex-col items-start gap-2 px-2">
+                                    <p class="text-sm text-fg-muted">
+                                        {translate(
+                                            Phrase.AtomsLoadFailed,
+                                            undefined,
+                                        )}
+                                    </p>
+                                    <p class="max-w-full overflow-auto font-mono text-xs text-fg-subtle">
+                                        {requestFailureDetail(failure)}
+                                    </p>
+                                    <Button
+                                        onClick={() => {
+                                            void refresh(atoms).catch(() => {});
+                                        }}
+                                    >
+                                        <RefreshCwIcon />
+                                        <span class="pr-1">
+                                            {translate(Phrase.Retry, undefined)}
+                                        </span>
+                                    </Button>
+                                </div>
+                            )}
+                        </Show>
+                        <Show when={!atomsFailure()}>
                             {/*
                              * Keyed by atom value so a refresh that returns
                              * the same atoms keeps their cards instead of
                              * rebuilding every row.
                              */}
-                            <For each={atoms()} keyed={atom => atom.value}>
+                            <For
+                                each={loadedAtoms()}
+                                keyed={atom => atom.value}
+                            >
                                 {atom => (
                                     <AtomCard
                                         atom={atom()}
@@ -163,7 +159,7 @@ export default () => {
                                     />
                                 )}
                             </For>
-                        </Errored>
+                        </Show>
                     </Loading>
                 </div>
             </div>

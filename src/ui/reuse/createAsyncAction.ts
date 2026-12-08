@@ -37,13 +37,29 @@ export type AsyncAction<Args extends readonly unknown[]> = {
 /**
  * Wraps an async operation in `pending` / `error` state for event handlers.
  *
+ * Expected failures are values, not rejections: the action resolves `void` on
+ * success and a failure value otherwise. A non-`undefined` result is therefore
+ * the failure, and `describeFailure` turns it into the technical detail that
+ * the caller renders under its own translated title.
+ *
+ * The describer defaults to `errorMessage`, which is suitable for actions that
+ * only throw. Actions that can resolve a failure value must pass the matching
+ * describer (for example `requestFailureDetail`).
+ *
+ * Genuine rejections (a proven bug) are still caught and shown through
+ * `errorMessage`, so an event-handler action cannot tear down the app.
+ *
  * Concurrent and duplicate calls are safe: while a run is in flight, further
  * calls are ignored. This guard is a plain boolean rather than the reactive
  * `pending` accessor because signal reads do not observe a write until the next
  * flush. It therefore also protects two calls made in the same task.
  */
-export const createAsyncAction = <Args extends readonly unknown[]>(
-    action: (...args: Args) => Promise<unknown>,
+export const createAsyncAction = <
+    Args extends readonly unknown[],
+    Failure = never,
+>(
+    action: (...args: Args) => Promise<void | Failure>,
+    describeFailure: (failure: Failure) => string = errorMessage,
 ): AsyncAction<Args> => {
     const owner = getOwner();
     const [pending, setPending] = createSignal(false);
@@ -67,7 +83,13 @@ export const createAsyncAction = <Args extends readonly unknown[]>(
         });
 
         try {
-            await action(...args);
+            const result = await action(...args);
+
+            // `undefined` means "no failure"; any other resolved value is the
+            // failure value described by the caller.
+            if (result !== undefined) {
+                update(() => setError(describeFailure(result)));
+            }
         } catch (cause) {
             update(() => setError(errorMessage(cause)));
         } finally {

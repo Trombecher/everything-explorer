@@ -1,6 +1,7 @@
 import {createContext, createMemo, useContext} from "solid-js";
 
 import type {ConnectionClient, KnowledgeValidationResult} from "@/connect";
+import type {RequestFailure} from "@/connect/errors";
 
 import type {ConnectionState} from "./connectionState";
 import {useConnectionState} from "./connectionState";
@@ -44,7 +45,10 @@ export type ValidationSnapshot =
           readonly kind: typeof ValidationStatus.Result;
           readonly result: KnowledgeValidationResult;
       }
-    | {readonly kind: typeof ValidationStatus.Error; readonly message: string};
+    | {
+          readonly kind: typeof ValidationStatus.Error;
+          readonly failure: RequestFailure;
+      };
 
 const idleSnapshot: ValidationSnapshot = {kind: ValidationStatus.Idle};
 
@@ -126,10 +130,13 @@ export class Validation {
         return new Validation(client, {kind: ValidationStatus.Result, result});
     }
 
-    public withFailed(client: ConnectionClient, message: string): Validation {
+    public withFailed(
+        client: ConnectionClient,
+        failure: RequestFailure,
+    ): Validation {
         if (this.client !== client) return this;
 
-        return new Validation(client, {kind: ValidationStatus.Error, message});
+        return new Validation(client, {kind: ValidationStatus.Error, failure});
     }
 
     public withCleared(): Validation {

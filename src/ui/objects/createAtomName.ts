@@ -1,6 +1,7 @@
 import {createMemo, isPending, type Accessor} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
+import {isRequestFailure} from "@/connect/errors";
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
@@ -15,7 +16,7 @@ type LoadedNames = {
 };
 
 const isResolvedNames = (
-    value: readonly EverythingObject[] | Promise<readonly EverythingObject[]>,
+    value: unknown,
 ): value is readonly EverythingObject[] => Array.isArray(value);
 
 /**
@@ -53,11 +54,14 @@ export const createAtomName = (
                 return {connectionClient, names: values};
             }
 
-            return values.then(
-                resolved => ({connectionClient, names: resolved}),
-                // Consider unavailable names as absent, like a failed
-                // resource.
-                () => undefined,
+            // A failed request is an expected outcome: treat unavailable names
+            // as absent, like a failed resource.
+            if (isRequestFailure(values)) return undefined;
+
+            return values.then(resolved =>
+                isRequestFailure(resolved)
+                    ? undefined
+                    : {connectionClient, names: resolved},
             );
         },
         {

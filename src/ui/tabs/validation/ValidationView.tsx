@@ -5,6 +5,7 @@ import TriangleExclamationPointIcon from "@lucide/solid/icons/triangle-exclamati
 import {createMemo, Show} from "solid-js";
 
 import {KnowledgeValidationResult} from "@/connect";
+import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
 import {
     useConnectionState,
     useTranslate,
@@ -15,7 +16,7 @@ import {Phrase} from "@/i18n/phrases";
 import {type ValidationProgress, ValidationStatus} from "@/state/app";
 import Button from "@/ui/reuse/Button";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
-import {errorMessage} from "@/util";
+import {assertNever} from "@/util";
 
 import {addMissingStatement, type MissingStatement} from "./missingStatements";
 import ValidationIssueView from "./ValidationIssueView";
@@ -60,7 +61,7 @@ export default () => {
     const transportError = createMemo(() => {
         const current = status();
         return current.kind === ValidationStatus.Error
-            ? current.message
+            ? current.failure
             : undefined;
     });
 
@@ -72,8 +73,11 @@ export default () => {
                 return current.result;
             case ValidationStatus.Validating:
                 return current.previousResult;
-            default:
+            case ValidationStatus.Idle:
+            case ValidationStatus.Error:
                 return undefined;
+            default:
+                return assertNever(current);
         }
     });
 
@@ -93,27 +97,23 @@ export default () => {
             current.withBegin(connectionClient, keepResult),
         );
 
-        try {
-            const validated = await connectionClient.validateKnowledge(
-                (validated, total) =>
-                    setValidation(current =>
-                        current.withProgress(connectionClient, {
-                            validated,
-                            total,
-                        }),
-                    ),
-            );
+        const validated = await connectionClient.validateKnowledge(
+            (validated, total) =>
+                setValidation(current =>
+                    current.withProgress(connectionClient, {validated, total}),
+                ),
+        );
 
+        if (isRequestFailure(validated)) {
             setValidation(current =>
-                current.withSucceeded(connectionClient, validated),
+                current.withFailed(connectionClient, validated),
             );
-        } catch (error) {
-            console.error("failed to validate knowledge", error);
-
-            setValidation(current =>
-                current.withFailed(connectionClient, errorMessage(error)),
-            );
+            return;
         }
+
+        setValidation(current =>
+            current.withSucceeded(connectionClient, validated),
+        );
     };
 
     const addStatement = async (
@@ -122,17 +122,14 @@ export default () => {
         const connectionClient = connections().connectionClient;
         if (!connectionClient) return false;
 
-        try {
-            await addMissingStatement(connectionClient, statement);
-        } catch (error) {
-            console.error("failed to add the missing statement", error);
+        const failure = await addMissingStatement(connectionClient, statement);
 
-            setValidation(current =>
-                current.withFailed(connectionClient, errorMessage(error)),
-            );
-
+        if (isRequestFailure(failure)) {
             // The error has already been reported; do not reject, so the
             // repair button only has to reset its local busy state.
+            setValidation(current =>
+                current.withFailed(connectionClient, failure),
+            );
             return false;
         }
 
@@ -204,9 +201,9 @@ export default () => {
             </Show>
 
             <Show when={transportError()}>
-                {error => (
+                {failure => (
                     <ErrorNotice
-                        error={error()}
+                        error={requestFailureDetail(failure())}
                         title={Phrase.ValidationFailed}
                     />
                 )}

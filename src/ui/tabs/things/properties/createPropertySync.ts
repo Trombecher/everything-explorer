@@ -6,11 +6,11 @@ import {
     untrack,
 } from "solid-js";
 
+import {isRequestFailure, type RequestFailure} from "@/connect/errors";
 import {useConnectionState} from "@/context";
 import {objectsEqual, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 import {ObjectHistory} from "@/ui/objects/history";
-import {errorMessage} from "@/util";
 
 export const createPropertySync = (
     selectedAtom: () => Atom,
@@ -38,7 +38,9 @@ export const createPropertySync = (
      * The error of the last failed sync, if the server and the editor still
      * disagree.
      */
-    const [syncError, setSyncError] = createSignal<string | undefined>();
+    const [syncError, setSyncError] = createSignal<
+        RequestFailure | undefined
+    >();
 
     /**
      * The object list that is known to match the server. Used to derive the
@@ -107,10 +109,18 @@ export const createPropertySync = (
                     );
 
                     if (add.length > 0 || remove.length > 0) {
-                        await connectionClient.changeStatements(selectedAtom, {
-                            add,
-                            remove,
-                        });
+                        const failure = await connectionClient.changeStatements(
+                            selectedAtom,
+                            {add, remove},
+                        );
+
+                        if (isRequestFailure(failure)) {
+                            // Stop this pass. `syncedObjects` still names the
+                            // last state that the server confirmed, so the next
+                            // attempt recomputes the whole diff.
+                            if (!disposed) setSyncError(failure);
+                            return;
+                        }
                     }
 
                     syncedObjects = target;
@@ -118,11 +128,6 @@ export const createPropertySync = (
 
                 // The server now matches the editor again.
                 if (!disposed) setSyncError(undefined);
-            } catch (error) {
-                if (!disposed) {
-                    console.error("failed to update properties", error);
-                    setSyncError(errorMessage(error));
-                }
             } finally {
                 syncInProgress = false;
 

@@ -4,6 +4,11 @@ import type {Accessor} from "solid-js";
 import * as backend from "@/backend/api";
 import {ConnectionClient} from "@/connect";
 import {
+    isRequestFailure,
+    requestFailureDetail,
+    type RequestFailure,
+} from "@/connect/errors";
+import {
     type Connection,
     type ConnectionState,
     type Documents,
@@ -14,14 +19,67 @@ import {
 } from "@/state/app";
 import type {StoreStateHandle, StoreStateSetter} from "@/state/app";
 import type {DocumentRuntimes} from "@/ui/documents/documentRuntimes";
+import {assertNever, errorMessage} from "@/util";
+
+/**
+ * An expected failure of a connection operation.
+ *
+ * The operations are triggered from event handlers, so a failure is a resolved
+ * value instead of a rejection. `NotInApp` covers operations that require the
+ * desktop backend, `BackendRequestFailed` wraps a rejected Tauri command and
+ * `ServingPathFailed` carries the request failure of the server probe.
+ */
+export namespace ConnectionOperationFailure {
+    export const NotInApp = Symbol();
+    export const BackendRequestFailed = Symbol();
+    export const ServingPathFailed = Symbol();
+}
+
+export type ConnectionOperationFailure =
+    | typeof ConnectionOperationFailure.NotInApp
+    | {
+          readonly kind: typeof ConnectionOperationFailure.BackendRequestFailed;
+          readonly cause: unknown;
+      }
+    | {
+          readonly kind: typeof ConnectionOperationFailure.ServingPathFailed;
+          readonly failure: RequestFailure;
+      };
+
+/**
+ * Formats a connection-operation failure as a technical detail for display.
+ *
+ * Like `requestFailureDetail`, this is not a user-facing phrase: the view shows
+ * it under a translated title.
+ */
+export const describeConnectionOperationFailure = (
+    failure: ConnectionOperationFailure,
+): string => {
+    if (failure === ConnectionOperationFailure.NotInApp) {
+        return "this operation requires the desktop app";
+    }
+
+    switch (failure.kind) {
+        case ConnectionOperationFailure.BackendRequestFailed:
+            return `the backend request failed: ${errorMessage(failure.cause)}`;
+        case ConnectionOperationFailure.ServingPathFailed:
+            return `the path of the local server could not be read: ${requestFailureDetail(
+                failure.failure,
+            )}`;
+        default:
+            return assertNever(failure);
+    }
+};
 
 export type ConnectionOperations = {
-    connect(connectionIndex: number): Promise<void>;
-    disconnect(): Promise<void>;
-    remove(connectionIndex: number): Promise<void>;
+    connect(
+        connectionIndex: number,
+    ): Promise<void | ConnectionOperationFailure>;
+    disconnect(): Promise<void | ConnectionOperationFailure>;
+    remove(connectionIndex: number): Promise<void | ConnectionOperationFailure>;
     add(connection: Connection): number;
     rename(connectionIndex: number, newName: string): void;
-    tryReconnectToLocalServer(): Promise<void>;
+    tryReconnectToLocalServer(): Promise<void | ConnectionOperationFailure>;
 };
 
 /**
@@ -88,15 +146,32 @@ export const createConnectionOperations = (
         });
     };
 
-    const stopServerAndClear = async () => {
-        try {
-            if (backend.isApp()) await backend.stopServer();
-        } finally {
-            setConnections(current => current.withoutActiveConnection());
+    const stopServerAndClear = async (): Promise<
+        ConnectionOperationFailure | undefined
+    > => {
+        let failure: ConnectionOperationFailure | undefined;
+
+        if (backend.isApp()) {
+            try {
+                await backend.stopServer();
+            } catch (cause) {
+                failure = {
+                    kind: ConnectionOperationFailure.BackendRequestFailed,
+                    cause,
+                };
+            }
         }
+
+        // The active connection is cleared even when stopping the server
+        // failed: the client can no longer be used either way.
+        setConnections(current => current.withoutActiveConnection());
+
+        return failure;
     };
 
-    const connect = (connectionIndex: number): Promise<void> => {
+    const connect = (
+        connectionIndex: number,
+    ): Promise<void | ConnectionOperationFailure> => {
         const selected = connection(connectionIndex);
         const key = connectionKey(selected);
         const request = ++generation;
@@ -112,12 +187,19 @@ export const createConnectionOperations = (
 
             if (current instanceof LocalConnection) {
                 if (!backend.isApp()) {
-                    throw new Error(
-                        "a local knowledge base can only be opened in the app",
-                    );
+                    return ConnectionOperationFailure.NotInApp;
                 }
 
-                const port = await backend.servePath(current.filePath);
+                let port: number;
+                try {
+                    port = await backend.servePath(current.filePath);
+                } catch (cause) {
+                    return {
+                        kind: ConnectionOperationFailure.BackendRequestFailed,
+                        cause,
+                    };
+                }
+
                 if (request !== generation) return;
 
                 publishClient(
@@ -134,7 +216,7 @@ export const createConnectionOperations = (
         });
     };
 
-    const disconnect = (): Promise<void> => {
+    const disconnect = (): Promise<void | ConnectionOperationFailure> => {
         ++generation;
 
         return runExclusive(stopServerAndClear);
@@ -168,7 +250,9 @@ export const createConnectionOperations = (
         });
     };
 
-    const remove = (connectionIndex: number): Promise<void> => {
+    const remove = (
+        connectionIndex: number,
+    ): Promise<void | ConnectionOperationFailure> => {
         const key = connectionKey(connection(connectionIndex));
         const request = ++generation;
 
@@ -182,14 +266,10 @@ export const createConnectionOperations = (
                 connections().lastUsedConnectionIndex === currentIndex
                 && connections().isConnected();
 
-            let disconnectError: unknown;
+            let disconnectFailure: ConnectionOperationFailure | undefined;
 
             if (wasActive) {
-                try {
-                    await stopServerAndClear();
-                } catch (cause) {
-                    disconnectError = cause;
-                }
+                disconnectFailure = await stopServerAndClear();
             }
 
             setConnections(current => {
@@ -215,76 +295,93 @@ export const createConnectionOperations = (
 
             setDocuments(current => current.withoutConnection(key));
 
-            if (disconnectError !== undefined) throw disconnectError;
+            return disconnectFailure;
         });
     };
 
-    const tryReconnectToLocalServer = (): Promise<void> => {
-        if (!backend.isApp()) {
-            console.warn("`tryReconnectToLocalServer` called when not in app");
-            return Promise.resolve();
-        }
+    const tryReconnectToLocalServer =
+        (): Promise<void | ConnectionOperationFailure> => {
+            if (!backend.isApp()) {
+                return Promise.resolve(ConnectionOperationFailure.NotInApp);
+            }
 
-        const request = ++generation;
+            const request = ++generation;
 
-        return runExclusive(async () => {
-            if (request !== generation || connections().isConnected()) return;
+            return runExclusive(async () => {
+                if (request !== generation || connections().isConnected())
+                    return;
 
-            const port = await backend.serverIsRunningOnPort();
-            if (request !== generation || port === null) return;
+                let port: number | null;
+                try {
+                    port = await backend.serverIsRunningOnPort();
+                } catch (cause) {
+                    return {
+                        kind: ConnectionOperationFailure.BackendRequestFailed,
+                        cause,
+                    };
+                }
 
-            const client = new ConnectionClient(`http://localhost:${port}`);
-            const servingPath = await client.servingPath();
-            if (request !== generation) return;
+                if (request !== generation || port === null) return;
 
-            setConnections(current => {
-                const existingIndex = current.connections.findIndex(
-                    candidate =>
-                        candidate instanceof LocalConnection
-                        && candidate.filePath === servingPath,
-                );
+                const client = new ConnectionClient(`http://localhost:${port}`);
+                const servingPath = await client.servingPath();
+                if (request !== generation) return;
 
-                if (existingIndex !== -1) {
-                    const next = current.withActiveConnection(
-                        existingIndex,
-                        client,
+                if (isRequestFailure(servingPath)) {
+                    return {
+                        kind: ConnectionOperationFailure.ServingPathFailed,
+                        failure: servingPath,
+                    };
+                }
+
+                setConnections(current => {
+                    const existingIndex = current.connections.findIndex(
+                        candidate =>
+                            candidate instanceof LocalConnection
+                            && candidate.filePath === servingPath,
                     );
 
-                    if (next === ConnectionDoesNotExist) {
-                        // Proven unreachable: `existingIndex` came from this
-                        // state.
+                    if (existingIndex !== -1) {
+                        const next = current.withActiveConnection(
+                            existingIndex,
+                            client,
+                        );
+
+                        if (next === ConnectionDoesNotExist) {
+                            // Proven unreachable: `existingIndex` came from this
+                            // state.
+                            throw new Error(
+                                "there is a bug in tryReconnectToLocalServer (!)",
+                            );
+                        }
+
+                        return next;
+                    }
+
+                    const added = current.withAddedConnection(
+                        new LocalConnection("", servingPath),
+                    );
+
+                    if (added === ConnectionAlreadyExists) {
+                        // Proven unreachable: no local connection has this path.
                         throw new Error(
                             "there is a bug in tryReconnectToLocalServer (!)",
                         );
                     }
 
-                    return next;
-                }
+                    const connected = added.withActiveConnection(0, client);
 
-                const added = current.withAddedConnection(
-                    new LocalConnection("", servingPath),
-                );
+                    if (connected === ConnectionDoesNotExist) {
+                        // Proven unreachable: the connection was just prepended.
+                        throw new Error(
+                            "there is a bug in tryReconnectToLocalServer (!)",
+                        );
+                    }
 
-                if (added === ConnectionAlreadyExists) {
-                    // Proven unreachable: no local connection has this path.
-                    throw new Error(
-                        "there is a bug in tryReconnectToLocalServer (!)",
-                    );
-                }
-
-                const connected = added.withActiveConnection(0, client);
-
-                if (connected === ConnectionDoesNotExist) {
-                    // Proven unreachable: the connection was just prepended.
-                    throw new Error(
-                        "there is a bug in tryReconnectToLocalServer (!)",
-                    );
-                }
-
-                return connected;
+                    return connected;
+                });
             });
-        });
-    };
+        };
 
     return {
         connect,

@@ -3,7 +3,7 @@ import ChevronRightIcon from "@lucide/solid/icons/chevron-right";
 import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import PlusIcon from "@lucide/solid/icons/plus";
 import UnplugIcon from "@lucide/solid/icons/unplug";
-import {createMemo, Errored, Loading, Show} from "solid-js";
+import {createMemo, Loading, Show} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {
@@ -14,6 +14,10 @@ import {
 import {Phrase} from "@/i18n/phrases";
 import {View} from "@/state/common";
 import {
+    ConnectionOperationFailure,
+    describeConnectionOperationFailure,
+} from "@/ui/connectionOperations";
+import {
     useOpenEvaluateDocument,
     useShowView,
 } from "@/ui/documents/documentActions";
@@ -22,6 +26,17 @@ import Button, {ButtonSeverity} from "../reuse/Button";
 import {createAsyncAction} from "../reuse/createAsyncAction";
 import ErrorNotice from "../reuse/ErrorNotice";
 
+/**
+ * The user name is unavailable because the IPC request failed.
+ *
+ * `undefined` is reserved for "not running in the app", where there is no user
+ * name to load at all.
+ */
+const UserNameUnavailable: unique symbol = Symbol();
+
+const isUserNameUnavailable = (value: string | symbol): value is symbol =>
+    value === UserNameUnavailable;
+
 export default () => {
     const translate = useTranslate();
     const [connections] = useConnectionState();
@@ -29,9 +44,16 @@ export default () => {
     const openEvaluateDocument = useOpenEvaluateDocument();
     const showView = useShowView();
 
-    const userName = createMemo(async () => {
-        if (backend.isApp()) return backend.osUserFullName();
-        return undefined;
+    const userName = createMemo<
+        string | undefined | typeof UserNameUnavailable
+    >(async () => {
+        if (!backend.isApp()) return undefined;
+
+        try {
+            return await backend.osUserFullName();
+        } catch {
+            return UserNameUnavailable;
+        }
     });
 
     const isConnected = () => connections().isConnected();
@@ -45,17 +67,17 @@ export default () => {
             forName: connectionName(),
         });
 
-    const connectionAction = createAsyncAction(async () => {
-        if (isConnected()) {
-            await connectionOperations.disconnect();
-            return;
-        }
+    const connectionAction = createAsyncAction(
+        async (): Promise<void | ConnectionOperationFailure> => {
+            if (isConnected()) return connectionOperations.disconnect();
 
-        const connectionIndex = connections().lastUsedConnectionIndex;
-        if (connectionIndex === undefined) return;
+            const connectionIndex = connections().lastUsedConnectionIndex;
+            if (connectionIndex === undefined) return;
 
-        await connectionOperations.connect(connectionIndex);
-    });
+            return connectionOperations.connect(connectionIndex);
+        },
+        describeConnectionOperationFailure,
+    );
 
     return (
         <div class="@container flex min-h-0 grow flex-col items-center justify-center gap-8 overflow-y-auto p-8 text-center">
@@ -66,16 +88,15 @@ export default () => {
                  * and stays outside the boundary.
                  */}
                 <Loading fallback={null}>
-                    <Errored
-                        fallback={error => {
-                            // A function fallback suppresses the boundary's own
-                            // console log, so keep the error visible there.
-                            console.error(error());
-
-                            return (
+                    <Show when={userName()} keyed>
+                        {name =>
+                            isUserNameUnavailable(name) ? (
                                 <span
                                     class="text-danger-fg"
-                                    title={String(error())}
+                                    title={translate(
+                                        Phrase.UserNameLoadFailed,
+                                        undefined,
+                                    )}
                                 >
                                     {" "}
                                     (
@@ -85,13 +106,11 @@ export default () => {
                                     )}
                                     )
                                 </span>
-                            );
-                        }}
-                    >
-                        <Show when={userName()} keyed>
-                            {name => `, ${name}`}
-                        </Show>
-                    </Errored>
+                            ) : (
+                                `, ${name}`
+                            )
+                        }
+                    </Show>
                 </Loading>
                 !
             </h2>

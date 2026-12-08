@@ -2,6 +2,7 @@ import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import PlayIcon from "@lucide/solid/icons/play";
 import {createEffect, Match, onSettled, Show, Switch} from "solid-js";
 
+import {requestFailureDetail} from "@/connect/errors";
 import {useConnectionState, useDocumentsState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
@@ -180,7 +181,9 @@ export default (props: {id: DocumentId; runtime: EvaluateRuntime}) => {
                             <Match when={errorState()} keyed>
                                 {state => (
                                     <ErrorNotice
-                                        error={state.message}
+                                        error={requestFailureDetail(
+                                            state.failure,
+                                        )}
                                         title={Phrase.EvaluateFailed}
                                         onRetry={evaluate}
                                     />

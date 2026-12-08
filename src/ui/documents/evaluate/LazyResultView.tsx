@@ -1,6 +1,7 @@
 import ChevronDownIcon from "@lucide/solid/icons/chevron-down";
 import {Show} from "solid-js";
 
+import {requestFailureDetail} from "@/connect/errors";
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {ObjectType} from "@/model";
@@ -72,9 +73,9 @@ export default (props: {lazy: LazyResultRuntime}) => {
                 </Show>
             </div>
             <Show when={props.lazy.error()}>
-                {message => (
+                {failure => (
                     <ErrorNotice
-                        error={message()}
+                        error={requestFailureDetail(failure())}
                         title={Phrase.LoadMoreFailed}
                         onRetry={() => props.lazy.loadMore()}
                     />

@@ -8,6 +8,7 @@ import {
 } from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
+import {isRequestFailure, type RequestFailure} from "@/connect/errors";
 import {ObjectType, type EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
 
@@ -22,7 +23,14 @@ type AtomNameEntry = {
 };
 
 type NameValues = readonly EverythingObject[];
-type NameValuesRequest = Promise<NameValues>;
+
+/**
+ * A pending name-values request.
+ *
+ * Requests resolve a failure value instead of rejecting, so a view can retry a
+ * failed request on a later render.
+ */
+type NameValuesRequest = Promise<NameValues | RequestFailure>;
 
 export type AtomNames = {
     /**
@@ -59,8 +67,8 @@ export type AtomNames = {
      * Requests and resolved values are shared per connection and atom, so
      * multiple views of the same atom issue one request and reuse its result. A
      * request that is still in flight is represented by the shared promise; a
-     * resolved request by the shared array. Failed requests are not cached, so
-     * a later view can retry.
+     * resolved request by the shared array, or by a `RequestFailure` value when
+     * the request failed. Failures are not cached, so a later view can retry.
      */
     nameValues(
         client: ConnectionClient,
@@ -216,11 +224,19 @@ export const createAtomNames = (
         if (pending !== undefined) return pending;
 
         let request: NameValuesRequest;
-        request = client.constructionValuesOfObject(atom, Atom.Name).then(
-            values => {
+        request = client
+            .constructionValuesOfObject(atom, Atom.Name)
+            .then(values => {
                 // The request was superseded by a local edit, or replaced by
-                // another request. Do not overwrite newer values.
+                // another request. Do not overwrite newer values, but still
+                // resolve the value the caller is waiting for.
                 if (pendingByAtom.get(key) !== request) return values;
+
+                // Do not cache failures so a later view can retry. Only drop
+                // the entry if it still belongs to this request.
+                pendingByAtom.delete(key);
+
+                if (isRequestFailure(values)) return values;
 
                 let resolvedByAtom = resolvedNames.get(client);
                 if (resolvedByAtom === undefined) {
@@ -229,19 +245,9 @@ export const createAtomNames = (
                 }
 
                 resolvedByAtom.set(key, values);
-                pendingByAtom.delete(key);
 
                 return values;
-            },
-            cause => {
-                // Do not cache failures so a later view can retry. Only drop
-                // the entry if it still belongs to this request.
-                if (pendingByAtom.get(key) === request) {
-                    pendingByAtom.delete(key);
-                }
-                throw cause;
-            },
-        );
+            });
 
         pendingByAtom.set(key, request);
         return request;

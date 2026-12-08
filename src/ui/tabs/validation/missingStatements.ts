@@ -1,4 +1,5 @@
 import type {ConnectionClient} from "@/connect";
+import {isRequestFailure, type RequestFailure} from "@/connect/errors";
 import {
     construction,
     objectsEqual,
@@ -98,10 +99,12 @@ export const nonConstructedPropertyStatement = (
 export const addMissingStatement = async (
     connectionClient: ConnectionClient,
     statement: MissingStatement,
-): Promise<void> => {
+): Promise<void | RequestFailure> => {
     const existingProperties = await connectionClient.propertiesOfObject(
         statement.atom,
     );
+
+    if (isRequestFailure(existingProperties)) return existingProperties;
 
     if (
         existingProperties.some(property =>
@@ -111,7 +114,7 @@ export const addMissingStatement = async (
         return;
     }
 
-    await connectionClient.changeStatements(statement.atom, {
+    return connectionClient.changeStatements(statement.atom, {
         add: [statement.property],
         remove: [],
     });

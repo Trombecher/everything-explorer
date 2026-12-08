@@ -120,12 +120,16 @@ export const createEnvironmentSync = (
         onSettled(() => {
             void connectionOperations
                 .tryReconnectToLocalServer()
-                .catch(cause =>
-                    console.error(
-                        "failed to reconnect to the local server",
-                        cause,
-                    ),
-                );
+                .then(failure => {
+                    if (failure === undefined) return;
+
+                    // Automatic reconnect is best-effort: at this point no
+                    // view is mounted to show a failure, and the stored
+                    // connections are unchanged. The failure is intentionally
+                    // dropped; the user can connect from the connections view.
+                    // (`NotInApp` is impossible because this block only runs
+                    // inside the app.)
+                });
         });
     }
 };

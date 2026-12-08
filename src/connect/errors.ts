@@ -238,3 +238,27 @@ export const describeRequestFailure = (
             return assertNever(failure);
     }
 };
+
+/**
+ * Formats a request failure as a technical detail for display.
+ *
+ * This is the last-resort detail shown under a translated title, like
+ * `errorMessage`; it is not a user-facing phrase. Views that show a request
+ * failure must render a translated title next to this string.
+ */
+export const requestFailureDetail = (failure: RequestFailure): string => {
+    const description = describeRequestFailure(failure);
+
+    switch (description.kind) {
+        case RequestFailureDescription.Network:
+            return `network request failed: ${errorMessage(description.cause)}`;
+        case RequestFailureDescription.HttpStatus:
+            return description.body.length === 0
+                ? `the server responded with status ${description.status}`
+                : `the server responded with status ${description.status}: ${description.body}`;
+        case RequestFailureDescription.MalformedResponse:
+            return `the server response was malformed: ${description.details}`;
+        default:
+            return assertNever(description);
+    }
+};

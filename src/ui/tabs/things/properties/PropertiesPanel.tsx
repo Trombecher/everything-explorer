@@ -3,16 +3,9 @@ import PlusIcon from "@lucide/solid/icons/plus";
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
 import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
-import {
-    createEffect,
-    createMemo,
-    Errored,
-    For,
-    Loading,
-    refresh,
-    Show,
-} from "solid-js";
+import {createEffect, createMemo, For, Loading, refresh, Show} from "solid-js";
 
+import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
@@ -49,6 +42,16 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
         return connectionClient.propertiesOfObject(props.selectedAtom);
     });
 
+    const propertiesFailure = createMemo(() => {
+        const current = properties();
+        return isRequestFailure(current) ? current : undefined;
+    });
+
+    const loadedProperties = createMemo<readonly EverythingObject[]>(() => {
+        const current = properties();
+        return isRequestFailure(current) ? [] : current;
+    });
+
     return (
         <div class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2">
             <div class="flex items-center gap-2 py-2 pr-12 pl-2">
@@ -81,48 +84,37 @@ export default (props: {selectedAtom: Atom; close: () => void}) => {
                     </p>
                 }
             >
-                <Errored
-                    fallback={error => {
-                        // A function fallback suppresses the boundary's own
-                        // console log.
-                        console.error(error());
-
-                        return (
-                            <div class="flex flex-col items-start gap-2 px-2">
-                                <p class="text-sm text-fg-muted">
-                                    {translate(
-                                        Phrase.PropertiesLoadFailed,
-                                        undefined,
-                                    )}
-                                </p>
-                                <p class="max-w-full overflow-auto font-mono text-xs text-fg-subtle">
-                                    {String(error())}
-                                </p>
-                                <Button
-                                    onClick={() => {
-                                        void refresh(properties).catch(
-                                            () => {},
-                                        );
-                                    }}
-                                >
-                                    <RefreshCwIcon />
-                                    <span class="pr-1">
-                                        {translate(Phrase.Retry, undefined)}
-                                    </span>
-                                </Button>
-                            </div>
-                        );
-                    }}
-                >
-                    <Show when={properties()}>
-                        {properties => (
-                            <PropertiesContent
-                                selectedAtom={props.selectedAtom}
-                                properties={properties()}
-                            />
-                        )}
-                    </Show>
-                </Errored>
+                <Show when={propertiesFailure()} keyed>
+                    {failure => (
+                        <div class="flex flex-col items-start gap-2 px-2">
+                            <p class="text-sm text-fg-muted">
+                                {translate(
+                                    Phrase.PropertiesLoadFailed,
+                                    undefined,
+                                )}
+                            </p>
+                            <p class="max-w-full overflow-auto font-mono text-xs text-fg-subtle">
+                                {requestFailureDetail(failure)}
+                            </p>
+                            <Button
+                                onClick={() => {
+                                    void refresh(properties).catch(() => {});
+                                }}
+                            >
+                                <RefreshCwIcon />
+                                <span class="pr-1">
+                                    {translate(Phrase.Retry, undefined)}
+                                </span>
+                            </Button>
+                        </div>
+                    )}
+                </Show>
+                <Show when={!propertiesFailure()}>
+                    <PropertiesContent
+                        selectedAtom={props.selectedAtom}
+                        properties={loadedProperties()}
+                    />
+                </Show>
             </Loading>
         </div>
     );
@@ -238,10 +230,10 @@ const PropertiesContent = (props: {
             </div>
 
             <Show when={syncError()}>
-                {message => (
+                {failure => (
                     <div class="px-2">
                         <ErrorNotice
-                            error={message()}
+                            error={requestFailureDetail(failure())}
                             title={Phrase.PropertiesSyncFailed}
                             onRetry={retrySync}
                         />

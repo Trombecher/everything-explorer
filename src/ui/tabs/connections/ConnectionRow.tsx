@@ -10,10 +10,15 @@ import {
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {type Connection, LocalConnection} from "@/state/app";
+import {
+    type ConnectionOperationFailure,
+    describeConnectionOperationFailure,
+} from "@/ui/connectionOperations";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import DeleteButton from "@/ui/reuse/DeleteButton";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
+import {assertNever} from "@/util";
 
 const connectionPath = (connection: Connection) =>
     connection instanceof LocalConnection
@@ -46,19 +51,22 @@ export default (props: {connection: Connection; connectionIndex: number}) => {
      * one operation is pending.
      */
     const rowAction = createAsyncAction(
-        async (operation: RowOperation, connectionIndex: number) => {
+        async (
+            operation: RowOperation,
+            connectionIndex: number,
+        ): Promise<void | ConnectionOperationFailure> => {
             switch (operation) {
                 case RowOperation.Connect:
-                    await connectionOperations.connect(connectionIndex);
-                    break;
+                    return connectionOperations.connect(connectionIndex);
                 case RowOperation.Disconnect:
-                    await connectionOperations.disconnect();
-                    break;
+                    return connectionOperations.disconnect();
                 case RowOperation.Remove:
-                    await connectionOperations.remove(connectionIndex);
-                    break;
+                    return connectionOperations.remove(connectionIndex);
+                default:
+                    return assertNever(operation);
             }
         },
+        describeConnectionOperationFailure,
     );
 
     const typeLabel = () =>
