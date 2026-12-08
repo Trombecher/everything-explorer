@@ -1,5 +1,5 @@
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
-import {Errored} from "solid-js";
+import {createMemo, Errored} from "solid-js";
 
 import {Phrase} from "@/i18n/phrases";
 import {
@@ -50,20 +50,24 @@ const AppShell = () => {
     const [documents, setDocuments] = useDocumentsState();
     const translate = useTranslate();
 
+    // The connection state is a signal, so readers of `connections()` re-run on
+    // every transition. Runtime owners only care about the client identity;
+    // this memo keeps a rename, add or remove from sweeping runtimes or
+    // invalidating layout caches for an unchanged knowledge base.
+    const connectionClient = createMemo(() => connections().connectionClient);
+
     // The registry owns document runtimes for the app lifetime, including the
     // page-unload and teardown sweeps that delete outstanding iterators. It is
     // created before the connection operations because removing a connection
     // disposes that connection's runtimes.
-    const documentRuntimes = createDocumentRuntimes(
-        () => connections().connectionClient,
-    );
+    const documentRuntimes = createDocumentRuntimes(connectionClient);
 
     const connectionOperations = createConnectionOperations(
         [connections, setConnections],
         {documents, setDocuments, documentRuntimes},
     );
 
-    const atomNames = createAtomNames(() => connections().connectionClient);
+    const atomNames = createAtomNames(connectionClient);
 
     useForgetActiveDocumentOnDisconnect();
 

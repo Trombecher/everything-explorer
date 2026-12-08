@@ -31,7 +31,10 @@ import {Validation, ValidationStateContext} from "./validationState";
 export const AppStateProvider: ParentComponent<{
     initial: InitialAppStates;
 }> = props => {
-    const [connectionState, setConnectionState] = createStore(
+    // The connection state is a single immutable value with rare, user-driven
+    // transitions. A signal keeps it unproxied and every consumer reads the
+    // same value; the store's per-leaf tracking would buy almost nothing here.
+    const [connectionState, setConnectionState] = createSignal(
         props.initial.connectionState,
     );
 
@@ -94,8 +97,8 @@ export const AppStateProvider: ParentComponent<{
         };
     });
 
-    const connectionHandle = storeStateHandle(
-        () => connectionState,
+    const connectionHandle = signalStateHandle(
+        connectionState,
         setConnectionState,
     );
 

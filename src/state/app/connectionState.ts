@@ -2,7 +2,7 @@ import {createContext, useContext} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
 
-import type {StoreStateHandle} from "./stateHandle";
+import type {SignalStateHandle} from "./stateHandle";
 
 /**
  * A local knowledge base file.
@@ -416,12 +416,17 @@ export class ConnectionState {
 /**
  * The accessor/setter pair for the connection state.
  *
+ * The value is held in a signal rather than a store: the transitions always
+ * produce a whole new immutable `ConnectionState`, and the state is small
+ * enough that re-running its readers on change is cheaper and simpler than
+ * mirroring the transitions into a store draft.
+ *
  * There is intentionally no module-level store wrapper or action object:
  * consumers read the current value and return the next immutable
  * `ConnectionState` themselves.
  */
 export const ConnectionStateContext =
-    createContext<StoreStateHandle<ConnectionState>>();
+    createContext<SignalStateHandle<ConnectionState>>();
 
 export const useConnectionState = () => useContext(ConnectionStateContext);
 

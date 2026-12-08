@@ -17,7 +17,7 @@ import {
     LocalConnection,
     connectionKey,
 } from "@/state/app";
-import type {StoreStateHandle, StoreStateSetter} from "@/state/app";
+import type {SignalStateHandle, StoreStateSetter} from "@/state/app";
 import type {DocumentRuntimes} from "@/ui/documents/documentRuntimes";
 import {assertNever, errorMessage} from "@/util";
 
@@ -110,7 +110,7 @@ export type ConnectionOperationsDocuments = {
  * connection state setter and returns a new immutable `ConnectionState`.
  */
 export const createConnectionOperations = (
-    [connections, setConnections]: StoreStateHandle<ConnectionState>,
+    [connections, setConnections]: SignalStateHandle<ConnectionState>,
     {documents, setDocuments, documentRuntimes}: ConnectionOperationsDocuments,
 ): ConnectionOperations => {
     let generation = 0;

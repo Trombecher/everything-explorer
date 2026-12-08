@@ -8,17 +8,24 @@ classes here.
 ## Idea
 
 Every class-state module exposes an immutable value class, a context, and an
-accessor/setter pair. The provider creates one independent store per class at
-the root:
+accessor/setter pair. The provider creates one independent primitive per module
+at the root: a signal for `ConnectionState`, and a store for the list-heavy
+states.
 
 ```ts
-const [connectionState, setConnectionState] = createStore(initial);
+const [connectionState, setConnectionState] = createSignal(initial);
 <ConnectionStateContext
-    value={storeStateHandle(() => connectionState, setConnectionState)}
+    value={signalStateHandle(connectionState, setConnectionState)}
 >
     …
 </ConnectionStateContext>;
 ```
+
+`ConnectionState` uses a signal because its transitions always replace the whole
+value. Connection changes are user-driven and rare, so coarse notification is
+cheaper and simpler than mirroring the transitions into a store draft. The
+store-backed modules use `createStore` so that a change to one item does not
+re-run readers of the other items.
 
 Consumers read the current value and return the next immutable value themselves:
 
@@ -41,25 +48,27 @@ The class is the invariant boundary:
 - Every change is a `with…` method that returns a new instance (`this` when the
   change is a no-op, or a module-local error symbol such as
   `ConnectionDoesNotExist` when the transition is invalid).
-- The store therefore only ever receives values that satisfy the invariants.
+- The setter therefore only ever receives values that satisfy the invariants.
 
-Class instances are wrappable by Solid's store (their prototype chain ends at
-`Object.prototype`), so `instanceof`, getters and methods keep working on the
-store proxy. Plain stores serve the same proxy for the same backing value, so
-identity comparisons and `WeakMap` keys stay stable.
+The store-backed classes are wrappable by Solid's store (their prototype chain
+ends at `Object.prototype`), so `instanceof`, getters and methods keep working
+on the store proxy. Plain stores serve the same proxy for the same backing
+value, so identity comparisons and `WeakMap` keys stay stable. `ConnectionState`
+is not proxied because it lives in a signal; consumers read the immutable value
+itself.
 
 ## Modules
 
-| Module                | State class       | Primitive     | Depends on  |
-| --------------------- | ----------------- | ------------- | ----------- |
-| `connectionState.ts`  | `ConnectionState` | `createStore` | —           |
-| `preferencesState.ts` | `Preferences`     | `createStore` | —           |
-| `clipboardState.ts`   | `Clipboard`       | `createStore` | —           |
-| `navigationState.ts`  | `Navigation`      | `createStore` | connections |
-| `atomSearchState.ts`  | `AtomSearch`      | `createStore` | connections |
-| `validationState.ts`  | `Validation`      | `createStore` | connections |
-| `layoutState.ts`      | `PanelLayout`     | `createStore` | —           |
-| `documentState.ts`    | `Documents`       | `createStore` | connections |
+| Module                | State class       | Primitive      | Depends on  |
+| --------------------- | ----------------- | -------------- | ----------- |
+| `connectionState.ts`  | `ConnectionState` | `createSignal` | —           |
+| `preferencesState.ts` | `Preferences`     | `createStore`  | —           |
+| `clipboardState.ts`   | `Clipboard`       | `createStore`  | —           |
+| `navigationState.ts`  | `Navigation`      | `createStore`  | connections |
+| `atomSearchState.ts`  | `AtomSearch`      | `createStore`  | connections |
+| `validationState.ts`  | `Validation`      | `createStore`  | connections |
+| `layoutState.ts`      | `PanelLayout`     | `createStore`  | —           |
+| `documentState.ts`    | `Documents`       | `createStore`  | connections |
 
 `providers.tsx` is the composition root. It creates the stores and signals and
 provides each context separately; it is not a global state object.
@@ -204,6 +213,9 @@ module deliberately:
 
 ### 4. Store proxies and class instances
 
+These notes apply to the store-backed classes (`Documents`, `Clipboard`, …).
+`ConnectionState` is held in a signal and is never proxied.
+
 - `instanceof` and methods work through the store proxy, but **do not
   destructure methods**: `const {withName} = state` loses `this`.
 - Private `#fields` would break on the proxy (brand checks run against the
@@ -214,11 +226,13 @@ module deliberately:
   backing; freezing arrays/records that are replaced wholesale is fine.
 - Getters are not own properties, so `snapshot` and JSON do not see them.
   Persisted data should be own `readonly` fields or explicit serializers.
-- `ConnectionClient` is immutable and is stored like any other class value. The
-  plain store serves the same proxy for the same backing value, so identity
-  comparisons and `WeakMap` keys stay stable. Only a projection/family store
-  re-wraps a value from another family; if the client is ever kept there, key
-  that state by `url`/`connectionKey` (or mark the client raw deliberately).
+- `ConnectionClient` is immutable. Inside `ConnectionState` it is the raw object
+  created by `connect`, so identity comparisons are plain object identity. In
+  the store-backed modules the plain store serves the same proxy for the same
+  backing value, so identity comparisons and `WeakMap` keys stay stable there
+  too. Only a projection/family store re-wraps a value from another family; if
+  the client is ever kept there, key that state by `url`/`connectionKey` (or
+  mark the client raw deliberately).
 
 ### 5. Structural sharing
 
@@ -226,6 +240,11 @@ Immutable replacement is only cheap if unchanged children keep their identity.
 Every `with…` method maps/filters and reuses unchanged connection and slot
 objects. If a method rebuilds all children, every `<For>` row re-runs on every
 unrelated transition.
+
+`ConnectionState` is the exception: it is a signal, so any connection transition
+notifies every reader of `connections()`. That is intentional; transitions are
+user-driven and rare. If a reader becomes hot, derive a memo for the field it
+needs instead of reintroducing a store for the whole state.
 
 A top-level replacement still invalidates readers of the changed top-level
 field. For keyed lists, a projected store (`createStore(fn, seed, {key})` or
