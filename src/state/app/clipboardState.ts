@@ -5,6 +5,11 @@ import type {EverythingObject} from "@/model";
 import type {StoreStateHandle} from "./stateHandle";
 
 /**
+ * A slot name is empty or only whitespace.
+ */
+export const InvalidSlotName = Symbol();
+
+/**
  * An object stored in the virtual clipboard.
  *
  * Slots are addressed by their position; the first ten slots additionally have
@@ -41,9 +46,9 @@ export class Clipboard {
      */
     public static create(
         slots: readonly ClipboardSlot[],
-    ): Clipboard | undefined {
+    ): Clipboard | typeof InvalidSlotName {
         for (const slot of slots) {
-            if (slot.name.trim().length === 0) return undefined;
+            if (slot.name.trim().length === 0) return InvalidSlotName;
         }
 
         return new Clipboard(

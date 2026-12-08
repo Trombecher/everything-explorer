@@ -5,6 +5,11 @@ import {activeConnectionKey, useConnectionState} from "./connectionState";
 import type {StoreStateHandle} from "./stateHandle";
 
 /**
+ * A search entry has an empty connection key or a non-string text.
+ */
+export const InvalidSearchEntry = Symbol();
+
+/**
  * The atom search field of the things tab, one text per knowledge base.
  *
  * The text belongs to one connection key. Instead of resetting a single value
@@ -23,11 +28,13 @@ export class AtomSearch {
 
     public static create(
         texts: Readonly<Record<string, string>>,
-    ): AtomSearch | undefined {
+    ): AtomSearch | typeof InvalidSearchEntry {
         const copy: Record<string, string> = {};
 
         for (const [key, text] of Object.entries(texts)) {
-            if (key.length === 0 || typeof text !== "string") return undefined;
+            if (key.length === 0 || typeof text !== "string") {
+                return InvalidSearchEntry;
+            }
             if (text.length === 0) continue;
 
             copy[key] = text;

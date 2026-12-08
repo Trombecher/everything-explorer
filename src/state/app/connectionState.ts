@@ -67,6 +67,29 @@ export const connectionKey = (connection: Connection): string =>
         : `remote:${connection.url}`;
 
 /**
+ * The connection index/key does not refer to a connection.
+ */
+export const ConnectionDoesNotExist = Symbol();
+
+/**
+ * A connection with the same key is already present.
+ */
+export const ConnectionAlreadyExists = Symbol();
+
+/**
+ * The value would violate a {@link ConnectionState} invariant.
+ */
+export const InvalidConnectionState = Symbol();
+
+/**
+ * Every reason a {@link ConnectionState} transition can be rejected.
+ */
+export type ConnectionStateError =
+    | typeof ConnectionDoesNotExist
+    | typeof ConnectionAlreadyExists
+    | typeof InvalidConnectionState;
+
+/**
  * The complete connection state of the app.
  *
  * Invariants:
@@ -98,13 +121,13 @@ export class ConnectionState {
         connectionClient: ConnectionClient | undefined,
         connections: readonly Connection[],
         lastUsedConnectionIndex: number | undefined,
-    ): ConnectionState | undefined {
+    ): ConnectionState | ConnectionStateError {
         const keys = new Set<string>();
 
         for (const connection of connections) {
             const key = connectionKey(connection);
 
-            if (keys.has(key)) return undefined;
+            if (keys.has(key)) return ConnectionAlreadyExists;
             keys.add(key);
         }
 
@@ -114,14 +137,14 @@ export class ConnectionState {
                 || lastUsedConnectionIndex < 0
                 || connections[lastUsedConnectionIndex] === undefined)
         ) {
-            return undefined;
+            return ConnectionDoesNotExist;
         }
 
         if (
             connectionClient !== undefined
             && lastUsedConnectionIndex === undefined
         ) {
-            return undefined;
+            return InvalidConnectionState;
         }
 
         return new ConnectionState(
@@ -230,14 +253,29 @@ export class ConnectionState {
     public withActiveConnection(
         connectionIndex: number,
         client: ConnectionClient,
-    ): ConnectionState | undefined {
-        if (this.connections[connectionIndex] === undefined) return undefined;
+    ): ConnectionState | typeof ConnectionDoesNotExist {
+        if (this.connections[connectionIndex] === undefined) {
+            return ConnectionDoesNotExist;
+        }
 
-        return ConnectionState.create(
+        const next = ConnectionState.create(
             client,
             this.connections,
             connectionIndex,
         );
+
+        if (
+            next === ConnectionAlreadyExists
+            || next === ConnectionDoesNotExist
+            || next === InvalidConnectionState
+        ) {
+            // Proven unreachable: `this` satisfies the no-duplicate invariant,
+            // `connectionIndex` is an existing array index, and a client was
+            // supplied together with that index.
+            throw new Error("there is a bug in ConnectionState (!)");
+        }
+
+        return next;
     }
 
     /**
@@ -257,44 +295,74 @@ export class ConnectionState {
     public withRenamedConnection(
         connectionIndex: number,
         newName: string,
-    ): ConnectionState | undefined {
+    ): ConnectionState | typeof ConnectionDoesNotExist {
         const connection = this.connections[connectionIndex];
-        if (connection === undefined) return undefined;
+        if (connection === undefined) {
+            return ConnectionDoesNotExist;
+        }
 
         const renamed = connection.withName(newName);
         if (renamed === connection) return this;
 
-        return ConnectionState.create(
+        const next = ConnectionState.create(
             this.connectionClient,
             this.connections.map((candidate, index) =>
                 index === connectionIndex ? renamed : candidate,
             ),
             this.lastUsedConnectionIndex,
         );
+
+        if (
+            next === ConnectionAlreadyExists
+            || next === ConnectionDoesNotExist
+            || next === InvalidConnectionState
+        ) {
+            // Proven unreachable: renaming preserves the connection key, the
+            // list keeps its length, and `this` satisfies the no-duplicate,
+            // remembered-index and client invariants.
+            throw new Error("there is a bug in ConnectionState (!)");
+        }
+
+        return next;
     }
 
     /**
      * Prepends a connection.
      *
-     * Returns `undefined` when the connection is already in the list. Callers
-     * that want "add or select the existing one" should look the key up first;
-     * an invalid state is never published.
+     * Returns {@link ConnectionAlreadyExists} when the connection is already in
+     * the list. Callers that want "add or select the existing one" should look
+     * the key up first; an invalid state is never published.
      */
     public withAddedConnection(
         connection: Connection,
-    ): ConnectionState | undefined {
-        if (this.indexOfConnection(connection) !== undefined) return undefined;
+    ): ConnectionState | typeof ConnectionAlreadyExists {
+        if (this.indexOfConnection(connection) !== undefined) {
+            return ConnectionAlreadyExists;
+        }
 
         const lastUsedConnectionIndex =
             this.lastUsedConnectionIndex === undefined
                 ? undefined
                 : this.lastUsedConnectionIndex + 1;
 
-        return ConnectionState.create(
+        const next = ConnectionState.create(
             this.connectionClient,
             Object.freeze([connection, ...this.connections]),
             lastUsedConnectionIndex,
         );
+
+        if (
+            next === ConnectionAlreadyExists
+            || next === ConnectionDoesNotExist
+            || next === InvalidConnectionState
+        ) {
+            // Proven unreachable: the duplicate was rejected above, the
+            // remembered index is shifted by the prepended connection, and a
+            // client always comes with a remembered index.
+            throw new Error("there is a bug in ConnectionState (!)");
+        }
+
+        return next;
     }
 
     /**
@@ -305,8 +373,10 @@ export class ConnectionState {
      */
     public withRemovedConnection(
         connectionIndex: number,
-    ): ConnectionState | undefined {
-        if (this.connections[connectionIndex] === undefined) return undefined;
+    ): ConnectionState | typeof ConnectionDoesNotExist {
+        if (this.connections[connectionIndex] === undefined) {
+            return ConnectionDoesNotExist;
+        }
 
         const lastUsed = this.lastUsedConnectionIndex;
 
@@ -322,11 +392,24 @@ export class ConnectionState {
             nextLastUsed = lastUsed;
         }
 
-        return ConnectionState.create(
+        const next = ConnectionState.create(
             client,
             this.connections.filter((_, index) => index !== connectionIndex),
             nextLastUsed,
         );
+
+        if (
+            next === ConnectionAlreadyExists
+            || next === ConnectionDoesNotExist
+            || next === InvalidConnectionState
+        ) {
+            // Proven unreachable: removing cannot introduce duplicates, the
+            // remembered index is adjusted for the removal, and the client is
+            // cleared when its connection is removed.
+            throw new Error("there is a bug in ConnectionState (!)");
+        }
+
+        return next;
     }
 }
 

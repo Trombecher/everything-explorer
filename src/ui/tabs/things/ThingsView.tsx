@@ -18,7 +18,7 @@ import {
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
-import {activeConnectionKey} from "@/state/app";
+import {InvalidPanelWidth, activeConnectionKey} from "@/state/app";
 import Button from "@/ui/reuse/Button";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 
@@ -181,11 +181,21 @@ export default () => {
                             )}
                             width={() => layout().propertiesPanelWidth}
                             setWidth={width => {
-                                setLayout(
-                                    current =>
-                                        current.withPropertiesPanelWidth(width)
-                                        ?? current,
-                                );
+                                setLayout(current => {
+                                    const next =
+                                        current.withPropertiesPanelWidth(width);
+
+                                    if (next === InvalidPanelWidth) {
+                                        console.error(
+                                            "invalid properties panel width",
+                                            width,
+                                        );
+
+                                        return current;
+                                    }
+
+                                    return next;
+                                });
                             }}
                             minWidth={MIN_PROPERTIES_PANEL_WIDTH}
                             maxWidth={maximumPropertiesPanelWidth}

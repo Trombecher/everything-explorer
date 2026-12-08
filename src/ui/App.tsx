@@ -7,6 +7,7 @@ import {
     useTranslate,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
+import {InvalidPanelWidth} from "@/state/app";
 import {View} from "@/state/common";
 
 import ClipboardPanel from "./clipboard/ClipboardPanel";
@@ -93,11 +94,20 @@ export default () => {
                     label={translate(Phrase.ResizeClipboardPanel, undefined)}
                     width={() => layout().clipboardPanelWidth}
                     setWidth={width => {
-                        setLayout(
-                            current =>
-                                current.withClipboardPanelWidth(width)
-                                ?? current,
-                        );
+                        setLayout(current => {
+                            const next = current.withClipboardPanelWidth(width);
+
+                            if (next === InvalidPanelWidth) {
+                                console.error(
+                                    "invalid clipboard panel width",
+                                    width,
+                                );
+
+                                return current;
+                            }
+
+                            return next;
+                        });
                     }}
                     minWidth={MIN_CLIPBOARD_PANEL_WIDTH}
                     maxWidth={maximumClipboardPanelWidth}

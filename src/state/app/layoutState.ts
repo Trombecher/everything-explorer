@@ -2,6 +2,11 @@ import {createContext, useContext} from "solid-js";
 
 import type {StoreStateHandle} from "./stateHandle";
 
+/**
+ * A panel width is not finite and positive.
+ */
+export const InvalidPanelWidth = Symbol();
+
 export type NumericUpdater = number | ((current: number) => number);
 
 const isValidPanelWidth = (width: number): boolean =>
@@ -19,12 +24,12 @@ export class PanelLayout {
     public static create(
         propertiesPanelWidth: number,
         clipboardPanelWidth: number,
-    ): PanelLayout | undefined {
+    ): PanelLayout | typeof InvalidPanelWidth {
         if (
             !isValidPanelWidth(propertiesPanelWidth)
             || !isValidPanelWidth(clipboardPanelWidth)
         ) {
-            return undefined;
+            return InvalidPanelWidth;
         }
 
         return new PanelLayout(propertiesPanelWidth, clipboardPanelWidth);
@@ -39,15 +44,19 @@ export class PanelLayout {
         public readonly clipboardPanelWidth: number,
     ) {}
 
-    public withPropertiesPanelWidth(width: number): PanelLayout | undefined {
-        if (!isValidPanelWidth(width)) return undefined;
+    public withPropertiesPanelWidth(
+        width: number,
+    ): PanelLayout | typeof InvalidPanelWidth {
+        if (!isValidPanelWidth(width)) return InvalidPanelWidth;
         if (width === this.propertiesPanelWidth) return this;
 
         return new PanelLayout(width, this.clipboardPanelWidth);
     }
 
-    public withClipboardPanelWidth(width: number): PanelLayout | undefined {
-        if (!isValidPanelWidth(width)) return undefined;
+    public withClipboardPanelWidth(
+        width: number,
+    ): PanelLayout | typeof InvalidPanelWidth {
+        if (!isValidPanelWidth(width)) return InvalidPanelWidth;
         if (width === this.clipboardPanelWidth) return this;
 
         return new PanelLayout(this.propertiesPanelWidth, width);

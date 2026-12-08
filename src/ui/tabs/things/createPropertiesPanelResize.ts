@@ -1,6 +1,7 @@
 import {createSignal, onSettled} from "solid-js";
 
 import {useLayoutState} from "@/context";
+import {InvalidPanelWidth} from "@/state/app";
 
 export const MIN_PROPERTIES_PANEL_WIDTH = 240;
 
@@ -46,12 +47,19 @@ export const createPropertiesPanelResize = () => {
             const width = container.getBoundingClientRect().width;
 
             setContainerWidth(width);
-            setLayout(
-                current =>
-                    current.withPropertiesPanelWidth(
-                        clampWidthFor(current.propertiesPanelWidth, width),
-                    ) ?? current,
-            );
+            setLayout(current => {
+                const next = current.withPropertiesPanelWidth(
+                    clampWidthFor(current.propertiesPanelWidth, width),
+                );
+
+                if (next === InvalidPanelWidth) {
+                    console.error("invalid properties panel width", width);
+
+                    return current;
+                }
+
+                return next;
+            });
         });
 
         observer.observe(container);

@@ -1,6 +1,7 @@
 import {createSignal, onSettled} from "solid-js";
 
 import {useLayoutState} from "@/context";
+import {InvalidPanelWidth} from "@/state/app";
 
 export const MIN_CLIPBOARD_PANEL_WIDTH = 260;
 
@@ -49,12 +50,19 @@ export const createClipboardPanelResize = () => {
             const width = container.getBoundingClientRect().width;
 
             setContainerWidth(width);
-            setLayout(
-                current =>
-                    current.withClipboardPanelWidth(
-                        clampWidthFor(current.clipboardPanelWidth, width),
-                    ) ?? current,
-            );
+            setLayout(current => {
+                const next = current.withClipboardPanelWidth(
+                    clampWidthFor(current.clipboardPanelWidth, width),
+                );
+
+                if (next === InvalidPanelWidth) {
+                    console.error("invalid clipboard panel width", width);
+
+                    return current;
+                }
+
+                return next;
+            });
         });
 
         observer.observe(container);

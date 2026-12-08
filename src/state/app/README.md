@@ -27,7 +27,7 @@ const [state, setState] = useConnectionState();
 
 const add = (connection: Connection) => {
     const next = state().withAddedConnection(connection);
-    if (next !== undefined) setState(() => next);
+    if (next !== ConnectionAlreadyExists) setState(() => next);
 };
 ```
 
@@ -38,8 +38,9 @@ The class is the invariant boundary:
 
 - A constructor is private when the class has invariants to protect.
 - A static `create`/`restore` factory validates the input.
-- Every change is a `with…` method that returns a new instance (or
-  `undefined`/`this` when the transition is invalid or a no-op).
+- Every change is a `with…` method that returns a new instance (`this` when the
+  change is a no-op, or a module-local error symbol such as
+  `ConnectionDoesNotExist` when the transition is invalid).
 - The store therefore only ever receives values that satisfy the invariants.
 
 Class instances are wrappable by Solid's store (their prototype chain ends at
@@ -129,7 +130,7 @@ const connect = async (connectionIndex: number) => {
         new ConnectionClient(`http://localhost:${port}`),
     );
 
-    if (next !== undefined) setState(() => next);
+    if (next !== ConnectionDoesNotExist) setState(() => next);
 };
 ```
 
@@ -255,14 +256,43 @@ That is intentional (the old app did the same), but it means the server can send
 progress after the UI no longer shows it. Cancellation needs an
 `AbortController`/request token on `ConnectionClient`, not a state module.
 
-### 8. `create` returning `undefined`
+### 8. Invalid transitions are symbols
 
-A factory returning `undefined` is easy to ignore. Callers currently do
-`state.withX(...) ?? state`, which makes an invalid transition a no-op. That is
-safe for UI-driven changes, but it hides programmer errors (wrong index,
-duplicate connection). For code that must fail loudly, validate the index first
-or assert the result. Do not use `create` for untrusted persisted data; use
-`restore`.
+A function that accepts caller-supplied values is total: invalid input returns a
+module-local error symbol, never a throw. For example, `ConnectionState.create`
+returns `ConnectionAlreadyExists`, `ConnectionDoesNotExist` or
+`InvalidConnectionState`, and `PanelLayout.withPropertiesPanelWidth` returns
+`InvalidPanelWidth`. The symbols are declared next to the class they protect and
+are exported with it.
+
+Compare directly to the symbol, so the branch also documents which failure it
+handles:
+
+```ts
+const next = state.withActiveConnection(index, client);
+if (next === ConnectionDoesNotExist) return state;
+return next;
+```
+
+A `throw` must never report invalid input. It is only an unreachable assertion
+after a proof, kept as a safeguard against future mistakes. An internal caller
+that has proved the index came from the same state can assert the impossible
+branch:
+
+```ts
+const next = state.withActiveConnection(index, client);
+if (next === ConnectionDoesNotExist) {
+    // Proven unreachable: `index` came from this same state.
+    throw new Error("there is a bug in the caller (!)");
+}
+return next;
+```
+
+The `with…` methods use the same pattern to narrow their own return types: after
+their preconditions, the errors that `create` can still report are proven
+impossible, so the method asserts them and returns only the errors that remain
+possible. `create` itself never throws, because its arguments can genuinely be
+invalid. Do not use `create` for untrusted persisted data; use `restore`.
 
 ### 9. Persistence migration
 

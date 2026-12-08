@@ -7,6 +7,8 @@ import {
     type Connection,
     type ConnectionState,
     type Documents,
+    ConnectionAlreadyExists,
+    ConnectionDoesNotExist,
     LocalConnection,
     connectionKey,
 } from "@/state/app";
@@ -73,11 +75,16 @@ export const createConnectionOperations = (
     const publishClient = (key: string, client: ConnectionClient) => {
         setConnections(current => {
             const currentIndex = current.indexOfConnectionKey(key);
+            if (currentIndex === undefined) return current;
 
-            return currentIndex === undefined
-                ? current
-                : (current.withActiveConnection(currentIndex, client)
-                      ?? current);
+            const next = current.withActiveConnection(currentIndex, client);
+
+            if (next === ConnectionDoesNotExist) {
+                // Proven unreachable: `currentIndex` came from this state.
+                throw new Error("there is a bug in publishClient (!)");
+            }
+
+            return next;
         });
     };
 
@@ -137,19 +144,28 @@ export const createConnectionOperations = (
         const existingIndex = connections().indexOfConnection(value);
         if (existingIndex !== undefined) return existingIndex;
 
-        setConnections(
-            current => current.withAddedConnection(value) ?? current,
-        );
+        setConnections(current => {
+            const next = current.withAddedConnection(value);
+
+            if (next === ConnectionAlreadyExists) return current;
+
+            return next;
+        });
 
         return 0;
     };
 
     const rename = (connectionIndex: number, newName: string): void => {
-        setConnections(
-            current =>
-                current.withRenamedConnection(connectionIndex, newName)
-                ?? current,
-        );
+        setConnections(current => {
+            const next = current.withRenamedConnection(
+                connectionIndex,
+                newName,
+            );
+
+            if (next === ConnectionDoesNotExist) return current;
+
+            return next;
+        });
     };
 
     const remove = (connectionIndex: number): Promise<void> => {
@@ -178,10 +194,16 @@ export const createConnectionOperations = (
 
             setConnections(current => {
                 const index = current.indexOfConnectionKey(key);
+                if (index === undefined) return current;
 
-                return index === undefined
-                    ? current
-                    : (current.withRemovedConnection(index) ?? current);
+                const next = current.withRemovedConnection(index);
+
+                if (next === ConnectionDoesNotExist) {
+                    // Proven unreachable: `index` came from this state.
+                    throw new Error("there is a bug in remove (!)");
+                }
+
+                return next;
             });
 
             // Dispose only this connection's runtimes, then drop its documents.
@@ -223,17 +245,43 @@ export const createConnectionOperations = (
                 );
 
                 if (existingIndex !== -1) {
-                    return (
-                        current.withActiveConnection(existingIndex, client)
-                        ?? current
+                    const next = current.withActiveConnection(
+                        existingIndex,
+                        client,
                     );
+
+                    if (next === ConnectionDoesNotExist) {
+                        // Proven unreachable: `existingIndex` came from this
+                        // state.
+                        throw new Error(
+                            "there is a bug in tryReconnectToLocalServer (!)",
+                        );
+                    }
+
+                    return next;
                 }
 
                 const added = current.withAddedConnection(
                     new LocalConnection("", servingPath),
                 );
 
-                return added?.withActiveConnection(0, client) ?? current;
+                if (added === ConnectionAlreadyExists) {
+                    // Proven unreachable: no local connection has this path.
+                    throw new Error(
+                        "there is a bug in tryReconnectToLocalServer (!)",
+                    );
+                }
+
+                const connected = added.withActiveConnection(0, client);
+
+                if (connected === ConnectionDoesNotExist) {
+                    // Proven unreachable: the connection was just prepended.
+                    throw new Error(
+                        "there is a bug in tryReconnectToLocalServer (!)",
+                    );
+                }
+
+                return connected;
             });
         });
     };
