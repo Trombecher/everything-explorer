@@ -40,10 +40,8 @@ export const AppStateProvider: ParentComponent<{
     );
 
     const [navigation, setNavigation] = createStore(
-        // Debug is the starting view only in dev builds; release builds start
-        // on Home.
-        props.initial.navigation
-            ?? defaultNavigation(import.meta.env.DEV ? View.Debug : View.Home),
+        // Home is the starting view in every build.
+        props.initial.navigation ?? defaultNavigation(View.Home),
     );
 
     const [atomSearch, setAtomSearch] = createStore(
