@@ -23,6 +23,11 @@ const UnexpectedError = Symbol();
 const UnexpectedErrorDescription = Symbol();
 const UserNameLoadFailed = Symbol();
 const KnowledgeOperationFailed = Symbol();
+const ConfirmActionTitle = Symbol();
+const Confirm = Symbol();
+const ConfirmAddBaseKnowledge = Symbol();
+const ConfirmAddBaseKnowledgeWithNames = Symbol();
+const ConfirmClearKnowledge = Symbol();
 const Views = Symbol();
 const SidePanel = Symbol();
 
@@ -52,6 +57,11 @@ export const commonPhrases = {
     UnexpectedErrorDescription,
     UserNameLoadFailed,
     KnowledgeOperationFailed,
+    ConfirmActionTitle,
+    Confirm,
+    ConfirmAddBaseKnowledge,
+    ConfirmAddBaseKnowledgeWithNames,
+    ConfirmClearKnowledge,
     Views,
     SidePanel,
 } as const;
@@ -82,6 +92,11 @@ export type CommonTranslationArguments = {
     [UnexpectedErrorDescription]: undefined;
     [UserNameLoadFailed]: undefined;
     [KnowledgeOperationFailed]: undefined;
+    [ConfirmActionTitle]: undefined;
+    [Confirm]: undefined;
+    [ConfirmAddBaseKnowledge]: undefined;
+    [ConfirmAddBaseKnowledgeWithNames]: undefined;
+    [ConfirmClearKnowledge]: undefined;
     [Views]: undefined;
     [SidePanel]: undefined;
 };

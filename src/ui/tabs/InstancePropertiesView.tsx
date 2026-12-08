@@ -1,3 +1,4 @@
+import ArchiveIcon from "@lucide/solid/icons/archive";
 import DatabasePlusIcon from "@lucide/solid/icons/database-plus";
 import LoaderCircleIcon from "@lucide/solid/icons/loader-circle";
 import Settings2Icon from "@lucide/solid/icons/settings-2";
@@ -11,6 +12,7 @@ import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
+import ConfirmDialog from "../reuse/ConfirmDialog";
 import {createAsyncAction} from "../reuse/createAsyncAction";
 import ErrorNotice from "../reuse/ErrorNotice";
 
@@ -100,6 +102,9 @@ export default () => {
     const translate = useTranslate();
 
     const [busy, setBusy] = createSignal<BusyOperation | undefined>();
+    const [pendingChange, setPendingChange] = createSignal<
+        KnowledgeChange | undefined
+    >();
 
     /**
      * One action serializes every knowledge-base mutation, so the buttons can
@@ -135,6 +140,34 @@ export default () => {
         });
     };
 
+    /**
+     * Every knowledge-base mutation changes data in bulk, so the buttons only
+     * arm the operation and the dialog below asks for confirmation first.
+     */
+    const requestChange = (change: KnowledgeChange) => {
+        setPendingChange(change);
+    };
+
+    const confirmChange = () => {
+        const change = pendingChange();
+        if (change === undefined) return;
+
+        run(change);
+    };
+
+    const confirmationDescription = () => {
+        switch (pendingChange()) {
+            case KnowledgeChange.AddBase:
+                return Phrase.ConfirmAddBaseKnowledge;
+            case KnowledgeChange.AddBaseWithNames:
+                return Phrase.ConfirmAddBaseKnowledgeWithNames;
+            case KnowledgeChange.Clear:
+                return Phrase.ConfirmClearKnowledge;
+            default:
+                return undefined;
+        }
+    };
+
     const compact = () => {
         const connectionClient = connections().connectionClient;
         if (!connectionClient) return;
@@ -164,8 +197,15 @@ export default () => {
                 </h2>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <Button disabled={disabled()} onClick={compact}>
-                    <Show when={busy() === CompactBusy}>
+                <Button
+                    disabled={disabled()}
+                    onClick={compact}
+                    class="flex gap-0.5"
+                >
+                    <Show
+                        when={busy() === CompactBusy}
+                        fallback={<ArchiveIcon />}
+                    >
                         <LoaderCircleIcon class="animate-spin" />
                     </Show>
                     <span class="px-1">
@@ -179,7 +219,7 @@ export default () => {
                     icon={<DatabasePlusIcon />}
                     busy={knowledgeBusy()}
                     disabled={disabled()}
-                    onClick={run}
+                    onClick={requestChange}
                 />
                 <KnowledgeActionButton
                     change={KnowledgeChange.AddBaseWithNames}
@@ -188,7 +228,7 @@ export default () => {
                     icon={<TagsIcon />}
                     busy={knowledgeBusy()}
                     disabled={disabled()}
-                    onClick={run}
+                    onClick={requestChange}
                 />
                 <KnowledgeActionButton
                     change={KnowledgeChange.Clear}
@@ -198,9 +238,25 @@ export default () => {
                     busy={knowledgeBusy()}
                     disabled={disabled()}
                     severity={ButtonSeverity.Danger}
-                    onClick={run}
+                    onClick={requestChange}
                 />
             </div>
+
+            <ConfirmDialog
+                open={pendingChange() !== undefined}
+                onOpenChange={open => {
+                    if (!open) setPendingChange(undefined);
+                }}
+                title={Phrase.ConfirmActionTitle}
+                description={confirmationDescription()}
+                confirmLabel={Phrase.Confirm}
+                severity={
+                    pendingChange() === KnowledgeChange.Clear
+                        ? ButtonSeverity.Danger
+                        : undefined
+                }
+                onConfirm={confirmChange}
+            />
 
             <Show when={action.error()}>
                 {error => (

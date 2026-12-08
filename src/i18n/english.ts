@@ -95,6 +95,14 @@ export const english = {
     [Phrase.UserNameLoadFailed]: () => "Your user name could not be loaded.",
     [Phrase.KnowledgeOperationFailed]: () =>
         "The knowledge base operation failed.",
+    [Phrase.ConfirmActionTitle]: () => "Are you sure?",
+    [Phrase.Confirm]: () => "Confirm",
+    [Phrase.ConfirmAddBaseKnowledge]: () =>
+        "This adds the base knowledge to this knowledge base.",
+    [Phrase.ConfirmAddBaseKnowledgeWithNames]: () =>
+        "This adds the base knowledge with names to this knowledge base.",
+    [Phrase.ConfirmClearKnowledge]: () =>
+        "This removes all knowledge from this knowledge base. This cannot be undone.",
     [Phrase.AtomsLoadFailed]: () => "The things could not be loaded.",
     [Phrase.PropertiesLoadFailed]: () => "The properties could not be loaded.",
     [Phrase.PropertiesSyncFailed]: () =>

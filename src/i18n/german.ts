@@ -4,7 +4,7 @@ import {Phrase} from "./phrases";
 export const german = {
     [Phrase.AppSettings]: () => "App Einstellungen",
     [Phrase.ToggleSidebar]: () => "Seitenleiste umschalten",
-    [Phrase.Compact]: () => "Kompakt",
+    [Phrase.Compact]: () => "Komprimieren",
     [Phrase.AddBaseKnowledge]: () => "Basiswissen hinzufügen",
     [Phrase.AddingBaseKnowledge]: () => "Basiswissen wird hinzugefügt...",
     [Phrase.AddBaseKnowledgeWithNames]: () =>
@@ -100,6 +100,14 @@ export const german = {
         "Dein Benutzername konnte nicht geladen werden.",
     [Phrase.KnowledgeOperationFailed]: () =>
         "Die Operation auf der Wissensbasis ist fehlgeschlagen.",
+    [Phrase.ConfirmActionTitle]: () => "Bist du sicher?",
+    [Phrase.Confirm]: () => "Bestätigen",
+    [Phrase.ConfirmAddBaseKnowledge]: () =>
+        "Dadurch wird das Basiswissen zu dieser Wissensbasis hinzugefügt.",
+    [Phrase.ConfirmAddBaseKnowledgeWithNames]: () =>
+        "Dadurch wird das Basiswissen mit Namen zu dieser Wissensbasis hinzugefügt.",
+    [Phrase.ConfirmClearKnowledge]: () =>
+        "Dadurch wird das gesamte Wissen dieser Wissensbasis entfernt. Dies kann nicht rückgängig gemacht werden.",
     [Phrase.AtomsLoadFailed]: () => "Die Dinge konnten nicht geladen werden.",
     [Phrase.PropertiesLoadFailed]: () =>
         "Die Eigenschaften konnten nicht geladen werden.",
