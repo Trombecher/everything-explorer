@@ -92,6 +92,7 @@ const objectListsEqual = (
     right: readonly EverythingObject[],
 ): boolean =>
     left.length === right.length
+    // The equal lengths above prove that index `i` exists in `right`.
     && left.every((object, i) => objectsEqual(object, right[i]!));
 
 /**

@@ -1,5 +1,6 @@
 import {ConnectionState} from "@/state/app/connectionState";
 import type {InitialAppStates} from "@/state/app/initialStates";
+import {isRecord} from "@/util";
 
 import * as v1 from "./v1";
 import * as v2 from "./v2";
@@ -12,11 +13,8 @@ export type StoredAppState = {
     version: typeof CURRENT_VERSION;
 } & v2.StoredAppState;
 
-const storedVersion = (stored: unknown): unknown => {
-    if (typeof stored !== "object" || stored === null) return undefined;
-
-    return (stored as {version?: unknown}).version;
-};
+const storedVersion = (stored: unknown): unknown =>
+    isRecord(stored) ? stored.version : undefined;
 
 /**
  * Converts versioned stored app state into the initial app states.

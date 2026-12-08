@@ -10,6 +10,7 @@ import {
 } from "@/state/app/documentState";
 import type {InitialAppStates} from "@/state/app/initialStates";
 import {DocumentKind} from "@/state/common";
+import {isRecord} from "@/util";
 
 import {
     objectToStoredObject,
@@ -120,11 +121,8 @@ const payloadFromStored = (stored: StoredDocument): DocumentPayload => {
  * Keeping this separate lets the base fields be restored by v1 even when the
  * document section is missing or malformed.
  */
-const storedDocumentsOf = (stored: unknown): unknown => {
-    if (typeof stored !== "object" || stored === null) return undefined;
-
-    return (stored as {documents?: unknown}).documents;
-};
+const storedDocumentsOf = (stored: unknown): unknown =>
+    isRecord(stored) ? stored.documents : undefined;
 
 /**
  * Restores the document list from untrusted data.

@@ -9,10 +9,16 @@ export namespace Language {
 
 export type Language = typeof Language.English | typeof Language.German;
 
+/**
+ * The translations of every phrase in one language.
+ *
+ * Every entry is called with the phrase's translation arguments. Phrases
+ * without arguments are declared as zero-parameter functions, which are
+ * assignable to this shape because a function may ignore its arguments, so a
+ * single call shape works for all phrases.
+ */
 export type TranslationTable = {
-    [P in Phrase]: Phrase.TranslationArguments[P] extends undefined
-        ? () => string
-        : (options: Phrase.TranslationArguments[P]) => string;
+    [P in Phrase]: (template: Phrase.TranslationArguments[P]) => string;
 };
 
 const languageTable = {
@@ -20,13 +26,19 @@ const languageTable = {
     [Language.German]: german,
 } as const satisfies Record<Language, TranslationTable>;
 
+/**
+ * Translates a phrase in the given language.
+ *
+ * The `satisfies Record<Language, TranslationTable>` check above proves that
+ * every table entry accepts exactly the arguments that `Phrase` declares for
+ * its phrase, so the call is type-safe for every `P`.
+ */
 export const translate = <P extends Phrase>(
     phrase: P,
     language: Language,
     template: Phrase.TranslationArguments[P],
-) => {
-    const translation = languageTable[language][phrase];
+): string => {
+    const table: TranslationTable = languageTable[language];
 
-    // @ts-expect-error this is fine!
-    return translation(template);
+    return table[phrase](template);
 };

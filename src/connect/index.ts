@@ -85,6 +85,27 @@ export type LazyObjectIteratorPage = {
 };
 
 /**
+ * A blob id that has been validated at the client boundary.
+ *
+ * Blob ids are placed directly into URL paths, so an arbitrary string must
+ * never be used as one. The brand keeps raw strings (for example user text)
+ * from being passed where a validated id is required; values are produced only
+ * from a {@link JsonBlobId} that passed {@link jsonBlobIdSchema}.
+ */
+export type BlobId = string & {readonly BlobIdBrand: unique symbol};
+
+/**
+ * Brands a schema-validated wire blob id as an internal {@link BlobId}.
+ */
+const blobIdFromJson = (id: JsonBlobId): BlobId => {
+    // `jsonBlobIdSchema` validated every id that reaches this function (the
+    // upload response and the blob list both use it), so the value is the
+    // expected 64-character hexadecimal string and the brand is erased at
+    // runtime.
+    return id as BlobId;
+};
+
+/**
  * A lazy set iterator that lives on the knowledge server.
  *
  * The iterator captures the knowledge it was created from, so changing the
@@ -518,9 +539,7 @@ export class ConnectionClient {
      *
      * Returns a {@link RequestFailure} if the blob was not uploaded.
      */
-    public async putBlob(
-        data: Uint8Array,
-    ): Promise<JsonBlobId | RequestFailure> {
+    public async putBlob(data: Uint8Array): Promise<BlobId | RequestFailure> {
         const response = await requestResponse(`${this.url}/api/v1/blobs`, {
             method: "POST",
             headers: {"Content-Type": "application/octet-stream"},
@@ -540,7 +559,7 @@ export class ConnectionClient {
 
         if (isRequestFailure(upload)) return upload;
 
-        return upload.id;
+        return blobIdFromJson(upload.id);
     }
 
     /**
@@ -548,7 +567,7 @@ export class ConnectionClient {
      *
      * Returns a {@link RequestFailure} if the blob could not be downloaded.
      */
-    public async getBlob(id: JsonBlobId): Promise<Uint8Array | RequestFailure> {
+    public async getBlob(id: BlobId): Promise<Uint8Array | RequestFailure> {
         const response = await requestResponse(this.blobUrl(id));
 
         if (isRequestFailure(response)) return response;
@@ -565,10 +584,11 @@ export class ConnectionClient {
      * Returns the URL of a blob.
      *
      * The id must come from the server and is validated against
-     * {@link jsonBlobIdSchema}. Never build it from raw user text, because it is
-     * placed directly into the URL path.
+     * {@link jsonBlobIdSchema}; it is represented as a {@link BlobId} in this
+     * module. Never build it from raw user text, because it is placed directly
+     * into the URL path.
      */
-    public blobUrl(id: JsonBlobId): string {
+    public blobUrl(id: BlobId): string {
         return `${this.url}/api/v1/blobs/${id}`;
     }
 
@@ -577,7 +597,7 @@ export class ConnectionClient {
      *
      * Returns a {@link RequestFailure} if the ids could not be fetched.
      */
-    public async blobIds(): Promise<readonly JsonBlobId[] | RequestFailure> {
+    public async blobIds(): Promise<readonly BlobId[] | RequestFailure> {
         const response = await requestResponse(`${this.url}/api/v1/blobs`);
 
         if (isRequestFailure(response)) return response;
@@ -590,6 +610,6 @@ export class ConnectionClient {
 
         if (isRequestFailure(ids)) return ids;
 
-        return ids;
+        return ids.map(blobIdFromJson);
     }
 }

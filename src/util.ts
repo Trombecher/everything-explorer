@@ -24,6 +24,16 @@ export const assertNever = (value: never): never => {
 export const errorMessage = (error: unknown): string =>
     error instanceof Error ? error.message : String(error);
 
+/**
+ * Narrows an unknown value to a plain record.
+ *
+ * Arrays are excluded because an array is not a string-keyed record of unknown
+ * values: it has a numeric index signature and methods, so treating it as a
+ * record would be a lie about its shape.
+ */
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+
 export type DeepReadonly<T> = T extends (...args: any[]) => any
     ? T
     : T extends Date | RegExp
@@ -64,6 +74,11 @@ export const variant = <O extends {type: unknown}, T extends O["type"]>(
     obj: O,
     variant: T,
 ): (O & {type: T}) | undefined => {
-    if (obj.type === variant) return obj as O & {type: T};
+    if (obj.type === variant) {
+        // The discriminant equality check `obj.type === variant` proves that
+        // `obj` is in the `type: T` branch of the union, so this narrowing cast
+        // is sound.
+        return obj as O & {type: T};
+    }
     return undefined;
 };

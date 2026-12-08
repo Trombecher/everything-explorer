@@ -113,7 +113,7 @@ export const createEnvironmentSync = (
         createEffect(
             () => preferences().themeSetting,
             themeSetting => {
-                backend.applyThemeSetting(themeSetting);
+                void backend.applyThemeSetting(themeSetting);
             },
         );
 

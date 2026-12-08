@@ -22,13 +22,12 @@ import {
 } from "solid-js";
 
 import * as backend from "@/backend/api";
-import type {ConnectionClient} from "@/connect";
+import type {BlobId, ConnectionClient} from "@/connect";
 import {
     isRequestFailure,
     requestFailureDetail,
     type RequestFailure,
 } from "@/connect/errors";
-import type {JsonBlobId} from "@/connect/wire";
 import {useConnectionState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {LocalConnection} from "@/state/app";
@@ -43,14 +42,14 @@ import {errorMessage} from "@/util";
  */
 const COPIED_FEEDBACK_DURATION = 2000;
 
-const shortId = (id: JsonBlobId): string => id.slice(0, 12);
+const shortId = (id: BlobId): string => id.slice(0, 12);
 
 const menuItemClass =
     "flex cursor-pointer items-center gap-2 rounded-xl py-1 pr-3 pl-1 text-left hover:bg-surface-hover active:scale-97";
 
 const BlobCard = (props: {
     readonly client: ConnectionClient;
-    readonly blobId: JsonBlobId;
+    readonly blobId: BlobId;
     readonly knowledgePath: string | undefined;
     readonly onReload: () => void;
     readonly onActionError: (error: string | undefined) => void;
@@ -265,26 +264,24 @@ export default () => {
 
     let fileInput: HTMLInputElement | undefined;
 
-    const blobs = createMemo<readonly JsonBlobId[] | RequestFailure>(
-        async () => {
-            const client = connections().connectionClient;
-            if (!client) return [];
+    const blobs = createMemo<readonly BlobId[] | RequestFailure>(async () => {
+        const client = connections().connectionClient;
+        if (!client) return [];
 
-            const ids = await client.blobIds();
+        const ids = await client.blobIds();
 
-            if (isRequestFailure(ids)) return ids;
+        if (isRequestFailure(ids)) return ids;
 
-            // `ids` is owned by the client and readonly, so sort a copy.
-            return [...ids].sort();
-        },
-    );
+        // `ids` is owned by the client and readonly, so sort a copy.
+        return [...ids].sort();
+    });
 
     const blobsFailure = createMemo(() => {
         const current = blobs();
         return isRequestFailure(current) ? current : undefined;
     });
 
-    const loadedBlobIds = createMemo<readonly JsonBlobId[]>(() => {
+    const loadedBlobIds = createMemo<readonly BlobId[]>(() => {
         const current = blobs();
         return isRequestFailure(current) ? [] : current;
     });
