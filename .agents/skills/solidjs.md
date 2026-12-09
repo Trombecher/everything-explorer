@@ -16,7 +16,10 @@ Rules that matter most:
   accessors: `<Child count={count()} />`.
 - `createEffect(compute, apply)` takes two functions. The first reads reactive
   values and returns a result; the second receives it and performs side effects.
-  One argument is an error.
+  One argument is an error. DO TO WRITE TO A SIGNAL IN A `createEffect` APPLY
+  FUNCTION! If you are tempted to do this, this indicates that the signal you
+  want to write to may be transformed to a computed `createSignal` (new in
+  SolidJS 2.0).
 - Stores are written through the draft:
   `setStore(s => { s.user.name = "Ada" })`. There are no path setters and no
   `produce`.
