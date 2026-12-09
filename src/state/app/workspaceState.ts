@@ -190,14 +190,9 @@ const withoutValue = <T>(
 };
 
 /**
- * The whole mutable app workspace: connections, their open tab pages and the
- * page that is currently shown.
- *
- * The state is merged because the current page is not a local invariant of the
- * navigation or the tab list alone: a tab page may only be current while its
- * connection is the active one. Keeping `currentPage` next to the connections
- * and tab pages lets every connection transition repair the page in the same
- * transition instead of deriving a fallback later.
+ * The app workspace state: connections, their open tab pages and the page that
+ * is currently shown. Instances are immutable; every transition returns a new
+ * `Workspace`.
  *
  * Invariants:
  *
@@ -215,9 +210,6 @@ const withoutValue = <T>(
  * - While disconnected, `currentPage` is a fixed page that does not require a
  *   connection.
  * - A Things fixed page carries its search text, which may be empty.
- *
- * `connectionClient` and the fixed page search text are runtime-only. They are
- * never serialized.
  */
 export class Workspace {
     public static empty(): Workspace {
