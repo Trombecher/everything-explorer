@@ -62,10 +62,6 @@ other items stay valid.
   `TabPageRuntimesContext`? Functionality of those could be moved into the
   primary state contexts, no? Analysis required.
 
-- (51) make some pages' **content** (not the panel) (particularly in the fixed
-  pages) centered with a max width in the panel, such that options do not
-  stretch, etc. Affected pages include app settings, etc.
-
 - (52) Unification of instance properties.
     1. rename them to something like "Instance" or "Knowledge (Management)", or
        "Knowledge Base".

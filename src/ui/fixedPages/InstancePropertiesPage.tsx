@@ -15,6 +15,7 @@ import {assertNever} from "@/util";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
 import ConfirmDialog from "../reuse/ConfirmDialog";
+import ContentColumn from "../reuse/ContentColumn";
 import {createAsyncAction} from "../reuse/createAsyncAction";
 import ErrorNotice from "../reuse/ErrorNotice";
 
@@ -201,84 +202,86 @@ export default () => {
 
     return (
         <div class="my-2 min-h-0 w-full min-w-0 grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4">
-            <div class="mb-4 flex items-center gap-2">
-                <Settings2Icon />
-                <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
-                    {translate(Phrase.InstanceProperties, undefined)}
-                </h2>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <Button
-                    disabled={disabled()}
-                    onClick={compact}
-                    class="flex gap-0.5"
-                >
-                    <Show
-                        when={busy() === CompactBusy}
-                        fallback={<ArchiveIcon />}
+            <ContentColumn>
+                <div class="mb-4 flex items-center gap-2">
+                    <Settings2Icon />
+                    <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
+                        {translate(Phrase.InstanceProperties, undefined)}
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <Button
+                        disabled={disabled()}
+                        onClick={compact}
+                        class="flex gap-0.5"
                     >
-                        <LoaderCircleIcon class="animate-spin" />
-                    </Show>
-                    <span class="px-1">
-                        {translate(Phrase.Compact, undefined)}
-                    </span>
-                </Button>
-                <KnowledgeActionButton
-                    change={KnowledgeChange.AddBase}
-                    label={Phrase.AddBaseKnowledge}
-                    busyLabel={Phrase.AddingBaseKnowledge}
-                    icon={<DatabasePlusIcon />}
-                    busy={knowledgeBusy()}
-                    disabled={disabled()}
-                    onClick={requestChange}
-                />
-                <KnowledgeActionButton
-                    change={KnowledgeChange.AddBaseWithNames}
-                    label={Phrase.AddBaseKnowledgeWithNames}
-                    busyLabel={Phrase.AddingBaseKnowledgeWithNames}
-                    icon={<TagsIcon />}
-                    busy={knowledgeBusy()}
-                    disabled={disabled()}
-                    onClick={requestChange}
-                />
-                <KnowledgeActionButton
-                    change={KnowledgeChange.Clear}
-                    label={Phrase.ClearKnowledge}
-                    busyLabel={Phrase.ClearingKnowledge}
-                    icon={<TrashIcon />}
-                    busy={knowledgeBusy()}
-                    disabled={disabled()}
-                    severity={ButtonSeverity.Danger}
-                    onClick={requestChange}
-                />
-            </div>
+                        <Show
+                            when={busy() === CompactBusy}
+                            fallback={<ArchiveIcon />}
+                        >
+                            <LoaderCircleIcon class="animate-spin" />
+                        </Show>
+                        <span class="px-1">
+                            {translate(Phrase.Compact, undefined)}
+                        </span>
+                    </Button>
+                    <KnowledgeActionButton
+                        change={KnowledgeChange.AddBase}
+                        label={Phrase.AddBaseKnowledge}
+                        busyLabel={Phrase.AddingBaseKnowledge}
+                        icon={<DatabasePlusIcon />}
+                        busy={knowledgeBusy()}
+                        disabled={disabled()}
+                        onClick={requestChange}
+                    />
+                    <KnowledgeActionButton
+                        change={KnowledgeChange.AddBaseWithNames}
+                        label={Phrase.AddBaseKnowledgeWithNames}
+                        busyLabel={Phrase.AddingBaseKnowledgeWithNames}
+                        icon={<TagsIcon />}
+                        busy={knowledgeBusy()}
+                        disabled={disabled()}
+                        onClick={requestChange}
+                    />
+                    <KnowledgeActionButton
+                        change={KnowledgeChange.Clear}
+                        label={Phrase.ClearKnowledge}
+                        busyLabel={Phrase.ClearingKnowledge}
+                        icon={<TrashIcon />}
+                        busy={knowledgeBusy()}
+                        disabled={disabled()}
+                        severity={ButtonSeverity.Danger}
+                        onClick={requestChange}
+                    />
+                </div>
 
-            <ConfirmDialog
-                open={pendingChange() !== undefined}
-                onOpenChange={open => {
-                    if (!open) setPendingChange(undefined);
-                }}
-                title={Phrase.ConfirmActionTitle}
-                description={confirmationDescription()}
-                confirmLabel={Phrase.Confirm}
-                severity={
-                    pendingChange() === KnowledgeChange.Clear
-                        ? ButtonSeverity.Danger
-                        : undefined
-                }
-                onConfirm={confirmChange}
-            />
+                <ConfirmDialog
+                    open={pendingChange() !== undefined}
+                    onOpenChange={open => {
+                        if (!open) setPendingChange(undefined);
+                    }}
+                    title={Phrase.ConfirmActionTitle}
+                    description={confirmationDescription()}
+                    confirmLabel={Phrase.Confirm}
+                    severity={
+                        pendingChange() === KnowledgeChange.Clear
+                            ? ButtonSeverity.Danger
+                            : undefined
+                    }
+                    onConfirm={confirmChange}
+                />
 
-            <Show when={action.error()}>
-                {error => (
-                    <div class="mt-4">
-                        <ErrorNotice
-                            error={error()}
-                            title={Phrase.KnowledgeOperationFailed}
-                        />
-                    </div>
-                )}
-            </Show>
+                <Show when={action.error()}>
+                    {error => (
+                        <div class="mt-4">
+                            <ErrorNotice
+                                error={error()}
+                                title={Phrase.KnowledgeOperationFailed}
+                            />
+                        </div>
+                    )}
+                </Show>
+            </ContentColumn>
         </div>
     );
 };

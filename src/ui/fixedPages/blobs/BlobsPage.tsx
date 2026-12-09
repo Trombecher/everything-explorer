@@ -33,6 +33,7 @@ import {Phrase} from "@/i18n/phrases";
 import {LocalConnection} from "@/state/app";
 import CopyIcon from "@/ui/icons/actions/CopyIcon";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
+import ContentColumn from "@/ui/reuse/ContentColumn";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import {errorMessage} from "@/util";
@@ -385,183 +386,189 @@ export default () => {
         );
 
     return (
-        <div class="my-2 flex min-h-0 w-full min-w-0 grow flex-col gap-4 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4">
-            <div class="flex flex-wrap items-center gap-2">
-                <ImagesIcon />
-                <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
-                    {translate(Phrase.Blobs, undefined)}
-                </h2>
-                <div class="ml-auto flex items-center gap-2">
-                    <Button
-                        severity={ButtonSeverity.Secondary}
-                        class="flex size-9 items-center justify-center"
-                        disabled={busy() || !workspace().isConnected()}
-                        title={translate(Phrase.LoadBlobs, undefined)}
-                        aria-label={translate(Phrase.LoadBlobs, undefined)}
-                        onClick={reload}
-                    >
-                        <RefreshCwIcon />
-                    </Button>
-                    <DropdownMenu>
-                        <DropdownMenu.Trigger
-                            class="flex items-center rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-primary-active"
+        <div class="my-2 flex min-h-0 w-full min-w-0 grow flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4">
+            <ContentColumn class="flex flex-col gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <ImagesIcon />
+                    <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
+                        {translate(Phrase.Blobs, undefined)}
+                    </h2>
+                    <div class="ml-auto flex items-center gap-2">
+                        <Button
+                            severity={ButtonSeverity.Secondary}
+                            class="flex size-9 items-center justify-center"
                             disabled={busy() || !workspace().isConnected()}
+                            title={translate(Phrase.LoadBlobs, undefined)}
+                            aria-label={translate(Phrase.LoadBlobs, undefined)}
+                            onClick={reload}
                         >
-                            <Show when={busy()} fallback={<UploadIcon />}>
-                                <LoaderCircleIcon class="animate-spin" />
-                            </Show>
-                            <span class="px-1">{uploadLabel()}</span>
-                            <DropdownMenu.Icon class="origin-center transition-transform data-expanded:-scale-100">
-                                <ChevronDownIcon />
-                            </DropdownMenu.Icon>
-                        </DropdownMenu.Trigger>
-                        <DropdownMenu.Portal>
-                            <DropdownMenu.Content class="mt-2 min-w-56 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
-                                <DropdownMenu.Item
-                                    class={menuItemClass}
-                                    onClick={openFilePicker}
-                                >
-                                    <UploadIcon />
-                                    <span>
-                                        {translate(
-                                            Phrase.UploadBlobsFromFileSystem,
-                                            undefined,
-                                        )}
-                                    </span>
-                                </DropdownMenu.Item>
-                                <Show when={backend.isApp()}>
+                            <RefreshCwIcon />
+                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenu.Trigger
+                                class="flex items-center rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-primary-active"
+                                disabled={busy() || !workspace().isConnected()}
+                            >
+                                <Show when={busy()} fallback={<UploadIcon />}>
+                                    <LoaderCircleIcon class="animate-spin" />
+                                </Show>
+                                <span class="px-1">{uploadLabel()}</span>
+                                <DropdownMenu.Icon class="origin-center transition-transform data-expanded:-scale-100">
+                                    <ChevronDownIcon />
+                                </DropdownMenu.Icon>
+                            </DropdownMenu.Trigger>
+                            <DropdownMenu.Portal>
+                                <DropdownMenu.Content class="mt-2 min-w-56 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
                                     <DropdownMenu.Item
                                         class={menuItemClass}
-                                        onClick={() =>
-                                            void moveFromFileSystem.run()
-                                        }
+                                        onClick={openFilePicker}
                                     >
-                                        <FolderInputIcon />
+                                        <UploadIcon />
                                         <span>
                                             {translate(
-                                                Phrase.MoveBlobsFromFileSystem,
+                                                Phrase.UploadBlobsFromFileSystem,
                                                 undefined,
                                             )}
                                         </span>
                                     </DropdownMenu.Item>
-                                </Show>
-                            </DropdownMenu.Content>
-                        </DropdownMenu.Portal>
-                    </DropdownMenu>
+                                    <Show when={backend.isApp()}>
+                                        <DropdownMenu.Item
+                                            class={menuItemClass}
+                                            onClick={() =>
+                                                void moveFromFileSystem.run()
+                                            }
+                                        >
+                                            <FolderInputIcon />
+                                            <span>
+                                                {translate(
+                                                    Phrase.MoveBlobsFromFileSystem,
+                                                    undefined,
+                                                )}
+                                            </span>
+                                        </DropdownMenu.Item>
+                                    </Show>
+                                </DropdownMenu.Content>
+                            </DropdownMenu.Portal>
+                        </DropdownMenu>
+                    </div>
                 </div>
-            </div>
 
-            <p class="text-fg-muted">
-                {translate(Phrase.BlobGallery, undefined)}
-            </p>
+                <p class="text-fg-muted">
+                    {translate(Phrase.BlobGallery, undefined)}
+                </p>
 
-            <Show when={upload.error() ?? uploadFromFileSystem.error()}>
-                {error => (
-                    <ErrorNotice
-                        error={error()}
-                        title={Phrase.BlobUploadFailed}
-                    />
-                )}
-            </Show>
-
-            <Show when={moveFromFileSystem.error()}>
-                {error => (
-                    <ErrorNotice
-                        error={error()}
-                        title={Phrase.BlobMoveFailed}
-                    />
-                )}
-            </Show>
-
-            <Show when={actionError()}>
-                {error => (
-                    <ErrorNotice
-                        error={error()}
-                        title={Phrase.BlobActionFailed}
-                    />
-                )}
-            </Show>
-
-            <Loading
-                on={workspace().connectionClient}
-                fallback={translate(Phrase.Loading, undefined)}
-            >
-                <Show when={workspace().connectionClient}>
-                    {client => (
-                        <>
-                            <Show when={blobsFailure()} keyed>
-                                {failure => (
-                                    <ErrorNotice
-                                        error={requestFailureDetail(failure)}
-                                        title={Phrase.BlobsLoadFailed}
-                                        onRetry={reload}
-                                    />
-                                )}
-                            </Show>
-
-                            <Show when={!blobsFailure()}>
-                                <p class="text-sm font-medium text-fg-muted">
-                                    {translate(Phrase.BlobCount, {
-                                        count: loadedBlobIds().length,
-                                    })}
-                                </p>
-
-                                <Show
-                                    when={loadedBlobIds().length > 0}
-                                    fallback={
-                                        <div class="rounded-3xl border border-dashed border-line-strong p-6 text-center">
-                                            <ImagesIcon class="mx-auto mb-2 size-8 text-fg-subtle" />
-                                            <p class="font-medium text-fg">
-                                                {translate(
-                                                    Phrase.NoBlobsYet,
-                                                    undefined,
-                                                )}
-                                            </p>
-                                            <p class="mt-1 text-sm text-fg-muted">
-                                                {translate(
-                                                    Phrase.NoBlobsYetDescription,
-                                                    undefined,
-                                                )}
-                                            </p>
-                                        </div>
-                                    }
-                                >
-                                    <div class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
-                                        <For each={loadedBlobIds()}>
-                                            {blobId => (
-                                                <BlobCard
-                                                    client={client()}
-                                                    blobId={blobId}
-                                                    knowledgePath={localKnowledgePath()}
-                                                    onReload={reload}
-                                                    onActionError={
-                                                        setActionError
-                                                    }
-                                                />
-                                            )}
-                                        </For>
-                                    </div>
-                                </Show>
-                            </Show>
-                        </>
+                <Show when={upload.error() ?? uploadFromFileSystem.error()}>
+                    {error => (
+                        <ErrorNotice
+                            error={error()}
+                            title={Phrase.BlobUploadFailed}
+                        />
                     )}
                 </Show>
-            </Loading>
 
-            <input
-                ref={element => (fileInput = element)}
-                class="hidden"
-                type="file"
-                multiple
-                tabindex={-1}
-                aria-hidden="true"
-                onChange={event => {
-                    const files = Array.from(event.currentTarget.files ?? []);
-                    event.currentTarget.value = "";
+                <Show when={moveFromFileSystem.error()}>
+                    {error => (
+                        <ErrorNotice
+                            error={error()}
+                            title={Phrase.BlobMoveFailed}
+                        />
+                    )}
+                </Show>
 
-                    if (files.length > 0) void upload.run(files);
-                }}
-            />
+                <Show when={actionError()}>
+                    {error => (
+                        <ErrorNotice
+                            error={error()}
+                            title={Phrase.BlobActionFailed}
+                        />
+                    )}
+                </Show>
+
+                <Loading
+                    on={workspace().connectionClient}
+                    fallback={translate(Phrase.Loading, undefined)}
+                >
+                    <Show when={workspace().connectionClient}>
+                        {client => (
+                            <>
+                                <Show when={blobsFailure()} keyed>
+                                    {failure => (
+                                        <ErrorNotice
+                                            error={requestFailureDetail(
+                                                failure,
+                                            )}
+                                            title={Phrase.BlobsLoadFailed}
+                                            onRetry={reload}
+                                        />
+                                    )}
+                                </Show>
+
+                                <Show when={!blobsFailure()}>
+                                    <p class="text-sm font-medium text-fg-muted">
+                                        {translate(Phrase.BlobCount, {
+                                            count: loadedBlobIds().length,
+                                        })}
+                                    </p>
+
+                                    <Show
+                                        when={loadedBlobIds().length > 0}
+                                        fallback={
+                                            <div class="rounded-3xl border border-dashed border-line-strong p-6 text-center">
+                                                <ImagesIcon class="mx-auto mb-2 size-8 text-fg-subtle" />
+                                                <p class="font-medium text-fg">
+                                                    {translate(
+                                                        Phrase.NoBlobsYet,
+                                                        undefined,
+                                                    )}
+                                                </p>
+                                                <p class="mt-1 text-sm text-fg-muted">
+                                                    {translate(
+                                                        Phrase.NoBlobsYetDescription,
+                                                        undefined,
+                                                    )}
+                                                </p>
+                                            </div>
+                                        }
+                                    >
+                                        <div class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
+                                            <For each={loadedBlobIds()}>
+                                                {blobId => (
+                                                    <BlobCard
+                                                        client={client()}
+                                                        blobId={blobId}
+                                                        knowledgePath={localKnowledgePath()}
+                                                        onReload={reload}
+                                                        onActionError={
+                                                            setActionError
+                                                        }
+                                                    />
+                                                )}
+                                            </For>
+                                        </div>
+                                    </Show>
+                                </Show>
+                            </>
+                        )}
+                    </Show>
+                </Loading>
+
+                <input
+                    ref={element => (fileInput = element)}
+                    class="hidden"
+                    type="file"
+                    multiple
+                    tabindex={-1}
+                    aria-hidden="true"
+                    onChange={event => {
+                        const files = Array.from(
+                            event.currentTarget.files ?? [],
+                        );
+                        event.currentTarget.value = "";
+
+                        if (files.length > 0) void upload.run(files);
+                    }}
+                />
+            </ContentColumn>
         </div>
     );
 };
