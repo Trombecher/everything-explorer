@@ -78,6 +78,9 @@ other items stay valid.
   consumer of the tauri backend api and the connection client from issues and
   race conditions.
 
+- (54) require symbols names in all symbol definitions (mostly for debug
+  purposes, but also error messages)
+
 ## Secondary
 
 - (100) When editing objects, add a sidebar displaying the behaviour of the
