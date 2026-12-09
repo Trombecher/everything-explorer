@@ -2,7 +2,7 @@ import {dynamicComponent} from "solid-js";
 
 import {defaultObject, type EverythingObject} from "@/model";
 
-import {useLayoutOptions} from "../../atomNames";
+import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     BinaryOperationBlock,
     BlockIcon,

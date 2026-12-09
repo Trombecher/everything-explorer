@@ -15,6 +15,7 @@ import {variant} from "@/util";
 
 import type {Block} from "../blocks";
 import type {BinaryOperationBlock} from "../blocks/binaryOperationAccessors";
+import type {UnaryOperationBlock} from "../blocks/unaryOperationAccessors";
 import type {LayoutMode} from "../layout";
 import type {ObjectSelectionPath} from "../selection";
 import CompositeObjectView from "./collections/CompositeObjectView";
@@ -29,9 +30,7 @@ import CountObjectView from "./operations/CountObjectView";
 import FoldOperationView from "./operations/FoldOperationView";
 import IfOperationView from "./operations/IfOperationView";
 import LiteralObjectView from "./operations/LiteralObjectView";
-import UnaryOperationView, {
-    type UnaryOperationBlock,
-} from "./operations/UnaryOperationView";
+import UnaryOperationView from "./operations/UnaryOperationView";
 import AtomView from "./scalars/AtomView";
 import ByteView from "./scalars/ByteView";
 import CharacterView from "./scalars/CharacterView";

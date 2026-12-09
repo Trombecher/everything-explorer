@@ -12,7 +12,7 @@ import {isRequestFailure, type RequestFailure} from "@/connect/errors";
 import {ObjectType, type EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
 
-import {defaultBlockLayoutOptions, type LayoutOptions} from "./layout/options";
+import {defaultBlockLayoutOptions, type LayoutOptions} from "../layout/options";
 
 type AtomNameEntry = {
     /**

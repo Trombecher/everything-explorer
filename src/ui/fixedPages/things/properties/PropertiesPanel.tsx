@@ -10,10 +10,13 @@ import {useWorkspaceState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
-import {nameValuesOfProperties, useAtomNames} from "@/ui/objects/atomNames";
-import {createAtomName} from "@/ui/objects/createAtomName";
+import {
+    nameValuesOfProperties,
+    useAtomNames,
+} from "@/ui/objects/atoms/atomNames";
+import {createAtomName} from "@/ui/objects/atoms/createAtomName";
+import {formatAtomNames} from "@/ui/objects/atoms/formatAtomNames";
 import {createObjectSelectionFocus} from "@/ui/objects/focus";
-import {formatAtomNames} from "@/ui/objects/formatAtomNames";
 import {NoObjectAtIndex} from "@/ui/objects/history";
 import {ObjectSelectionContext} from "@/ui/objects/selection";
 import {handleHistoryKeyDown} from "@/ui/objects/undoRedoKeys";

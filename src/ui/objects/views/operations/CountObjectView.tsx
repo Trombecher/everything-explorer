@@ -1,7 +1,7 @@
 import {defaultObject, type EverythingObject} from "@/model";
 import {nodeToObject, type SetCountNode} from "@/model/nodes";
 
-import {useLayoutOptions} from "../../atomNames";
+import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateSetCountNodeOperandWidthBudgetInPixels,
     calculateLayoutModeOfBlock,

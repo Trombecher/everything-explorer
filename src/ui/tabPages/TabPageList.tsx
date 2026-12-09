@@ -9,7 +9,7 @@ import {
 import {Phrase} from "@/i18n/phrases";
 import {tabPageIdOf, type TabPageId} from "@/state/app";
 import {FixedPage, TabPageKind} from "@/state/common";
-import {useAtomNames} from "@/ui/objects/atomNames";
+import {useAtomNames} from "@/ui/objects/atoms/atomNames";
 
 import {
     useActivateTabPage,

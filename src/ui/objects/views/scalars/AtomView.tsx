@@ -7,8 +7,8 @@ import type {Atom} from "@/model/atoms";
 import BigIntTextField from "@/ui/reuse/BigIntTextField";
 import {useSelectAtomInThingsPage} from "@/ui/selectAtomInThingsPage";
 
-import {useAtomNames} from "../../atomNames";
-import {createAtomName} from "../../createAtomName";
+import {useAtomNames} from "../../atoms/atomNames";
+import {createAtomName} from "../../atoms/createAtomName";
 
 const MAX_ATOM_VALUE = (1n << 128n) - 1n;
 

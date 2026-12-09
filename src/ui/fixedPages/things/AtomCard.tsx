@@ -1,7 +1,7 @@
 import {Button} from "@kobalte/core/button";
 
 import type {Atom} from "@/model/atoms";
-import {createAtomName} from "@/ui/objects/createAtomName";
+import {createAtomName} from "@/ui/objects/atoms/createAtomName";
 
 export default (props: {
     readonly atom: Atom;

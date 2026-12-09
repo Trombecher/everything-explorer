@@ -22,7 +22,7 @@ import {
 } from "@/ui/tabPages/tabPageRuntimes";
 
 import App from "./ui/App";
-import {AtomNamesContext, createAtomNames} from "./ui/objects/atomNames";
+import {AtomNamesContext, createAtomNames} from "./ui/objects/atoms/atomNames";
 import {createReloadShortcut} from "./ui/reloadShortcut";
 
 export default (props: {readonly initialState: InitialAppStates}) => (

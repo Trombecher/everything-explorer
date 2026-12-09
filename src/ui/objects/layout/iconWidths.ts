@@ -1,3 +1,9 @@
+import {ObjectType} from "@/model";
+import {NodeType} from "@/model/nodes";
+
+import type {BinaryOperationBlock} from "../blocks/binaryOperationAccessors";
+import type {UnaryOperationBlock} from "../blocks/unaryOperationAccessors";
+
 export const blockIconWidthInPixels = {
     atom: 24,
     atomsWithConstructor: 56,
@@ -53,6 +59,80 @@ export const blockIconWidthInPixels = {
     functionSelf: 24,
     hammer: 24,
 } as const satisfies Record<string, number>;
+
+/**
+ * The width of the icon in front of the single child of a unary operation.
+ */
+export const unaryOperationIconWidthInPixels: Record<
+    UnaryOperationBlock["type"],
+    number
+> = {
+    [NodeType.CompositeFromSet]: blockIconWidthInPixels.compositeFromSet,
+    [NodeType.ConstructionConstructor]:
+        blockIconWidthInPixels.constructionConstructor,
+    [NodeType.ConstructionValue]: blockIconWidthInPixels.constructionValue,
+    [NodeType.HasASetItem]: blockIconWidthInPixels.hasASetItem,
+    [NodeType.IsAtom]: blockIconWidthInPixels.isAtom,
+    [NodeType.IsConstruction]: blockIconWidthInPixels.isConstruction,
+    [NodeType.IsComposite]: blockIconWidthInPixels.isComposite,
+    [NodeType.IsInteger]: blockIconWidthInPixels.isInteger,
+    [NodeType.IsCharacter]: blockIconWidthInPixels.isCharacter,
+    [NodeType.IsText]: blockIconWidthInPixels.isText,
+    [NodeType.IsByte]: blockIconWidthInPixels.isByte,
+    [NodeType.IsBytes]: blockIconWidthInPixels.isBytes,
+    [NodeType.IsNode]: blockIconWidthInPixels.isNode,
+    [NodeType.IsCanonicalList]: blockIconWidthInPixels.isCanonicalList,
+    [NodeType.ListLength]: blockIconWidthInPixels.listLength,
+    [NodeType.Not]: blockIconWidthInPixels.not,
+    [NodeType.QueryAtomsWithConstructor]:
+        blockIconWidthInPixels.atomsWithConstructor,
+    [NodeType.QueryAtomsWithProperty]: blockIconWidthInPixels.atomsWithProperty,
+    [NodeType.QueryConstructions]: blockIconWidthInPixels.queryConstructions,
+    [NodeType.PropertiesOf]: blockIconWidthInPixels.propertiesOf,
+    [NodeType.SetUnwrap]: blockIconWidthInPixels.unwrap,
+};
+
+/**
+ * The width of the icon between the two children of a binary operation.
+ */
+export const binaryOperationIconWidthInPixels: Record<
+    BinaryOperationBlock["type"],
+    number
+> = {
+    [NodeType.Times]: blockIconWidthInPixels.dot,
+    [NodeType.Plus]: blockIconWidthInPixels.plus,
+    [NodeType.Equal]: blockIconWidthInPixels.equals,
+    [NodeType.Less]: blockIconWidthInPixels.lessThan,
+    [NodeType.SetContains]: blockIconWidthInPixels.elementOf,
+    [NodeType.HasProperty]: blockIconWidthInPixels.hasProperty,
+    [NodeType.And]: blockIconWidthInPixels.wedge,
+    [NodeType.Or]: blockIconWidthInPixels.vee,
+    [NodeType.Xor]: blockIconWidthInPixels.xor,
+    [NodeType.SetUnion]: blockIconWidthInPixels.union,
+    [NodeType.SetIntersection]: blockIconWidthInPixels.intersection,
+    [NodeType.SetDifference]: blockIconWidthInPixels.difference,
+    [NodeType.SetFilter]: blockIconWidthInPixels.filter,
+    [NodeType.SetMap]: blockIconWidthInPixels.map,
+    [NodeType.SetEvery]: blockIconWidthInPixels.colon,
+    [NodeType.SetAny]: blockIconWidthInPixels.colon,
+    [NodeType.NewConstruction]: blockIconWidthInPixels.construction,
+    [NodeType.QueryConstructionValues]:
+        blockIconWidthInPixels.queryConstructionValues,
+    [NodeType.Call]: blockIconWidthInPixels.call,
+    [ObjectType.Construction]: blockIconWidthInPixels.construction,
+};
+
+/**
+ * The width of the extra icon in front of the first child of a binary
+ * operation, if it has one.
+ */
+export const binaryOperationPrefixIconWidthInPixels: Partial<
+    Record<BinaryOperationBlock["type"], number>
+> = {
+    [NodeType.SetEvery]: blockIconWidthInPixels.prefix,
+    [NodeType.SetAny]: blockIconWidthInPixels.prefix,
+    [NodeType.NewConstruction]: blockIconWidthInPixels.hammer,
+};
 
 /**
  * Horizontal margin on each side of a count bar, corresponding to Tailwind's

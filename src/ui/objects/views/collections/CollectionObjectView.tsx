@@ -11,7 +11,7 @@ import type {DeepReadonly} from "@/util";
 
 import AngleBracketIcon from "../../../icons/sets/AngleBracketIcon";
 import BraceIcon from "../../../icons/sets/BraceIcon";
-import {useLayoutOptions} from "../../atomNames";
+import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateCollectionElementWidthBudgetInPixels,
     calculateLayoutModeOfBlock,

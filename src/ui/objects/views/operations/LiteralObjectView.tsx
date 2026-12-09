@@ -4,7 +4,7 @@ import {defaultObject, type EverythingObject} from "@/model";
 import {nodeToObject, type LiteralNode} from "@/model/nodes";
 import type {DeepReadonly} from "@/util";
 
-import {useLayoutOptions} from "../../atomNames";
+import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateLiteralNodeInnerObjectWidthBudgetInPixels,
     LayoutMode,

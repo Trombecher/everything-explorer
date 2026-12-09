@@ -4,7 +4,7 @@ import {defaultObject, type EverythingObject} from "@/model";
 import {nodeToObject, type SetFoldNode} from "@/model/nodes";
 
 import FoldIcon from "../../../icons/query/FoldIcon";
-import {useLayoutOptions} from "../../atomNames";
+import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     binaryBlockSlotWidthBudgetInPixels,
     calculateLayoutModeOfBlock,

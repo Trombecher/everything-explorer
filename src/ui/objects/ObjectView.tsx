@@ -4,7 +4,7 @@ import {useClipboardState} from "@/context";
 import type {EverythingObject} from "@/model";
 import type {DeepReadonly} from "@/util";
 
-import {useLayoutOptions} from "./atomNames";
+import {useLayoutOptions} from "./atoms/atomNames";
 import {canonicalizeForDisplay, objectToBlock} from "./blocks";
 import {handleClipboardKeyDown} from "./editing/clipboardShortcuts";
 import {handleKeyDown} from "./editing/keyboardShortcuts";

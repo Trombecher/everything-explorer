@@ -3,7 +3,7 @@ import {nodeToObject, type FunctionNode} from "@/model/nodes";
 import type {DeepReadonly} from "@/util";
 
 import MapsToIcon from "../../../icons/math/MapsToIcon";
-import {useLayoutOptions} from "../../atomNames";
+import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     useEnclosingFunctions,
     EnclosingFunctionsContext,
