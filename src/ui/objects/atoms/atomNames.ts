@@ -16,9 +16,14 @@ import {defaultBlockLayoutOptions, type LayoutOptions} from "../layout/options";
 
 type AtomNameEntry = {
     /**
-     * The connection the name was resolved with.
+     * The key of the connection the name was resolved with.
+     *
+     * This is a primitive, so storing it in the reactive store cannot be
+     * proxied. The client itself must not be stored: a store wraps nested
+     * objects in proxies, and reading a stored client back would not be
+     * identity-equal to the client held by the workspace.
      */
-    client: ConnectionClient;
+    connectionKey: string;
     name: string;
 };
 
@@ -47,15 +52,15 @@ export type AtomNames = {
     /**
      * Remembers the display name of the atom for the given connection.
      *
-     * The connection is passed in (instead of read here) so that callers can
-     * read it in a tracking scope and the write does not depend on an untracked
-     * read in an effect callback.
+     * The connection key is passed in (instead of read here) so that callers
+     * can read it in a tracking scope and the write does not depend on an
+     * untracked read in an effect callback.
      *
      * Pass `undefined` to forget the name, e.g. when the name property of the
      * atom was removed.
      */
     setName(
-        client: ConnectionClient,
+        connectionKey: string,
         value: bigint,
         name: string | undefined,
     ): void;
@@ -112,15 +117,15 @@ export const nameValuesOfProperties = (
  * The atom display names that layout measurement uses.
  *
  * Atom names belong to a specific knowledge base. Every entry remembers the
- * connection it was resolved with and is ignored for another connection, so a
- * connection change cannot leak names between knowledge bases. Old entries are
- * simply never read again; there is no reset to keep in sync.
+ * connection key it was resolved with and is ignored for another connection
+ * key, so a connection change cannot leak names between knowledge bases. Old
+ * entries are simply never read again; there is no reset to keep in sync.
  *
  * Names are stored per atom. Resolving one name therefore only invalidates the
  * layout computations that actually read that atom.
  */
 export const createAtomNames = (
-    connectionClient: Accessor<ConnectionClient | undefined>,
+    connectionKey: Accessor<string | undefined>,
 ): AtomNames => {
     const [entries, setEntries] = createStore<
         Record<string, AtomNameEntry | undefined>
@@ -136,48 +141,50 @@ export const createAtomNames = (
     const [nameValuesRevision, setNameValuesRevision] = createSignal(0);
 
     const name = (value: bigint): string | undefined => {
-        const client = connectionClient();
+        const key = connectionKey();
+        if (key === undefined) return undefined;
+
         const entry = entries[String(value)];
 
-        return entry !== undefined && entry.client === client
+        return entry !== undefined && entry.connectionKey === key
             ? entry.name
             : undefined;
     };
 
     const setName = (
-        client: ConnectionClient,
+        key: string,
         value: bigint,
         atomName: string | undefined,
     ) => {
-        const key = String(value);
+        const atomKey = String(value);
 
         // Untracked: `setName` is called from a computation that also reads
         // this name, and the cache must not feed back into that computation.
         const unchanged = untrack(() => {
-            const current = entries[key];
+            const current = entries[atomKey];
 
             if (current === undefined) return atomName === undefined;
 
-            return current.client === client && current.name === atomName;
+            return current.connectionKey === key && current.name === atomName;
         });
 
         if (unchanged) return;
 
         setEntries(draft => {
             if (atomName === undefined) {
-                delete draft[key];
+                delete draft[atomKey];
                 return;
             }
 
-            const entry = draft[key];
+            const entry = draft[atomKey];
 
             // Write the leaves instead of replacing the entry: a fresh object
             // would make every reader of the entry re-run for values that did
             // not change.
             if (entry === undefined) {
-                draft[key] = {client, name: atomName};
+                draft[atomKey] = {connectionKey: key, name: atomName};
             } else {
-                entry.client = client;
+                entry.connectionKey = key;
                 entry.name = atomName;
             }
         });

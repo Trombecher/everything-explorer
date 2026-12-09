@@ -2,6 +2,7 @@ export {
     useAtomSearchState,
     useAtomSearchText,
     useActiveConnectionClient,
+    useActiveConnectionKey,
     useBrowserLanguage,
     useClipboardState,
     useCurrentPage,

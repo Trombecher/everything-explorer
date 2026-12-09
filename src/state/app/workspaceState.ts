@@ -975,6 +975,19 @@ export const useActiveConnectionClient = () => {
 };
 
 /**
+ * The key of the active connection, or `undefined` while disconnected.
+ *
+ * Kept as its own memo so readers that only care about the knowledge base
+ * identity do not re-run for every tab page payload edit in the workspace
+ * signal.
+ */
+export const useActiveConnectionKey = () => {
+    const [workspace] = useWorkspaceState();
+
+    return createMemo(() => workspace().activeConnectionKey());
+};
+
+/**
  * The open tab pages of the active connection, in open order.
  */
 export const useTabPagesOfActiveConnection = () => {

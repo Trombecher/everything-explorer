@@ -6,6 +6,7 @@ import {
     AppStateProvider,
     type InitialAppStates,
     useActiveConnectionClient,
+    useActiveConnectionKey,
     useTranslate,
     useWorkspaceState,
 } from "@/state/app";
@@ -103,6 +104,7 @@ const AppShell = () => {
     // payload edit, rename, add or remove from sweeping runtimes or
     // invalidating layout caches for an unchanged knowledge base.
     const connectionClient = useActiveConnectionClient();
+    const connectionKey = useActiveConnectionKey();
 
     // The registry owns tab page runtimes for the app lifetime, including the
     // page-unload and teardown sweeps that delete outstanding iterators. It is
@@ -115,7 +117,7 @@ const AppShell = () => {
         {tabPageRuntimes},
     );
 
-    const atomNames = createAtomNames(connectionClient);
+    const atomNames = createAtomNames(connectionKey);
 
     // All state <-> environment syncing (persistence, theme, local server)
     // happens here, in the shell that outlives the pages. See

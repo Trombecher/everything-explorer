@@ -28,14 +28,14 @@ export default (props: {
         () => ({
             value: props.atom.value,
             name: name(),
-            client: workspace().connectionClient,
+            connectionKey: workspace().activeConnectionKey(),
         }),
-        ({value, name, client}) => {
-            if (name === undefined || client === undefined) return;
+        ({value, name, connectionKey}) => {
+            if (name === undefined || connectionKey === undefined) return;
 
             // Cached for layout measurement. `setName` ignores unchanged
             // names.
-            atomNames.setName(client, value, name);
+            atomNames.setName(connectionKey, value, name);
         },
     );
 
