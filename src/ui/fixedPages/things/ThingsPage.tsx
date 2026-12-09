@@ -5,7 +5,7 @@ import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
 import {useLayoutState, useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
-import {InvalidPanelWidth} from "@/state/app";
+import {InvalidPanelWidth, InvalidWorkspace} from "@/state/app";
 import Button from "@/ui/reuse/Button";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 
@@ -49,7 +49,11 @@ export default () => {
      * the Things page with that text.
      */
     const setSearchValue = (value: string) => {
-        setWorkspace(current => current.withAtomSearchText(value));
+        setWorkspace(current => {
+            const next = current.withAtomSearchText(value);
+
+            return next === InvalidWorkspace ? current : next;
+        });
     };
 
     const selectedAtom = createMemo<Atom | undefined>(previous => {

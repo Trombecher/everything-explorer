@@ -12,7 +12,9 @@ import {
     type Workspace,
     ConnectionAlreadyExists,
     ConnectionDoesNotExist,
+    InvalidWorkspace,
     LocalConnection,
+    PageType,
     connectionKey,
 } from "@/state/app";
 import type {SignalStateHandle} from "@/state/app";
@@ -147,6 +149,33 @@ export const createConnectionOperations = (
         });
     };
 
+    /**
+     * Disconnects the active connection, falling back to Home when the current
+     * page is not valid without a connection.
+     */
+    const disconnectWorkspace = (current: Workspace): Workspace => {
+        const disconnected = current.withoutActiveConnection();
+        if (disconnected !== InvalidWorkspace) return disconnected;
+
+        const home = current.withFixedPage(PageType.Home);
+        if (home === InvalidWorkspace) {
+            // Proven unreachable: Home never requires a connection.
+            throw new Error(
+                "there is a bug in disconnectWorkspace; Home requires no connection (!)",
+            );
+        }
+
+        const disconnectedFromHome = home.withoutActiveConnection();
+        if (disconnectedFromHome === InvalidWorkspace) {
+            // Proven unreachable: Home is valid while disconnected.
+            throw new Error(
+                "there is a bug in disconnectWorkspace; Home is valid without a connection (!)",
+            );
+        }
+
+        return disconnectedFromHome;
+    };
+
     const stopServerAndClear = async (): Promise<
         ConnectionOperationFailure | undefined
     > => {
@@ -165,9 +194,9 @@ export const createConnectionOperations = (
 
         // The active connection is cleared even when stopping the server
         // failed: the client can no longer be used either way. The workspace
-        // transition also forgets the connection's displayed tab page while
-        // keeping the last fixed page, so a later connect returns to it.
-        setWorkspace(current => current.withoutActiveConnection());
+        // transition also forgets the connection's displayed tab page; if the
+        // current page requires a connection, fall back to Home first.
+        setWorkspace(disconnectWorkspace);
 
         return failure;
     };
@@ -299,6 +328,19 @@ export const createConnectionOperations = (
                 if (next === ConnectionDoesNotExist) {
                     // Proven unreachable: `index` came from this state.
                     throw new Error("there is a bug in remove (!)");
+                }
+
+                if (next === InvalidWorkspace) {
+                    // The current page needs a connection, but removing the
+                    // connection disconnects it. Show Home in the same
+                    // transition so the removal still succeeds.
+                    const home = current.withFixedPage(PageType.Home);
+                    if (home === InvalidWorkspace) return current;
+
+                    const retry = home.withRemovedConnection(index);
+                    if (retry === InvalidWorkspace) return current;
+
+                    return retry === ConnectionDoesNotExist ? current : retry;
                 }
 
                 return next;

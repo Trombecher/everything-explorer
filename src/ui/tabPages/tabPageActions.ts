@@ -3,6 +3,7 @@ import {nodeToObject, NodeType} from "@/model/nodes";
 import {
     type FixedPageType,
     type TabPageId,
+    InvalidWorkspace,
     useWorkspaceState,
 } from "@/state/app";
 import {TabPageKind} from "@/state/common";
@@ -142,6 +143,10 @@ export const useShowFixedPage = () => {
     const [, setWorkspace] = useWorkspaceState();
 
     return (page: FixedPageType) => {
-        setWorkspace(current => current.withFixedPage(page));
+        setWorkspace(current => {
+            const next = current.withFixedPage(page);
+
+            return next === InvalidWorkspace ? current : next;
+        });
     };
 };

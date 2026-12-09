@@ -1,5 +1,6 @@
 import {useWorkspaceState} from "@/context";
 import type {Atom} from "@/model/atoms";
+import {InvalidWorkspace} from "@/state/app";
 
 /**
  * Selects an atom in the things page and switches to that page.
@@ -14,8 +15,10 @@ export const useSelectAtomInThingsPage = () => {
     return (atom: Atom) => {
         if (workspace().activeConnectionKey() === undefined) return;
 
-        setWorkspace(current =>
-            current.withAtomSearchText(atom.value.toString()),
-        );
+        setWorkspace(current => {
+            const next = current.withAtomSearchText(atom.value.toString());
+
+            return next === InvalidWorkspace ? current : next;
+        });
     };
 };
