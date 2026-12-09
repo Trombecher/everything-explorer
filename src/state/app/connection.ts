@@ -1,3 +1,7 @@
+import {generateId, type Id} from "@/state/id";
+
+export type ConnectionId = Id;
+
 /**
  * A local knowledge base file.
  *
@@ -5,7 +9,12 @@
  * can never be edited in place.
  */
 export class LocalConnection {
+    public static create(name: string, filePath: string): LocalConnection {
+        return new LocalConnection(generateId(), name, filePath);
+    }
+
     public constructor(
+        public readonly id: ConnectionId,
         public readonly name: string,
         public readonly filePath: string,
     ) {}
@@ -13,7 +22,7 @@ export class LocalConnection {
     public withName(newName: string) {
         if (newName === this.name) return this;
 
-        return new LocalConnection(newName, this.filePath);
+        return new LocalConnection(this.id, newName, this.filePath);
     }
 }
 
@@ -23,7 +32,12 @@ export class LocalConnection {
  * Instances are immutable. See {@link LocalConnection}.
  */
 export class RemoteConnection {
+    public static create(name: string, url: string): RemoteConnection {
+        return new RemoteConnection(generateId(), name, url);
+    }
+
     public constructor(
+        public readonly id: ConnectionId,
         public readonly name: string,
         public readonly url: string,
     ) {}
@@ -31,7 +45,7 @@ export class RemoteConnection {
     public withName(newName: string) {
         if (newName === this.name) return this;
 
-        return new RemoteConnection(newName, this.url);
+        return new RemoteConnection(this.id, newName, this.url);
     }
 }
 
@@ -44,18 +58,3 @@ export const isLocalConnection = (
 export const isRemoteConnection = (
     connection: Connection,
 ): connection is RemoteConnection => connection instanceof RemoteConnection;
-
-/**
- * A stable identity for a connection.
- *
- * The URI is unique by invariant, so it can be used as a key for state that
- * belongs to one knowledge base (search text, cached validation, …). Unlike an
- * index, the key survives insertions and removals of other connections.
- *
- * The tag prevents a local file path and a remote URL with the same text from
- * being treated as the same connection.
- */
-export const connectionKey = (connection: Connection): string =>
-    isLocalConnection(connection)
-        ? `local:${connection.filePath}`
-        : `remote:${connection.url}`;

@@ -35,7 +35,7 @@ export default () => {
                         await backend.pickPathForNewKnowledgeBaseFile();
                     if (path === null) return;
 
-                    connectionOperations.add(new LocalConnection("", path));
+                    connectionOperations.add(LocalConnection.create("", path));
                 },
             },
             {
@@ -46,7 +46,7 @@ export default () => {
                     const path = await backend.pickKnowledgeBaseFile();
                     if (path === null) return;
 
-                    connectionOperations.add(new LocalConnection("", path));
+                    connectionOperations.add(LocalConnection.create("", path));
                 },
             },
             {
@@ -94,7 +94,9 @@ export default () => {
                 open={remoteDialogOpen()}
                 onOpenChange={setRemoteDialogOpen}
                 onAdd={(url, name) => {
-                    connectionOperations.add(new RemoteConnection(name, url));
+                    connectionOperations.add(
+                        RemoteConnection.create(name, url),
+                    );
                 }}
             />
         </>

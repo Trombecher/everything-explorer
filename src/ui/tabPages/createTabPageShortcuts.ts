@@ -1,7 +1,7 @@
 import {onSettled} from "solid-js";
 
 import {useCurrentPage, useWorkspaceState} from "@/context";
-import {tabPageIndexOf} from "@/state/app";
+import {tabPageIdOf} from "@/state/app";
 
 import {useCloseTabPage} from "./tabPageActions";
 
@@ -37,11 +37,11 @@ export const createTabPageShortcuts = () => {
                     setWorkspace(current => current.withHomePage());
                     return;
                 case "KeyW": {
-                    const index = tabPageIndexOf(currentPage());
-                    if (index === undefined) return;
+                    const id = tabPageIdOf(currentPage());
+                    if (id === undefined) return;
 
                     event.preventDefault();
-                    closeTabPage(index);
+                    closeTabPage(id);
                     return;
                 }
             }

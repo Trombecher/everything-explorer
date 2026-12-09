@@ -35,12 +35,9 @@ export default () => {
                     }
                 >
                     <div class="flex flex-col gap-2">
-                        <For each={workspace().connections} keyed={false}>
-                            {(connection, connectionIndex) => (
-                                <ConnectionRow
-                                    connection={connection()}
-                                    connectionIndex={connectionIndex}
-                                />
+                        <For each={workspace().connections}>
+                            {connection => (
+                                <ConnectionRow connection={connection} />
                             )}
                         </For>
                     </div>

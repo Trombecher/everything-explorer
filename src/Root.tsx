@@ -5,7 +5,7 @@ import {Phrase} from "@/i18n/phrases";
 import {
     AppStateProvider,
     type InitialAppStates,
-    useActiveConnectionKey,
+    useActiveConnectionId,
     useTranslate,
     useWorkspaceState,
 } from "@/state/app";
@@ -86,14 +86,14 @@ const AppShell = () => {
     // The atom names only care about the knowledge base identity; the memo
     // keeps a rename, add or remove from invalidating caches for an unchanged
     // connection.
-    const connectionKey = useActiveConnectionKey();
+    const connectionId = useActiveConnectionId();
 
     const connectionOperations = createConnectionOperations([
         workspace,
         setWorkspace,
     ]);
 
-    const atomNames = createAtomNames(connectionKey);
+    const atomNames = createAtomNames(connectionId);
 
     // All state <-> environment syncing (persistence, theme, local server)
     // happens here, in the shell that outlives the pages. See

@@ -4,11 +4,11 @@ import {describe, expect, it} from "vitest";
 import {createAtomNames} from "./atomNames";
 
 /**
- * The name cache does not need a client; only the active connection key
+ * The name cache does not need a client; only the active connection id
  * identifies the knowledge base a name belongs to.
  */
-const createNamesFor = (connectionKey: string | undefined) =>
-    createAtomNames(() => connectionKey);
+const createNamesFor = (connectionId: string | undefined) =>
+    createAtomNames(() => connectionId);
 
 describe("atom name cache", () => {
     it("returns a name that was set for the active connection", () => {

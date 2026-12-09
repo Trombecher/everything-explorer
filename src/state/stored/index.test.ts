@@ -3,11 +3,7 @@ import {describe, expect, it} from "vitest";
 import {Language} from "@/i18n";
 import {ObjectType, objectsEqual} from "@/model";
 import {Clipboard, type ClipboardSlot} from "@/state/app/clipboardState";
-import {
-    LocalConnection,
-    RemoteConnection,
-    connectionKey,
-} from "@/state/app/connection";
+import {LocalConnection, RemoteConnection} from "@/state/app/connection";
 import {Preferences} from "@/state/app/preferencesState";
 import {createEvaluateTabPage} from "@/state/app/tabPage";
 import {
@@ -22,8 +18,11 @@ import {deserializeAppState, serializeAppState} from "./index";
 
 const text = (value: string) => ({type: ObjectType.Text, text: value}) as const;
 
-const tabPage = (key: string, object: ReturnType<typeof text>): OpenTabPage =>
-    createEvaluateTabPage(key, object);
+const tabPage = (
+    connectionId: string,
+    object: ReturnType<typeof text>,
+    id: string,
+): OpenTabPage => createEvaluateTabPage(connectionId, object, id);
 
 const clipboardWith = (slots: readonly ClipboardSlot[]): Clipboard => {
     const clipboard = Clipboard.create(slots);
@@ -46,7 +45,7 @@ const expressionsOf = (workspace: Workspace): readonly string[] =>
 
 const expectEmptyWorkspace = (workspace: Workspace) => {
     expect(workspace.connections).toEqual([]);
-    expect(workspace.lastUsedConnectionIndex).toBeUndefined();
+    expect(workspace.lastUsedConnectionId).toBeUndefined();
     expect(workspace.isConnected()).toBe(false);
     expect(workspace.openTabPages).toEqual([]);
     expect(workspace.currentPage).toEqual({type: PageType.Home});
@@ -61,8 +60,8 @@ describe("deserializeAppState version handling", () => {
         {},
         {version: undefined},
         {version: null},
-        {version: 2},
-        {version: "3"},
+        {version: 3},
+        {version: "4"},
         {version: "unknown"},
     ])("returns an empty workspace for %j", stored => {
         expectEmptyWorkspace(deserializeAppState(stored).workspace);
@@ -70,15 +69,16 @@ describe("deserializeAppState version handling", () => {
 });
 
 describe("v1 deserialization", () => {
-    it("restores connections, preferences, and clipboard", () => {
-        const local = new LocalConnection("Local", "C:/knowledge.everything");
-        const remote = new RemoteConnection("Remote", "http://localhost:3000");
-
+    it("restores connections, preferences, and clipboard with generated ids", () => {
         const state = deserializeAppState({
             version: "1",
             connections: [
-                {type: "local", filePath: local.filePath, name: local.name},
-                {type: "remote", url: remote.url, name: remote.name},
+                {
+                    type: "local",
+                    filePath: "C:/knowledge.everything",
+                    name: "Local",
+                },
+                {type: "remote", url: "http://localhost:3000", name: "Remote"},
             ],
             lastUsedConnectionIndex: 1,
             languageSetting: "de",
@@ -89,8 +89,14 @@ describe("v1 deserialization", () => {
             ],
         });
 
-        expect(state.workspace.connections).toEqual([local, remote]);
-        expect(state.workspace.lastUsedConnectionIndex).toBe(1);
+        const connections = state.workspace.connections;
+        expect(connections).toHaveLength(2);
+        expect(connections[0]?.id.length).toBeGreaterThan(0);
+        expect(connections[0]?.name).toBe("Local");
+        expect(connections[1]?.id.length).toBeGreaterThan(0);
+        expect(connections[1]?.name).toBe("Remote");
+        expect(connections[0]?.id).not.toBe(connections[1]?.id);
+        expect(state.workspace.lastUsedConnectionId).toBe(connections[1]?.id);
         expect(state.preferences).toEqual(
             new Preferences(Language.German, Theme.Dark),
         );
@@ -126,7 +132,7 @@ describe("v1 deserialization", () => {
             lastUsedConnectionIndex: 5,
         });
 
-        expect(state.workspace.lastUsedConnectionIndex).toBeUndefined();
+        expect(state.workspace.lastUsedConnectionId).toBeUndefined();
     });
 
     it("defaults preferences and clipboard when omitted", () => {
@@ -141,15 +147,20 @@ describe("v1 deserialization", () => {
 });
 
 describe("v2 deserialization", () => {
-    const local = new LocalConnection("Local", "C:/knowledge.everything");
-    const localKey = connectionKey(local);
+    const local = new LocalConnection(
+        "connection-local",
+        "Local",
+        "C:/knowledge.everything",
+    );
+    const localKey = `local:${local.filePath}`;
 
-    it("restores valid tab pages from the legacy id-based shape", () => {
+    it("migrates legacy connection keys and ignores legacy ids", () => {
         const state = deserializeAppState({
             version: "2",
             connections: [
                 {type: "local", filePath: local.filePath, name: local.name},
             ],
+            lastUsedConnectionIndex: 0,
             documents: {
                 open: [
                     {
@@ -173,32 +184,17 @@ describe("v2 deserialization", () => {
             },
         });
 
+        const connectionId = state.workspace.connections[0]?.id;
+        expect(connectionId).toBeDefined();
+        expect(state.workspace.lastUsedConnectionId).toBe(connectionId);
         expect(expressionsOf(state.workspace)).toEqual(["a", "b"]);
         expect(
-            state.workspace.openTabPages.map(page => page.connectionKey),
-        ).toEqual([localKey, localKey]);
-    });
-
-    it("restores tab pages without legacy ids", () => {
-        const state = deserializeAppState({
-            version: "2",
-            connections: [
-                {type: "local", filePath: local.filePath, name: local.name},
-            ],
-            documents: {
-                open: [
-                    {
-                        connection: localKey,
-                        document: {
-                            kind: "evaluate",
-                            object: {type: "text", text: "a"},
-                        },
-                    },
-                ],
-            },
-        });
-
-        expect(expressionsOf(state.workspace)).toEqual(["a"]);
+            state.workspace.openTabPages.map(page => page.connectionId),
+        ).toEqual([connectionId, connectionId]);
+        expect(state.workspace.openTabPages.map(page => page.id)).not.toEqual([
+            "1",
+            "2",
+        ]);
     });
 
     it("keeps base fields when documents is malformed", () => {
@@ -211,8 +207,10 @@ describe("v2 deserialization", () => {
             documents: "not a record",
         });
 
-        expect(state.workspace.connections).toEqual([local]);
-        expect(state.workspace.lastUsedConnectionIndex).toBe(0);
+        expect(state.workspace.connections).toHaveLength(1);
+        expect(state.workspace.lastUsedConnectionId).toBe(
+            state.workspace.connections[0]?.id,
+        );
         expect(state.workspace.openTabPages).toEqual([]);
     });
 
@@ -266,27 +264,89 @@ describe("v2 deserialization", () => {
 
         expect(expressionsOf(state.workspace)).toEqual(["ok"]);
         expect(
-            state.workspace.openTabPages.map(page => page.connectionKey),
-        ).toEqual([localKey]);
+            state.workspace.openTabPages.map(page => page.connectionId),
+        ).toEqual([state.workspace.connections[0]?.id]);
     });
+});
 
-    it("drops tab pages of removed connections", () => {
+describe("v3 deserialization", () => {
+    it("restores connection and tab page ids", () => {
         const state = deserializeAppState({
-            version: "2",
+            version: "3",
             connections: [
-                {type: "local", filePath: local.filePath, name: local.name},
+                {
+                    type: "remote",
+                    id: "connection-a",
+                    url: "http://a",
+                    name: "A",
+                },
             ],
+            lastUsedConnectionId: "connection-a",
             documents: {
                 open: [
                     {
-                        connection: "remote:http://missing",
+                        id: "tab-a",
+                        connection: "connection-a",
+                        document: {
+                            kind: "evaluate",
+                            object: {type: "text", text: "a"},
+                        },
+                    },
+                ],
+            },
+        });
+
+        expect(state.workspace.connections).toEqual([
+            new RemoteConnection("connection-a", "A", "http://a"),
+        ]);
+        expect(state.workspace.lastUsedConnectionId).toBe("connection-a");
+        expect(state.workspace.openTabPages[0]?.id).toBe("tab-a");
+        expect(state.workspace.openTabPages[0]?.connectionId).toBe(
+            "connection-a",
+        );
+        expect(expressionsOf(state.workspace)).toEqual(["a"]);
+    });
+
+    it("drops invalid ids and tab pages of removed connections", () => {
+        const state = deserializeAppState({
+            version: "3",
+            connections: [
+                {type: "remote", id: "", url: "http://empty", name: "Empty"},
+                {
+                    type: "remote",
+                    id: "connection-a",
+                    url: "http://a",
+                    name: "A",
+                },
+                {
+                    type: "remote",
+                    id: "connection-a",
+                    url: "http://duplicate",
+                    name: "Duplicate",
+                },
+            ],
+            lastUsedConnectionId: "missing",
+            documents: {
+                open: [
+                    {
+                        id: "tab-missing-connection",
+                        connection: "connection-missing",
                         document: {
                             kind: "evaluate",
                             object: {type: "text", text: "missing"},
                         },
                     },
                     {
-                        connection: localKey,
+                        id: "",
+                        connection: "connection-a",
+                        document: {
+                            kind: "evaluate",
+                            object: {type: "text", text: "empty tab id"},
+                        },
+                    },
+                    {
+                        id: "tab-a",
+                        connection: "connection-a",
                         document: {
                             kind: "evaluate",
                             object: {type: "text", text: "ok"},
@@ -296,26 +356,36 @@ describe("v2 deserialization", () => {
             },
         });
 
+        expect(
+            state.workspace.connections.map(connection => connection.id),
+        ).toEqual(["connection-a"]);
+        expect(state.workspace.lastUsedConnectionId).toBeUndefined();
         expect(expressionsOf(state.workspace)).toEqual(["ok"]);
     });
 });
 
 describe("serialization", () => {
-    const local = new LocalConnection("Local", "C:/knowledge.everything");
-    const remote = new RemoteConnection("Remote", "http://localhost:3000");
-    const localKey = connectionKey(local);
-    const remoteKey = connectionKey(remote);
+    const local = new LocalConnection(
+        "connection-local",
+        "Local",
+        "C:/knowledge.everything",
+    );
+    const remote = new RemoteConnection(
+        "connection-remote",
+        "Remote",
+        "http://localhost:3000",
+    );
 
-    const workspace = Workspace.restore([local, remote], 1, [
-        tabPage(localKey, text("local tab")),
-        tabPage(remoteKey, text("remote tab")),
+    const workspace = Workspace.restore([local, remote], remote.id, [
+        tabPage(local.id, text("local tab"), "tab-local"),
+        tabPage(remote.id, text("remote tab"), "tab-remote"),
     ]);
 
     const slots: readonly ClipboardSlot[] = [
         {name: "One", object: text("slot")},
     ];
 
-    it("emits the current version and stored shapes", () => {
+    it("emits the current version and stored ids", () => {
         const stored = serializeAppState({
             workspace,
             preferences: new Preferences(Language.English, Theme.Light),
@@ -323,26 +393,38 @@ describe("serialization", () => {
         });
 
         expect(stored).toEqual({
-            version: "2",
+            version: "3",
             languageSetting: "en-US",
             themeSetting: "light",
             connections: [
-                {type: "local", filePath: local.filePath, name: local.name},
-                {type: "remote", url: remote.url, name: remote.name},
+                {
+                    type: "local",
+                    id: local.id,
+                    filePath: local.filePath,
+                    name: local.name,
+                },
+                {
+                    type: "remote",
+                    id: remote.id,
+                    url: remote.url,
+                    name: remote.name,
+                },
             ],
-            lastUsedConnectionIndex: 1,
+            lastUsedConnectionId: remote.id,
             clipboard: [{name: "One", object: {type: "text", text: "slot"}}],
             documents: {
                 open: [
                     {
-                        connection: localKey,
+                        id: "tab-local",
+                        connection: local.id,
                         document: {
                             kind: "evaluate",
                             object: {type: "text", text: "local tab"},
                         },
                     },
                     {
-                        connection: remoteKey,
+                        id: "tab-remote",
+                        connection: remote.id,
                         document: {
                             kind: "evaluate",
                             object: {type: "text", text: "remote tab"},
@@ -364,7 +446,7 @@ describe("serialization", () => {
         expect("themeSetting" in stored).toBe(false);
     });
 
-    it("round-trips the stored state", () => {
+    it("round-trips ids, connections, expressions, and clipboard", () => {
         const preferences = new Preferences(Language.German, Theme.Dark);
         const clipboard = Clipboard.restore([
             {name: "One", object: text("slot")},
@@ -381,7 +463,7 @@ describe("serialization", () => {
         const restored = deserializeAppState(stored);
 
         expect(restored.workspace.connections).toEqual([local, remote]);
-        expect(restored.workspace.lastUsedConnectionIndex).toBe(1);
+        expect(restored.workspace.lastUsedConnectionId).toBe(remote.id);
         expect(restored.preferences).toEqual(preferences);
         expect(restored.clipboard?.slots.map(slot => slot.name)).toEqual([
             "One",
@@ -398,8 +480,12 @@ describe("serialization", () => {
             "local tab",
             "remote tab",
         ]);
+        expect(restored.workspace.openTabPages.map(page => page.id)).toEqual([
+            "tab-local",
+            "tab-remote",
+        ]);
         expect(
-            restored.workspace.openTabPages.map(page => page.connectionKey),
-        ).toEqual([localKey, remoteKey]);
+            restored.workspace.openTabPages.map(page => page.connectionId),
+        ).toEqual([local.id, remote.id]);
     });
 });

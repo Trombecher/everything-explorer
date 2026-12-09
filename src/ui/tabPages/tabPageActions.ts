@@ -1,7 +1,7 @@
 import {ObjectType, type EverythingObject} from "@/model";
 import {nodeToObject, NodeType} from "@/model/nodes";
 import {
-    type TabPageIndex,
+    type TabPageId,
     PageType,
     isCurrentPageError,
     useWorkspaceState,
@@ -42,7 +42,7 @@ export const useOpenEvaluateTabPage = () => {
 };
 
 /**
- * Closes the tab page at `index` of the active connection.
+ * Closes a tab page.
  *
  * Closing the current tab page activates its right neighbour, otherwise its
  * left one. Closing the last tab page of the connection shows `Home`. The tab
@@ -51,39 +51,37 @@ export const useOpenEvaluateTabPage = () => {
 export const useCloseTabPage = () => {
     const [, setWorkspace] = useWorkspaceState();
 
-    return (index: TabPageIndex) => {
-        setWorkspace(current => current.withClosedTabPage(index));
+    return (id: TabPageId) => {
+        setWorkspace(current => current.withClosedTabPage(id));
     };
 };
 
 /**
- * Moves the tab page at `index` of the active connection to `targetIndex`.
+ * Moves a tab page to a target index in its connection's tab page list.
  *
  * The index refers to the connection's derived tab page list, so the reorder
- * never touches the tab pages of another connection. Does nothing while
- * disconnected or for an invalid index.
+ * never touches the tab pages of another connection. Does nothing for an
+ * unknown tab page or an invalid index.
  */
 export const useReorderTabPage = () => {
     const [, setWorkspace] = useWorkspaceState();
 
-    return (index: TabPageIndex, targetIndex: number) => {
-        setWorkspace(current =>
-            current.withReorderedTabPage(index, targetIndex),
-        );
+    return (id: TabPageId, targetIndex: number) => {
+        setWorkspace(current => current.withReorderedTabPage(id, targetIndex));
     };
 };
 
 /**
- * Closes every other tab page of the active connection and keeps the tab page
- * at `index` current.
+ * Closes every other tab page of the tab page's connection and keeps it
+ * current.
  *
  * Tab pages of other connections are never touched.
  */
 export const useCloseOtherTabPages = () => {
     const [, setWorkspace] = useWorkspaceState();
 
-    return (index: TabPageIndex) => {
-        setWorkspace(current => current.withClosedOtherTabPages(index));
+    return (id: TabPageId) => {
+        setWorkspace(current => current.withClosedOtherTabPages(id));
     };
 };
 
@@ -97,10 +95,10 @@ export const useCloseAllTabPages = () => {
 
     return () => {
         setWorkspace(current => {
-            const key = current.activeConnectionKey();
-            return key === undefined
+            const connectionId = current.activeConnectionId();
+            return connectionId === undefined
                 ? current
-                : current.withClosedTabPages(key);
+                : current.withClosedTabPages(connectionId);
         });
     };
 };
@@ -111,12 +109,12 @@ export const useCloseAllTabPages = () => {
 export const useActivateTabPage = () => {
     const [, setWorkspace] = useWorkspaceState();
 
-    return (index: TabPageIndex) => {
+    return (id: TabPageId) => {
         setWorkspace(current => {
-            const next = current.withCurrentPage({type: PageType.Tab, index});
+            const next = current.withCurrentPage({type: PageType.Tab, id});
 
-            // A stale index is an expected no-op. The tab list may refer to a
-            // tab page that disappeared in an earlier transition.
+            // A stale id is an expected no-op. The tab list may refer to a tab
+            // page that disappeared in an earlier transition.
             return isCurrentPageError(next) ? current : next;
         });
     };

@@ -85,10 +85,10 @@ export default () => {
         async (): Promise<void | ConnectionOperationFailure> => {
             if (isConnected()) return connectionOperations.disconnect();
 
-            const connectionIndex = workspace().lastUsedConnectionIndex;
-            if (connectionIndex === undefined) return;
+            const connectionId = workspace().lastUsedConnectionId;
+            if (connectionId === undefined) return;
 
-            return connectionOperations.connect(connectionIndex);
+            return connectionOperations.connect(connectionId);
         },
         describeConnectionOperationFailure,
     );
@@ -140,8 +140,7 @@ export default () => {
                     disabled={
                         connectionAction.pending()
                         || (!isConnected()
-                            && workspace().lastUsedConnectionIndex
-                                === undefined)
+                            && workspace().lastUsedConnectionId === undefined)
                     }
                     onClick={() => void connectionAction.run()}
                 >

@@ -113,16 +113,13 @@ other items stay valid.
 
 - (114) Configurable hotkeys for actions.
 
-- (115) `Workspace.lastUsedConnectionIndex` is an index, so inserting or
-  removing a connection shifts it and every transition must adjust it. Replace
-  it with a remembered `connectionKey` (or a stable connection id) and derive
-  the index; this also makes persistence survive reordering. Normalize remote
-  URLs (for example strip trailing slashes) and local paths before constructing
-  a `Connection`, because `connectionKey` compares URIs exactly.
+- (115) Normalize remote URLs (for example strip trailing slashes) and local
+  paths before constructing a `Connection`, so duplicate detection and display
+  are consistent.
 
 - (117) `Validation` keeps one tagged snapshot, not one per connection. If a
   result should be kept per knowledge base, key the validation state by
-  `connectionKey`; store only the serializable snapshot, never promises or
+  connection id; store only the serializable snapshot, never promises or
   iterators.
 
 - (120) add an operation that atomically renames an atom (id) into a different

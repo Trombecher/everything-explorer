@@ -1,6 +1,6 @@
 export {
     useActiveConnectionClient,
-    useActiveConnectionKey,
+    useActiveConnectionId,
     useBrowserLanguage,
     useClipboardState,
     useCurrentPage,

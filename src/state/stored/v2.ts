@@ -1,5 +1,10 @@
 import z from "zod";
 
+import {
+    LocalConnection,
+    type Connection,
+    type ConnectionId,
+} from "@/state/app/connection";
 import type {InitialAppStates} from "@/state/app/initialStates";
 import {createEvaluateTabPage} from "@/state/app/tabPage";
 import {type OpenTabPage, Workspace} from "@/state/app/workspaceState";
@@ -31,7 +36,7 @@ export type StoredTabPage = z.infer<typeof storedTabPageSchema>;
 
 const storedTabPageEntrySchema = z.object({
     /**
-     * `connectionKey` of the knowledge base the tab page belongs to.
+     * Legacy connection key of the knowledge base the tab page belongs to.
      */
     connection: z.string(),
 
@@ -74,6 +79,16 @@ export type StoredAppState = z.infer<typeof storedAppStateSchema>;
  */
 export type PersistedAppStates = v1.PersistedAppStates;
 
+/**
+ * The connection identity of the v1 and v2 formats. It is only used to map
+ * legacy stored tab pages onto their connection during migration; new state
+ * uses {@link ConnectionId}.
+ */
+const legacyConnectionKey = (connection: Connection): string =>
+    connection instanceof LocalConnection
+        ? `local:${connection.filePath}`
+        : `remote:${connection.url}`;
+
 const storedTabPageFromPage = (page: OpenTabPage): StoredTabPage => {
     switch (page.kind) {
         case TabPageKind.Evaluate:
@@ -85,13 +100,13 @@ const storedTabPageFromPage = (page: OpenTabPage): StoredTabPage => {
 };
 
 const openTabPageFromStored = (
-    connection: string,
+    connectionId: ConnectionId,
     stored: StoredTabPage,
 ): OpenTabPage => {
     switch (stored.kind) {
         case "evaluate":
             return createEvaluateTabPage(
-                connection,
+                connectionId,
                 storedObjectToObject(stored.object),
             );
     }
@@ -112,7 +127,10 @@ const storedTabPagesOf = (stored: unknown): unknown =>
  * Entries are validated individually, so a single bad tab page does not discard
  * the others. A non-array `open` restores an empty list.
  */
-const restoreTabPages = (stored: unknown): readonly OpenTabPage[] => {
+const restoreTabPages = (
+    stored: unknown,
+    connectionIdByLegacyKey: ReadonlyMap<string, ConnectionId>,
+): readonly OpenTabPage[] => {
     const parsed = storedTabPagesReaderSchema.safeParse(stored);
     if (!parsed.success) return [];
 
@@ -123,7 +141,10 @@ const restoreTabPages = (stored: unknown): readonly OpenTabPage[] => {
         if (!entryResult.success) continue;
 
         const {connection, document} = entryResult.data;
-        open.push(openTabPageFromStored(connection, document));
+        const connectionId = connectionIdByLegacyKey.get(connection);
+        if (connectionId === undefined) continue;
+
+        open.push(openTabPageFromStored(connectionId, document));
     }
 
     return open;
@@ -137,10 +158,19 @@ export const serializeAppState = (
 ): StoredAppState => ({
     ...v1.serializeAppState(states),
     documents: {
-        open: states.workspace.openTabPages.map(page => ({
-            connection: page.connectionKey,
-            document: storedTabPageFromPage(page),
-        })),
+        open: states.workspace.openTabPages.flatMap(page => {
+            const connection = states.workspace.connectionById(
+                page.connectionId,
+            );
+            if (connection === undefined) return [];
+
+            return [
+                {
+                    connection: legacyConnectionKey(connection),
+                    document: storedTabPageFromPage(page),
+                },
+            ];
+        }),
     },
 });
 
@@ -155,12 +185,24 @@ export const deserializeAppState = (stored: unknown): InitialAppStates => {
     const base = v1.deserializeAppState(stored);
 
     try {
+        const connectionIdByLegacyKey = new Map<string, ConnectionId>();
+
+        for (const connection of base.workspace.connections) {
+            const key = legacyConnectionKey(connection);
+            if (connectionIdByLegacyKey.has(key)) continue;
+
+            connectionIdByLegacyKey.set(key, connection.id);
+        }
+
         return {
             ...base,
             workspace: Workspace.restore(
                 base.workspace.connections,
-                base.workspace.lastUsedConnectionIndex,
-                restoreTabPages(storedTabPagesOf(stored)),
+                base.workspace.lastUsedConnectionId,
+                restoreTabPages(
+                    storedTabPagesOf(stored),
+                    connectionIdByLegacyKey,
+                ),
             ),
         };
     } catch {

@@ -11,19 +11,20 @@ import type {ConnectionClient} from "@/connect";
 import {isRequestFailure, type RequestFailure} from "@/connect/errors";
 import {ObjectType, type EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
+import type {ConnectionId} from "@/state/app/connection";
 
 import {defaultBlockLayoutOptions, type LayoutOptions} from "../layout/options";
 
 type AtomNameEntry = {
     /**
-     * The key of the connection the name was resolved with.
+     * The id of the connection the name was resolved with.
      *
      * This is a primitive, so storing it in the reactive store cannot be
      * proxied. The client itself must not be stored: a store wraps nested
      * objects in proxies, and reading a stored client back would not be
      * identity-equal to the client held by the workspace.
      */
-    connectionKey: string;
+    connectionId: ConnectionId;
     name: string;
 };
 
@@ -52,15 +53,15 @@ export type AtomNames = {
     /**
      * Remembers the display name of the atom for the given connection.
      *
-     * The connection key is passed in (instead of read here) so that callers
-     * can read it in a tracking scope and the write does not depend on an
-     * untracked read in an effect callback.
+     * The connection id is passed in (instead of read here) so that callers can
+     * read it in a tracking scope and the write does not depend on an untracked
+     * read in an effect callback.
      *
      * Pass `undefined` to forget the name, e.g. when the name property of the
      * atom was removed.
      */
     setName(
-        connectionKey: string,
+        connectionId: ConnectionId,
         value: bigint,
         name: string | undefined,
     ): void;
@@ -117,15 +118,15 @@ export const nameValuesOfProperties = (
  * The atom display names that layout measurement uses.
  *
  * Atom names belong to a specific knowledge base. Every entry remembers the
- * connection key it was resolved with and is ignored for another connection
- * key, so a connection change cannot leak names between knowledge bases. Old
- * entries are simply never read again; there is no reset to keep in sync.
+ * connection id it was resolved with and is ignored for another connection id,
+ * so a connection change cannot leak names between knowledge bases. Old entries
+ * are simply never read again; there is no reset to keep in sync.
  *
  * Names are stored per atom. Resolving one name therefore only invalidates the
  * layout computations that actually read that atom.
  */
 export const createAtomNames = (
-    connectionKey: Accessor<string | undefined>,
+    connectionId: Accessor<ConnectionId | undefined>,
 ): AtomNames => {
     const [entries, setEntries] = createStore<
         Record<string, AtomNameEntry | undefined>
@@ -141,18 +142,18 @@ export const createAtomNames = (
     const [nameValuesRevision, setNameValuesRevision] = createSignal(0);
 
     const name = (value: bigint): string | undefined => {
-        const key = connectionKey();
-        if (key === undefined) return undefined;
+        const activeConnectionId = connectionId();
+        if (activeConnectionId === undefined) return undefined;
 
         const entry = entries[String(value)];
 
-        return entry !== undefined && entry.connectionKey === key
+        return entry !== undefined && entry.connectionId === activeConnectionId
             ? entry.name
             : undefined;
     };
 
     const setName = (
-        key: string,
+        activeConnectionId: ConnectionId,
         value: bigint,
         atomName: string | undefined,
     ) => {
@@ -165,7 +166,10 @@ export const createAtomNames = (
 
             if (current === undefined) return atomName === undefined;
 
-            return current.connectionKey === key && current.name === atomName;
+            return (
+                current.connectionId === activeConnectionId
+                && current.name === atomName
+            );
         });
 
         if (unchanged) return;
@@ -182,9 +186,12 @@ export const createAtomNames = (
             // would make every reader of the entry re-run for values that did
             // not change.
             if (entry === undefined) {
-                draft[atomKey] = {connectionKey: key, name: atomName};
+                draft[atomKey] = {
+                    connectionId: activeConnectionId,
+                    name: atomName,
+                };
             } else {
-                entry.connectionKey = key;
+                entry.connectionId = activeConnectionId;
                 entry.name = atomName;
             }
         });

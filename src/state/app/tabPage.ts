@@ -1,7 +1,11 @@
 import type {EverythingObject} from "@/model";
 import {TabPageKind} from "@/state/common";
+import {generateId, type Id} from "@/state/id";
 
+import type {ConnectionId} from "./connection";
 import {EvaluateRuntime} from "./evaluateRuntime";
+
+export type TabPageId = Id;
 
 /**
  * The evaluate variant of an open tab page.
@@ -10,8 +14,9 @@ import {EvaluateRuntime} from "./evaluateRuntime";
  * and is released when the tab page is closed.
  */
 export type EvaluateTabPage = {
+    readonly id: TabPageId;
     readonly kind: typeof TabPageKind.Evaluate;
-    readonly connectionKey: string;
+    readonly connectionId: ConnectionId;
     readonly runtime: EvaluateRuntime;
 };
 
@@ -24,10 +29,12 @@ export type EvaluateTabPage = {
 export type OpenTabPage = EvaluateTabPage;
 
 export const createEvaluateTabPage = (
-    connectionKey: string,
+    connectionId: ConnectionId,
     initialObject: EverythingObject,
+    id: TabPageId = generateId(),
 ): OpenTabPage => ({
+    id,
     kind: TabPageKind.Evaluate,
-    connectionKey,
+    connectionId,
     runtime: new EvaluateRuntime(initialObject),
 });

@@ -2,7 +2,7 @@ import {Match, Switch} from "solid-js";
 
 import {
     PageType,
-    tabPageIndexOf,
+    tabPageIdOf,
     type FixedPageType,
     type Page,
 } from "@/state/app";
@@ -29,8 +29,8 @@ const isFixedPage = (page: Page, expected: FixedPageType): boolean =>
  */
 export default (props: {readonly page: Page}) => (
     <Switch>
-        <Match when={tabPageIndexOf(props.page)} keyed>
-            {index => <TabPagePane index={index} />}
+        <Match when={tabPageIdOf(props.page)} keyed>
+            {id => <TabPagePane id={id} />}
         </Match>
         <Match when={isFixedPage(props.page, PageType.Home)}>
             <HomePage />

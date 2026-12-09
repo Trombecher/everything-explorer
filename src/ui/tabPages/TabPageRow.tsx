@@ -6,7 +6,7 @@ import {createSignal, Show} from "solid-js";
 
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import type {TabPageIndex} from "@/state/app";
+import type {TabPageId} from "@/state/app";
 
 import {tabPagePaneId, tabPageTabId} from "./tabPageElementIds";
 
@@ -29,8 +29,9 @@ const menuItemClass =
  * drop target and the context-menu trigger, so both work anywhere on the row.
  */
 export default (props: {
+    readonly id: TabPageId;
     readonly title: string;
-    readonly index: TabPageIndex;
+    readonly index: number;
     readonly active: boolean;
     readonly tabIndex: number;
     readonly compact?: boolean;
@@ -38,7 +39,7 @@ export default (props: {
     readonly onClose: () => void;
     readonly onCloseOthers: () => void;
     readonly onCloseAll: () => void;
-    readonly onReorder: (index: TabPageIndex, targetIndex: number) => void;
+    readonly onReorder: (id: TabPageId, targetIndex: number) => void;
 }) => {
     const translate = useTranslate();
     const [dragging, setDragging] = createSignal(false);
@@ -47,7 +48,7 @@ export default (props: {
         const transfer = event.dataTransfer;
         if (transfer === null) return;
 
-        transfer.setData(tabPageDragType, String(props.index));
+        transfer.setData(tabPageDragType, props.id);
         transfer.effectAllowed = "move";
         setDragging(true);
     };
@@ -69,10 +70,10 @@ export default (props: {
 
         event.preventDefault();
 
-        const draggedIndex = Number(transfer.getData(tabPageDragType));
-        if (!Number.isSafeInteger(draggedIndex) || draggedIndex < 0) return;
+        const draggedId = transfer.getData(tabPageDragType);
+        if (draggedId.length === 0) return;
 
-        props.onReorder(draggedIndex, props.index);
+        props.onReorder(draggedId, props.index);
     };
 
     const closeOnMiddleClick = (event: MouseEvent) => {
@@ -131,9 +132,9 @@ export default (props: {
                 <button
                     type="button"
                     role="tab"
-                    id={tabPageTabId(props.index)}
+                    id={tabPageTabId(props.id)}
                     aria-selected={props.active ? "true" : "false"}
-                    aria-controls={tabPagePaneId(props.index)}
+                    aria-controls={tabPagePaneId(props.id)}
                     aria-label={props.title}
                     title={props.compact ? props.title : undefined}
                     tabindex={props.tabIndex}

@@ -141,8 +141,8 @@ const themeSettingToStored = (
 
 const connectionFromStored = (stored: StoredConnection): Connection =>
     stored.type === "local"
-        ? new LocalConnection(stored.name, stored.filePath)
-        : new RemoteConnection(stored.name, stored.url);
+        ? LocalConnection.create(stored.name, stored.filePath)
+        : RemoteConnection.create(stored.name, stored.url);
 
 const connectionToStored = (connection: Connection): StoredConnection =>
     connection instanceof LocalConnection
@@ -159,12 +159,16 @@ export const serializeAppState = (
         states.preferences.languageSetting,
     );
     const themeSetting = themeSettingToStored(states.preferences.themeSetting);
+    const lastUsedConnectionId = states.workspace.lastUsedConnectionId;
 
     return {
         ...(languageSetting === undefined ? {} : {languageSetting}),
         ...(themeSetting === undefined ? {} : {themeSetting}),
         connections: states.workspace.connections.map(connectionToStored),
-        lastUsedConnectionIndex: states.workspace.lastUsedConnectionIndex,
+        lastUsedConnectionIndex:
+            lastUsedConnectionId === undefined
+                ? undefined
+                : states.workspace.indexOfConnectionId(lastUsedConnectionId),
         clipboard: states.clipboard.slots.map(slot => ({
             name: slot.name,
             object: objectToStoredObject(slot.object),
@@ -208,10 +212,16 @@ export const deserializeAppState = (stored: unknown): InitialAppStates => {
         });
     }
 
+    const restoredConnections = (connections ?? []).map(connectionFromStored);
+    const rememberedConnection =
+        lastUsedConnectionIndex === undefined
+            ? undefined
+            : restoredConnections[lastUsedConnectionIndex];
+
     return {
         workspace: Workspace.restore(
-            (connections ?? []).map(connectionFromStored),
-            lastUsedConnectionIndex,
+            restoredConnections,
+            rememberedConnection?.id,
             [],
         ),
         preferences: new Preferences(

@@ -4,14 +4,15 @@ import {isRecord} from "@/util";
 
 import * as v1 from "./v1";
 import * as v2 from "./v2";
+import * as v3 from "./v3";
 
-export type {PersistedAppStates} from "./v2";
+export type {PersistedAppStates} from "./v3";
 
-const CURRENT_VERSION = "2";
+const CURRENT_VERSION = "3";
 
 export type StoredAppState = {
     version: typeof CURRENT_VERSION;
-} & v2.StoredAppState;
+} & v3.StoredAppState;
 
 const storedVersion = (stored: unknown): unknown =>
     isRecord(stored) ? stored.version : undefined;
@@ -20,8 +21,8 @@ const storedVersion = (stored: unknown): unknown =>
  * Converts versioned stored app state into the initial app states.
  *
  * Falls back to an empty workspace if the version is unknown or the stored
- * value is invalid. The provider fills in the remaining defaults; a v1 file has
- * no tab pages, so the provider also fills in an empty tab page list.
+ * value is invalid. Older versions are migrated by generating connection and
+ * tab page ids for their entries.
  */
 export const deserializeAppState = (stored: unknown): InitialAppStates => {
     switch (storedVersion(stored)) {
@@ -29,6 +30,8 @@ export const deserializeAppState = (stored: unknown): InitialAppStates => {
             return v1.deserializeAppState(stored);
         case "2":
             return v2.deserializeAppState(stored);
+        case "3":
+            return v3.deserializeAppState(stored);
         default:
             return {workspace: Workspace.empty()};
     }
@@ -39,10 +42,10 @@ export const deserializeAppState = (stored: unknown): InitialAppStates => {
  * representation.
  */
 export const serializeAppState = (
-    state: v2.PersistedAppStates,
+    state: v3.PersistedAppStates,
 ): StoredAppState => ({
     version: CURRENT_VERSION,
-    ...v2.serializeAppState(state),
+    ...v3.serializeAppState(state),
 });
 
 export const localStorageAppStateKey = "appState";

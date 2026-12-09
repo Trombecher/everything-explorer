@@ -9,7 +9,7 @@ import {
     useTranslate,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {type Connection, LocalConnection} from "@/state/app";
+import {type Connection, type ConnectionId, LocalConnection} from "@/state/app";
 import {
     type ConnectionOperationFailure,
     describeConnectionOperationFailure,
@@ -36,17 +36,14 @@ type RowOperation =
     | typeof RowOperation.Disconnect
     | typeof RowOperation.Remove;
 
-export default (props: {
-    readonly connection: Connection;
-    readonly connectionIndex: number;
-}) => {
+export default (props: {readonly connection: Connection}) => {
     const [workspace] = useWorkspaceState();
     const connectionOperations = useConnectionOperations();
     const translate = useTranslate();
 
     const isConnected = () =>
         workspace().isConnected()
-        && workspace().lastUsedConnectionIndex === props.connectionIndex;
+        && workspace().activeConnectionId() === props.connection.id;
 
     /**
      * One action serializes every operation of this row, so a double click
@@ -56,15 +53,15 @@ export default (props: {
     const rowAction = createAsyncAction(
         async (
             operation: RowOperation,
-            connectionIndex: number,
+            connectionId: ConnectionId,
         ): Promise<void | ConnectionOperationFailure> => {
             switch (operation) {
                 case RowOperation.Connect:
-                    return connectionOperations.connect(connectionIndex);
+                    return connectionOperations.connect(connectionId);
                 case RowOperation.Disconnect:
                     return connectionOperations.disconnect();
                 case RowOperation.Remove:
-                    return connectionOperations.remove(connectionIndex);
+                    return connectionOperations.remove(connectionId);
                 default:
                     return assertNever(operation);
             }
@@ -119,7 +116,7 @@ export default (props: {
                     value={props.connection.name}
                     onChange={newName =>
                         connectionOperations.rename(
-                            props.connectionIndex,
+                            props.connection.id,
                             newName,
                         )
                     }
@@ -156,16 +153,11 @@ export default (props: {
                         : ButtonSeverity.Primary
                 }
                 onClick={() => {
-                    // Capture both the operation and the index synchronously.
-                    // The list is non-keyed, so this row is reused for another
-                    // connection when the list changes; re-reading the index
-                    // after an await could target the wrong connection.
-                    const connectionIndex = props.connectionIndex;
                     const operation = isConnected()
                         ? RowOperation.Disconnect
                         : RowOperation.Connect;
 
-                    void rowAction.run(operation, connectionIndex);
+                    void rowAction.run(operation, props.connection.id);
                 }}
                 disabled={rowAction.pending()}
             >
@@ -180,8 +172,10 @@ export default (props: {
             <DeleteButton
                 label={Phrase.DeleteConnection}
                 onClick={() => {
-                    const connectionIndex = props.connectionIndex;
-                    void rowAction.run(RowOperation.Remove, connectionIndex);
+                    void rowAction.run(
+                        RowOperation.Remove,
+                        props.connection.id,
+                    );
                 }}
                 disabled={rowAction.pending()}
             />

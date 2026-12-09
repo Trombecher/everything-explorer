@@ -28,7 +28,7 @@ export default (props: {
      * and open its properties panel once the page is shown.
      */
     const selectInThingsPage = (atom: Atom) => {
-        if (workspace().activeConnectionKey() === undefined) return;
+        if (workspace().activeConnectionId() === undefined) return;
 
         setWorkspace(current => {
             const next = current.withAtomSearchText(atom.value.toString());
@@ -53,14 +53,14 @@ export default (props: {
         () => ({
             value: props.atom.value,
             name: name(),
-            connectionKey: workspace().activeConnectionKey(),
+            connectionId: workspace().activeConnectionId(),
         }),
-        ({value, name, connectionKey}) => {
-            if (name === undefined || connectionKey === undefined) return;
+        ({value, name, connectionId}) => {
+            if (name === undefined || connectionId === undefined) return;
 
             // Cached for layout measurement. `setName` ignores unchanged
             // names.
-            atomNames.setName(connectionKey, value, name);
+            atomNames.setName(connectionId, value, name);
         },
     );
 

@@ -9,13 +9,13 @@ import {
 } from "@/connect/errors";
 import {
     type Connection,
+    type ConnectionId,
     type Workspace,
     ConnectionAlreadyExists,
     ConnectionDoesNotExist,
     InvalidWorkspace,
     LocalConnection,
     PageType,
-    connectionKey,
     isCurrentPageError,
 } from "@/state/app";
 import type {SignalStateHandle} from "@/state/app";
@@ -26,9 +26,9 @@ import {assertNever, errorMessage} from "@/util";
  *
  * The operations are triggered from event handlers, so a failure is a resolved
  * value instead of a rejection. `NotInApp` covers operations that require the
- * desktop backend, `ConnectionDoesNotExist` covers an index that no longer
- * refers to a connection, `BackendRequestFailed` wraps a rejected Tauri command
- * and `ServingPathFailed` carries the request failure of the server probe.
+ * desktop backend, `ConnectionDoesNotExist` covers an id that no longer refers
+ * to a connection, `BackendRequestFailed` wraps a rejected Tauri command and
+ * `ServingPathFailed` carries the request failure of the server probe.
  */
 export namespace ConnectionOperationFailure {
     export const NotInApp = Symbol();
@@ -79,12 +79,14 @@ export const describeConnectionOperationFailure = (
 
 export type ConnectionOperations = {
     connect(
-        connectionIndex: number,
+        connectionId: ConnectionId,
     ): Promise<void | ConnectionOperationFailure>;
     disconnect(): Promise<void | ConnectionOperationFailure>;
-    remove(connectionIndex: number): Promise<void | ConnectionOperationFailure>;
-    add(connection: Connection): number;
-    rename(connectionIndex: number, newName: string): void;
+    remove(
+        connectionId: ConnectionId,
+    ): Promise<void | ConnectionOperationFailure>;
+    add(connection: Connection): ConnectionId;
+    rename(connectionId: ConnectionId, newName: string): void;
     tryReconnectToLocalServer(): Promise<void | ConnectionOperationFailure>;
 };
 
@@ -115,22 +117,26 @@ export const createConnectionOperations = ([
     };
 
     const connection = (
-        connectionIndex: number,
+        connectionId: ConnectionId,
     ): Connection | typeof ConnectionDoesNotExist => {
-        const value = workspace().connections[connectionIndex];
+        const value = workspace().connectionById(connectionId);
 
         return value === undefined ? ConnectionDoesNotExist : value;
     };
 
-    const publishClient = (key: string, client: ConnectionClient) => {
+    const publishClient = (
+        connectionId: ConnectionId,
+        client: ConnectionClient,
+    ) => {
         setWorkspace(current => {
-            const currentIndex = current.indexOfConnectionKey(key);
-            if (currentIndex === undefined) return current;
+            if (current.connectionById(connectionId) === undefined) {
+                return current;
+            }
 
-            const next = current.withActiveConnection(currentIndex, client);
+            const next = current.withActiveConnection(connectionId, client);
 
             if (next === ConnectionDoesNotExist) {
-                // Proven unreachable: `currentIndex` came from this state.
+                // Proven unreachable: the connection was found above.
                 throw new Error("there is a bug in publishClient (!)");
             }
 
@@ -192,23 +198,19 @@ export const createConnectionOperations = ([
     };
 
     const connect = (
-        connectionIndex: number,
+        connectionId: ConnectionId,
     ): Promise<void | ConnectionOperationFailure> => {
-        const selected = connection(connectionIndex);
+        const selected = connection(connectionId);
         if (selected === ConnectionDoesNotExist) {
             return Promise.resolve(selected);
         }
 
-        const key = connectionKey(selected);
         const request = ++generation;
 
         return runExclusive(async () => {
             if (request !== generation) return;
 
-            const currentIndex = workspace().indexOfConnectionKey(key);
-            if (currentIndex === undefined) return;
-
-            const current = workspace().connections[currentIndex];
+            const current = workspace().connectionById(connectionId);
             if (current === undefined) return;
 
             if (current instanceof LocalConnection) {
@@ -229,7 +231,7 @@ export const createConnectionOperations = ([
                 if (request !== generation) return;
 
                 publishClient(
-                    key,
+                    connectionId,
                     new ConnectionClient(`http://localhost:${port}`),
                 );
 
@@ -238,7 +240,7 @@ export const createConnectionOperations = ([
 
             if (request !== generation) return;
 
-            publishClient(key, new ConnectionClient(current.url));
+            publishClient(connectionId, new ConnectionClient(current.url));
         });
     };
 
@@ -248,27 +250,19 @@ export const createConnectionOperations = ([
         return runExclusive(stopServerAndClear);
     };
 
-    const add = (value: Connection): number => {
-        const existingIndex = workspace().indexOfConnection(value);
-        if (existingIndex !== undefined) return existingIndex;
-
+    const add = (value: Connection): ConnectionId => {
         setWorkspace(current => {
             const next = current.withAddedConnection(value);
 
-            if (next === ConnectionAlreadyExists) return current;
-
-            return next;
+            return next === ConnectionAlreadyExists ? current : next;
         });
 
-        return 0;
+        return value.id;
     };
 
-    const rename = (connectionIndex: number, newName: string): void => {
+    const rename = (connectionId: ConnectionId, newName: string): void => {
         setWorkspace(current => {
-            const next = current.withRenamedConnection(
-                connectionIndex,
-                newName,
-            );
+            const next = current.withRenamedConnection(connectionId, newName);
 
             if (next === ConnectionDoesNotExist) return current;
 
@@ -277,24 +271,23 @@ export const createConnectionOperations = ([
     };
 
     const remove = (
-        connectionIndex: number,
+        connectionId: ConnectionId,
     ): Promise<void | ConnectionOperationFailure> => {
-        const selected = connection(connectionIndex);
+        const selected = connection(connectionId);
         if (selected === ConnectionDoesNotExist) {
             return Promise.resolve(selected);
         }
 
-        const key = connectionKey(selected);
         const request = ++generation;
 
         return runExclusive(async () => {
             if (request !== generation) return;
 
-            const currentIndex = workspace().indexOfConnectionKey(key);
-            if (currentIndex === undefined) return;
+            const current = workspace().connectionById(connectionId);
+            if (current === undefined) return;
 
             const wasActive =
-                workspace().lastUsedConnectionIndex === currentIndex
+                workspace().lastUsedConnectionId === connectionId
                 && workspace().isConnected();
 
             let disconnectFailure: ConnectionOperationFailure | undefined;
@@ -303,14 +296,18 @@ export const createConnectionOperations = ([
                 disconnectFailure = await stopServerAndClear();
             }
 
-            setWorkspace(current => {
-                const index = current.indexOfConnectionKey(key);
-                if (index === undefined) return current;
+            setWorkspace(currentWorkspace => {
+                if (
+                    currentWorkspace.connectionById(connectionId) === undefined
+                ) {
+                    return currentWorkspace;
+                }
 
-                const next = current.withRemovedConnection(index);
+                const next =
+                    currentWorkspace.withRemovedConnection(connectionId);
 
                 if (next === ConnectionDoesNotExist) {
-                    // Proven unreachable: `index` came from this state.
+                    // Proven unreachable: the connection was found above.
                     throw new Error("there is a bug in remove (!)");
                 }
 
@@ -318,7 +315,9 @@ export const createConnectionOperations = ([
                     // The current page needs a connection, but removing the
                     // connection disconnects it. Show Home in the same
                     // transition so the removal still succeeds.
-                    const home = current.withCurrentPage({type: PageType.Home});
+                    const home = currentWorkspace.withCurrentPage({
+                        type: PageType.Home,
+                    });
                     if (isCurrentPageError(home)) {
                         // Proven unreachable: Home is a fixed page that
                         // requires no connection.
@@ -328,10 +327,12 @@ export const createConnectionOperations = ([
                         );
                     }
 
-                    const retry = home.withRemovedConnection(index);
-                    if (retry === InvalidWorkspace) return current;
+                    const retry = home.withRemovedConnection(connectionId);
+                    if (retry === InvalidWorkspace) return currentWorkspace;
 
-                    return retry === ConnectionDoesNotExist ? current : retry;
+                    return retry === ConnectionDoesNotExist
+                        ? currentWorkspace
+                        : retry;
                 }
 
                 return next;
@@ -376,20 +377,20 @@ export const createConnectionOperations = ([
                 }
 
                 setWorkspace(current => {
-                    const existingIndex = current.connections.findIndex(
+                    const existing = current.connections.find(
                         candidate =>
                             candidate instanceof LocalConnection
                             && candidate.filePath === servingPath,
                     );
 
-                    if (existingIndex !== -1) {
+                    if (existing !== undefined) {
                         const next = current.withActiveConnection(
-                            existingIndex,
+                            existing.id,
                             client,
                         );
 
                         if (next === ConnectionDoesNotExist) {
-                            // Proven unreachable: `existingIndex` came from this
+                            // Proven unreachable: `existing` came from this
                             // state.
                             throw new Error(
                                 "there is a bug in tryReconnectToLocalServer (!)",
@@ -399,9 +400,8 @@ export const createConnectionOperations = ([
                         return next;
                     }
 
-                    const added = current.withAddedConnection(
-                        new LocalConnection("", servingPath),
-                    );
+                    const connection = LocalConnection.create("", servingPath);
+                    const added = current.withAddedConnection(connection);
 
                     if (added === ConnectionAlreadyExists) {
                         // Proven unreachable: no local connection has this path.
@@ -410,10 +410,13 @@ export const createConnectionOperations = ([
                         );
                     }
 
-                    const connected = added.withActiveConnection(0, client);
+                    const connected = added.withActiveConnection(
+                        connection.id,
+                        client,
+                    );
 
                     if (connected === ConnectionDoesNotExist) {
-                        // Proven unreachable: the connection was just prepended.
+                        // Proven unreachable: the connection was just added.
                         throw new Error(
                             "there is a bug in tryReconnectToLocalServer (!)",
                         );

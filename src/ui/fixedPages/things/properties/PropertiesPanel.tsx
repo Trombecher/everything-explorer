@@ -156,19 +156,19 @@ const PropertiesContent = (props: {
 
             return {
                 client: workspace().connectionClient,
-                connectionKey: workspace().activeConnectionKey(),
+                connectionId: workspace().activeConnectionId(),
                 objects: history().objects(),
                 placeholder,
             };
         },
-        ({client, connectionKey, objects, placeholder}) => {
-            if (!client || connectionKey === undefined) return;
+        ({client, connectionId, objects, placeholder}) => {
+            if (!client || connectionId === undefined) return;
 
             const values = nameValuesOfProperties(objects);
 
             atomNames.setNameValues(client, props.selectedAtom, values);
             atomNames.setName(
-                connectionKey,
+                connectionId,
                 props.selectedAtom.value,
                 values.length === 0
                     ? undefined
