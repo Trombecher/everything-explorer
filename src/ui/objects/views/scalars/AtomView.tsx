@@ -4,7 +4,7 @@ import {createEffect} from "solid-js";
 import {useWorkspaceState} from "@/context";
 import {ObjectType} from "@/model";
 import type {Atom} from "@/model/atoms";
-import {InvalidWorkspace} from "@/state/app";
+import {ConnectionRequired} from "@/state/app";
 import BigIntTextField from "@/ui/reuse/BigIntTextField";
 
 import {useAtomNames} from "../../atoms/atomNames";
@@ -33,7 +33,7 @@ export default (props: {
         setWorkspace(current => {
             const next = current.withAtomSearchText(atom.value.toString());
 
-            if (next === InvalidWorkspace) {
+            if (next === ConnectionRequired) {
                 // Unreachable: the active connection check above and this
                 // synchronous updater observe the same connected workspace,
                 // and `withAtomSearchText` only fails while disconnected.

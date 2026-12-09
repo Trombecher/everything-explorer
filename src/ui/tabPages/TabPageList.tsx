@@ -5,9 +5,10 @@ import {
     useCurrentPage,
     useTabPagesOfActiveConnection,
     useTranslate,
+    useWorkspaceState,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {PageType, tabPageIdOf, type TabPageId} from "@/state/app";
+import {tabPageIdOf, type TabPageId} from "@/state/app";
 import {TabPageKind} from "@/state/common";
 import {useAtomNames} from "@/ui/objects/atoms/atomNames";
 
@@ -17,7 +18,6 @@ import {
     useCloseOtherTabPages,
     useCloseTabPage,
     useReorderTabPage,
-    useShowFixedPage,
 } from "./tabPageActions";
 import {tabPageTabId} from "./tabPageElementIds";
 import TabPageRow from "./TabPageRow";
@@ -34,7 +34,7 @@ export default (props: {readonly compact?: boolean}) => {
     const atomNames = useAtomNames();
     const tabPages = useTabPagesOfActiveConnection();
     const currentPage = useCurrentPage();
-    const showFixedPage = useShowFixedPage();
+    const [, setWorkspace] = useWorkspaceState();
     const activateTabPage = useActivateTabPage();
     const closeTabPage = useCloseTabPage();
     const closeOtherTabPages = useCloseOtherTabPages();
@@ -266,7 +266,9 @@ export default (props: {readonly compact?: boolean}) => {
                     class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-hover active:scale-97"
                     title={translate(Phrase.Home, undefined)}
                     aria-label={translate(Phrase.Home, undefined)}
-                    onClick={() => showFixedPage(PageType.Home)}
+                    onClick={() =>
+                        setWorkspace(current => current.withHomePage())
+                    }
                 >
                     <PlusIcon />
                 </button>

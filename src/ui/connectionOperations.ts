@@ -16,6 +16,7 @@ import {
     LocalConnection,
     PageType,
     connectionKey,
+    isCurrentPageError,
 } from "@/state/app";
 import type {SignalStateHandle} from "@/state/app";
 import type {TabPageRuntimes} from "@/ui/tabPages/tabPageRuntimes";
@@ -158,8 +159,9 @@ export const createConnectionOperations = (
         if (disconnected !== InvalidWorkspace) return disconnected;
 
         const home = current.withCurrentPage({type: PageType.Home});
-        if (home === InvalidWorkspace) {
-            // Proven unreachable: Home never requires a connection.
+        if (isCurrentPageError(home)) {
+            // Proven unreachable: Home is a fixed page that requires no
+            // connection.
             throw new Error(
                 "there is a bug in disconnectWorkspace; Home requires no connection (!)",
             );
@@ -335,7 +337,14 @@ export const createConnectionOperations = (
                     // connection disconnects it. Show Home in the same
                     // transition so the removal still succeeds.
                     const home = current.withCurrentPage({type: PageType.Home});
-                    if (home === InvalidWorkspace) return current;
+                    if (isCurrentPageError(home)) {
+                        // Proven unreachable: Home is a fixed page that
+                        // requires no connection.
+
+                        throw new Error(
+                            "there is a bug in remove; Home requires no connection (!)",
+                        );
+                    }
 
                     const retry = home.withRemovedConnection(index);
                     if (retry === InvalidWorkspace) return current;

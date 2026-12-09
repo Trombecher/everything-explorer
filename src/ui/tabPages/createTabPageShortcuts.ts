@@ -1,14 +1,14 @@
 import {onSettled} from "solid-js";
 
-import {useCurrentPage} from "@/context";
-import {PageType, tabPageIdOf} from "@/state/app";
+import {useCurrentPage, useWorkspaceState} from "@/context";
+import {tabPageIdOf} from "@/state/app";
 
-import {useCloseTabPage, useShowFixedPage} from "./tabPageActions";
+import {useCloseTabPage} from "./tabPageActions";
 
 /**
  * Installs the tab page shortcuts:
  *
- * - `Ctrl/Cmd+T` shows `PageType.Home`, the launcher for new tab pages.
+ * - `Ctrl/Cmd+T` shows Home, the launcher for new tab pages.
  * - `Ctrl/Cmd+W` closes the current tab page; it is a no-op when the current page
  *   is not a tab page.
  *
@@ -20,7 +20,7 @@ import {useCloseTabPage, useShowFixedPage} from "./tabPageActions";
  * disposes its runtime.
  */
 export const createTabPageShortcuts = () => {
-    const showFixedPage = useShowFixedPage();
+    const [, setWorkspace] = useWorkspaceState();
     const closeTabPage = useCloseTabPage();
     const currentPage = useCurrentPage();
 
@@ -37,7 +37,7 @@ export const createTabPageShortcuts = () => {
             switch (event.code) {
                 case "KeyT":
                     event.preventDefault();
-                    showFixedPage(PageType.Home);
+                    setWorkspace(current => current.withHomePage());
                     return;
                 case "KeyW": {
                     const id = tabPageIdOf(currentPage());

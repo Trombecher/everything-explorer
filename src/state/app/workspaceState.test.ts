@@ -8,14 +8,18 @@ import {RemoteConnection, connectionKey} from "./connection";
 import {
     ConnectionAlreadyExists,
     ConnectionDoesNotExist,
+    ConnectionRequired,
     EmptyConnectionKey,
     InvalidTabPageId,
     InvalidWorkspace,
     PageType,
     TabPage,
+    TabPageDoesNotExist,
+    TabPageNotInActiveConnection,
     Workspace,
     fixedPageOf,
     fixedPageRequiresConnection,
+    isCurrentPageError,
     tabPageIdOf,
     type FixedPage,
     type FixedPageType,
@@ -111,7 +115,7 @@ const removed = (workspace: Workspace, index: number): Workspace => {
 
 const show = (workspace: Workspace, page: FixedPageType): Workspace => {
     const next = workspace.withCurrentPage(fixed(page));
-    if (next === InvalidWorkspace) {
+    if (isCurrentPageError(next)) {
         throw new Error("test fixed page requires a connection");
     }
 
@@ -129,7 +133,7 @@ const disconnect = (workspace: Workspace): Workspace => {
 
 const searchFor = (workspace: Workspace, text: string): Workspace => {
     const next = workspace.withAtomSearchText(text);
-    if (next === InvalidWorkspace) {
+    if (next === ConnectionRequired) {
         throw new Error("test things page requires a connection");
     }
 
@@ -163,7 +167,7 @@ const tab = (id: number) => ({type: PageType.Tab, id}) as const;
 
 const showTab = (workspace: Workspace, id: number): Workspace => {
     const next = workspace.withCurrentPage(tab(id));
-    if (next === InvalidWorkspace) {
+    if (isCurrentPageError(next)) {
         throw new Error("test tab page is not open in the active connection");
     }
 
@@ -378,7 +382,7 @@ describe("fixed page navigation", () => {
         PageType.InstanceProperties,
     ])("rejects a connection-requiring page while disconnected", page => {
         expect(Workspace.empty().withCurrentPage(fixed(page))).toBe(
-            InvalidWorkspace,
+            ConnectionRequired,
         );
     });
 
@@ -415,6 +419,17 @@ describe("fixed page navigation", () => {
         );
 
         expect(workspace.currentPage).toEqual(fixed(PageType.Home));
+    });
+
+    it("shows Home from a tab page and clears the remembered tab page", () => {
+        const workspace = check(
+            connect(Workspace.restore([A], 0, [], 1), 0, clientA())
+                .withOpenedTabPage(evaluatePayload())
+                .withHomePage(),
+        );
+
+        expect(workspace.currentPage).toEqual(fixed(PageType.Home));
+        expect(workspace.activeTabPageByConnection[keyA]).toBeUndefined();
     });
 });
 
@@ -473,7 +488,7 @@ describe("things atom search", () => {
 
     it("rejects the things page while disconnected", () => {
         expect(Workspace.restore([A], 0, [], 1).withAtomSearchText("42")).toBe(
-            InvalidWorkspace,
+            ConnectionRequired,
         );
     });
 });
@@ -607,7 +622,7 @@ describe("tab page lifecycle", () => {
         expect(workspace.activeTabPageByConnection[keyA]).toBe(1);
     });
 
-    it("ignores unknown ids and tab pages of another connection", () => {
+    it("rejects unknown ids and tab pages of another connection", () => {
         const workspace = check(
             connect(
                 Workspace.restore(
@@ -621,8 +636,16 @@ describe("tab page lifecycle", () => {
             ),
         );
 
-        expect(workspace.withCurrentPage(tab(99))).toBe(workspace);
-        expect(workspace.withCurrentPage(tab(2))).toBe(workspace);
+        expect(workspace.withCurrentPage(tab(99))).toBe(TabPageDoesNotExist);
+        expect(workspace.withCurrentPage(tab(2))).toBe(
+            TabPageNotInActiveConnection,
+        );
+    });
+
+    it("rejects a tab page while disconnected", () => {
+        const workspace = Workspace.restore([A], 0, [newTab(1, keyA)], 2);
+
+        expect(workspace.withCurrentPage(tab(1))).toBe(ConnectionRequired);
     });
 
     it("closing a non-current tab leaves the current page alone", () => {

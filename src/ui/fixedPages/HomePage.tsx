@@ -12,15 +12,12 @@ import {
     useTranslate,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {PageType} from "@/state/app";
+import {PageType, isCurrentPageError} from "@/state/app";
 import {
     ConnectionOperationFailure,
     describeConnectionOperationFailure,
 } from "@/ui/connectionOperations";
-import {
-    useOpenEvaluateTabPage,
-    useShowFixedPage,
-} from "@/ui/tabPages/tabPageActions";
+import {useOpenEvaluateTabPage} from "@/ui/tabPages/tabPageActions";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
 import {createAsyncAction} from "../reuse/createAsyncAction";
@@ -39,10 +36,9 @@ const isUserNameUnavailable = (value: string | symbol): value is symbol =>
 
 export default () => {
     const translate = useTranslate();
-    const [workspace] = useWorkspaceState();
+    const [workspace, setWorkspace] = useWorkspaceState();
     const connectionOperations = useConnectionOperations();
     const openEvaluateTabPage = useOpenEvaluateTabPage();
-    const showFixedPage = useShowFixedPage();
 
     const userName = createMemo<
         string | undefined | typeof UserNameUnavailable
@@ -66,6 +62,24 @@ export default () => {
         translate(isConnected() ? Phrase.DisconnectFrom : Phrase.ConnectTo, {
             forName: connectionName(),
         });
+
+    const showConnections = () => {
+        setWorkspace(current => {
+            const next = current.withCurrentPage({type: PageType.Connections});
+
+            if (isCurrentPageError(next)) {
+                // Proven unreachable: Connections is a fixed page that never
+                // requires a connection, and the tab page failures only apply
+                // to tab pages.
+
+                throw new Error(
+                    "there is a bug in showConnections; invariant `Connections is always showable` is violated",
+                );
+            }
+
+            return next;
+        });
+    };
 
     const connectionAction = createAsyncAction(
         async (): Promise<void | ConnectionOperationFailure> => {
@@ -137,7 +151,7 @@ export default () => {
                 <Button
                     class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
                     severity={ButtonSeverity.Secondary}
-                    onClick={() => showFixedPage(PageType.Connections)}
+                    onClick={showConnections}
                 >
                     <CableIcon class="shrink-0" />
                     <span>{translate(Phrase.Connections, undefined)}</span>

@@ -5,7 +5,7 @@ import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
 import {useLayoutState, useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
-import {InvalidPanelWidth, InvalidWorkspace} from "@/state/app";
+import {ConnectionRequired, InvalidPanelWidth} from "@/state/app";
 import Button from "@/ui/reuse/Button";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 
@@ -52,7 +52,7 @@ export default () => {
         setWorkspace(current => {
             const next = current.withAtomSearchText(value);
 
-            return next === InvalidWorkspace ? current : next;
+            return next === ConnectionRequired ? current : next;
         });
     };
 

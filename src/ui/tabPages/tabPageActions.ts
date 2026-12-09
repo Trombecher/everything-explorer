@@ -1,11 +1,9 @@
 import {ObjectType, type EverythingObject} from "@/model";
 import {nodeToObject, NodeType} from "@/model/nodes";
 import {
-    type FixedPageType,
     type TabPageId,
-    InvalidWorkspace,
     PageType,
-    fixedPageFor,
+    isCurrentPageError,
     useWorkspaceState,
 } from "@/state/app";
 import {TabPageKind} from "@/state/common";
@@ -137,22 +135,10 @@ export const useActivateTabPage = () => {
         setWorkspace(current => {
             const next = current.withCurrentPage({type: PageType.Tab, id});
 
-            return next === InvalidWorkspace ? current : next;
-        });
-    };
-};
+            // A stale or malformed id is an expected no-op. The tab list may
+            // refer to a tab page that disappeared in an earlier transition.
 
-/**
- * Shows a fixed page.
- */
-export const useShowFixedPage = () => {
-    const [, setWorkspace] = useWorkspaceState();
-
-    return (page: FixedPageType) => {
-        setWorkspace(current => {
-            const next = current.withCurrentPage(fixedPageFor(page));
-
-            return next === InvalidWorkspace ? current : next;
+            return isCurrentPageError(next) ? current : next;
         });
     };
 };

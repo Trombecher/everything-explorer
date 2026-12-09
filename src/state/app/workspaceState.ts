@@ -56,6 +56,29 @@ export const ConnectionAlreadyExists = Symbol();
 export const InvalidWorkspace = Symbol();
 
 /**
+ * The page requires an active connection, but none is active.
+ */
+export const ConnectionRequired = Symbol();
+
+/**
+ * The tab page id does not refer to an open tab page.
+ */
+export const TabPageDoesNotExist = Symbol();
+
+/**
+ * The tab page belongs to a connection that is not the active one.
+ */
+export const TabPageNotInActiveConnection = Symbol();
+
+/**
+ * Every reason {@link Workspace.withCurrentPage} can reject a page.
+ */
+export type CurrentPageError =
+    | typeof ConnectionRequired
+    | typeof TabPageDoesNotExist
+    | typeof TabPageNotInActiveConnection;
+
+/**
  * Every reason a {@link Workspace} factory can reject its input.
  */
 export type WorkspaceError =
@@ -175,19 +198,11 @@ export const tabPageIdOf = (page: Page): TabPageId | undefined =>
     page.type === PageType.Tab ? page.id : undefined;
 
 /**
- * Creates a fresh fixed page of `type`.
+ * The Home fixed page.
  *
- * The runtime state belongs to the page value, so this always starts a page
- * with its initial state instead of restoring an old one.
+ * Home carries no runtime state, so all transitions can share this instance.
  */
-export const fixedPageFor = (type: FixedPageType): FixedPage => {
-    switch (type) {
-        case PageType.Things:
-            return {type, searchText: ""};
-        default:
-            return {type};
-    }
-};
+const homePage: FixedPage = {type: PageType.Home};
 
 const sameFixedPage = (a: FixedPage, b: FixedPage): boolean => {
     if (a.type !== b.type) return false;
@@ -300,15 +315,7 @@ const withoutValue = <T>(
  */
 export class Workspace {
     public static empty(): Workspace {
-        return new Workspace(
-            [],
-            undefined,
-            undefined,
-            [],
-            {},
-            1,
-            fixedPageFor(PageType.Home),
-        );
+        return new Workspace([], undefined, undefined, [], {}, 1, homePage);
     }
 
     /**
@@ -395,7 +402,7 @@ export class Workspace {
             tabPages,
             {},
             restoredNextId,
-            fixedPageFor(PageType.Home),
+            homePage,
         );
     }
 
@@ -482,8 +489,13 @@ export class Workspace {
      */
     public withAtomSearchText(
         text: string,
-    ): Workspace | typeof InvalidWorkspace {
-        return this.withCurrentPage({type: PageType.Things, searchText: text});
+    ): Workspace | typeof ConnectionRequired {
+        if (!this.isConnected()) return ConnectionRequired;
+
+        return this.withShownFixedPage({
+            type: PageType.Things,
+            searchText: text,
+        });
     }
 
     public tabPageById(id: TabPageId): TabPage | undefined {
@@ -515,19 +527,17 @@ export class Workspace {
      * show a page that is valid without one.
      *
      * A tab page is only shown when it is an open tab page of the active
-     * connection. Any other tab page is ignored.
+     * connection. Other tab pages are rejected with a specific error value.
      */
-    public withCurrentPage(page: Page): Workspace | typeof InvalidWorkspace {
+    public withCurrentPage(page: Page): Workspace | CurrentPageError {
         if (page.type === PageType.Tab) {
             const key = this.activeConnectionKey();
-            if (key === undefined) return this;
+            if (key === undefined) return ConnectionRequired;
 
             const openTabPage = this.tabPageById(page.id);
-            if (
-                openTabPage === undefined
-                || openTabPage.connectionKey !== key
-            ) {
-                return this;
+            if (openTabPage === undefined) return TabPageDoesNotExist;
+            if (openTabPage.connectionKey !== key) {
+                return TabPageNotInActiveConnection;
             }
 
             if (
@@ -549,9 +559,28 @@ export class Workspace {
         }
 
         if (fixedPageRequiresConnection(page.type) && !this.isConnected()) {
-            return InvalidWorkspace;
+            return ConnectionRequired;
         }
 
+        return this.withShownFixedPage(page);
+    }
+
+    /**
+     * Shows the Home fixed page.
+     *
+     * Home never requires a connection, so this transition always succeeds.
+     */
+    public withHomePage(): Workspace {
+        return this.withShownFixedPage(homePage);
+    }
+
+    /**
+     * Shows a fixed page that may be shown in the current state.
+     *
+     * The caller has already established that a page which requires a
+     * connection has one.
+     */
+    private withShownFixedPage(page: FixedPage): Workspace {
         const key = this.activeConnectionKey();
         const activeTabPageByConnection =
             key === undefined
@@ -655,7 +684,7 @@ export class Workspace {
                 remainingPages[closedIndex] ?? remainingPages[closedIndex - 1];
 
             if (next === undefined) {
-                currentPage = fixedPageFor(PageType.Home);
+                currentPage = homePage;
             } else {
                 activeTabPageByConnection = {
                     ...activeTabPageByConnection,
@@ -666,7 +695,7 @@ export class Workspace {
         } else if (isActiveConnection && lastOfConnection) {
             // The tab list's close action shows Home after the last tab of the
             // active connection is gone, even when that tab was not current.
-            currentPage = fixedPageFor(PageType.Home);
+            currentPage = homePage;
         }
 
         return new Workspace(
@@ -745,7 +774,7 @@ export class Workspace {
             openTabPages,
             activeTabPageByConnection,
             this.nextTabPageId,
-            isActiveConnection ? fixedPageFor(PageType.Home) : this.currentPage,
+            isActiveConnection ? homePage : this.currentPage,
         );
     }
 
@@ -1020,9 +1049,19 @@ export class Workspace {
             return tabPage(page.id);
         }
 
-        return fixedPageOf(this.currentPage) ?? fixedPageFor(PageType.Home);
+        return fixedPageOf(this.currentPage) ?? homePage;
     }
 }
+
+/**
+ * Whether `value` is a failure of {@link Workspace.withCurrentPage}.
+ */
+export const isCurrentPageError = (
+    value: Workspace | CurrentPageError,
+): value is CurrentPageError =>
+    value === ConnectionRequired
+    || value === TabPageDoesNotExist
+    || value === TabPageNotInActiveConnection;
 
 /**
  * The accessor/setter pair for the workspace state.

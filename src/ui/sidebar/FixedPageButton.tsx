@@ -2,10 +2,15 @@ import {Button} from "@kobalte/core/button";
 import type {Element} from "solid-js";
 import {Show} from "solid-js";
 
-import {useCurrentPage, useTranslate} from "@/context";
+import {useCurrentPage, useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {PageType, fixedPageOf, type FixedPageType} from "@/state/app";
-import {useShowFixedPage} from "@/ui/tabPages/tabPageActions";
+import {
+    ConnectionRequired,
+    PageType,
+    fixedPageOf,
+    isCurrentPageError,
+    type FixedPageType,
+} from "@/state/app";
 
 export const fixedPageToPhrase = {
     [PageType.Things]: Phrase.Things,
@@ -25,14 +30,36 @@ export default (props: {
 }) => {
     const currentPage = useCurrentPage();
     const translate = useTranslate();
-    const showFixedPage = useShowFixedPage();
+    const [, setWorkspace] = useWorkspaceState();
 
     const label = () => translate(fixedPageToPhrase[props.page], undefined);
 
     const isActive = () => fixedPageOf(currentPage())?.type === props.page;
 
     const select = () => {
-        showFixedPage(props.page);
+        const page = props.page;
+
+        setWorkspace(current => {
+            if (page === PageType.Home) return current.withHomePage();
+
+            const next = current.withCurrentPage(
+                page === PageType.Things
+                    ? {type: PageType.Things, searchText: ""}
+                    : {type: page},
+            );
+
+            if (next === ConnectionRequired) return current;
+
+            if (isCurrentPageError(next)) {
+                // Proven unreachable: `page` is a fixed page.
+
+                throw new Error(
+                    "there is a bug in FixedPageButton; invariant `a fixed page transition cannot fail with a tab page error` is violated",
+                );
+            }
+
+            return next;
+        });
     };
 
     // Whether the last pointer press already selected this page. The click that
