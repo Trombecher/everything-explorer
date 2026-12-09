@@ -1,5 +1,5 @@
 import {TextField} from "@kobalte/core/text-field";
-import {createEffect, createSignal, flush} from "solid-js";
+import {createSignal, flush} from "solid-js";
 
 const DECIMAL_INTEGER_PATTERN = /^[+-]?\d+$/;
 
@@ -38,23 +38,17 @@ export default (props: {
     readonly title?: string;
     readonly inputClass?: string;
 }) => {
-    const [text, setText] = createSignal("");
     const [editing, setEditing] = createSignal(false);
     const [invalid, setInvalid] = createSignal(false);
 
-    const displayedText = () =>
-        editing()
-            ? text()
-            : (props.formatValue?.(props.value) ?? String(props.value));
+    // Writable derived signal: while not editing it shows the formatted value,
+    // and while editing it keeps the drafted text. A write from a handler
+    // below becomes the value that a later value change re-derives from.
+    const formatValue = () =>
+        props.formatValue?.(props.value) ?? String(props.value);
 
-    createEffect(
-        () => ({editing: editing(), text: String(props.value)}),
-        ({editing, text}) => {
-            if (editing) return;
-
-            setText(text);
-            setInvalid(false);
-        },
+    const [text, setText] = createSignal<string>(prev =>
+        editing() ? (prev ?? formatValue()) : formatValue(),
     );
 
     const updateValidation = (newText: string) => {
@@ -63,7 +57,7 @@ export default (props: {
 
     return (
         <TextField
-            value={displayedText()}
+            value={text()}
             onChange={newText => {
                 setText(newText);
                 updateValidation(newText);
@@ -87,10 +81,7 @@ export default (props: {
                         // Focus object.
                         e.currentTarget.parentElement?.parentElement?.focus();
                     } else if (e.key === "Escape") {
-                        setText(
-                            props.formatValue?.(props.value)
-                                ?? String(props.value),
-                        );
+                        setText(formatValue());
                         setInvalid(false);
                         flush();
                         e.currentTarget.blur();
