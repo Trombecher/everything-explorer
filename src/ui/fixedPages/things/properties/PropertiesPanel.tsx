@@ -147,9 +147,6 @@ const PropertiesContent = (props: {
      * Mirrors local property edits into the shared name cache, so the name of
      * the atom updates in the things view and in the panel header immediately
      * instead of only after a refetch.
-     *
-     * Deferred: the first run would otherwise see the empty initial history
-     * before the loaded properties are applied to it.
      */
     createEffect(
         () => {
@@ -159,7 +156,7 @@ const PropertiesContent = (props: {
 
             return {
                 client: workspace().connectionClient,
-                objects: history.objects(),
+                objects: history().objects(),
                 placeholder,
             };
         },
@@ -177,13 +174,12 @@ const PropertiesContent = (props: {
                     : formatAtomNames(values, placeholder),
             );
         },
-        {defer: true},
     );
 
     let focusContainer: HTMLDivElement | undefined;
 
     createObjectSelectionFocus(
-        () => history.objectSelection,
+        () => history().objectSelection,
         () => focusContainer,
     );
 
@@ -191,11 +187,15 @@ const PropertiesContent = (props: {
         if (!workspace().connectionClient) return;
 
         // A fresh object so it is not confused with any other property.
-        history.pushObjects([...history.objects(), {...defaultObject}]);
+        history().pushObjects([...history().objects(), {...defaultObject}]);
     };
 
     const removeProperty = (index: number) => {
-        history.pushObjects(history.objects().filter((_, i) => i !== index));
+        history().pushObjects(
+            history()
+                .objects()
+                .filter((_, i) => i !== index),
+        );
     };
 
     return (
@@ -204,7 +204,7 @@ const PropertiesContent = (props: {
             ref={element => (focusContainer = element)}
             tabindex={0}
             onKeyDown={event => {
-                handleHistoryKeyDown(event, history);
+                handleHistoryKeyDown(event, history());
 
                 // Up/down navigation from the panel itself (e.g. right after
                 // opening it) selects the first/last property. Navigation
@@ -217,15 +217,15 @@ const PropertiesContent = (props: {
                 )
                     return;
 
-                const propertyCount = history.objects().length;
+                const propertyCount = history().objects().length;
                 if (propertyCount === 0) return;
 
                 if (event.key === "ArrowDown") {
                     event.preventDefault();
-                    history.objectSelection.focusPath([0]);
+                    history().objectSelection.focusPath([0]);
                 } else if (event.key === "ArrowUp") {
                     event.preventDefault();
-                    history.objectSelection.focusPath([propertyCount - 1]);
+                    history().objectSelection.focusPath([propertyCount - 1]);
                 }
             }}
         >
@@ -258,61 +258,81 @@ const PropertiesContent = (props: {
             <div class="mt-2 min-h-0 flex-1 overflow-y-auto">
                 <WidthMeasurer class="flex flex-col gap-2 px-2">
                     {widthBudgetInPixels => (
-                        <ObjectSelectionContext value={history.objectSelection}>
-                            <Show
-                                when={history.objects().length > 0}
-                                fallback={
-                                    <p class="rounded-2xl border border-line-subtle bg-surface-sunken p-3 text-sm text-fg-muted">
-                                        {translate(
-                                            Phrase.NoProperties,
-                                            undefined,
-                                        )}
-                                    </p>
-                                }
-                            >
-                                <For each={history.objects()} keyed={false}>
-                                    {(object, index) => (
-                                        <PropertyRow
-                                            object={object()}
-                                            index={index}
-                                            siblingCount={
-                                                history.objects().length
-                                            }
-                                            widthBudgetInPixels={Math.max(
-                                                widthBudgetInPixels()
-                                                    - REMOVE_BUTTON_SPACE,
-                                                0,
+                        <Show when={history()} keyed>
+                            {currentHistory => (
+                                <ObjectSelectionContext
+                                    value={currentHistory.objectSelection}
+                                >
+                                    <Show
+                                        when={
+                                            currentHistory.objects().length > 0
+                                        }
+                                        fallback={
+                                            <p class="rounded-2xl border border-line-subtle bg-surface-sunken p-3 text-sm text-fg-muted">
+                                                {translate(
+                                                    Phrase.NoProperties,
+                                                    undefined,
+                                                )}
+                                            </p>
+                                        }
+                                    >
+                                        <For
+                                            each={currentHistory.objects()}
+                                            keyed={false}
+                                        >
+                                            {(object, index) => (
+                                                <PropertyRow
+                                                    object={object()}
+                                                    index={index}
+                                                    siblingCount={
+                                                        currentHistory.objects()
+                                                            .length
+                                                    }
+                                                    widthBudgetInPixels={Math.max(
+                                                        widthBudgetInPixels()
+                                                            - REMOVE_BUTTON_SPACE,
+                                                        0,
+                                                    )}
+                                                    setObject={newObject => {
+                                                        if (
+                                                            newObject
+                                                            === undefined
+                                                        ) {
+                                                            removeProperty(
+                                                                index,
+                                                            );
+                                                            return;
+                                                        }
+
+                                                        const result =
+                                                            currentHistory.pushObject(
+                                                                index,
+                                                                newObject,
+                                                            );
+
+                                                        if (
+                                                            result
+                                                            === NoObjectAtIndex
+                                                        ) {
+                                                            // The non-keyed row can
+                                                            // outlive its index when the
+                                                            // property list changes
+                                                            // under it. That is a stale
+                                                            // row, so its edit is
+                                                            // ignored.
+                                                            return;
+                                                        }
+                                                    }}
+                                                    remove={() =>
+                                                        removeProperty(index)
+                                                    }
+                                                />
                                             )}
-                                            setObject={newObject => {
-                                                if (newObject === undefined) {
-                                                    removeProperty(index);
-                                                    return;
-                                                }
-
-                                                const result =
-                                                    history.pushObject(
-                                                        index,
-                                                        newObject,
-                                                    );
-
-                                                if (
-                                                    result === NoObjectAtIndex
-                                                ) {
-                                                    // The non-keyed row can
-                                                    // outlive its index when the
-                                                    // property list changes
-                                                    // under it. That is a stale
-                                                    // row, so its edit is
-                                                    // ignored.
-                                                    return;
-                                                }
-                                            }}
-                                            remove={() => removeProperty(index)}
-                                        />
-                                    )}
-                                </For>
-                            </Show>
-                        </ObjectSelectionContext>
+                                        </For>
+                                    </Show>
+                                </ObjectSelectionContext>
+                            )}
+                        </Show>
                     )}
                 </WidthMeasurer>
             </div>

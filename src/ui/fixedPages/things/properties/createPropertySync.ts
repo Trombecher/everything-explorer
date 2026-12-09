@@ -1,6 +1,7 @@
 import {
     type Accessor,
     createEffect,
+    createMemo,
     createSignal,
     onSettled,
     untrack,
@@ -30,23 +31,38 @@ export const createPropertySync = (
      *
      * Selection paths start with the property index, so at most one property
      * can be selected at a time.
+     *
+     * The history follows the loaded properties: a changed source starts a
+     * fresh history seeded with the new objects, while edits, undo/redo and
+     * selection changes operate on the same instance between loads.
      */
-    const initialObjects: readonly EverythingObject[] = [];
-    const history = new ObjectHistory(initialObjects);
+    const history = createMemo(() => new ObjectHistory(properties()));
 
     /**
-     * The error of the last failed sync, if the server and the editor still
-     * disagree.
+     * The error of the last failed sync together with the history it belongs
+     * to.
+     *
+     * A replaced history hides the error, so a source reload needs no clearing
+     * write.
      */
-    const [syncError, setSyncError] = createSignal<
-        RequestFailure | undefined
+    const [lastError, setLastError] = createSignal<
+        | {readonly history: ObjectHistory; readonly failure: RequestFailure}
+        | undefined
     >();
+
+    const syncError = (): RequestFailure | undefined => {
+        const current = lastError();
+
+        return current !== undefined && current.history === history()
+            ? current.failure
+            : undefined;
+    };
 
     /**
      * The object list that is known to match the server. Used to derive the
      * statements that must be added or removed after every edit.
      */
-    let syncedObjects = initialObjects;
+    let syncedObjects: readonly EverythingObject[] = [];
 
     /**
      * The latest object list that still has to be sent to the server, or
@@ -74,7 +90,7 @@ export const createPropertySync = (
      * concurrently would interleave add and remove requests, which can leave
      * the server with the wrong statements after rapid edit/undo/redo.
      */
-    const syncProperties = () => {
+    const syncProperties = (generation: ObjectHistory) => {
         if (disposed || syncInProgress) return;
 
         // Snapshot the active connection and atom: the sync is imperative and
@@ -118,7 +134,9 @@ export const createPropertySync = (
                             // Stop this pass. `syncedObjects` still names the
                             // last state that the server confirmed, so the next
                             // attempt recomputes the whole diff.
-                            if (!disposed) setSyncError(failure);
+                            if (!disposed) {
+                                setLastError({history: generation, failure});
+                            }
                             return;
                         }
                     }
@@ -127,7 +145,7 @@ export const createPropertySync = (
                 }
 
                 // The server now matches the editor again.
-                if (!disposed) setSyncError(undefined);
+                if (!disposed) setLastError(undefined);
             } finally {
                 syncInProgress = false;
 
@@ -138,7 +156,7 @@ export const createPropertySync = (
                     && pendingSync !== undefined
                     && pendingSync !== syncedObjects
                 ) {
-                    syncProperties();
+                    syncProperties(generation);
                 }
             }
         })();
@@ -150,9 +168,11 @@ export const createPropertySync = (
     const retrySync = () => {
         if (disposed) return;
 
-        setSyncError(undefined);
-        pendingSync = history.objects();
-        syncProperties();
+        const current = history();
+
+        setLastError(undefined);
+        pendingSync = current.objects();
+        syncProperties(current);
     };
 
     onSettled(() => () => {
@@ -162,25 +182,34 @@ export const createPropertySync = (
         pendingSync = undefined;
     });
 
+    /**
+     * Distinguishes a source reload from an editor change.
+     *
+     * A reload replaces the history with one seeded from the server, so its
+     * objects are already in sync. An edit keeps the history and must be sent.
+     */
+    let lastHistory: ObjectHistory | undefined;
     createEffect(
-        () => properties(),
-        loadedProperties => {
-            syncedObjects = loadedProperties;
-            history.reset(loadedProperties);
-            setSyncError(undefined);
-        },
-    );
+        () => {
+            const current = history();
 
-    createEffect(
-        () => history.objects(),
-        objects => {
-            pendingSync = objects;
-            syncProperties();
+            return {history: current, objects: current.objects()};
         },
-        // The reset effect above runs first; without `defer` this effect would
-        // sync the pre-reset empty history against the loaded properties and
-        // remove them all before re-adding them.
-        {defer: true},
+        ({history: current, objects}) => {
+            const sourceChanged = current !== lastHistory;
+            lastHistory = current;
+
+            if (sourceChanged) {
+                syncedObjects = objects;
+                pendingSync = undefined;
+                return;
+            }
+
+            if (objects === syncedObjects) return;
+
+            pendingSync = objects;
+            syncProperties(current);
+        },
     );
 
     return {history, error: syncError, retrySync};

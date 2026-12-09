@@ -8,6 +8,7 @@ import type {ObjectHistory} from "./history";
 export const handleHistoryKeyDown = (
     event: KeyboardEvent,
     history: ObjectHistory,
+    onApplied?: () => void,
 ) => {
     if (!event.ctrlKey) return;
 
@@ -34,4 +35,5 @@ export const handleHistoryKeyDown = (
     // Undo/redo may restore a different selection.
     flush();
     history.objectSelection.requestFocus();
+    onApplied?.();
 };

@@ -1,6 +1,6 @@
 import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import PlayIcon from "@lucide/solid/icons/play";
-import {createEffect, Match, onSettled, Show, Switch} from "solid-js";
+import {Match, onSettled, Show, Switch} from "solid-js";
 
 import {requestFailureDetail} from "@/connect/errors";
 import {useWorkspaceState, useTranslate} from "@/context";
@@ -46,10 +46,8 @@ export default (props: {
     const setObject = (newObject: EverythingObject | undefined) => {
         props.runtime.clearResult();
 
-        const result = props.runtime.history.pushObject(
-            0,
-            newObject ?? defaultObject,
-        );
+        const object = newObject ?? defaultObject;
+        const result = props.runtime.history.pushObject(0, object);
 
         if (result === NoObjectAtIndex) {
             // Proven unreachable: see `currentObject`.
@@ -57,6 +55,8 @@ export default (props: {
                 "there is a bug in the code; invariant `the evaluate history has one object` is violated",
             );
         }
+
+        commitPayload(object);
     };
 
     /**
@@ -79,21 +79,17 @@ export default (props: {
     };
 
     /**
-     * Writes expression edits back to the tab page payload so a later mount (or
-     * a persisted state) sees the last expression. `withPayload` compares with
-     * `objectsEqual`, so the mount-time write is a no-op.
+     * Persists the expression in the tab page payload so a later mount (or a
+     * persisted state) sees the last expression. `withPayload` compares with
+     * `objectsEqual`, so redundant commits are no-ops.
      */
-    createEffect(
-        () => currentObject(),
-        object => {
-            setWorkspace(current =>
-                current.withPayload(props.id, {
-                    kind: TabPageKind.Evaluate,
-                    object,
-                }),
-            );
-        },
-    );
+    const commitPayload = (object: EverythingObject) => {
+        const id = props.id;
+
+        setWorkspace(current =>
+            current.withPayload(id, {kind: TabPageKind.Evaluate, object}),
+        );
+    };
 
     const errorState = () => {
         const state = props.runtime.state();
@@ -148,7 +144,9 @@ export default (props: {
                         event.currentTarget.scrollTop;
                 }}
                 onKeyDown={event =>
-                    handleHistoryKeyDown(event, props.runtime.history)
+                    handleHistoryKeyDown(event, props.runtime.history, () =>
+                        commitPayload(currentObject()),
+                    )
                 }
             >
                 <div class="flex items-center gap-2">
