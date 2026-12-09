@@ -25,6 +25,16 @@ Rules that matter most:
 - Do not write a signal or store from a memo, an effect's compute function, or a
   component body. Write from event handlers, `onSettled`, or actions.
 
+### Store-backed class values
+
+The state layer stores class instances in `createStore` values. The store wraps
+the instance in a proxy: `instanceof`, getters and methods still work, but
+
+- never destructure a method (`const {withName} = state`); it loses `this`;
+- do not use private `#fields`; brand checks run on the proxy and throw;
+- getters are not own properties, so they are not in `snapshot` or JSON; persist
+  own `readonly` fields or serialize explicitly.
+
 Names that no longer exist, and what to use:
 
 - `solid-js/web` -> `@solidjs/web`; `solid-js/store` -> `solid-js`

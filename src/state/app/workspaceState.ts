@@ -328,6 +328,14 @@ export class Workspace {
     private constructor(
         public readonly connections: readonly Connection[],
         public readonly lastUsedConnectionIndex: number | undefined,
+        /**
+         * The client of the active connection; a new instance on every connect.
+         *
+         * Its identity keys state that must not outlive a reconnect (such as a
+         * validation result); UI state that should survive one is keyed by
+         * {@link connectionKey} instead. Keep the client out of stores and
+         * projections so identity checks stay plain object identity.
+         */
         public readonly connectionClient: ConnectionClient | undefined,
         public readonly openTabPages: readonly TabPage[],
         /**
