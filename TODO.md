@@ -74,6 +74,14 @@ other items stay valid.
     3. Also add the new tab page buttons (currently in the home view) onto this
        page.
 
+- (53) currently, the connection glue code (secondary context) has this queue of
+  promises which ensures that knowledge base writes happen sequentially, or at
+  least, are sent sequentially and received, before sending the next one. This
+  may be extended, globally, into the tauri backend (for writes, e.g. for app
+  data), and into the connection client. This relocation of concerns shields the
+  consumer of the tauri backend api and the connection client from issues and
+  race conditions.
+
 ## Secondary
 
 - (100) When editing objects, add a sidebar displaying the behaviour of the
