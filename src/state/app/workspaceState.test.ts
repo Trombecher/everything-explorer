@@ -19,7 +19,6 @@ import {
     tabPageIdOf,
     type FixedPage,
     type FixedPageType,
-    type Page,
     type TabPagePayload,
 } from "./workspaceState";
 
@@ -111,7 +110,7 @@ const removed = (workspace: Workspace, index: number): Workspace => {
 };
 
 const show = (workspace: Workspace, page: FixedPageType): Workspace => {
-    const next = workspace.withFixedPage(page);
+    const next = workspace.withCurrentPage(fixed(page));
     if (next === InvalidWorkspace) {
         throw new Error("test fixed page requires a connection");
     }
@@ -160,7 +159,16 @@ const thingsWithSearch = (searchText: string): FixedPage => ({
     searchText,
 });
 
-const tab = (id: number): Page => ({kind: PageType.Tab, id});
+const tab = (id: number) => ({type: PageType.Tab, id}) as const;
+
+const showTab = (workspace: Workspace, id: number): Workspace => {
+    const next = workspace.withCurrentPage(tab(id));
+    if (next === InvalidWorkspace) {
+        throw new Error("test tab page is not open in the active connection");
+    }
+
+    return next;
+};
 
 const firstConnection = (workspace: Workspace) => {
     const connection = workspace.connections[0];
@@ -369,7 +377,9 @@ describe("fixed page navigation", () => {
         PageType.Blobs,
         PageType.InstanceProperties,
     ])("rejects a connection-requiring page while disconnected", page => {
-        expect(Workspace.empty().withFixedPage(page)).toBe(InvalidWorkspace);
+        expect(Workspace.empty().withCurrentPage(fixed(page))).toBe(
+            InvalidWorkspace,
+        );
     });
 
     it.each<FixedPageType>([
@@ -611,22 +621,25 @@ describe("tab page lifecycle", () => {
             ),
         );
 
-        expect(workspace.withActiveTabPage(99)).toBe(workspace);
-        expect(workspace.withActiveTabPage(2)).toBe(workspace);
+        expect(workspace.withCurrentPage(tab(99))).toBe(workspace);
+        expect(workspace.withCurrentPage(tab(2))).toBe(workspace);
     });
 
     it("closing a non-current tab leaves the current page alone", () => {
         const workspace = check(
-            connect(
-                Workspace.restore(
-                    [A],
+            showTab(
+                connect(
+                    Workspace.restore(
+                        [A],
+                        0,
+                        [newTab(1, keyA), newTab(2, keyA), newTab(3, keyA)],
+                        4,
+                    ),
                     0,
-                    [newTab(1, keyA), newTab(2, keyA), newTab(3, keyA)],
-                    4,
+                    clientA(),
                 ),
-                0,
-                clientA(),
-            ).withActiveTabPage(2),
+                2,
+            ),
         );
         const closed = check(workspace.withClosedTabPage(1));
 
@@ -636,16 +649,19 @@ describe("tab page lifecycle", () => {
 
     it("closing the current tab selects its right neighbour", () => {
         const workspace = check(
-            connect(
-                Workspace.restore(
-                    [A],
+            showTab(
+                connect(
+                    Workspace.restore(
+                        [A],
+                        0,
+                        [newTab(1, keyA), newTab(2, keyA), newTab(3, keyA)],
+                        4,
+                    ),
                     0,
-                    [newTab(1, keyA), newTab(2, keyA), newTab(3, keyA)],
-                    4,
+                    clientA(),
                 ),
-                0,
-                clientA(),
-            ).withActiveTabPage(2),
+                2,
+            ),
         );
         const closed = check(workspace.withClosedTabPage(2));
 
@@ -655,16 +671,19 @@ describe("tab page lifecycle", () => {
 
     it("closing the current last tab selects its left neighbour", () => {
         const workspace = check(
-            connect(
-                Workspace.restore(
-                    [A],
+            showTab(
+                connect(
+                    Workspace.restore(
+                        [A],
+                        0,
+                        [newTab(1, keyA), newTab(2, keyA), newTab(3, keyA)],
+                        4,
+                    ),
                     0,
-                    [newTab(1, keyA), newTab(2, keyA), newTab(3, keyA)],
-                    4,
+                    clientA(),
                 ),
-                0,
-                clientA(),
-            ).withActiveTabPage(3),
+                3,
+            ),
         );
         const closed = check(workspace.withClosedTabPage(3));
 
@@ -673,11 +692,14 @@ describe("tab page lifecycle", () => {
 
     it("closing the only tab of the active connection shows Home", () => {
         const workspace = check(
-            connect(
-                Workspace.restore([A], 0, [newTab(1, keyA)], 2),
-                0,
-                clientA(),
-            ).withActiveTabPage(1),
+            showTab(
+                connect(
+                    Workspace.restore([A], 0, [newTab(1, keyA)], 2),
+                    0,
+                    clientA(),
+                ),
+                1,
+            ),
         );
         const closed = check(workspace.withClosedTabPage(1));
 
@@ -724,21 +746,24 @@ describe("tab page lifecycle", () => {
 
     it("closes the other tabs of one connection only", () => {
         const workspace = check(
-            connect(
-                Workspace.restore(
-                    [A, B],
+            showTab(
+                connect(
+                    Workspace.restore(
+                        [A, B],
+                        0,
+                        [
+                            newTab(1, keyA),
+                            newTab(2, keyA),
+                            newTab(3, keyB),
+                            newTab(4, keyB),
+                        ],
+                        5,
+                    ),
                     0,
-                    [
-                        newTab(1, keyA),
-                        newTab(2, keyA),
-                        newTab(3, keyB),
-                        newTab(4, keyB),
-                    ],
-                    5,
+                    clientA(),
                 ),
-                0,
-                clientA(),
-            ).withActiveTabPage(1),
+                1,
+            ),
         );
         const closed = check(workspace.withClosedOtherTabPages(1));
 
@@ -761,16 +786,19 @@ describe("tab page lifecycle", () => {
 
     it("closes exactly one connection's tabs", () => {
         const workspace = check(
-            connect(
-                Workspace.restore(
-                    [A, B],
+            showTab(
+                connect(
+                    Workspace.restore(
+                        [A, B],
+                        0,
+                        [newTab(1, keyA), newTab(2, keyB)],
+                        3,
+                    ),
                     0,
-                    [newTab(1, keyA), newTab(2, keyB)],
-                    3,
+                    clientA(),
                 ),
-                0,
-                clientA(),
-            ).withActiveTabPage(1),
+                1,
+            ),
         );
 
         const closedActive = check(workspace.withClosedTabPages(keyA));
@@ -844,11 +872,14 @@ describe("tab page lifecycle", () => {
 
     it("updates payloads without changing the current page", () => {
         const workspace = check(
-            connect(
-                Workspace.restore([A], 0, [newTab(1, keyA)], 2),
-                0,
-                clientA(),
-            ).withActiveTabPage(1),
+            showTab(
+                connect(
+                    Workspace.restore([A], 0, [newTab(1, keyA)], 2),
+                    0,
+                    clientA(),
+                ),
+                1,
+            ),
         );
         const updated = check(
             workspace.withPayload(1, evaluatePayload(text("new"))),
@@ -912,11 +943,14 @@ describe("connections", () => {
     it("renames a connection while preserving its identity and state", () => {
         const client = clientA();
         const workspace = check(
-            connect(
-                Workspace.restore([A], 0, [newTab(1, keyA)], 2),
-                0,
-                client,
-            ).withActiveTabPage(1),
+            showTab(
+                connect(
+                    Workspace.restore([A], 0, [newTab(1, keyA)], 2),
+                    0,
+                    client,
+                ),
+                1,
+            ),
         );
         const renamedWorkspace = check(renamed(workspace, 0, "Renamed"));
 
@@ -945,11 +979,14 @@ describe("connections", () => {
 
     it("rejects removing the active connection while a tab page is current", () => {
         const workspace = check(
-            connect(
-                Workspace.restore([A, B], 0, [newTab(1, keyA)], 2),
-                0,
-                clientA(),
-            ).withActiveTabPage(1),
+            showTab(
+                connect(
+                    Workspace.restore([A, B], 0, [newTab(1, keyA)], 2),
+                    0,
+                    clientA(),
+                ),
+                1,
+            ),
         );
 
         expect(workspace.withRemovedConnection(0)).toBe(InvalidWorkspace);
@@ -957,11 +994,14 @@ describe("connections", () => {
 
     it("removing an active connection after showing Home disconnects", () => {
         const workspace = show(
-            connect(
-                Workspace.restore([A, B], 0, [newTab(1, keyA)], 2),
-                0,
-                clientA(),
-            ).withActiveTabPage(1),
+            showTab(
+                connect(
+                    Workspace.restore([A, B], 0, [newTab(1, keyA)], 2),
+                    0,
+                    clientA(),
+                ),
+                1,
+            ),
             PageType.Home,
         );
         const removedWorkspace = check(removed(workspace, 0));
@@ -977,16 +1017,19 @@ describe("connections", () => {
     it("removing an earlier inactive connection shifts the remembered index", () => {
         const client = clientB();
         const workspace = check(
-            connect(
-                Workspace.restore(
-                    [A, B],
+            showTab(
+                connect(
+                    Workspace.restore(
+                        [A, B],
+                        1,
+                        [newTab(1, keyA), newTab(2, keyB)],
+                        3,
+                    ),
                     1,
-                    [newTab(1, keyA), newTab(2, keyB)],
-                    3,
+                    client,
                 ),
-                1,
-                client,
-            ).withActiveTabPage(2),
+                2,
+            ),
         );
         const removedWorkspace = check(removed(workspace, 0));
 
@@ -1006,11 +1049,14 @@ describe("connections", () => {
 
     it("removing an inactive connection leaves the current page alone", () => {
         const workspace = check(
-            connect(
-                Workspace.restore([A, B], 0, [newTab(1, keyA)], 2),
-                0,
-                clientA(),
-            ).withActiveTabPage(1),
+            showTab(
+                connect(
+                    Workspace.restore([A, B], 0, [newTab(1, keyA)], 2),
+                    0,
+                    clientA(),
+                ),
+                1,
+            ),
         );
         const removedWorkspace = check(removed(workspace, 1));
 

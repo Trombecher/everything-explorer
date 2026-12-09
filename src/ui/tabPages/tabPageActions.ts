@@ -4,6 +4,8 @@ import {
     type FixedPageType,
     type TabPageId,
     InvalidWorkspace,
+    PageType,
+    fixedPageFor,
     useWorkspaceState,
 } from "@/state/app";
 import {TabPageKind} from "@/state/common";
@@ -132,7 +134,11 @@ export const useActivateTabPage = () => {
     const [, setWorkspace] = useWorkspaceState();
 
     return (id: TabPageId) => {
-        setWorkspace(current => current.withActiveTabPage(id));
+        setWorkspace(current => {
+            const next = current.withCurrentPage({type: PageType.Tab, id});
+
+            return next === InvalidWorkspace ? current : next;
+        });
     };
 };
 
@@ -144,7 +150,7 @@ export const useShowFixedPage = () => {
 
     return (page: FixedPageType) => {
         setWorkspace(current => {
-            const next = current.withFixedPage(page);
+            const next = current.withCurrentPage(fixedPageFor(page));
 
             return next === InvalidWorkspace ? current : next;
         });

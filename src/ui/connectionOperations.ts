@@ -157,7 +157,7 @@ export const createConnectionOperations = (
         const disconnected = current.withoutActiveConnection();
         if (disconnected !== InvalidWorkspace) return disconnected;
 
-        const home = current.withFixedPage(PageType.Home);
+        const home = current.withCurrentPage({type: PageType.Home});
         if (home === InvalidWorkspace) {
             // Proven unreachable: Home never requires a connection.
             throw new Error(
@@ -334,7 +334,7 @@ export const createConnectionOperations = (
                     // The current page needs a connection, but removing the
                     // connection disconnects it. Show Home in the same
                     // transition so the removal still succeeds.
-                    const home = current.withFixedPage(PageType.Home);
+                    const home = current.withCurrentPage({type: PageType.Home});
                     if (home === InvalidWorkspace) return current;
 
                     const retry = home.withRemovedConnection(index);

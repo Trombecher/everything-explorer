@@ -166,15 +166,21 @@ export type FixedPage =
  */
 export type Page =
     | FixedPage
-    | {readonly kind: typeof PageType.Tab; readonly id: TabPageId};
+    | {readonly type: typeof PageType.Tab; readonly id: TabPageId};
 
 export const fixedPageOf = (page: Page): FixedPage | undefined =>
-    "kind" in page ? undefined : page;
+    page.type === PageType.Tab ? undefined : page;
 
 export const tabPageIdOf = (page: Page): TabPageId | undefined =>
-    "kind" in page ? page.id : undefined;
+    page.type === PageType.Tab ? page.id : undefined;
 
-const fixedPageFor = (type: FixedPageType): FixedPage => {
+/**
+ * Creates a fresh fixed page of `type`.
+ *
+ * The runtime state belongs to the page value, so this always starts a page
+ * with its initial state instead of restoring an old one.
+ */
+export const fixedPageFor = (type: FixedPageType): FixedPage => {
     switch (type) {
         case PageType.Things:
             return {type, searchText: ""};
@@ -193,7 +199,7 @@ const sameFixedPage = (a: FixedPage, b: FixedPage): boolean => {
     return true;
 };
 
-const tabPage = (id: TabPageId): Page => ({kind: PageType.Tab, id});
+const tabPage = (id: TabPageId): Page => ({type: PageType.Tab, id});
 
 /**
  * Whether a fixed page shows content of the active knowledge base.
@@ -477,10 +483,7 @@ export class Workspace {
     public withAtomSearchText(
         text: string,
     ): Workspace | typeof InvalidWorkspace {
-        return this.withShownFixedPage({
-            type: PageType.Things,
-            searchText: text,
-        });
+        return this.withCurrentPage({type: PageType.Things, searchText: text});
     }
 
     public tabPageById(id: TabPageId): TabPage | undefined {
@@ -505,21 +508,46 @@ export class Workspace {
     }
 
     /**
-     * Shows a fixed page.
+     * Shows `page`.
      *
-     * A page that requires a connection is rejected while disconnected instead
-     * of being remembered; callers must first restore a connection or show a
-     * page that is valid without one.
+     * A fixed page that requires a connection is rejected while disconnected
+     * instead of being remembered; callers must first restore a connection or
+     * show a page that is valid without one.
+     *
+     * A tab page is only shown when it is an open tab page of the active
+     * connection. Any other tab page is ignored.
      */
-    public withFixedPage(
-        type: FixedPageType,
-    ): Workspace | typeof InvalidWorkspace {
-        return this.withShownFixedPage(fixedPageFor(type));
-    }
+    public withCurrentPage(page: Page): Workspace | typeof InvalidWorkspace {
+        if (page.type === PageType.Tab) {
+            const key = this.activeConnectionKey();
+            if (key === undefined) return this;
 
-    private withShownFixedPage(
-        page: FixedPage,
-    ): Workspace | typeof InvalidWorkspace {
+            const openTabPage = this.tabPageById(page.id);
+            if (
+                openTabPage === undefined
+                || openTabPage.connectionKey !== key
+            ) {
+                return this;
+            }
+
+            if (
+                this.activeTabPageByConnection[key] === page.id
+                && tabPageIdOf(this.currentPage) === page.id
+            ) {
+                return this;
+            }
+
+            return new Workspace(
+                this.connections,
+                this.lastUsedConnectionIndex,
+                this.connectionClient,
+                this.openTabPages,
+                {...this.activeTabPageByConnection, [key]: page.id},
+                this.nextTabPageId,
+                page,
+            );
+        }
+
         if (fixedPageRequiresConnection(page.type) && !this.isConnected()) {
             return InvalidWorkspace;
         }
@@ -580,36 +608,6 @@ export class Workspace {
             {...this.activeTabPageByConnection, [key]: page.id},
             this.nextTabPageId + 1,
             tabPage(page.id),
-        );
-    }
-
-    /**
-     * Shows an open tab page of the active connection.
-     *
-     * An id that is not an open tab page of the active connection is ignored.
-     */
-    public withActiveTabPage(id: TabPageId): Workspace {
-        const key = this.activeConnectionKey();
-        if (key === undefined) return this;
-
-        const page = this.tabPageById(id);
-        if (page === undefined || page.connectionKey !== key) return this;
-
-        if (
-            this.activeTabPageByConnection[key] === id
-            && tabPageIdOf(this.currentPage) === id
-        ) {
-            return this;
-        }
-
-        return new Workspace(
-            this.connections,
-            this.lastUsedConnectionIndex,
-            this.connectionClient,
-            this.openTabPages,
-            {...this.activeTabPageByConnection, [key]: id},
-            this.nextTabPageId,
-            tabPage(id),
         );
     }
 
