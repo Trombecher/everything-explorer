@@ -132,7 +132,11 @@ imports must end with `Icon`. We debate about adding
 
 ## Testing
 
-Please do not add any frontend test **files**.
+Frontend tests live in `src/**/*.test.ts`, next to the module under test. Run
+them with `nub run test` (single run) or `nub run test:watch`. They use the Node
+environment, so do not add tests that need jsdom/browser APIs or that render
+components. After changing code, `nub run fix` still covers formatting,
+typechecking, and linting, including test files.
 
 ### Headless knowledge server
 

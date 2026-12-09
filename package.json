@@ -10,6 +10,8 @@
         "fix:frontend": "cargo run -p codegen && oxfmt && tsc --noEmit && oxlint --fix",
         "fix:backend": "cargo fmt --all && cargo clippy --workspace --all-targets --fix --allow-dirty && cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings",
         "build": "vite build",
+        "test": "vitest run",
+        "test:watch": "vitest",
         "serve": "vite preview",
         "tauri": "tauri",
         "regenerate-icon": "tauri icon src/icon.svg"
@@ -35,7 +37,8 @@
         "oxlint-tailwindcss": "^1.17.3",
         "tailwindcss": "^4.3.5",
         "typescript": "~7.0.2",
-        "vite": "^8.4.1"
+        "vite": "^8.4.1",
+        "vitest": "^5.1.2"
     },
     "devEngines": {
         "packageManager": {

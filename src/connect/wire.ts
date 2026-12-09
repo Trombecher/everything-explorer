@@ -333,15 +333,8 @@ export const jsonObjectToObject = (json: JsonObject): KnowledgeObject => {
     switch (json.type) {
         case "atom":
             return {type: ObjectType.Atom, value: BigInt(json.value)};
-        case "integer": {
-            const value = BigInt(json.value);
-
-            // An integer set never represents zero. The server normalizes it
-            // to the zero atom, so do the same here.
-            return value === 0n
-                ? {type: ObjectType.Atom, value: 0n}
-                : {type: ObjectType.Integer, value};
-        }
+        case "integer":
+            return {type: ObjectType.Integer, value: BigInt(json.value)};
         case "character":
             return {type: ObjectType.Character, value: json.value};
         case "byte":

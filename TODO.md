@@ -53,10 +53,6 @@ other items stay valid.
 
 - (34) Better UI for parameter nodes and self-nodes.
 
-- (36) Add frontend tests for data validation and transformation, not yet for
-  environments and code that need jsdom or browser stuff. Particularly, the
-  state transition code is very important.
-
 - (50) maybe get rid of "secondary" contexts applied in AppShell (Root.tsx),
   namely `ConnectionOperationsContext`, `AtomNamesContext`, and
   `TabPageRuntimesContext`? Functionality of those could be moved into the

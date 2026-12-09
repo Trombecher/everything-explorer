@@ -1,0 +1,899 @@
+import {describe, expect, it} from "vitest";
+
+import {ConnectionClient} from "@/connect";
+import {ObjectType, type EverythingObject} from "@/model";
+import {FixedPage, TabPageKind} from "@/state/common";
+
+import {RemoteConnection, connectionKey} from "./connection";
+import {
+    ConnectionAlreadyExists,
+    ConnectionDoesNotExist,
+    EmptyConnectionKey,
+    InvalidTabPageId,
+    PageKind,
+    TabPage,
+    Workspace,
+    fixedPageRequiresConnection,
+    type Page,
+    type TabPagePayload,
+} from "./workspaceState";
+
+const text = (value: string): EverythingObject => ({
+    type: ObjectType.Text,
+    text: value,
+});
+
+const A = new RemoteConnection("A", "http://a");
+const B = new RemoteConnection("B", "http://b");
+const keyA = connectionKey(A);
+const keyB = connectionKey(B);
+
+const clientA = () => new ConnectionClient(A.url);
+const clientB = () => new ConnectionClient(B.url);
+
+const evaluatePayload = (
+    object: EverythingObject = text("payload"),
+): TabPagePayload => ({kind: TabPageKind.Evaluate, object});
+
+const newTab = (
+    id: number,
+    key: string,
+    object: EverythingObject = text(`tab ${id}`),
+): TabPage => {
+    const page = TabPage.create(id, key, evaluatePayload(object));
+    if (page === InvalidTabPageId || page === EmptyConnectionKey) {
+        throw new Error("invalid test tab page");
+    }
+
+    return page;
+};
+
+/**
+ * Builds a tab page instance with an id that `TabPage.create` would reject, so
+ * `Workspace.restore` can be tested with invalid ids.
+ */
+const rawTab = (
+    id: number,
+    key: string,
+    object: EverythingObject = text("raw"),
+): TabPage => {
+    const page = Object.create(TabPage.prototype) as TabPage;
+
+    Object.assign(page, {
+        id,
+        connectionKey: key,
+        payload: evaluatePayload(object),
+    });
+
+    return page;
+};
+
+const connect = (
+    workspace: Workspace,
+    index: number,
+    client: ConnectionClient,
+): Workspace => {
+    const next = workspace.withActiveConnection(index, client);
+    if (next === ConnectionDoesNotExist) {
+        throw new Error("test connection does not exist");
+    }
+
+    return next;
+};
+
+const added = (
+    workspace: Workspace,
+    connection: RemoteConnection,
+): Workspace => {
+    const next = workspace.withAddedConnection(connection);
+    if (next === ConnectionAlreadyExists) {
+        throw new Error("test connection already exists");
+    }
+
+    return next;
+};
+
+const removed = (workspace: Workspace, index: number): Workspace => {
+    const next = workspace.withRemovedConnection(index);
+    if (next === ConnectionDoesNotExist) {
+        throw new Error("test connection does not exist");
+    }
+
+    return next;
+};
+
+const renamed = (
+    workspace: Workspace,
+    index: number,
+    name: string,
+): Workspace => {
+    const next = workspace.withRenamedConnection(index, name);
+    if (next === ConnectionDoesNotExist) {
+        throw new Error("test connection does not exist");
+    }
+
+    return next;
+};
+
+const fixed = (page: FixedPage): Page => ({kind: PageKind.Fixed, page});
+const tab = (id: number): Page => ({kind: PageKind.Tab, id});
+
+const firstConnection = (workspace: Workspace) => {
+    const connection = workspace.connections[0];
+    if (connection === undefined) throw new Error("missing test connection");
+
+    return connection;
+};
+
+/**
+ * Checks the invariants documented on {@link Workspace}.
+ */
+const expectWorkspaceInvariants = (workspace: Workspace): void => {
+    const keys = workspace.connections.map(connectionKey);
+    expect(new Set(keys).size).toBe(keys.length);
+
+    const lastUsed = workspace.lastUsedConnectionIndex;
+    if (lastUsed !== undefined) {
+        expect(Number.isSafeInteger(lastUsed)).toBe(true);
+        expect(lastUsed).toBeGreaterThanOrEqual(0);
+        expect(lastUsed).toBeLessThan(workspace.connections.length);
+    }
+
+    if (workspace.connectionClient !== undefined) {
+        expect(lastUsed).toBeDefined();
+    }
+
+    const ids = workspace.openTabPages.map(page => page.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const page of workspace.openTabPages) {
+        expect(Number.isSafeInteger(page.id)).toBe(true);
+        expect(page.id).toBeGreaterThan(0);
+        expect(page.connectionKey.length).toBeGreaterThan(0);
+    }
+
+    for (const id of ids) {
+        expect(workspace.nextTabPageId).toBeGreaterThan(id);
+    }
+
+    for (const [key, id] of Object.entries(
+        workspace.activeTabPageByConnection,
+    )) {
+        const page = workspace.tabPageById(id);
+        expect(page).toBeDefined();
+        expect(page?.connectionKey).toBe(key);
+    }
+
+    if (
+        workspace.currentPage.kind === PageKind.Fixed
+        && fixedPageRequiresConnection(workspace.currentPage.page)
+    ) {
+        expect(workspace.connectionClient).toBeDefined();
+    }
+
+    if (workspace.currentPage.kind === PageKind.Tab) {
+        const page = workspace.tabPageById(workspace.currentPage.id);
+        const activeKey = workspace.activeConnectionKey();
+
+        expect(page).toBeDefined();
+        expect(activeKey).toBeDefined();
+        expect(page?.connectionKey).toBe(activeKey);
+        expect(workspace.connectionClient).toBeDefined();
+    }
+};
+
+const check = (workspace: Workspace): Workspace => {
+    expectWorkspaceInvariants(workspace);
+    return workspace;
+};
+
+describe("Workspace.empty", () => {
+    it("is disconnected on Home with no tab pages", () => {
+        const workspace = check(Workspace.empty());
+
+        expect(workspace.connections).toEqual([]);
+        expect(workspace.lastUsedConnectionIndex).toBeUndefined();
+        expect(workspace.connectionClient).toBeUndefined();
+        expect(workspace.openTabPages).toEqual([]);
+        expect(workspace.activeTabPageByConnection).toEqual({});
+        expect(workspace.nextTabPageId).toBe(1);
+        expect(workspace.lastFixedPage).toBe(FixedPage.Home);
+        expect(workspace.currentPage).toEqual(fixed(FixedPage.Home));
+    });
+});
+
+describe("Workspace.restore", () => {
+    it("drops duplicate connections and resolves the remembered connection by key", () => {
+        const duplicate = new RemoteConnection("Duplicate A", A.url);
+        const workspace = Workspace.restore([A, duplicate, B], 2, [], 1);
+
+        expect(workspace.connections).toEqual([A, B]);
+        expect(workspace.lastUsedConnectionIndex).toBe(1);
+        expect(workspace.lastUsedConnection()).toBe(B);
+    });
+
+    it("resolves a remembered duplicate to the surviving connection", () => {
+        const duplicate = new RemoteConnection("Duplicate A", A.url);
+        const workspace = Workspace.restore([A, duplicate, B], 1, [], 1);
+
+        expect(workspace.connections).toEqual([A, B]);
+        expect(workspace.lastUsedConnectionIndex).toBe(0);
+    });
+
+    it.each([-1, 1.5, 2, 99, Number.NaN])(
+        "forgets an invalid remembered index %d",
+        index => {
+            const workspace = Workspace.restore([A], index, [], 1);
+
+            expect(workspace.lastUsedConnectionIndex).toBeUndefined();
+        },
+    );
+
+    it("drops invalid, duplicate, orphaned, and empty-key tab pages", () => {
+        const workspace = Workspace.restore(
+            [A],
+            0,
+            [
+                newTab(1, keyA),
+                newTab(1, keyA),
+                newTab(2, keyB),
+                rawTab(3, ""),
+                rawTab(0, keyA),
+                rawTab(Number.MAX_SAFE_INTEGER, keyA),
+                newTab(4, keyA),
+            ],
+            5,
+        );
+
+        expect(workspace.openTabPages.map(page => page.id)).toEqual([1, 4]);
+    });
+
+    it("reserves the next id from a valid id of a dropped tab page", () => {
+        const workspace = Workspace.restore(
+            [A],
+            0,
+            [newTab(3, keyA), newTab(10, keyB)],
+            1,
+        );
+
+        expect(workspace.openTabPages.map(page => page.id)).toEqual([3]);
+        expect(workspace.nextTabPageId).toBe(11);
+    });
+
+    it("keeps a next id above the highest id and repairs a lower one", () => {
+        const pages = [newTab(2, keyA), newTab(4, keyA)];
+
+        expect(Workspace.restore([A], 0, pages, 100).nextTabPageId).toBe(100);
+        expect(Workspace.restore([A], 0, pages, 1).nextTabPageId).toBe(5);
+        expect(Workspace.restore([A], 0, pages, 4).nextTabPageId).toBe(5);
+    });
+
+    it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+        "falls back to the highest id for next id %d",
+        nextId => {
+            const workspace = Workspace.restore(
+                [A],
+                0,
+                [newTab(7, keyA)],
+                nextId,
+            );
+
+            expect(workspace.nextTabPageId).toBe(8);
+        },
+    );
+
+    it("clamps the next id at the maximum safe integer", () => {
+        const maximumRestorableId = Number.MAX_SAFE_INTEGER - 1;
+        const workspace = Workspace.restore(
+            [A],
+            0,
+            [rawTab(maximumRestorableId, keyA)],
+            1,
+        );
+        const unsafeId = Workspace.restore(
+            [A],
+            0,
+            [rawTab(Number.MAX_SAFE_INTEGER, keyA)],
+            1,
+        );
+
+        expect(workspace.openTabPages.map(page => page.id)).toEqual([
+            maximumRestorableId,
+        ]);
+        expect(workspace.nextTabPageId).toBe(Number.MAX_SAFE_INTEGER);
+        expect(unsafeId.openTabPages).toEqual([]);
+        expect(unsafeId.nextTabPageId).toBe(1);
+    });
+
+    it("restores disconnected and shows Home", () => {
+        const workspace = check(
+            Workspace.restore([A, B], 0, [newTab(1, keyA)], 2),
+        );
+
+        expect(workspace.isConnected()).toBe(false);
+        expect(workspace.connectionClient).toBeUndefined();
+        expect(workspace.lastFixedPage).toBe(FixedPage.Home);
+        expect(workspace.currentPage).toEqual(fixed(FixedPage.Home));
+    });
+});
+
+describe("fixed page navigation", () => {
+    it("remembers a disconnected connection-requiring page but shows Home", () => {
+        const workspace = check(
+            Workspace.empty().withFixedPage(FixedPage.Things),
+        );
+
+        expect(workspace.lastFixedPage).toBe(FixedPage.Things);
+        expect(workspace.currentPage).toEqual(fixed(FixedPage.Home));
+    });
+
+    it.each<FixedPage>([
+        FixedPage.Home,
+        FixedPage.Connections,
+        FixedPage.AppSettings,
+        FixedPage.Debug,
+    ])("shows the disconnected available page %s", page => {
+        const workspace = check(Workspace.empty().withFixedPage(page));
+
+        expect(workspace.lastFixedPage).toBe(page);
+        expect(workspace.currentPage).toEqual(fixed(page));
+    });
+
+    it("clears the active connection's remembered tab page", () => {
+        const workspace = check(
+            connect(Workspace.restore([A], 0, [], 1), 0, clientA())
+                .withOpenedTabPage(evaluatePayload())
+                .withFixedPage(FixedPage.Things),
+        );
+
+        expect(workspace.lastFixedPage).toBe(FixedPage.Things);
+        expect(workspace.currentPage).toEqual(fixed(FixedPage.Things));
+        expect(workspace.activeTabPageByConnection[keyA]).toBeUndefined();
+    });
+
+    it("returns to Home after another disconnected page", () => {
+        const workspace = check(
+            Workspace.empty()
+                .withFixedPage(FixedPage.Connections)
+                .withFixedPage(FixedPage.Home),
+        );
+
+        expect(workspace.lastFixedPage).toBe(FixedPage.Home);
+        expect(workspace.currentPage).toEqual(fixed(FixedPage.Home));
+    });
+});
+
+describe("connect and disconnect", () => {
+    it("rejects invalid connection indices", () => {
+        const workspace = Workspace.restore([A], 0, [], 1);
+
+        expect(workspace.withActiveConnection(-1, clientA())).toBe(
+            ConnectionDoesNotExist,
+        );
+        expect(workspace.withActiveConnection(1, clientA())).toBe(
+            ConnectionDoesNotExist,
+        );
+    });
+
+    it("accepts a valid connection index", () => {
+        const client = clientA();
+        const workspace = check(
+            connect(Workspace.restore([A], 0, [], 1), 0, client),
+        );
+
+        expect(workspace.isConnected()).toBe(true);
+        expect(workspace.connectionClient).toBe(client);
+        expect(workspace.lastUsedConnectionIndex).toBe(0);
+    });
+
+    it("shows the remembered tab page when connecting", () => {
+        const workspace = check(
+            connect(
+                connect(
+                    Workspace.restore([A], 0, [], 1),
+                    0,
+                    clientA(),
+                ).withOpenedTabPage(evaluatePayload()),
+                0,
+                clientA(),
+            ),
+        );
+
+        expect(workspace.currentPage).toEqual(tab(1));
+    });
+
+    it("shows the last fixed page when there is no remembered tab page", () => {
+        const workspace = check(
+            connect(
+                connect(
+                    Workspace.restore([A], 0, [], 1),
+                    0,
+                    clientA(),
+                ).withFixedPage(FixedPage.Things),
+                0,
+                clientA(),
+            ),
+        );
+
+        expect(workspace.currentPage).toEqual(fixed(FixedPage.Things));
+    });
+
+    it("forgets the remembered tab page on disconnect", () => {
+        const connectedState = connect(
+            Workspace.restore([A], 0, [], 1),
+            0,
+            clientA(),
+        ).withOpenedTabPage(evaluatePayload());
+
+        const disconnected = check(connectedState.withoutActiveConnection());
+
+        expect(disconnected.activeTabPageByConnection[keyA]).toBeUndefined();
+        expect(disconnected.currentPage).toEqual(fixed(FixedPage.Home));
+
+        const reconnected = check(connect(disconnected, 0, clientA()));
+        expect(reconnected.currentPage).toEqual(fixed(FixedPage.Home));
+    });
+
+    it("is idempotent while disconnected", () => {
+        const workspace = Workspace.empty();
+
+        expect(workspace.withoutActiveConnection()).toBe(workspace);
+    });
+
+    it("repairs a connection-requiring page to Home", () => {
+        const disconnected = check(
+            connect(Workspace.restore([A], 0, [], 1), 0, clientA())
+                .withFixedPage(FixedPage.Things)
+                .withoutActiveConnection(),
+        );
+
+        expect(disconnected.lastFixedPage).toBe(FixedPage.Things);
+        expect(disconnected.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(disconnected.withoutActiveConnection()).toBe(disconnected);
+    });
+});
+
+describe("tab page lifecycle", () => {
+    const base = () => connect(Workspace.restore([A], 0, [], 1), 0, clientA());
+
+    it("does nothing while disconnected", () => {
+        const workspace = Workspace.empty();
+
+        expect(workspace.withOpenedTabPage(evaluatePayload())).toBe(workspace);
+    });
+
+    it("appends, increments the next id, shows the tab, and stores the payload", () => {
+        const object = text("opened");
+        const workspace = check(
+            base().withOpenedTabPage(evaluatePayload(object)),
+        );
+
+        expect(workspace.openTabPages.map(page => page.id)).toEqual([1]);
+        expect(workspace.nextTabPageId).toBe(2);
+        expect(workspace.currentPage).toEqual(tab(1));
+        expect(workspace.tabPageById(1)?.payload).toEqual({
+            kind: TabPageKind.Evaluate,
+            object,
+        });
+        expect(workspace.activeTabPageByConnection[keyA]).toBe(1);
+    });
+
+    it("ignores unknown ids and tab pages of another connection", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A, B],
+                    0,
+                    [newTab(1, keyA), newTab(2, keyB)],
+                    3,
+                ),
+                0,
+                clientA(),
+            ),
+        );
+
+        expect(workspace.withActiveTabPage(99)).toBe(workspace);
+        expect(workspace.withActiveTabPage(2)).toBe(workspace);
+    });
+
+    it("closing a non-current tab leaves the current page alone", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A],
+                    0,
+                    [newTab(1, keyA), newTab(2, keyA), newTab(3, keyA)],
+                    4,
+                ),
+                0,
+                clientA(),
+            ).withActiveTabPage(2),
+        );
+        const closed = check(workspace.withClosedTabPage(1));
+
+        expect(closed.currentPage).toEqual(tab(2));
+        expect(closed.openTabPages.map(page => page.id)).toEqual([2, 3]);
+    });
+
+    it("closing the current tab selects its right neighbour", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A],
+                    0,
+                    [newTab(1, keyA), newTab(2, keyA), newTab(3, keyA)],
+                    4,
+                ),
+                0,
+                clientA(),
+            ).withActiveTabPage(2),
+        );
+        const closed = check(workspace.withClosedTabPage(2));
+
+        expect(closed.currentPage).toEqual(tab(3));
+        expect(closed.activeTabPageByConnection[keyA]).toBe(3);
+    });
+
+    it("closing the current last tab selects its left neighbour", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A],
+                    0,
+                    [newTab(1, keyA), newTab(2, keyA), newTab(3, keyA)],
+                    4,
+                ),
+                0,
+                clientA(),
+            ).withActiveTabPage(3),
+        );
+        const closed = check(workspace.withClosedTabPage(3));
+
+        expect(closed.currentPage).toEqual(tab(2));
+    });
+
+    it("closing the only tab of the active connection shows Home", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore([A], 0, [newTab(1, keyA)], 2),
+                0,
+                clientA(),
+            ).withActiveTabPage(1),
+        );
+        const closed = check(workspace.withClosedTabPage(1));
+
+        expect(closed.openTabPages).toEqual([]);
+        expect(closed.lastFixedPage).toBe(FixedPage.Home);
+        expect(closed.currentPage).toEqual(fixed(FixedPage.Home));
+    });
+
+    it("closing the last tab while another page is current shows Home", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A],
+                    0,
+                    [newTab(1, keyA), newTab(2, keyA)],
+                    3,
+                ),
+                0,
+                clientA(),
+            ).withFixedPage(FixedPage.Things),
+        );
+
+        const afterFirst = check(workspace.withClosedTabPage(1));
+        expect(afterFirst.currentPage).toEqual(fixed(FixedPage.Things));
+        expect(afterFirst.lastFixedPage).toBe(FixedPage.Things);
+
+        const afterSecond = check(afterFirst.withClosedTabPage(2));
+        expect(afterSecond.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(afterSecond.lastFixedPage).toBe(FixedPage.Home);
+    });
+
+    it("retires tab page ids", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore([A], 0, [], 1),
+                0,
+                clientA(),
+            ).withOpenedTabPage(evaluatePayload()),
+        );
+        const closed = check(workspace.withClosedTabPage(1));
+
+        expect(closed.nextTabPageId).toBe(2);
+    });
+
+    it("closes the other tabs of one connection only", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A, B],
+                    0,
+                    [
+                        newTab(1, keyA),
+                        newTab(2, keyA),
+                        newTab(3, keyB),
+                        newTab(4, keyB),
+                    ],
+                    5,
+                ),
+                0,
+                clientA(),
+            ).withActiveTabPage(1),
+        );
+        const closed = check(workspace.withClosedOtherTabPages(1));
+
+        expect(closed.openTabPages.map(page => page.id)).toEqual([1, 3, 4]);
+        expect(closed.activeTabPageByConnection).toEqual({[keyA]: 1});
+        expect(closed.currentPage).toEqual(tab(1));
+
+        const otherConnectionClosed = check(
+            workspace.withClosedOtherTabPages(4),
+        );
+        expect(otherConnectionClosed.openTabPages.map(page => page.id)).toEqual(
+            [1, 2, 4],
+        );
+        expect(otherConnectionClosed.activeTabPageByConnection).toEqual({
+            [keyA]: 1,
+            [keyB]: 4,
+        });
+        expect(otherConnectionClosed.currentPage).toEqual(tab(1));
+    });
+
+    it("closes exactly one connection's tabs", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A, B],
+                    0,
+                    [newTab(1, keyA), newTab(2, keyB)],
+                    3,
+                ),
+                0,
+                clientA(),
+            ).withActiveTabPage(1),
+        );
+
+        const closedActive = check(workspace.withClosedTabPages(keyA));
+        expect(closedActive.openTabPages.map(page => page.id)).toEqual([2]);
+        expect(closedActive.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(closedActive.lastFixedPage).toBe(FixedPage.Home);
+
+        const closedInactive = check(workspace.withClosedTabPages(keyB));
+        expect(closedInactive.openTabPages.map(page => page.id)).toEqual([1]);
+        expect(closedInactive.currentPage).toEqual(tab(1));
+    });
+
+    it("is a no-op when the connection has no tabs", () => {
+        const workspace = check(
+            connect(Workspace.restore([A, B], 0, [], 1), 0, clientA()),
+        );
+
+        expect(workspace.withClosedTabPages(keyB)).toBe(workspace);
+    });
+
+    it("reorders within one connection without disturbing another", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A, B],
+                    0,
+                    [
+                        newTab(1, keyA),
+                        newTab(2, keyB),
+                        newTab(3, keyA),
+                        newTab(4, keyA),
+                        newTab(5, keyB),
+                    ],
+                    6,
+                ),
+                0,
+                clientA(),
+            ),
+        );
+        const reordered = check(workspace.withReorderedTabPage(1, 2));
+
+        expect(reordered.openTabPages.map(page => page.id)).toEqual([
+            3, 2, 4, 1, 5,
+        ]);
+        expect(
+            reordered.openTabPages
+                .filter(page => page.connectionKey === keyB)
+                .map(page => page.id),
+        ).toEqual([2, 5]);
+    });
+
+    it("ignores invalid ids, indices, and no-op moves", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A],
+                    0,
+                    [newTab(1, keyA), newTab(2, keyA)],
+                    3,
+                ),
+                0,
+                clientA(),
+            ),
+        );
+
+        expect(workspace.withReorderedTabPage(99, 0)).toBe(workspace);
+        expect(workspace.withReorderedTabPage(1, -1)).toBe(workspace);
+        expect(workspace.withReorderedTabPage(1, 2)).toBe(workspace);
+        expect(workspace.withReorderedTabPage(1, 0)).toBe(workspace);
+        expect(workspace.withReorderedTabPage(1, 0.5)).toBe(workspace);
+    });
+
+    it("updates payloads without changing the current page", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore([A], 0, [newTab(1, keyA)], 2),
+                0,
+                clientA(),
+            ).withActiveTabPage(1),
+        );
+        const updated = check(
+            workspace.withPayload(1, evaluatePayload(text("new"))),
+        );
+
+        expect(updated.currentPage).toEqual(tab(1));
+        expect(updated.tabPageById(1)?.payload).toEqual(
+            evaluatePayload(text("new")),
+        );
+        expect(workspace.tabPageById(1)?.payload).toEqual(
+            evaluatePayload(text("tab 1")),
+        );
+    });
+
+    it("ignores unknown ids and equal payloads", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore([A], 0, [newTab(1, keyA)], 2),
+                0,
+                clientA(),
+            ),
+        );
+
+        expect(workspace.withPayload(99, evaluatePayload())).toBe(workspace);
+        expect(workspace.withPayload(1, evaluatePayload(text("tab 1")))).toBe(
+            workspace,
+        );
+    });
+});
+
+describe("connections", () => {
+    it("prepends a new connection and shifts the remembered index", () => {
+        const client = clientB();
+        const workspace = check(
+            connect(Workspace.restore([B], 0, [], 1), 0, client),
+        );
+        const addedWorkspace = check(added(workspace, A));
+
+        expect(addedWorkspace.connections).toEqual([A, B]);
+        expect(addedWorkspace.lastUsedConnectionIndex).toBe(1);
+        expect(addedWorkspace.connectionClient).toBe(client);
+        expect(addedWorkspace.currentPage).toEqual(workspace.currentPage);
+    });
+
+    it("leaves an undefined remembered index undefined", () => {
+        const workspace = check(added(Workspace.empty(), A));
+
+        expect(workspace.connections).toEqual([A]);
+        expect(workspace.lastUsedConnectionIndex).toBeUndefined();
+    });
+
+    it("rejects duplicate connections", () => {
+        const workspace = Workspace.restore([A], 0, [], 1);
+        const duplicate = new RemoteConnection("A again", A.url);
+
+        expect(workspace.withAddedConnection(duplicate)).toBe(
+            ConnectionAlreadyExists,
+        );
+    });
+
+    it("renames a connection while preserving its identity and state", () => {
+        const client = clientA();
+        const workspace = check(
+            connect(
+                Workspace.restore([A], 0, [newTab(1, keyA)], 2),
+                0,
+                client,
+            ).withActiveTabPage(1),
+        );
+        const renamedWorkspace = check(renamed(workspace, 0, "Renamed"));
+
+        expect(renamedWorkspace.connections).toEqual([
+            new RemoteConnection("Renamed", A.url),
+        ]);
+        expect(connectionKey(firstConnection(renamedWorkspace))).toBe(keyA);
+        expect(renamedWorkspace.openTabPages).toBe(workspace.openTabPages);
+        expect(renamedWorkspace.currentPage).toBe(workspace.currentPage);
+        expect(renamedWorkspace.connectionClient).toBe(client);
+    });
+
+    it("ignores invalid indices and unchanged names", () => {
+        const workspace = check(
+            connect(Workspace.restore([A], 0, [], 1), 0, clientA()),
+        );
+
+        expect(workspace.withRenamedConnection(1, "x")).toBe(
+            ConnectionDoesNotExist,
+        );
+        expect(workspace.withRenamedConnection(-1, "x")).toBe(
+            ConnectionDoesNotExist,
+        );
+        expect(workspace.withRenamedConnection(0, "A")).toBe(workspace);
+    });
+
+    it("removing an active connection disconnects and repairs the page", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore([A, B], 0, [newTab(1, keyA)], 2),
+                0,
+                clientA(),
+            ).withActiveTabPage(1),
+        );
+        const removedWorkspace = check(removed(workspace, 0));
+
+        expect(removedWorkspace.connections).toEqual([B]);
+        expect(removedWorkspace.lastUsedConnectionIndex).toBeUndefined();
+        expect(removedWorkspace.connectionClient).toBeUndefined();
+        expect(removedWorkspace.openTabPages).toEqual([]);
+        expect(removedWorkspace.activeTabPageByConnection).toEqual({});
+        expect(removedWorkspace.currentPage).toEqual(fixed(FixedPage.Home));
+    });
+
+    it("removing an earlier inactive connection shifts the remembered index", () => {
+        const client = clientB();
+        const workspace = check(
+            connect(
+                Workspace.restore(
+                    [A, B],
+                    1,
+                    [newTab(1, keyA), newTab(2, keyB)],
+                    3,
+                ),
+                1,
+                client,
+            ).withActiveTabPage(2),
+        );
+        const removedWorkspace = check(removed(workspace, 0));
+
+        expect(removedWorkspace.connections).toEqual([B]);
+        expect(removedWorkspace.lastUsedConnectionIndex).toBe(0);
+        expect(removedWorkspace.connectionClient).toBe(client);
+        expect(removedWorkspace.openTabPages.map(page => page.id)).toEqual([2]);
+        expect(removedWorkspace.currentPage).toEqual(tab(2));
+    });
+
+    it("removing the last used connection while disconnected clears the index", () => {
+        const workspace = check(Workspace.restore([A, B], 1, [], 1));
+        const removedWorkspace = check(removed(workspace, 1));
+
+        expect(removedWorkspace.lastUsedConnectionIndex).toBeUndefined();
+    });
+
+    it("removing an inactive connection leaves the current page alone", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore([A, B], 0, [newTab(1, keyA)], 2),
+                0,
+                clientA(),
+            ).withActiveTabPage(1),
+        );
+        const removedWorkspace = check(removed(workspace, 1));
+
+        expect(removedWorkspace.connections).toEqual([A]);
+        expect(removedWorkspace.lastUsedConnectionIndex).toBe(0);
+        expect(removedWorkspace.currentPage).toEqual(tab(1));
+    });
+
+    it("rejects invalid connection indices", () => {
+        const workspace = Workspace.restore([A], 0, [], 1);
+
+        expect(workspace.withRemovedConnection(1)).toBe(ConnectionDoesNotExist);
+        expect(workspace.withRemovedConnection(-1)).toBe(
+            ConnectionDoesNotExist,
+        );
+    });
+});
