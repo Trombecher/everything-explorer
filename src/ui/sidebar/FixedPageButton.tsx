@@ -4,23 +4,22 @@ import {Show} from "solid-js";
 
 import {useCurrentPage, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {fixedPageOf} from "@/state/app";
-import {FixedPage} from "@/state/common";
+import {PageType, fixedPageOf, type FixedPageType} from "@/state/app";
 import {useShowFixedPage} from "@/ui/tabPages/tabPageActions";
 
 export const fixedPageToPhrase = {
-    [FixedPage.Things]: Phrase.Things,
-    [FixedPage.Validation]: Phrase.Validation,
-    [FixedPage.Blobs]: Phrase.Blobs,
-    [FixedPage.InstanceProperties]: Phrase.InstanceProperties,
-    [FixedPage.Connections]: Phrase.Connections,
-    [FixedPage.AppSettings]: Phrase.AppSettings,
-    [FixedPage.Home]: Phrase.Home,
-    [FixedPage.Debug]: Phrase.Debug,
-} as const satisfies Record<FixedPage, Phrase>;
+    [PageType.Things]: Phrase.Things,
+    [PageType.Validation]: Phrase.Validation,
+    [PageType.Blobs]: Phrase.Blobs,
+    [PageType.InstanceProperties]: Phrase.InstanceProperties,
+    [PageType.Connections]: Phrase.Connections,
+    [PageType.AppSettings]: Phrase.AppSettings,
+    [PageType.Home]: Phrase.Home,
+    [PageType.Debug]: Phrase.Debug,
+} as const satisfies Record<FixedPageType, Phrase>;
 
 export default (props: {
-    readonly page: FixedPage;
+    readonly page: FixedPageType;
     readonly icon: Element;
     readonly compact?: boolean;
 }) => {
@@ -30,7 +29,7 @@ export default (props: {
 
     const label = () => translate(fixedPageToPhrase[props.page], undefined);
 
-    const isActive = () => fixedPageOf(currentPage()) === props.page;
+    const isActive = () => fixedPageOf(currentPage())?.type === props.page;
 
     const select = () => {
         showFixedPage(props.page);

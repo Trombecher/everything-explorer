@@ -1,4 +1,3 @@
-import type {AtomSearch} from "./atomSearchState";
 import type {Clipboard} from "./clipboardState";
 import type {PanelLayout} from "./layoutState";
 import type {Preferences} from "./preferencesState";
@@ -15,7 +14,6 @@ import type {Workspace} from "./workspaceState";
 export type InitialAppStates = {
     readonly workspace: Workspace;
     readonly preferences?: Preferences;
-    readonly atomSearch?: AtomSearch;
     readonly validation?: Validation;
     readonly clipboard?: Clipboard;
     readonly layout?: PanelLayout;

@@ -1,7 +1,11 @@
 import {Match, Switch} from "solid-js";
 
-import {PageKind, tabPageIdOf, type Page} from "@/state/app";
-import {FixedPage} from "@/state/common";
+import {
+    PageType,
+    tabPageIdOf,
+    type FixedPageType,
+    type Page,
+} from "@/state/app";
 
 import BlobsPage from "./fixedPages/blobs/BlobsPage";
 import ConnectionsPage from "./fixedPages/connections/ConnectionsPage";
@@ -13,8 +17,8 @@ import ThingsPage from "./fixedPages/things/ThingsPage";
 import ValidationPage from "./fixedPages/validation/ValidationPage";
 import TabPagePane from "./tabPages/TabPagePane";
 
-const isFixedPage = (page: Page, expected: FixedPage): boolean =>
-    page.kind === PageKind.Fixed && page.page === expected;
+const isFixedPage = (page: Page, expected: FixedPageType): boolean =>
+    "type" in page && page.type === expected;
 
 /**
  * Renders the current page: either a fixed page or a tab page.
@@ -28,28 +32,28 @@ export default (props: {readonly page: Page}) => (
         <Match when={tabPageIdOf(props.page)} keyed>
             {id => <TabPagePane id={id} />}
         </Match>
-        <Match when={isFixedPage(props.page, FixedPage.Home)}>
+        <Match when={isFixedPage(props.page, PageType.Home)}>
             <HomePage />
         </Match>
-        <Match when={isFixedPage(props.page, FixedPage.Things)}>
+        <Match when={isFixedPage(props.page, PageType.Things)}>
             <ThingsPage />
         </Match>
-        <Match when={isFixedPage(props.page, FixedPage.Validation)}>
+        <Match when={isFixedPage(props.page, PageType.Validation)}>
             <ValidationPage />
         </Match>
-        <Match when={isFixedPage(props.page, FixedPage.Blobs)}>
+        <Match when={isFixedPage(props.page, PageType.Blobs)}>
             <BlobsPage />
         </Match>
-        <Match when={isFixedPage(props.page, FixedPage.InstanceProperties)}>
+        <Match when={isFixedPage(props.page, PageType.InstanceProperties)}>
             <InstancePropertiesPage />
         </Match>
-        <Match when={isFixedPage(props.page, FixedPage.Connections)}>
+        <Match when={isFixedPage(props.page, PageType.Connections)}>
             <ConnectionsPage />
         </Match>
-        <Match when={isFixedPage(props.page, FixedPage.AppSettings)}>
+        <Match when={isFixedPage(props.page, PageType.AppSettings)}>
             <SettingsPage />
         </Match>
-        <Match when={isFixedPage(props.page, FixedPage.Debug)}>
+        <Match when={isFixedPage(props.page, PageType.Debug)}>
             <DebugPage />
         </Match>
     </Switch>

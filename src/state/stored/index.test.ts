@@ -12,12 +12,12 @@ import {Preferences} from "@/state/app/preferencesState";
 import {
     EmptyConnectionKey,
     InvalidTabPageId,
-    PageKind,
+    PageType,
     TabPage,
     Workspace,
     type TabPagePayload,
 } from "@/state/app/workspaceState";
-import {FixedPage, System, TabPageKind} from "@/state/common";
+import {System, TabPageKind} from "@/state/common";
 import {Theme} from "@/state/theme";
 
 import {deserializeAppState, serializeAppState} from "./index";
@@ -57,10 +57,7 @@ const expectEmptyWorkspace = (workspace: Workspace) => {
     expect(workspace.isConnected()).toBe(false);
     expect(workspace.openTabPages).toEqual([]);
     expect(workspace.nextTabPageId).toBe(1);
-    expect(workspace.currentPage).toEqual({
-        kind: PageKind.Fixed,
-        page: FixedPage.Home,
-    });
+    expect(workspace.currentPage).toEqual({type: PageType.Home});
 };
 
 describe("deserializeAppState version handling", () => {

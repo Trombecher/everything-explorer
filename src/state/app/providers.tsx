@@ -1,7 +1,6 @@
 import {createSignal, createStore, onSettled} from "solid-js";
 import type {ParentComponent} from "solid-js";
 
-import {AtomSearch, AtomSearchStateContext} from "./atomSearchState";
 import {BrowserLanguageContext, detectBrowserLanguage} from "./browserLanguage";
 import {Clipboard, ClipboardStateContext} from "./clipboardState";
 import type {InitialAppStates} from "./initialStates";
@@ -33,10 +32,6 @@ export const AppStateProvider: ParentComponent<{
 
     const [preferences, setPreferences] = createStore(
         props.initial.preferences ?? defaultPreferences(),
-    );
-
-    const [atomSearch, setAtomSearch] = createStore(
-        props.initial.atomSearch ?? AtomSearch.empty(),
     );
 
     // Validation is one immutable value with rare transitions, and its
@@ -94,23 +89,19 @@ export const AppStateProvider: ParentComponent<{
                     value={[browserLanguage, setBrowserLanguage]}
                 >
                     <SystemThemeContext value={[systemTheme, setSystemTheme]}>
-                        <AtomSearchStateContext
-                            value={[() => atomSearch, setAtomSearch]}
+                        <ValidationStateContext
+                            value={[validation, setValidation]}
                         >
-                            <ValidationStateContext
-                                value={[validation, setValidation]}
+                            <ClipboardStateContext
+                                value={[() => clipboard, setClipboard]}
                             >
-                                <ClipboardStateContext
-                                    value={[() => clipboard, setClipboard]}
+                                <LayoutStateContext
+                                    value={[() => layout, setLayout]}
                                 >
-                                    <LayoutStateContext
-                                        value={[() => layout, setLayout]}
-                                    >
-                                        {props.children}
-                                    </LayoutStateContext>
-                                </ClipboardStateContext>
-                            </ValidationStateContext>
-                        </AtomSearchStateContext>
+                                    {props.children}
+                                </LayoutStateContext>
+                            </ClipboardStateContext>
+                        </ValidationStateContext>
                     </SystemThemeContext>
                 </BrowserLanguageContext>
             </PreferencesStateContext>

@@ -2,7 +2,7 @@ import {describe, expect, it} from "vitest";
 
 import {ConnectionClient} from "@/connect";
 import {ObjectType, type EverythingObject} from "@/model";
-import {FixedPage, TabPageKind} from "@/state/common";
+import {TabPageKind} from "@/state/common";
 
 import {RemoteConnection, connectionKey} from "./connection";
 import {
@@ -10,10 +10,14 @@ import {
     ConnectionDoesNotExist,
     EmptyConnectionKey,
     InvalidTabPageId,
-    PageKind,
+    PageType,
     TabPage,
     Workspace,
+    fixedPageOf,
     fixedPageRequiresConnection,
+    tabPageIdOf,
+    type FixedPage,
+    type FixedPageType,
     type Page,
     type TabPagePayload,
 } from "./workspaceState";
@@ -115,8 +119,17 @@ const renamed = (
     return next;
 };
 
-const fixed = (page: FixedPage): Page => ({kind: PageKind.Fixed, page});
-const tab = (id: number): Page => ({kind: PageKind.Tab, id});
+const fixed = (type: FixedPageType): FixedPage => {
+    if (type === PageType.Things) return {type, searchText: ""};
+    return {type};
+};
+
+const thingsWithSearch = (searchText: string): FixedPage => ({
+    type: PageType.Things,
+    searchText,
+});
+
+const tab = (id: number): Page => ({kind: PageType.Tab, id});
 
 const firstConnection = (workspace: Workspace) => {
     const connection = workspace.connections[0];
@@ -164,15 +177,17 @@ const expectWorkspaceInvariants = (workspace: Workspace): void => {
         expect(page?.connectionKey).toBe(key);
     }
 
+    const currentFixedPage = fixedPageOf(workspace.currentPage);
     if (
-        workspace.currentPage.kind === PageKind.Fixed
-        && fixedPageRequiresConnection(workspace.currentPage.page)
+        currentFixedPage !== undefined
+        && fixedPageRequiresConnection(currentFixedPage.type)
     ) {
         expect(workspace.connectionClient).toBeDefined();
     }
 
-    if (workspace.currentPage.kind === PageKind.Tab) {
-        const page = workspace.tabPageById(workspace.currentPage.id);
+    const currentTabPageId = tabPageIdOf(workspace.currentPage);
+    if (currentTabPageId !== undefined) {
+        const page = workspace.tabPageById(currentTabPageId);
         const activeKey = workspace.activeConnectionKey();
 
         expect(page).toBeDefined();
@@ -197,8 +212,9 @@ describe("Workspace.empty", () => {
         expect(workspace.openTabPages).toEqual([]);
         expect(workspace.activeTabPageByConnection).toEqual({});
         expect(workspace.nextTabPageId).toBe(1);
-        expect(workspace.lastFixedPage).toBe(FixedPage.Home);
-        expect(workspace.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(workspace.lastFixedPage).toEqual(fixed(PageType.Home));
+        expect(workspace.currentPage).toEqual(fixed(PageType.Home));
+        expect(workspace.atomSearchText()).toBe("");
     });
 });
 
@@ -312,30 +328,30 @@ describe("Workspace.restore", () => {
 
         expect(workspace.isConnected()).toBe(false);
         expect(workspace.connectionClient).toBeUndefined();
-        expect(workspace.lastFixedPage).toBe(FixedPage.Home);
-        expect(workspace.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(workspace.lastFixedPage).toEqual(fixed(PageType.Home));
+        expect(workspace.currentPage).toEqual(fixed(PageType.Home));
     });
 });
 
 describe("fixed page navigation", () => {
     it("remembers a disconnected connection-requiring page but shows Home", () => {
         const workspace = check(
-            Workspace.empty().withFixedPage(FixedPage.Things),
+            Workspace.empty().withFixedPage(PageType.Things),
         );
 
-        expect(workspace.lastFixedPage).toBe(FixedPage.Things);
-        expect(workspace.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(workspace.lastFixedPage).toEqual(fixed(PageType.Things));
+        expect(workspace.currentPage).toEqual(fixed(PageType.Home));
     });
 
-    it.each<FixedPage>([
-        FixedPage.Home,
-        FixedPage.Connections,
-        FixedPage.AppSettings,
-        FixedPage.Debug,
+    it.each<FixedPageType>([
+        PageType.Home,
+        PageType.Connections,
+        PageType.AppSettings,
+        PageType.Debug,
     ])("shows the disconnected available page %s", page => {
         const workspace = check(Workspace.empty().withFixedPage(page));
 
-        expect(workspace.lastFixedPage).toBe(page);
+        expect(workspace.lastFixedPage).toEqual(fixed(page));
         expect(workspace.currentPage).toEqual(fixed(page));
     });
 
@@ -343,23 +359,95 @@ describe("fixed page navigation", () => {
         const workspace = check(
             connect(Workspace.restore([A], 0, [], 1), 0, clientA())
                 .withOpenedTabPage(evaluatePayload())
-                .withFixedPage(FixedPage.Things),
+                .withFixedPage(PageType.Things),
         );
 
-        expect(workspace.lastFixedPage).toBe(FixedPage.Things);
-        expect(workspace.currentPage).toEqual(fixed(FixedPage.Things));
+        expect(workspace.lastFixedPage).toEqual(fixed(PageType.Things));
+        expect(workspace.currentPage).toEqual(fixed(PageType.Things));
         expect(workspace.activeTabPageByConnection[keyA]).toBeUndefined();
     });
 
     it("returns to Home after another disconnected page", () => {
         const workspace = check(
             Workspace.empty()
-                .withFixedPage(FixedPage.Connections)
-                .withFixedPage(FixedPage.Home),
+                .withFixedPage(PageType.Connections)
+                .withFixedPage(PageType.Home),
         );
 
-        expect(workspace.lastFixedPage).toBe(FixedPage.Home);
-        expect(workspace.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(workspace.lastFixedPage).toEqual(fixed(PageType.Home));
+        expect(workspace.currentPage).toEqual(fixed(PageType.Home));
+    });
+});
+
+describe("things atom search", () => {
+    const base = () =>
+        connect(Workspace.restore([A], 0, [], 1), 0, clientA()).withFixedPage(
+            PageType.Things,
+        );
+
+    it("starts empty on the things page", () => {
+        const workspace = check(base());
+
+        expect(workspace.atomSearchText()).toBe("");
+        expect(workspace.currentPage).toEqual(fixed(PageType.Things));
+    });
+
+    it("stores the text on the shown things page", () => {
+        const workspace = check(base().withAtomSearchText("42"));
+
+        expect(workspace.atomSearchText()).toBe("42");
+        expect(workspace.currentPage).toEqual(thingsWithSearch("42"));
+    });
+
+    it("shows the things page and sets the text in one transition", () => {
+        const workspace = check(
+            connect(
+                Workspace.restore([A], 0, [], 1),
+                0,
+                clientA(),
+            ).withAtomSearchText("42"),
+        );
+
+        expect(workspace.currentPage).toEqual(thingsWithSearch("42"));
+    });
+
+    it("is a no-op for unchanged text", () => {
+        const workspace = check(base().withAtomSearchText("42"));
+
+        expect(workspace.withAtomSearchText("42")).toBe(workspace);
+    });
+
+    it("removes the page state for an empty text", () => {
+        const workspace = check(
+            base().withAtomSearchText("42").withAtomSearchText(""),
+        );
+
+        expect(workspace.atomSearchText()).toBe("");
+        expect(workspace.currentPage).toEqual(fixed(PageType.Things));
+    });
+
+    it("disappears when another page is shown", () => {
+        const workspace = check(base().withAtomSearchText("42"));
+
+        expect(workspace.withFixedPage(PageType.Home).atomSearchText()).toBe(
+            "",
+        );
+        expect(
+            workspace
+                .withFixedPage(PageType.Home)
+                .withFixedPage(PageType.Things)
+                .atomSearchText(),
+        ).toBe("");
+    });
+
+    it("only remembers the things page while disconnected", () => {
+        const workspace = check(
+            Workspace.restore([A], 0, [], 1).withAtomSearchText("42"),
+        );
+
+        expect(workspace.lastFixedPage).toEqual(thingsWithSearch("42"));
+        expect(workspace.currentPage).toEqual(fixed(PageType.Home));
+        expect(workspace.atomSearchText()).toBe("");
     });
 });
 
@@ -409,13 +497,13 @@ describe("connect and disconnect", () => {
                     Workspace.restore([A], 0, [], 1),
                     0,
                     clientA(),
-                ).withFixedPage(FixedPage.Things),
+                ).withFixedPage(PageType.Things),
                 0,
                 clientA(),
             ),
         );
 
-        expect(workspace.currentPage).toEqual(fixed(FixedPage.Things));
+        expect(workspace.currentPage).toEqual(fixed(PageType.Things));
     });
 
     it("forgets the remembered tab page on disconnect", () => {
@@ -428,10 +516,10 @@ describe("connect and disconnect", () => {
         const disconnected = check(connectedState.withoutActiveConnection());
 
         expect(disconnected.activeTabPageByConnection[keyA]).toBeUndefined();
-        expect(disconnected.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(disconnected.currentPage).toEqual(fixed(PageType.Home));
 
         const reconnected = check(connect(disconnected, 0, clientA()));
-        expect(reconnected.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(reconnected.currentPage).toEqual(fixed(PageType.Home));
     });
 
     it("is idempotent while disconnected", () => {
@@ -443,12 +531,12 @@ describe("connect and disconnect", () => {
     it("repairs a connection-requiring page to Home", () => {
         const disconnected = check(
             connect(Workspace.restore([A], 0, [], 1), 0, clientA())
-                .withFixedPage(FixedPage.Things)
+                .withFixedPage(PageType.Things)
                 .withoutActiveConnection(),
         );
 
-        expect(disconnected.lastFixedPage).toBe(FixedPage.Things);
-        expect(disconnected.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(disconnected.lastFixedPage).toEqual(fixed(PageType.Things));
+        expect(disconnected.currentPage).toEqual(fixed(PageType.Home));
         expect(disconnected.withoutActiveConnection()).toBe(disconnected);
     });
 });
@@ -563,8 +651,8 @@ describe("tab page lifecycle", () => {
         const closed = check(workspace.withClosedTabPage(1));
 
         expect(closed.openTabPages).toEqual([]);
-        expect(closed.lastFixedPage).toBe(FixedPage.Home);
-        expect(closed.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(closed.lastFixedPage).toEqual(fixed(PageType.Home));
+        expect(closed.currentPage).toEqual(fixed(PageType.Home));
     });
 
     it("closing the last tab while another page is current shows Home", () => {
@@ -578,16 +666,16 @@ describe("tab page lifecycle", () => {
                 ),
                 0,
                 clientA(),
-            ).withFixedPage(FixedPage.Things),
+            ).withFixedPage(PageType.Things),
         );
 
         const afterFirst = check(workspace.withClosedTabPage(1));
-        expect(afterFirst.currentPage).toEqual(fixed(FixedPage.Things));
-        expect(afterFirst.lastFixedPage).toBe(FixedPage.Things);
+        expect(afterFirst.currentPage).toEqual(fixed(PageType.Things));
+        expect(afterFirst.lastFixedPage).toEqual(fixed(PageType.Things));
 
         const afterSecond = check(afterFirst.withClosedTabPage(2));
-        expect(afterSecond.currentPage).toEqual(fixed(FixedPage.Home));
-        expect(afterSecond.lastFixedPage).toBe(FixedPage.Home);
+        expect(afterSecond.currentPage).toEqual(fixed(PageType.Home));
+        expect(afterSecond.lastFixedPage).toEqual(fixed(PageType.Home));
     });
 
     it("retires tab page ids", () => {
@@ -656,8 +744,8 @@ describe("tab page lifecycle", () => {
 
         const closedActive = check(workspace.withClosedTabPages(keyA));
         expect(closedActive.openTabPages.map(page => page.id)).toEqual([2]);
-        expect(closedActive.currentPage).toEqual(fixed(FixedPage.Home));
-        expect(closedActive.lastFixedPage).toBe(FixedPage.Home);
+        expect(closedActive.currentPage).toEqual(fixed(PageType.Home));
+        expect(closedActive.lastFixedPage).toEqual(fixed(PageType.Home));
 
         const closedInactive = check(workspace.withClosedTabPages(keyB));
         expect(closedInactive.openTabPages.map(page => page.id)).toEqual([1]);
@@ -840,7 +928,7 @@ describe("connections", () => {
         expect(removedWorkspace.connectionClient).toBeUndefined();
         expect(removedWorkspace.openTabPages).toEqual([]);
         expect(removedWorkspace.activeTabPageByConnection).toEqual({});
-        expect(removedWorkspace.currentPage).toEqual(fixed(FixedPage.Home));
+        expect(removedWorkspace.currentPage).toEqual(fixed(PageType.Home));
     });
 
     it("removing an earlier inactive connection shifts the remembered index", () => {

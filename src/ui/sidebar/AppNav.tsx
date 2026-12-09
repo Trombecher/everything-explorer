@@ -2,7 +2,7 @@ import BugIcon from "@lucide/solid/icons/bug";
 import CableIcon from "@lucide/solid/icons/cable";
 import SettingsIcon from "@lucide/solid/icons/settings";
 
-import {FixedPage} from "@/state/common";
+import {PageType} from "@/state/app";
 
 import FixedPageButton from "./FixedPageButton";
 
@@ -11,17 +11,17 @@ export default (props: {readonly compact?: boolean}) => (
         <FixedPageButton
             compact={props.compact}
             icon={<CableIcon />}
-            page={FixedPage.Connections}
+            page={PageType.Connections}
         />
         <FixedPageButton
             compact={props.compact}
             icon={<SettingsIcon />}
-            page={FixedPage.AppSettings}
+            page={PageType.AppSettings}
         />
         <FixedPageButton
             compact={props.compact}
             icon={<BugIcon />}
-            page={FixedPage.Debug}
+            page={PageType.Debug}
         />
     </div>
 );

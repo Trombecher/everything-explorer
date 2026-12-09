@@ -2,7 +2,7 @@ import {createContext, createMemo, useContext} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
 import {objectsEqual, type EverythingObject} from "@/model";
-import {FixedPage, TabPageKind} from "@/state/common";
+import {TabPageKind} from "@/state/common";
 import {assertNever} from "@/util";
 
 import {connectionKey, type Connection} from "./connection";
@@ -114,10 +114,49 @@ export class TabPage {
     }
 }
 
-export namespace PageKind {
-    export const Fixed = Symbol();
+export namespace PageType {
+    export const Home = Symbol();
+    export const Things = Symbol();
+    export const Validation = Symbol();
+    export const Blobs = Symbol();
+    export const InstanceProperties = Symbol();
+    export const Connections = Symbol();
+    export const AppSettings = Symbol();
+    export const Debug = Symbol();
     export const Tab = Symbol();
 }
+
+export type PageType =
+    | typeof PageType.Home
+    | typeof PageType.Things
+    | typeof PageType.Validation
+    | typeof PageType.Blobs
+    | typeof PageType.InstanceProperties
+    | typeof PageType.Connections
+    | typeof PageType.AppSettings
+    | typeof PageType.Debug
+    | typeof PageType.Tab;
+
+export type FixedPageType = Exclude<PageType, typeof PageType.Tab>;
+
+/**
+ * A fixed page with its runtime state.
+ *
+ * The state belongs to the page value, so leaving the Things page and coming
+ * back starts with an empty search instead of restoring an old one.
+ */
+export type FixedPage =
+    | {
+          readonly type:
+              | typeof PageType.Home
+              | typeof PageType.Validation
+              | typeof PageType.Blobs
+              | typeof PageType.InstanceProperties
+              | typeof PageType.Connections
+              | typeof PageType.AppSettings
+              | typeof PageType.Debug;
+      }
+    | {readonly type: typeof PageType.Things; readonly searchText: string};
 
 /**
  * The page that is currently shown.
@@ -126,18 +165,35 @@ export namespace PageKind {
  * reference to an open {@link TabPage} of the active connection.
  */
 export type Page =
-    | {readonly kind: typeof PageKind.Fixed; readonly page: FixedPage}
-    | {readonly kind: typeof PageKind.Tab; readonly id: TabPageId};
+    | FixedPage
+    | {readonly kind: typeof PageType.Tab; readonly id: TabPageId};
 
 export const fixedPageOf = (page: Page): FixedPage | undefined =>
-    page.kind === PageKind.Fixed ? page.page : undefined;
+    "kind" in page ? undefined : page;
 
 export const tabPageIdOf = (page: Page): TabPageId | undefined =>
-    page.kind === PageKind.Tab ? page.id : undefined;
+    "kind" in page ? page.id : undefined;
 
-const fixedPage = (page: FixedPage): Page => ({kind: PageKind.Fixed, page});
+const fixedPageFor = (type: FixedPageType): FixedPage => {
+    switch (type) {
+        case PageType.Things:
+            return {type, searchText: ""};
+        default:
+            return {type};
+    }
+};
 
-const tabPage = (id: TabPageId): Page => ({kind: PageKind.Tab, id});
+const sameFixedPage = (a: FixedPage, b: FixedPage): boolean => {
+    if (a.type !== b.type) return false;
+
+    if (a.type === PageType.Things && b.type === PageType.Things) {
+        return a.searchText === b.searchText;
+    }
+
+    return true;
+};
+
+const tabPage = (id: TabPageId): Page => ({kind: PageType.Tab, id});
 
 /**
  * Whether a fixed page shows content of the active knowledge base.
@@ -146,11 +202,11 @@ const tabPage = (id: TabPageId): Page => ({kind: PageKind.Tab, id});
  * disconnected remembers it in `lastFixedPage`, while `currentPage` stays on
  * Home until a connection returns.
  */
-export const fixedPageRequiresConnection = (page: FixedPage): boolean =>
-    page !== FixedPage.Home
-    && page !== FixedPage.Connections
-    && page !== FixedPage.AppSettings
-    && page !== FixedPage.Debug;
+export const fixedPageRequiresConnection = (page: FixedPageType): boolean =>
+    page !== PageType.Home
+    && page !== PageType.Connections
+    && page !== PageType.AppSettings
+    && page !== PageType.Debug;
 
 /**
  * Restored ids must leave room for a safe `nextTabPageId`, so the largest safe
@@ -219,8 +275,10 @@ const withoutValue = <T>(
  *   active;
  * - If `currentPage` is a tab page, the tab page is open, belongs to the active
  *   connection, and that connection is connected.
+ * - A Things fixed page carries its search text, which may be empty.
  *
- * `connectionClient` is runtime-only. It is never serialized.
+ * `connectionClient` and the fixed page search text are runtime-only. They are
+ * never serialized.
  */
 export class Workspace {
     public static empty(): Workspace {
@@ -231,8 +289,8 @@ export class Workspace {
             [],
             {},
             1,
-            FixedPage.Home,
-            fixedPage(FixedPage.Home),
+            fixedPageFor(PageType.Home),
+            fixedPageFor(PageType.Home),
         );
     }
 
@@ -320,8 +378,8 @@ export class Workspace {
             tabPages,
             {},
             restoredNextId,
-            FixedPage.Home,
-            fixedPage(FixedPage.Home),
+            fixedPageFor(PageType.Home),
+            fixedPageFor(PageType.Home),
         );
     }
 
@@ -396,6 +454,29 @@ export class Workspace {
         return connection === undefined ? undefined : connectionKey(connection);
     }
 
+    /**
+     * The atom search text of the Things fixed page, or `""` when another page
+     * is shown.
+     */
+    public atomSearchText(): string {
+        const page = fixedPageOf(this.currentPage);
+
+        return page?.type === PageType.Things ? page.searchText : "";
+    }
+
+    /**
+     * Shows the Things fixed page with the given atom search text.
+     *
+     * The text is part of the page value, so it disappears when another page is
+     * shown instead.
+     */
+    public withAtomSearchText(text: string): Workspace {
+        return this.withShownFixedPage({
+            type: PageType.Things,
+            searchText: text,
+        });
+    }
+
     public tabPageById(id: TabPageId): TabPage | undefined {
         return this.openTabPages.find(page => page.id === id);
     }
@@ -424,11 +505,15 @@ export class Workspace {
      * remembered: `currentPage` stays on Home so that the state always names a
      * displayable page.
      */
-    public withFixedPage(page: FixedPage): Workspace {
+    public withFixedPage(type: FixedPageType): Workspace {
+        return this.withShownFixedPage(fixedPageFor(type));
+    }
+
+    private withShownFixedPage(page: FixedPage): Workspace {
         const key = this.activeConnectionKey();
         const shown =
-            fixedPageRequiresConnection(page) && !this.isConnected()
-                ? FixedPage.Home
+            fixedPageRequiresConnection(page.type) && !this.isConnected()
+                ? fixedPageFor(PageType.Home)
                 : page;
 
         const activeTabPageByConnection =
@@ -436,10 +521,12 @@ export class Workspace {
                 ? this.activeTabPageByConnection
                 : withoutKey(this.activeTabPageByConnection, key);
 
+        const currentFixedPage = fixedPageOf(this.currentPage);
+
         if (
-            this.lastFixedPage === page
-            && this.currentPage.kind === PageKind.Fixed
-            && this.currentPage.page === shown
+            sameFixedPage(this.lastFixedPage, page)
+            && currentFixedPage !== undefined
+            && sameFixedPage(currentFixedPage, shown)
             && activeTabPageByConnection === this.activeTabPageByConnection
         ) {
             return this;
@@ -453,7 +540,7 @@ export class Workspace {
             activeTabPageByConnection,
             this.nextTabPageId,
             page,
-            fixedPage(shown),
+            shown,
         );
     }
 
@@ -504,8 +591,7 @@ export class Workspace {
 
         if (
             this.activeTabPageByConnection[key] === id
-            && this.currentPage.kind === PageKind.Tab
-            && this.currentPage.id === id
+            && tabPageIdOf(this.currentPage) === id
         ) {
             return this;
         }
@@ -543,9 +629,7 @@ export class Workspace {
             id,
         );
 
-        const currentClosed =
-            this.currentPage.kind === PageKind.Tab
-            && this.currentPage.id === id;
+        const currentClosed = tabPageIdOf(this.currentPage) === id;
 
         const isActiveConnection = this.activeConnectionKey() === key;
         const lastOfConnection = openTabPages.every(
@@ -569,8 +653,8 @@ export class Workspace {
                 remainingPages[closedIndex] ?? remainingPages[closedIndex - 1];
 
             if (next === undefined) {
-                lastFixedPage = FixedPage.Home;
-                currentPage = fixedPage(FixedPage.Home);
+                lastFixedPage = fixedPageFor(PageType.Home);
+                currentPage = fixedPageFor(PageType.Home);
             } else {
                 activeTabPageByConnection = {
                     ...activeTabPageByConnection,
@@ -581,8 +665,8 @@ export class Workspace {
         } else if (isActiveConnection && lastOfConnection) {
             // The tab list's close action shows Home after the last tab of the
             // active connection is gone, even when that tab was not current.
-            lastFixedPage = FixedPage.Home;
-            currentPage = fixedPage(FixedPage.Home);
+            lastFixedPage = fixedPageFor(PageType.Home);
+            currentPage = fixedPageFor(PageType.Home);
         }
 
         return new Workspace(
@@ -663,8 +747,10 @@ export class Workspace {
             openTabPages,
             activeTabPageByConnection,
             this.nextTabPageId,
-            isActiveConnection ? FixedPage.Home : this.lastFixedPage,
-            isActiveConnection ? fixedPage(FixedPage.Home) : this.currentPage,
+            isActiveConnection
+                ? fixedPageFor(PageType.Home)
+                : this.lastFixedPage,
+            isActiveConnection ? fixedPageFor(PageType.Home) : this.currentPage,
         );
     }
 
@@ -811,7 +897,7 @@ export class Workspace {
             withoutKey(this.activeTabPageByConnection, key),
             this.nextTabPageId,
             this.lastFixedPage,
-            fixedPage(this.disconnectedFixedPage()),
+            this.disconnectedFixedPage(),
         );
     }
 
@@ -917,9 +1003,7 @@ export class Workspace {
             withoutKey(this.activeTabPageByConnection, key),
             this.nextTabPageId,
             this.lastFixedPage,
-            wasActive
-                ? fixedPage(this.disconnectedFixedPage())
-                : this.currentPage,
+            wasActive ? this.disconnectedFixedPage() : this.currentPage,
         );
     }
 
@@ -933,13 +1017,13 @@ export class Workspace {
         const page = id === undefined ? undefined : this.tabPageById(id);
 
         return page === undefined || page.connectionKey !== key
-            ? fixedPage(this.lastFixedPage)
+            ? this.lastFixedPage
             : tabPage(page.id);
     }
 
     private disconnectedFixedPage(): FixedPage {
-        return fixedPageRequiresConnection(this.lastFixedPage)
-            ? FixedPage.Home
+        return fixedPageRequiresConnection(this.lastFixedPage.type)
+            ? fixedPageFor(PageType.Home)
             : this.lastFixedPage;
     }
 }

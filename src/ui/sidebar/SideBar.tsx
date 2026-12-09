@@ -2,7 +2,7 @@ import HouseIcon from "@lucide/solid/icons/house";
 import {Show} from "solid-js";
 
 import {useLayoutState, useWorkspaceState} from "@/context";
-import {FixedPage} from "@/state/common";
+import {PageType} from "@/state/app";
 import TabPageList from "@/ui/tabPages/TabPageList";
 
 import AppInfo from "./AppInfo";
@@ -27,7 +27,7 @@ export default () => {
                 <FixedPageButton
                     compact={layout().sidebarCollapsed}
                     icon={<HouseIcon />}
-                    page={FixedPage.Home}
+                    page={PageType.Home}
                 />
                 <AppNav compact={layout().sidebarCollapsed} />
             </div>

@@ -6,7 +6,7 @@ import {For, Show} from "solid-js";
 
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {FixedPage} from "@/state/common";
+import {PageType} from "@/state/app";
 
 import FixedPageButton from "./FixedPageButton";
 
@@ -23,10 +23,10 @@ export default (props: {readonly compact?: boolean}) => {
             <For
                 each={
                     [
-                        [FixedPage.Things, <LayoutGrid />],
-                        [FixedPage.Validation, <ShieldCheckIcon />],
-                        [FixedPage.Blobs, <ImagesIcon />],
-                        [FixedPage.InstanceProperties, <Settings2Icon />],
+                        [PageType.Things, <LayoutGrid />],
+                        [PageType.Validation, <ShieldCheckIcon />],
+                        [PageType.Blobs, <ImagesIcon />],
+                        [PageType.InstanceProperties, <Settings2Icon />],
                     ] as const
                 }
             >

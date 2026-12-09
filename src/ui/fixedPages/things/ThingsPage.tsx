@@ -2,13 +2,7 @@ import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
 import {createMemo, createSignal, For, Loading, refresh, Show} from "solid-js";
 
 import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
-import {
-    useAtomSearchState,
-    useAtomSearchText,
-    useWorkspaceState,
-    useLayoutState,
-    useTranslate,
-} from "@/context";
+import {useLayoutState, useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
 import {InvalidPanelWidth} from "@/state/app";
@@ -26,10 +20,9 @@ import PropertiesPanel from "./properties/PropertiesPanel";
 import ThingsToolbar from "./ThingsToolbar";
 
 export default () => {
-    const [workspace] = useWorkspaceState();
+    const [workspace, setWorkspace] = useWorkspaceState();
     const [layout, setLayout] = useLayoutState();
-    const [, setSearch] = useAtomSearchState();
-    const searchValue = useAtomSearchText();
+    const searchValue = createMemo(() => workspace().atomSearchText());
     const translate = useTranslate();
 
     const {setContainer, maximumPropertiesPanelWidth} =
@@ -51,14 +44,12 @@ export default () => {
      * id in the field selects that atom, anything else selects nothing. This
      * keeps typing an id and clicking an atom in sync.
      *
-     * The text lives per connection in the search state, so it survives tab
-     * changes and other tabs can preselect an atom before opening this tab.
+     * The text is part of the Things fixed page state, so it disappears when
+     * another page is shown. Other pages can still preselect an atom by opening
+     * the Things page with that text.
      */
     const setSearchValue = (value: string) => {
-        const key = workspace().activeConnectionKey();
-        if (key === undefined) return;
-
-        setSearch(current => current.withText(key, value));
+        setWorkspace(current => current.withAtomSearchText(value));
     };
 
     const selectedAtom = createMemo<Atom | undefined>(previous => {

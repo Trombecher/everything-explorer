@@ -121,11 +121,6 @@ other items stay valid.
   URLs (for example strip trailing slashes) and local paths before constructing
   a `Connection`, because `connectionKey` compares URIs exactly.
 
-- (116) Removing a connection leaves its atom search text in the `AtomSearch`
-  store forever. The store has `AtomSearch.withoutConnection(key)`, but the
-  removal path never calls it; call it from `connectionOperations.remove` (or
-  key the store by the live connection keys) to prune.
-
 - (117) `Validation` keeps one tagged snapshot, not one per connection. If a
   result should be kept per knowledge base, key the validation state by
   `connectionKey`; store only the serializable snapshot, never promises or

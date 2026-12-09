@@ -12,7 +12,7 @@ import {
     useTranslate,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {FixedPage} from "@/state/common";
+import {PageType} from "@/state/app";
 import {
     ConnectionOperationFailure,
     describeConnectionOperationFailure,
@@ -137,7 +137,7 @@ export default () => {
                 <Button
                     class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
                     severity={ButtonSeverity.Secondary}
-                    onClick={() => showFixedPage(FixedPage.Connections)}
+                    onClick={() => showFixedPage(PageType.Connections)}
                 >
                     <CableIcon class="shrink-0" />
                     <span>{translate(Phrase.Connections, undefined)}</span>

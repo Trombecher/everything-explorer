@@ -7,8 +7,8 @@ import {
     useTranslate,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {tabPageIdOf, type TabPageId} from "@/state/app";
-import {FixedPage, TabPageKind} from "@/state/common";
+import {PageType, tabPageIdOf, type TabPageId} from "@/state/app";
+import {TabPageKind} from "@/state/common";
 import {useAtomNames} from "@/ui/objects/atoms/atomNames";
 
 import {
@@ -266,7 +266,7 @@ export default (props: {readonly compact?: boolean}) => {
                     class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-hover active:scale-97"
                     title={translate(Phrase.Home, undefined)}
                     aria-label={translate(Phrase.Home, undefined)}
-                    onClick={() => showFixedPage(FixedPage.Home)}
+                    onClick={() => showFixedPage(PageType.Home)}
                 >
                     <PlusIcon />
                 </button>

@@ -1,7 +1,11 @@
 import {ObjectType, type EverythingObject} from "@/model";
 import {nodeToObject, NodeType} from "@/model/nodes";
-import {type TabPageId, useWorkspaceState} from "@/state/app";
-import {FixedPage, TabPageKind} from "@/state/common";
+import {
+    type FixedPageType,
+    type TabPageId,
+    useWorkspaceState,
+} from "@/state/app";
+import {TabPageKind} from "@/state/common";
 
 import {useTabPageRuntimes} from "./tabPageRuntimes";
 
@@ -137,7 +141,7 @@ export const useActivateTabPage = () => {
 export const useShowFixedPage = () => {
     const [, setWorkspace] = useWorkspaceState();
 
-    return (page: FixedPage) => {
+    return (page: FixedPageType) => {
         setWorkspace(current => current.withFixedPage(page));
     };
 };
