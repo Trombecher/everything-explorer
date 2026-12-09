@@ -4,8 +4,8 @@ import {createEffect} from "solid-js";
 import {useWorkspaceState} from "@/context";
 import {ObjectType} from "@/model";
 import type {Atom} from "@/model/atoms";
+import {InvalidWorkspace} from "@/state/app";
 import BigIntTextField from "@/ui/reuse/BigIntTextField";
-import {useSelectAtomInThingsPage} from "@/ui/selectAtomInThingsPage";
 
 import {useAtomNames} from "../../atoms/atomNames";
 import {createAtomName} from "../../atoms/createAtomName";
@@ -17,10 +17,35 @@ export default (props: {
     readonly setAtom: ((newAtom: Atom) => void) | undefined;
 }) => {
     const atomNames = useAtomNames();
-    const [workspace] = useWorkspaceState();
+    const [workspace, setWorkspace] = useWorkspaceState();
     const name = createAtomName(() => props.atom);
 
-    const selectInThingsPage = useSelectAtomInThingsPage();
+    /**
+     * Selects `atom` in the Things page and switches to that page.
+     *
+     * The atom search field is the Things page's single source of truth for the
+     * selected atom, so writing the id there is enough to both select the atom
+     * and open its properties panel once the page is shown.
+     */
+    const selectInThingsPage = (atom: Atom) => {
+        if (workspace().activeConnectionKey() === undefined) return;
+
+        setWorkspace(current => {
+            const next = current.withAtomSearchText(atom.value.toString());
+
+            if (next === InvalidWorkspace) {
+                // Unreachable: the active connection check above and this
+                // synchronous updater observe the same connected workspace,
+                // and `withAtomSearchText` only fails while disconnected.
+
+                throw new Error(
+                    "there is a bug in the code; invariant `workspace is connected` is violated",
+                );
+            }
+
+            return next;
+        });
+    };
 
     const label = () => name() ?? String(props.atom.value);
 
