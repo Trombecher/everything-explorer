@@ -54,9 +54,25 @@ other items stay valid.
 - (34) Better UI for parameter nodes and self-nodes.
 
 - (36) Add frontend tests for data validation and transformation, not yet for
-  environments and code that need jsdom or browser stuff.
+  environments and code that need jsdom or browser stuff. Particularly, the
+  state transition code is very important.
 
-- (37) Better app background.
+- (50) maybe get rid of "secondary" contexts applied in AppShell (Root.tsx),
+  namely `ConnectionOperationsContext`, `AtomNamesContext`, and
+  `TabPageRuntimesContext`? Functionality of those could be moved into the
+  primary state contexts, no? Analysis required.
+
+- (51) make some pages' **content** (not the panel) (particularly in the fixed
+  pages) centered with a max width in the panel, such that options do not
+  stretch, etc. Affected pages include app settings, etc.
+
+- (52) Unification of instance properties.
+    1. rename them to something like "Instance" or "Knowledge (Management)", or
+       "Knowledge Base".
+    2. put knowledge validation, bulk operations/delete, and general instance
+       properties on this page.
+    3. Also add the new tab page buttons (currently in the home view) onto this
+       page.
 
 ## Secondary
 
@@ -111,6 +127,9 @@ other items stay valid.
   result should be kept per knowledge base, key the validation state by
   `connectionKey`; store only the serializable snapshot, never promises or
   iterators.
+
+- (120) add an operation that atomically renames an atom (id) into a different
+  atom (id). This needs to be a knowledge base operation.
 
 ## Tertiary
 
