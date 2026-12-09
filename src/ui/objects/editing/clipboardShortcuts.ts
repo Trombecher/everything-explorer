@@ -47,7 +47,7 @@ const handled = (event: KeyboardEvent) => {
  * object and how to replace it. The clipboard itself does not know anything
  * about selections.
  */
-export const handleClipboardKeyDown = (props: {
+export const handleClipboardKeyDown = (options: {
     readonly event: KeyboardEvent;
     readonly object: EverythingObject;
     readonly setObject:
@@ -56,7 +56,7 @@ export const handleClipboardKeyDown = (props: {
     readonly clipboard: Clipboard;
     readonly setClipboard: StoreStateSetter<Clipboard>;
 }): boolean => {
-    const {event, clipboard, setClipboard} = props;
+    const {event, clipboard, setClipboard} = options;
 
     if (
         !event.altKey
@@ -69,7 +69,7 @@ export const handleClipboardKeyDown = (props: {
 
     if (event.ctrlKey) {
         if (event.code === "KeyN" || event.key.toLowerCase() === "n") {
-            setClipboard(current => current.withCopiedObject(props.object));
+            setClipboard(current => current.withCopiedObject(options.object));
             return handled(event);
         }
 
@@ -81,8 +81,8 @@ export const handleClipboardKeyDown = (props: {
     if (index === undefined) return false;
 
     const slot = clipboard.slots[index];
-    if (!slot || !props.setObject) return false;
+    if (!slot || !options.setObject) return false;
 
-    props.setObject(slot.object);
+    options.setObject(slot.object);
     return handled(event);
 };

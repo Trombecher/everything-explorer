@@ -129,11 +129,11 @@ export default (props: {
     });
 
     createObjectSelectionFocus(
-        props.runtime.history.objectSelection,
+        () => props.runtime.history.objectSelection,
         () => editorContainer,
     );
     createObjectSelectionFocus(
-        props.runtime.resultSelection,
+        () => props.runtime.resultSelection,
         () => resultContainer,
     );
 

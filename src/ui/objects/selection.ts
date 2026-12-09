@@ -218,7 +218,9 @@ export const createObjectSelectionHandle = (
         // A request for a path that has no object view (e.g. after undoing to
         // a selection that no longer exists) must not leak into a later mount.
         queueMicrotask(() => {
-            if (focusRequest() === target) setFocusRequest(undefined);
+            setFocusRequest(current =>
+                current === target ? undefined : current,
+            );
         });
     };
 

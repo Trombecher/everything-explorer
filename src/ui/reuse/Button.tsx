@@ -29,7 +29,11 @@ export default (
     return (
         <Button
             {...otherProps}
-            class={`cursor-pointer rounded-2xl ${severityClasses[props.severity ?? ButtonSeverity.Primary]} p-1 font-medium active:scale-97 ${props.class ?? ""}`}
+            class={[
+                "cursor-pointer rounded-2xl p-1 font-medium active:scale-97",
+                severityClasses[props.severity ?? ButtonSeverity.Primary],
+                props.class,
+            ]}
         />
     );
 };

@@ -7,7 +7,7 @@ import {Clipboard, ClipboardStateContext} from "./clipboardState";
 import type {InitialAppStates} from "./initialStates";
 import {PanelLayout, LayoutStateContext} from "./layoutState";
 import {defaultPreferences, PreferencesStateContext} from "./preferencesState";
-import {signalStateHandle, storeStateHandle} from "./stateHandle";
+import {storeStateHandle} from "./stateHandle";
 import {
     SystemThemeContext,
     systemThemeMediaQuery,
@@ -86,8 +86,6 @@ export const AppStateProvider: ParentComponent<{
         };
     });
 
-    const workspaceHandle = signalStateHandle(workspace, setWorkspace);
-
     const preferencesHandle = storeStateHandle(
         () => preferences,
         setPreferences,
@@ -95,26 +93,21 @@ export const AppStateProvider: ParentComponent<{
 
     const atomSearchHandle = storeStateHandle(() => atomSearch, setAtomSearch);
 
-    const validationHandle = signalStateHandle(validation, setValidation);
-
     const clipboardHandle = storeStateHandle(() => clipboard, setClipboard);
 
     const layoutHandle = storeStateHandle(() => layout, setLayout);
 
-    const browserLanguageHandle = signalStateHandle(
-        browserLanguage,
-        setBrowserLanguage,
-    );
-
-    const systemThemeHandle = signalStateHandle(systemTheme, setSystemTheme);
-
     return (
-        <WorkspaceStateContext value={workspaceHandle}>
+        <WorkspaceStateContext value={[workspace, setWorkspace]}>
             <PreferencesStateContext value={preferencesHandle}>
-                <BrowserLanguageContext value={browserLanguageHandle}>
-                    <SystemThemeContext value={systemThemeHandle}>
+                <BrowserLanguageContext
+                    value={[browserLanguage, setBrowserLanguage]}
+                >
+                    <SystemThemeContext value={[systemTheme, setSystemTheme]}>
                         <AtomSearchStateContext value={atomSearchHandle}>
-                            <ValidationStateContext value={validationHandle}>
+                            <ValidationStateContext
+                                value={[validation, setValidation]}
+                            >
                                 <ClipboardStateContext value={clipboardHandle}>
                                     <LayoutStateContext value={layoutHandle}>
                                         {props.children}

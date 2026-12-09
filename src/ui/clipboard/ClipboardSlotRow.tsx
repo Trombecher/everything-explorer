@@ -64,11 +64,11 @@ export default (props: {
                 />
                 <DeleteButton
                     label={Phrase.DeleteClipboardSlot}
-                    onClick={() =>
-                        setClipboard(current =>
-                            current.withDeletedSlot(props.index()),
-                        )
-                    }
+                    onClick={() => {
+                        const index = props.index();
+
+                        setClipboard(current => current.withDeletedSlot(index));
+                    }}
                 />
             </div>
             <div class="max-h-36 overflow-hidden">

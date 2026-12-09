@@ -110,7 +110,10 @@ export default (props: {
                     setEditing(false);
                     setInvalid(false);
                 }}
-                class={`block field-sizing-content data-invalid:outline-2 data-invalid:outline-danger ${props.inputClass ?? ""}`}
+                class={[
+                    "block field-sizing-content data-invalid:outline-2 data-invalid:outline-danger",
+                    props.inputClass,
+                ]}
             />
         </TextField>
     );

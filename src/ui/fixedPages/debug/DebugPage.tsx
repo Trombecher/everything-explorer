@@ -33,7 +33,7 @@ export default () => {
     let focusContainer: HTMLDivElement | undefined;
 
     createObjectSelectionFocus(
-        objectHistory.objectSelection,
+        () => objectHistory.objectSelection,
         () => focusContainer,
     );
 

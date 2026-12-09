@@ -22,7 +22,12 @@ export default (props: {
                     props.setSelectedAtom(undefined);
                 }
             }}
-            class={`flex size-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border p-2 text-center ${isSelected() ? "border-primary bg-primary-subtle" : "border-line-strong bg-surface-control hover:bg-surface-control-hover"}`}
+            class={[
+                "flex size-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border p-2 text-center",
+                isSelected()
+                    ? "border-primary bg-primary-subtle"
+                    : "border-line-strong bg-surface-control hover:bg-surface-control-hover",
+            ]}
         >
             <span class="line-clamp-3 w-full text-sm leading-tight font-medium break-all">
                 {name() ?? String(props.atom.value)}

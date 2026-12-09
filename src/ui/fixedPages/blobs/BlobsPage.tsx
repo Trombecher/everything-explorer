@@ -103,16 +103,15 @@ const BlobCard = (props: {
 
     const download = () => {
         const knowledgePath = props.knowledgePath;
+        const blobId = props.blobId;
+        const blobUrl = url();
 
         if (backend.isApp()) {
             void run(async () => {
                 if (knowledgePath !== undefined) {
-                    await backend.downloadLocalBlob(
-                        knowledgePath,
-                        props.blobId,
-                    );
+                    await backend.downloadLocalBlob(knowledgePath, blobId);
                 } else {
-                    await backend.downloadBlob(url(), props.blobId);
+                    await backend.downloadBlob(blobUrl, blobId);
                 }
             });
 
@@ -120,33 +119,37 @@ const BlobCard = (props: {
         }
 
         const anchor = document.createElement("a");
-        anchor.href = url();
-        anchor.download = props.blobId;
+        anchor.href = blobUrl;
+        anchor.download = blobId;
         anchor.rel = "noopener";
         anchor.click();
     };
 
     const moveToTrash = () => {
         const knowledgePath = props.knowledgePath;
+        const blobId = props.blobId;
+        const onReload = props.onReload;
         if (knowledgePath === undefined) return;
 
         void run(async () => {
-            await backend.moveBlobToTrash(knowledgePath, props.blobId);
-            props.onReload();
+            await backend.moveBlobToTrash(knowledgePath, blobId);
+            onReload();
         });
     };
 
     const moveOutOfStorage = () => {
         const knowledgePath = props.knowledgePath;
+        const blobId = props.blobId;
+        const onReload = props.onReload;
         if (knowledgePath === undefined) return;
 
         void run(async () => {
             const destination = await backend.moveBlobOutOfStorage(
                 knowledgePath,
-                props.blobId,
+                blobId,
             );
 
-            if (destination !== null) props.onReload();
+            if (destination !== null) onReload();
         });
     };
 

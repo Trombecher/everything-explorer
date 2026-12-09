@@ -21,7 +21,10 @@ export default (
     return (
         <Button
             {...others}
-            class={`shrink-0 cursor-pointer rounded-2xl p-2 text-fg-muted hover:bg-danger-subtle hover:text-danger-fg ${props.class ?? ""}`}
+            class={[
+                "shrink-0 cursor-pointer rounded-2xl p-2 text-fg-muted hover:bg-danger-subtle hover:text-danger-fg",
+                props.class,
+            ]}
             title={label()}
             aria-label={label()}
         >

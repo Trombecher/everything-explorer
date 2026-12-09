@@ -119,7 +119,10 @@ export default (props: {
                 role="presentation"
                 draggable="true"
                 data-dragging={dragging() ? "" : undefined}
-                class={`group relative flex items-center data-dragging:opacity-50 ${props.compact ? "flex-col" : ""}`}
+                class={[
+                    "group relative flex items-center data-dragging:opacity-50",
+                    props.compact ? "flex-col" : "",
+                ]}
                 onAuxClick={closeOnMiddleClick}
                 onDragStart={startDrag}
                 onDragOver={dragOver}
@@ -135,7 +138,15 @@ export default (props: {
                     aria-label={props.title}
                     title={props.compact ? props.title : undefined}
                     tabindex={props.tabIndex}
-                    class={`flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none active:scale-97 ${props.compact ? "size-10 shrink-0 justify-center p-2" : "grow gap-2 p-2 pr-9"} ${props.active ? "bg-primary-subtle font-medium text-primary-fg" : "group-hover:bg-surface-hover"}`}
+                    class={[
+                        "flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none active:scale-97",
+                        props.compact
+                            ? "size-10 shrink-0 justify-center p-2"
+                            : "grow gap-2 p-2 pr-9",
+                        props.active
+                            ? "bg-primary-subtle font-medium text-primary-fg"
+                            : "group-hover:bg-surface-hover",
+                    ]}
                     onClick={activateOnClick}
                     onPointerDown={activateOnPress}
                 >
@@ -146,7 +157,15 @@ export default (props: {
                 </button>
                 <button
                     type="button"
-                    class={`pointer-events-none absolute cursor-pointer rounded-2xl text-fg-muted opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus:pointer-events-auto focus:opacity-100 active:scale-97 ${props.active ? "hover:bg-primary/20" : "hover:bg-surface-active"} hover:text-fg ${props.compact ? "top-0.5 right-0.5 p-0.5" : "top-1/2 right-1.5 -translate-y-1/2 p-1.5"}`}
+                    class={[
+                        "pointer-events-none absolute cursor-pointer rounded-2xl text-fg-muted opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 hover:text-fg focus:pointer-events-auto focus:opacity-100 active:scale-97",
+                        props.active
+                            ? "hover:bg-primary/20"
+                            : "hover:bg-surface-active",
+                        props.compact
+                            ? "top-0.5 right-0.5 p-0.5"
+                            : "top-1/2 right-1.5 -translate-y-1/2 p-1.5",
+                    ]}
                     aria-label={translate(Phrase.CloseTab, {
                         title: props.title,
                     })}

@@ -83,7 +83,10 @@ export default (props: {
 
     return (
         <div
-            class={`group flex w-2 shrink-0 cursor-col-resize touch-none items-center justify-center ${props.class ?? ""}`}
+            class={[
+                "group flex w-2 shrink-0 cursor-col-resize touch-none items-center justify-center",
+                props.class,
+            ]}
             role="separator"
             aria-orientation="vertical"
             aria-label={props.label}
@@ -143,11 +146,12 @@ export default (props: {
             }}
         >
             <div
-                class={`h-full w-1 rounded-full ${
+                class={[
+                    "h-full w-1 rounded-full",
                     resizing()
                         ? "bg-primary"
-                        : "bg-transparent group-hover:bg-primary/60 group-focus-visible:bg-primary/60"
-                }`}
+                        : "bg-transparent group-hover:bg-primary/60 group-focus-visible:bg-primary/60",
+                ]}
             />
         </div>
     );

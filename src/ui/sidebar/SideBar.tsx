@@ -17,7 +17,10 @@ export default () => {
     return (
         <aside
             id="app-sidebar"
-            class={`flex min-h-0 shrink-0 flex-col gap-4 p-2 transition-[width] duration-150 ${layout().sidebarCollapsed ? "w-14" : "w-64"}`}
+            class={[
+                "flex min-h-0 shrink-0 flex-col gap-4 p-2 transition-[width] duration-150",
+                layout().sidebarCollapsed ? "w-14" : "w-64",
+            ]}
         >
             <AppInfo compact={layout().sidebarCollapsed} />
             <div class="flex shrink-0 flex-col gap-0.5">

@@ -45,7 +45,7 @@ const isHandledKey = (key: string): boolean =>
     || isQueryVariantKey(key)
     || isInsertionShortcut(key);
 
-export const handleKeyDown = (props: {
+export const handleKeyDown = (options: {
     readonly event: KeyboardEvent & {
         readonly currentTarget: HTMLDivElement;
         readonly target: Element;
@@ -61,151 +61,155 @@ export const handleKeyDown = (props: {
     readonly leftArrowSiblingIndex: number | undefined;
 }) => {
     if (
-        props.event.target.tagName === "INPUT"
-        || props.event.target !== props.event.currentTarget
+        options.event.target.tagName === "INPUT"
+        || options.event.target !== options.event.currentTarget
         // Do not consume shortcuts of the browser or the OS.
-        || props.event.ctrlKey
-        || props.event.metaKey
-        || props.event.altKey
+        || options.event.ctrlKey
+        || options.event.metaKey
+        || options.event.altKey
         // Do not consume keys we have no use for (Tab, F5, ...).
-        || !isHandledKey(props.event.key)
+        || !isHandledKey(options.event.key)
     )
         return;
 
-    props.event.preventDefault();
+    options.event.preventDefault();
 
-    if (props.event.key === "ArrowUp") {
-        if (props.parentObjectLayoutMode === LayoutMode.Column) {
-            props.objectSelection.selectPreviousSibling();
+    if (options.event.key === "ArrowUp") {
+        if (options.parentObjectLayoutMode === LayoutMode.Column) {
+            options.objectSelection.selectPreviousSibling();
         }
-    } else if (props.event.key === "ArrowDown") {
-        if (props.parentObjectLayoutMode === LayoutMode.Column) {
-            props.objectSelection.selectNextSibling(props.siblingCount);
+    } else if (options.event.key === "ArrowDown") {
+        if (options.parentObjectLayoutMode === LayoutMode.Column) {
+            options.objectSelection.selectNextSibling(options.siblingCount);
         }
-    } else if (props.event.key === "ArrowRight") {
-        if (props.event.shiftKey) {
-            const childCount = childCountOfBlock(objectToBlock(props.object));
+    } else if (options.event.key === "ArrowRight") {
+        if (options.event.shiftKey) {
+            const childCount = childCountOfBlock(objectToBlock(options.object));
 
-            if (childCount > 0) props.objectSelection.selectChild("previous");
-        } else if (props.parentObjectLayoutMode === LayoutMode.Row) {
-            props.objectSelection.selectNextSibling(props.siblingCount);
+            if (childCount > 0) options.objectSelection.selectChild("previous");
+        } else if (options.parentObjectLayoutMode === LayoutMode.Row) {
+            options.objectSelection.selectNextSibling(options.siblingCount);
         }
-    } else if (props.event.key === "ArrowLeft") {
-        if (props.event.shiftKey) {
-            props.objectSelection.selectParent();
-        } else if (props.leftArrowSiblingIndex !== undefined) {
+    } else if (options.event.key === "ArrowLeft") {
+        if (options.event.shiftKey) {
+            options.objectSelection.selectParent();
+        } else if (options.leftArrowSiblingIndex !== undefined) {
             // The sibling layout of this object is not simply row or column,
             // so the block tells us which sibling the left arrow selects.
-            props.objectSelection.selectSibling(props.leftArrowSiblingIndex);
-        } else if (props.parentObjectLayoutMode === LayoutMode.Row) {
+            options.objectSelection.selectSibling(
+                options.leftArrowSiblingIndex,
+            );
+        } else if (options.parentObjectLayoutMode === LayoutMode.Row) {
             // Only allow left sibling selection if the layout mode is Row.
-            props.objectSelection.selectPreviousSibling();
+            options.objectSelection.selectPreviousSibling();
         }
-    } else if (props.event.key === "Enter") {
-        if (!props.setObject) return;
+    } else if (options.event.key === "Enter") {
+        if (!options.setObject) return;
 
         // Try to add a new default object to a collection.
 
-        const node = objectToNode(props.object);
+        const node = objectToNode(options.object);
 
         if (node !== NotANode && node.type === NodeType.NewSet) {
-            props.setObject(
+            options.setObject(
                 nodeToObject({...node, items: [...node.items, defaultObject]}),
             );
 
-            props.objectSelection.selectChild(node.items.length);
+            options.objectSelection.selectChild(node.items.length);
         } else if (node !== NotANode && node.type === NodeType.NewComposite) {
-            props.setObject(
+            options.setObject(
                 nodeToObject({
                     ...node,
                     properties: [...node.properties, defaultObject],
                 }),
             );
 
-            props.objectSelection.selectChild(node.properties.length);
+            options.objectSelection.selectChild(node.properties.length);
         } else if (
-            props.object.type === ObjectType.Composite
-            || props.object.type === ObjectType.Set
+            options.object.type === ObjectType.Composite
+            || options.object.type === ObjectType.Set
         ) {
-            if (props.object.type === ObjectType.Composite) {
-                props.setObject({
+            if (options.object.type === ObjectType.Composite) {
+                options.setObject({
                     type: ObjectType.Composite,
-                    properties: [...props.object.properties, defaultObject],
+                    properties: [...options.object.properties, defaultObject],
                 });
 
-                props.objectSelection.selectChild(
-                    props.object.properties.length,
+                options.objectSelection.selectChild(
+                    options.object.properties.length,
                 );
             } else {
-                props.setObject({
+                options.setObject({
                     type: ObjectType.Set,
-                    items: [...props.object.items, defaultObject],
+                    items: [...options.object.items, defaultObject],
                 });
 
-                props.objectSelection.selectChild(props.object.items.length);
+                options.objectSelection.selectChild(
+                    options.object.items.length,
+                );
             }
         } else if (
-            props.object.type === ObjectType.Atom
-            || props.object.type === ObjectType.Integer
-            || props.object.type === ObjectType.Text
-            || props.object.type === ObjectType.Character
-            || props.object.type === ObjectType.Byte
+            options.object.type === ObjectType.Atom
+            || options.object.type === ObjectType.Integer
+            || options.object.type === ObjectType.Text
+            || options.object.type === ObjectType.Character
+            || options.object.type === ObjectType.Byte
         ) {
-            focusFirstInput(props.event.currentTarget);
+            focusFirstInput(options.event.currentTarget);
         }
-    } else if (props.event.key === "Backspace" && !props.event.shiftKey) {
+    } else if (options.event.key === "Backspace" && !options.event.shiftKey) {
         // Replace parent with this object.
 
-        props.replaceParentWithThis?.();
-    } else if (props.event.key === "Delete") {
+        options.replaceParentWithThis?.();
+    } else if (options.event.key === "Delete") {
         // Delete only the selected object. A collection drops the child and
         // every other parent replaces the object with the empty composite, so
         // deleting never removes the surrounding chain of nodes.
 
-        props.setObject?.(undefined);
-    } else if (props.event.key === "Backspace") {
-        if (!props.setObject) return;
+        options.setObject?.(undefined);
+    } else if (options.event.key === "Backspace") {
+        if (!options.setObject) return;
 
         // Delete object but retain a child if possible.
 
-        const replacement = replaceWithRetainedChild(props.object);
+        const replacement = replaceWithRetainedChild(options.object);
 
         if (replacement === NoRetainedChild) return;
 
         if (replacement === RemoveObject) {
-            props.setObject(undefined);
+            options.setObject(undefined);
             return;
         }
 
-        props.setObject(replacement);
-    } else if (isQueryVariantKey(props.event.key)) {
-        if (!props.setObject) return;
+        options.setObject(replacement);
+    } else if (isQueryVariantKey(options.event.key)) {
+        if (!options.setObject) return;
 
-        const node = objectToNode(props.object);
+        const node = objectToNode(options.object);
 
         if (node === NotANode || !isQueryNode(node)) return;
 
-        const variant = queryNodeVariants[Number(props.event.key) - 1];
+        const variant = queryNodeVariants[Number(options.event.key) - 1];
 
         if (variant === undefined || variant === node.type) return;
 
-        props.setObject(nodeToObject(retypeQueryNode(node, variant)));
+        options.setObject(nodeToObject(retypeQueryNode(node, variant)));
     } else {
         const insertion = insertObjectForShortcut(
-            props.event.key,
-            props.object,
+            options.event.key,
+            options.object,
         );
 
-        if (insertion === undefined || !props.setObject) return;
+        if (insertion === undefined || !options.setObject) return;
 
-        props.setObject(insertion.object);
+        options.setObject(insertion.object);
 
         if (insertion.selectChild !== undefined) {
-            props.objectSelection.selectChild(insertion.selectChild);
+            options.objectSelection.selectChild(insertion.selectChild);
         }
 
         if (insertion.focusFirstInput) {
-            focusFirstInput(props.event.currentTarget);
+            focusFirstInput(options.event.currentTarget);
         }
     }
 };

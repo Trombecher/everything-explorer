@@ -75,7 +75,12 @@ export default () => {
                                     disabled={entry.disabled}
                                     onClick={entry.handler}
                                     title={entry.title}
-                                    class={`flex gap-1 rounded-xl py-1 pr-3 pl-1 ${entry.disabled ? "cursor-not-allowed text-fg-subtle" : "hover:bg-primary hover:text-on-primary active:scale-97"}`}
+                                    class={[
+                                        "flex gap-1 rounded-xl py-1 pr-3 pl-1",
+                                        entry.disabled
+                                            ? "cursor-not-allowed text-fg-subtle"
+                                            : "hover:bg-primary hover:text-on-primary active:scale-97",
+                                    ]}
                                 >
                                     <PlusIcon /> {entry.name}
                                 </DropdownMenu.Item>

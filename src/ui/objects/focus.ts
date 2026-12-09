@@ -25,11 +25,11 @@ export const objectPathKey = (path: readonly number[]): string =>
  * cleanup.
  */
 export const createObjectSelectionFocus = (
-    selection: ObjectSelectionHandle,
+    selection: Accessor<ObjectSelectionHandle>,
     container: Accessor<HTMLElement | undefined>,
 ) => {
     createEffect(
-        () => ({request: selection.focusRequest(), root: container()}),
+        () => ({request: selection().focusRequest(), root: container()}),
         ({request, root}) => {
             if (request === undefined) return;
             if (root === undefined) return;

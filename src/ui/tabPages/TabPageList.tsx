@@ -249,7 +249,10 @@ export default (props: {readonly compact?: boolean}) => {
             class="flex min-h-0 flex-1 flex-col"
         >
             <div
-                class={`flex items-center gap-2 py-1 ${props.compact ? "justify-center" : "justify-between px-2"}`}
+                class={[
+                    "flex items-center gap-2 py-1",
+                    props.compact ? "justify-center" : "justify-between px-2",
+                ]}
             >
                 <h2
                     id="tab-pages-heading"

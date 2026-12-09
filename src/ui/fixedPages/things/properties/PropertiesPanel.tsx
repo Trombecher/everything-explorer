@@ -179,7 +179,10 @@ const PropertiesContent = (props: {
 
     let focusContainer: HTMLDivElement | undefined;
 
-    createObjectSelectionFocus(history.objectSelection, () => focusContainer);
+    createObjectSelectionFocus(
+        () => history.objectSelection,
+        () => focusContainer,
+    );
 
     const addProperty = () => {
         if (!workspace().connectionClient) return;

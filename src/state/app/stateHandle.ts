@@ -29,8 +29,3 @@ export const storeStateHandle = <T>(
     state: Accessor<T>,
     setState: StoreStateSetter<T>,
 ): StoreStateHandle<T> => [state, setState];
-
-export const signalStateHandle = <T>(
-    state: Accessor<T>,
-    setState: Setter<T>,
-): SignalStateHandle<T> => [state, setState];
