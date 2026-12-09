@@ -75,7 +75,7 @@ const UnexpectedErrorFallback = (props: {
                 {String(props.error)}
             </pre>
             <div class="flex flex-wrap items-center justify-center gap-2">
-                <Button onClick={props.reset}>
+                <Button class="flex items-center gap-1" onClick={props.reset}>
                     <RefreshCwIcon />
                     <span class="pr-1">
                         {translate(Phrase.Retry, undefined)}
@@ -87,7 +87,9 @@ const UnexpectedErrorFallback = (props: {
                         window.location.reload();
                     }}
                 >
-                    {translate(Phrase.Reload, undefined)}
+                    <span class="px-1">
+                        {translate(Phrase.Reload, undefined)}
+                    </span>
                 </Button>
             </div>
         </div>

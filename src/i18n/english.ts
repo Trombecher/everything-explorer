@@ -87,7 +87,7 @@ export const english = {
     [Phrase.RemoveProperty]: () => "Remove property",
     [Phrase.NoProperties]: () =>
         "This atom has no properties yet. It is only stored in the knowledge base once it has at least one property, so add one or copy its id before closing this panel.",
-    [Phrase.Reload]: () => "Reload",
+    [Phrase.Reload]: () => "Reload page",
     [Phrase.Retry]: () => "Try again",
     [Phrase.UnexpectedError]: () => "Something went wrong",
     [Phrase.UnexpectedErrorDescription]: () =>

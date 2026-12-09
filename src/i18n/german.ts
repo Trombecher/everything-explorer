@@ -91,7 +91,7 @@ export const german = {
     [Phrase.RemoveProperty]: () => "Eigenschaft entfernen",
     [Phrase.NoProperties]: () =>
         "Dieses Atom hat noch keine Eigenschaften. Es wird erst in der Wissensbasis gespeichert, sobald es mindestens eine Eigenschaft hat. Füge also eine hinzu oder kopiere seine ID, bevor du diesen Bereich schließt.",
-    [Phrase.Reload]: () => "Neu laden",
+    [Phrase.Reload]: () => "Seite neu laden",
     [Phrase.Retry]: () => "Erneut versuchen",
     [Phrase.UnexpectedError]: () => "Etwas ist schiefgelaufen",
     [Phrase.UnexpectedErrorDescription]: () =>
