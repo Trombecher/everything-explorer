@@ -24,8 +24,3 @@ export type SignalStateHandle<T> = readonly [
     state: Accessor<T>,
     setState: Setter<T>,
 ];
-
-export const storeStateHandle = <T>(
-    state: Accessor<T>,
-    setState: StoreStateSetter<T>,
-): StoreStateHandle<T> => [state, setState];

@@ -7,7 +7,6 @@ import {Clipboard, ClipboardStateContext} from "./clipboardState";
 import type {InitialAppStates} from "./initialStates";
 import {PanelLayout, LayoutStateContext} from "./layoutState";
 import {defaultPreferences, PreferencesStateContext} from "./preferencesState";
-import {storeStateHandle} from "./stateHandle";
 import {
     SystemThemeContext,
     systemThemeMediaQuery,
@@ -86,30 +85,27 @@ export const AppStateProvider: ParentComponent<{
         };
     });
 
-    const preferencesHandle = storeStateHandle(
-        () => preferences,
-        setPreferences,
-    );
-
-    const atomSearchHandle = storeStateHandle(() => atomSearch, setAtomSearch);
-
-    const clipboardHandle = storeStateHandle(() => clipboard, setClipboard);
-
-    const layoutHandle = storeStateHandle(() => layout, setLayout);
-
     return (
         <WorkspaceStateContext value={[workspace, setWorkspace]}>
-            <PreferencesStateContext value={preferencesHandle}>
+            <PreferencesStateContext
+                value={[() => preferences, setPreferences]}
+            >
                 <BrowserLanguageContext
                     value={[browserLanguage, setBrowserLanguage]}
                 >
                     <SystemThemeContext value={[systemTheme, setSystemTheme]}>
-                        <AtomSearchStateContext value={atomSearchHandle}>
+                        <AtomSearchStateContext
+                            value={[() => atomSearch, setAtomSearch]}
+                        >
                             <ValidationStateContext
                                 value={[validation, setValidation]}
                             >
-                                <ClipboardStateContext value={clipboardHandle}>
-                                    <LayoutStateContext value={layoutHandle}>
+                                <ClipboardStateContext
+                                    value={[() => clipboard, setClipboard]}
+                                >
+                                    <LayoutStateContext
+                                        value={[() => layout, setLayout]}
+                                    >
                                         {props.children}
                                     </LayoutStateContext>
                                 </ClipboardStateContext>
