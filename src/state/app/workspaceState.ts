@@ -1,44 +1,22 @@
 import {createContext, createMemo, useContext} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
-import {objectsEqual, type EverythingObject} from "@/model";
+import type {EverythingObject} from "@/model";
 import {TabPageKind} from "@/state/common";
-import {assertNever} from "@/util";
 
 import {connectionKey, type Connection} from "./connection";
 import type {SignalStateHandle} from "./stateHandle";
+import {createEvaluateTabPage, type OpenTabPage} from "./tabPage";
+
+export type {EvaluateTabPage, OpenTabPage} from "./tabPage";
 
 /**
- * The identity of a tab page.
+ * The position of an open tab page in its connection's tab page list.
  *
- * Ids are positive safe integers, unique within the app, and never reused. A
- * tab page id is not a connection index: it survives removal of other
- * connections.
+ * Indices are zero-based and belong to one connection, so opening, closing or
+ * moving a tab page of another connection never changes them.
  */
-export type TabPageId = number;
-
-export type EvaluatePayload = {
-    readonly kind: typeof TabPageKind.Evaluate;
-    readonly object: EverythingObject;
-};
-
-/**
- * The payload of a tab page.
- *
- * This is a discriminated union: a new tab page kind adds a member instead of
- * adding an optional field to an existing one.
- */
-export type TabPagePayload = EvaluatePayload;
-
-/**
- * The id is not a positive safe integer.
- */
-export const InvalidTabPageId = Symbol();
-
-/**
- * The connection key is empty.
- */
-export const EmptyConnectionKey = Symbol();
+export type TabPageIndex = number;
 
 /**
  * The connection index/key does not refer to a connection.
@@ -61,22 +39,17 @@ export const InvalidWorkspace = Symbol();
 export const ConnectionRequired = Symbol();
 
 /**
- * The tab page id does not refer to an open tab page.
+ * The tab page index does not refer to an open tab page of the active
+ * connection.
  */
 export const TabPageDoesNotExist = Symbol();
-
-/**
- * The tab page belongs to a connection that is not the active one.
- */
-export const TabPageNotInActiveConnection = Symbol();
 
 /**
  * Every reason {@link Workspace.withCurrentPage} can reject a page.
  */
 export type CurrentPageError =
     | typeof ConnectionRequired
-    | typeof TabPageDoesNotExist
-    | typeof TabPageNotInActiveConnection;
+    | typeof TabPageDoesNotExist;
 
 /**
  * Every reason a {@link Workspace} factory can reject its input.
@@ -85,57 +58,6 @@ export type WorkspaceError =
     | typeof ConnectionDoesNotExist
     | typeof ConnectionAlreadyExists
     | typeof InvalidWorkspace;
-
-/**
- * One open tab page.
- *
- * Instances are immutable. Every change returns a new instance, so a
- * `Workspace` value can never contain a tab page that was edited in place.
- */
-export class TabPage {
-    /**
-     * Creates a tab page if-and-only-if its id and connection key are valid.
-     *
-     * Every positive safe integer is a valid id here. The stricter cap that
-     * leaves room for a restored `nextTabPageId` is a persistence concern and
-     * lives in {@link Workspace.restore}.
-     */
-    public static create(
-        id: TabPageId,
-        connectionKey: string,
-        payload: TabPagePayload,
-    ): TabPage | typeof InvalidTabPageId | typeof EmptyConnectionKey {
-        if (!isPositiveSafeInteger(id)) return InvalidTabPageId;
-        if (!hasConnectionKey(connectionKey)) return EmptyConnectionKey;
-
-        return new TabPage(id, connectionKey, payload);
-    }
-
-    private constructor(
-        public readonly id: TabPageId,
-        /**
-         * `connectionKey` of the knowledge base the tab page belongs to.
-         */
-        public readonly connectionKey: string,
-        public readonly payload: TabPagePayload,
-    ) {}
-
-    public withPayload(payload: TabPagePayload): TabPage {
-        switch (this.payload.kind) {
-            case TabPageKind.Evaluate:
-                if (
-                    payload.kind === TabPageKind.Evaluate
-                    && objectsEqual(this.payload.object, payload.object)
-                ) {
-                    return this;
-                }
-
-                return new TabPage(this.id, this.connectionKey, payload);
-            default:
-                return assertNever(this.payload.kind);
-        }
-    }
-}
 
 export namespace PageType {
     export const Home = Symbol();
@@ -185,17 +107,18 @@ export type FixedPage =
  * The page that is currently shown.
  *
  * A fixed page is one of the app-wide pages (Home, Things, …). A tab page is a
- * reference to an open {@link TabPage} of the active connection.
+ * reference to an open {@link OpenTabPage} of the active connection, by its
+ * index in that connection's tab page list.
  */
 export type Page =
     | FixedPage
-    | {readonly type: typeof PageType.Tab; readonly id: TabPageId};
+    | {readonly type: typeof PageType.Tab; readonly index: TabPageIndex};
 
 export const fixedPageOf = (page: Page): FixedPage | undefined =>
     page.type === PageType.Tab ? undefined : page;
 
-export const tabPageIdOf = (page: Page): TabPageId | undefined =>
-    page.type === PageType.Tab ? page.id : undefined;
+export const tabPageIndexOf = (page: Page): TabPageIndex | undefined =>
+    page.type === PageType.Tab ? page.index : undefined;
 
 /**
  * The Home fixed page.
@@ -214,7 +137,7 @@ const sameFixedPage = (a: FixedPage, b: FixedPage): boolean => {
     return true;
 };
 
-const tabPage = (id: TabPageId): Page => ({type: PageType.Tab, id});
+const tabPage = (index: TabPageIndex): Page => ({type: PageType.Tab, index});
 
 /**
  * Whether a fixed page shows content of the active knowledge base.
@@ -239,20 +162,6 @@ export const pageIsValidWithoutConnection = (page: Page): boolean => {
     );
 };
 
-/**
- * Restored ids must leave room for a safe `nextTabPageId`, so the largest safe
- * integer itself is not a restorable tab page id.
- */
-const maximumRestorableTabPageId = Number.MAX_SAFE_INTEGER - 1;
-
-const isTabPageId = (value: number): boolean =>
-    Number.isSafeInteger(value)
-    && value > 0
-    && value <= maximumRestorableTabPageId;
-
-const isPositiveSafeInteger = (value: number): boolean =>
-    Number.isSafeInteger(value) && value > 0;
-
 const hasConnectionKey = (key: string): boolean =>
     typeof key === "string" && key.length > 0;
 
@@ -265,19 +174,6 @@ const withoutKey = <T>(
     return Object.fromEntries(
         Object.entries(record).filter(([candidate]) => candidate !== key),
     );
-};
-
-const withoutValue = <T>(
-    record: Readonly<Record<string, T>>,
-    value: T,
-): Readonly<Record<string, T>> => {
-    const entries = Object.entries(record).filter(
-        ([, candidate]) => candidate !== value,
-    );
-
-    return entries.length === Object.keys(record).length
-        ? record
-        : Object.fromEntries(entries);
 };
 
 /**
@@ -297,15 +193,13 @@ const withoutValue = <T>(
  * - If `lastUsedConnectionIndex` is defined, it is a safe non-negative integer
  *   and a valid index into `connections`.
  * - If `connectionClient` is defined, `lastUsedConnectionIndex` is defined.
- * - Tab page ids are positive safe integers and unique;
- * - `TabPage.connectionKey` is non-empty;
- * - `nextTabPageId` is greater than every open tab page id;
- * - Every `activeTabPageByConnection` entry points at an open tab page of that
- *   connection;
+ * - Every `OpenTabPage.connectionKey` is non-empty;
+ * - Every `activeTabPageByConnection` entry is a valid index into the tab page
+ *   list of that connection;
  * - If `currentPage` is a fixed page that requires a connection, a connection is
  *   active;
- * - If `currentPage` is a tab page, the tab page is open, belongs to the active
- *   connection, and that connection is connected.
+ * - If `currentPage` is a tab page, its index refers to an open tab page of the
+ *   active connection, and that connection is connected.
  * - While disconnected, `currentPage` is a fixed page that does not require a
  *   connection.
  * - A Things fixed page carries its search text, which may be empty.
@@ -315,7 +209,7 @@ const withoutValue = <T>(
  */
 export class Workspace {
     public static empty(): Workspace {
-        return new Workspace([], undefined, undefined, [], {}, 1, homePage);
+        return new Workspace([], undefined, undefined, [], {}, homePage);
     }
 
     /**
@@ -324,16 +218,14 @@ export class Workspace {
      * Duplicate connections are dropped, the remembered connection is resolved
      * by its key (so dropping a duplicate before it cannot silently select a
      * different connection), and an invalid remembered index is forgotten. Tab
-     * pages with invalid or duplicate ids, an empty connection key, an unknown
-     * kind, or a connection that no longer exists are dropped. `nextTabPageId`
-     * is repaired so that no id that appears in the input is handed out again.
-     * The restored state is never connected and shows Home.
+     * pages with an empty connection key, an unknown kind, or a connection that
+     * no longer exists are dropped. The restored state is never connected and
+     * shows Home.
      */
     public static restore(
         connections: readonly Connection[],
         lastUsedConnectionIndex: number | undefined,
-        openTabPages: readonly TabPage[],
-        nextTabPageId: TabPageId,
+        openTabPages: readonly OpenTabPage[],
     ): Workspace {
         const remembered =
             lastUsedConnectionIndex !== undefined
@@ -363,37 +255,15 @@ export class Workspace {
                   );
 
         const liveConnectionKeys = new Set(unique.map(connectionKey));
-        const tabPages: TabPage[] = [];
-        const ids = new Set<TabPageId>();
-
-        let maximumId = 0;
+        const tabPages: OpenTabPage[] = [];
 
         for (const candidate of openTabPages) {
-            if (!(candidate instanceof TabPage)) continue;
-            if (!isTabPageId(candidate.id)) continue;
-
-            // Count every valid id that appears in the input, even if the tab
-            // page itself is dropped below. Reusing an id that was handed out
-            // before would violate "never reuse".
-            maximumId = Math.max(maximumId, candidate.id);
-
+            if (candidate.kind !== TabPageKind.Evaluate) continue;
             if (!hasConnectionKey(candidate.connectionKey)) continue;
             if (!liveConnectionKeys.has(candidate.connectionKey)) continue;
-            if (ids.has(candidate.id)) continue;
 
-            if (candidate.payload.kind !== TabPageKind.Evaluate) continue;
-
-            ids.add(candidate.id);
             tabPages.push(candidate);
         }
-
-        // `maximumId` is at most `maximumRestorableTabPageId`, so
-        // `maximumId + 1` is always safe. A safe input `nextTabPageId` that is
-        // already greater is kept, including `Number.MAX_SAFE_INTEGER`.
-        const restoredNextId =
-            isPositiveSafeInteger(nextTabPageId) && nextTabPageId > maximumId
-                ? nextTabPageId
-                : maximumId + 1;
 
         return new Workspace(
             unique,
@@ -401,7 +271,6 @@ export class Workspace {
             undefined,
             tabPages,
             {},
-            restoredNextId,
             homePage,
         );
     }
@@ -418,17 +287,13 @@ export class Workspace {
          * projections so identity checks stay plain object identity.
          */
         public readonly connectionClient: ConnectionClient | undefined,
-        public readonly openTabPages: readonly TabPage[],
+        public readonly openTabPages: readonly OpenTabPage[],
         /**
-         * Connection key → remembered tab page; absent = none.
+         * Connection key → remembered tab page index; absent = none.
          */
         public readonly activeTabPageByConnection: Readonly<
-            Record<string, TabPageId>
+            Record<string, TabPageIndex>
         >,
-        /**
-         * Id to hand out next; always greater than every open id.
-         */
-        public readonly nextTabPageId: TabPageId,
         public readonly currentPage: Page,
     ) {}
 
@@ -498,21 +363,11 @@ export class Workspace {
         });
     }
 
-    public tabPageById(id: TabPageId): TabPage | undefined {
-        return this.openTabPages.find(page => page.id === id);
-    }
-
-    public tabPageIdsFor(key: string): readonly TabPageId[] {
-        return this.openTabPages
-            .filter(page => page.connectionKey === key)
-            .map(page => page.id);
-    }
-
-    public tabPagesFor(key: string): readonly TabPage[] {
+    public tabPagesFor(key: string): readonly OpenTabPage[] {
         return this.openTabPages.filter(page => page.connectionKey === key);
     }
 
-    public tabPagesForActiveConnection(): readonly TabPage[] {
+    public tabPagesForActiveConnection(): readonly OpenTabPage[] {
         const key = this.activeConnectionKey();
         if (key === undefined) return [];
 
@@ -526,23 +381,20 @@ export class Workspace {
      * instead of being remembered; callers must first restore a connection or
      * show a page that is valid without one.
      *
-     * A tab page is only shown when it is an open tab page of the active
-     * connection. Other tab pages are rejected with a specific error value.
+     * A tab page is only shown when its index refers to an open tab page of the
+     * active connection.
      */
     public withCurrentPage(page: Page): Workspace | CurrentPageError {
         if (page.type === PageType.Tab) {
             const key = this.activeConnectionKey();
             if (key === undefined) return ConnectionRequired;
 
-            const openTabPage = this.tabPageById(page.id);
+            const openTabPage = this.tabPagesFor(key)[page.index];
             if (openTabPage === undefined) return TabPageDoesNotExist;
-            if (openTabPage.connectionKey !== key) {
-                return TabPageNotInActiveConnection;
-            }
 
             if (
-                this.activeTabPageByConnection[key] === page.id
-                && tabPageIdOf(this.currentPage) === page.id
+                this.activeTabPageByConnection[key] === page.index
+                && tabPageIndexOf(this.currentPage) === page.index
             ) {
                 return this;
             }
@@ -552,8 +404,7 @@ export class Workspace {
                 this.lastUsedConnectionIndex,
                 this.connectionClient,
                 this.openTabPages,
-                {...this.activeTabPageByConnection, [key]: page.id},
-                this.nextTabPageId,
+                {...this.activeTabPageByConnection, [key]: page.index},
                 page,
             );
         }
@@ -603,96 +454,83 @@ export class Workspace {
             this.connectionClient,
             this.openTabPages,
             activeTabPageByConnection,
-            this.nextTabPageId,
             page,
         );
     }
 
     /**
-     * Appends a tab page to the active connection and shows it.
+     * Appends an evaluate tab page to the active connection and shows it.
      *
      * Does nothing while disconnected.
      */
-    public withOpenedTabPage(payload: TabPagePayload): Workspace {
+    public withOpenedEvaluateTabPage(
+        initialObject: EverythingObject,
+    ): Workspace {
         const key = this.activeConnectionKey();
         if (key === undefined) return this;
 
-        const page = TabPage.create(this.nextTabPageId, key, payload);
-
-        if (page === InvalidTabPageId || page === EmptyConnectionKey) {
-            // Proven unreachable: the connection key was checked above, and
-            // `nextTabPageId` is a positive safe integer by the `Workspace`
-            // invariant (`nextTabPageId` is greater than every open id, which
-            // are positive).
-            throw new Error(
-                "there is a bug in the code; invariant `nextTabPageId is a positive safe integer and connectionKey is non-empty` is violated",
-            );
-        }
+        const page = createEvaluateTabPage(key, initialObject);
+        const index = this.tabPagesFor(key).length;
 
         return new Workspace(
             this.connections,
             this.lastUsedConnectionIndex,
             this.connectionClient,
             [...this.openTabPages, page],
-            {...this.activeTabPageByConnection, [key]: page.id},
-            this.nextTabPageId + 1,
-            tabPage(page.id),
+            {...this.activeTabPageByConnection, [key]: index},
+            tabPage(index),
         );
     }
 
     /**
-     * Closes a tab page.
+     * Closes the tab page at `index` of the active connection.
      *
      * Closing the current tab page activates its right neighbour, otherwise its
      * left one. Closing the last tab page of the active connection shows Home,
-     * matching the shortcut and the tab list. The id stays retired:
-     * `nextTabPageId` is monotonic.
+     * matching the shortcut and the tab list.
      */
-    public withClosedTabPage(id: TabPageId): Workspace {
-        const page = this.tabPageById(id);
+    public withClosedTabPage(index: TabPageIndex): Workspace {
+        const key = this.activeConnectionKey();
+        if (key === undefined) return this;
+
+        const connectionPages = this.tabPagesFor(key);
+        const page = connectionPages[index];
         if (page === undefined) return this;
 
-        const key = page.connectionKey;
         const openTabPages = this.openTabPages.filter(
-            candidate => candidate.id !== id,
+            candidate => candidate !== page,
         );
-        let activeTabPageByConnection = withoutValue(
-            this.activeTabPageByConnection,
-            id,
+        const remainingPages = connectionPages.filter(
+            (_candidate, candidateIndex) => candidateIndex !== index,
         );
+        const neighbourIndex =
+            remainingPages[index] !== undefined ? index : index - 1;
+        const neighbour = remainingPages[neighbourIndex];
 
-        const currentClosed = tabPageIdOf(this.currentPage) === id;
+        let activeTabPageByConnection = this.activeTabPageByConnection;
+        const activeIndex = activeTabPageByConnection[key];
 
-        const isActiveConnection = this.activeConnectionKey() === key;
-        const lastOfConnection = openTabPages.every(
-            candidate => candidate.connectionKey !== key,
-        );
+        if (activeIndex === index) {
+            activeTabPageByConnection =
+                neighbour === undefined
+                    ? withoutKey(activeTabPageByConnection, key)
+                    : {...activeTabPageByConnection, [key]: neighbourIndex};
+        } else if (activeIndex !== undefined && activeIndex > index) {
+            activeTabPageByConnection = {
+                ...activeTabPageByConnection,
+                [key]: activeIndex - 1,
+            };
+        }
 
+        const currentIndex = tabPageIndexOf(this.currentPage);
         let currentPage = this.currentPage;
 
-        if (currentClosed) {
-            const connectionPages = this.openTabPages.filter(
-                candidate => candidate.connectionKey === key,
-            );
-            const closedIndex = connectionPages.findIndex(
-                candidate => candidate.id === id,
-            );
-            const remainingPages = openTabPages.filter(
-                candidate => candidate.connectionKey === key,
-            );
-            const next =
-                remainingPages[closedIndex] ?? remainingPages[closedIndex - 1];
-
-            if (next === undefined) {
-                currentPage = homePage;
-            } else {
-                activeTabPageByConnection = {
-                    ...activeTabPageByConnection,
-                    [key]: next.id,
-                };
-                currentPage = tabPage(next.id);
-            }
-        } else if (isActiveConnection && lastOfConnection) {
+        if (currentIndex === index) {
+            currentPage =
+                neighbour === undefined ? homePage : tabPage(neighbourIndex);
+        } else if (currentIndex !== undefined && currentIndex > index) {
+            currentPage = tabPage(currentIndex - 1);
+        } else if (neighbour === undefined) {
             // The tab list's close action shows Home after the last tab of the
             // active connection is gone, even when that tab was not current.
             currentPage = homePage;
@@ -704,32 +542,31 @@ export class Workspace {
             this.connectionClient,
             openTabPages,
             activeTabPageByConnection,
-            this.nextTabPageId,
             currentPage,
         );
     }
 
     /**
-     * Closes every other tab page of the tab page's connection and shows it.
+     * Closes every other tab page of the active connection and shows the tab
+     * page at `index`.
      *
      * Tab pages of other connections are never touched.
      */
-    public withClosedOtherTabPages(id: TabPageId): Workspace {
-        const page = this.tabPageById(id);
+    public withClosedOtherTabPages(index: TabPageIndex): Workspace {
+        const key = this.activeConnectionKey();
+        if (key === undefined) return this;
+
+        const page = this.tabPagesFor(key)[index];
         if (page === undefined) return this;
 
-        const key = page.connectionKey;
         const openTabPages = this.openTabPages.filter(
-            candidate => candidate.connectionKey !== key || candidate.id === id,
+            candidate => candidate.connectionKey !== key || candidate === page,
         );
 
         const activeTabPageByConnection = {
             ...withoutKey(this.activeTabPageByConnection, key),
-            [key]: id,
+            [key]: 0,
         };
-
-        const currentPage =
-            this.activeConnectionKey() === key ? tabPage(id) : this.currentPage;
 
         return new Workspace(
             this.connections,
@@ -737,8 +574,7 @@ export class Workspace {
             this.connectionClient,
             openTabPages,
             activeTabPageByConnection,
-            this.nextTabPageId,
-            currentPage,
+            tabPage(0),
         );
     }
 
@@ -773,36 +609,37 @@ export class Workspace {
             this.connectionClient,
             openTabPages,
             activeTabPageByConnection,
-            this.nextTabPageId,
             isActiveConnection ? homePage : this.currentPage,
         );
     }
 
     /**
-     * Moves a tab page within the tab page list of its own connection.
+     * Moves the tab page at `sourceIndex` to `targetIndex` in the tab page list
+     * of the active connection.
      *
      * `targetIndex` is the index in that connection's derived tab page list.
      * The tab page is removed from its old position before it is inserted, so
      * `0` always means "first" and `length - 1` always means "last" for that
      * connection. Tab pages of other connections keep both their relative order
-     * and their positions in `openTabPages`; only the subsequence of the moved
-     * page's connection is replaced.
+     * and their positions in `openTabPages`; only the subsequence of the active
+     * connection is replaced.
      *
-     * Unknown ids, indices outside that connection's list and moves that do not
-     * change the order return `this`.
+     * Invalid indices and moves that do not change the order return `this`.
      */
-    public withReorderedTabPage(id: TabPageId, targetIndex: number): Workspace {
-        const page = this.tabPageById(id);
-        if (page === undefined) return this;
+    public withReorderedTabPage(
+        sourceIndex: TabPageIndex,
+        targetIndex: number,
+    ): Workspace {
+        const key = this.activeConnectionKey();
+        if (key === undefined) return this;
+        if (!Number.isInteger(sourceIndex)) return this;
         if (!Number.isInteger(targetIndex)) return this;
 
-        const connectionPages = this.openTabPages.filter(
-            candidate => candidate.connectionKey === page.connectionKey,
-        );
-        const sourceIndex = connectionPages.indexOf(page);
+        const connectionPages = this.tabPagesFor(key);
+        const page = connectionPages[sourceIndex];
 
         if (
-            sourceIndex === -1
+            page === undefined
             || targetIndex < 0
             || targetIndex >= connectionPages.length
             || targetIndex === sourceIndex
@@ -819,7 +656,7 @@ export class Workspace {
         // disturbs another one.
         let next = 0;
         const openTabPages = this.openTabPages.map(candidate => {
-            if (candidate.connectionKey !== page.connectionKey) {
+            if (candidate.connectionKey !== key) {
                 return candidate;
             }
 
@@ -829,36 +666,37 @@ export class Workspace {
             return replacement ?? candidate;
         });
 
+        const activePage =
+            connectionPages[this.activeTabPageByConnection[key] ?? -1];
+        const currentPageIndex = tabPageIndexOf(this.currentPage);
+        const currentTabPage =
+            currentPageIndex === undefined
+                ? undefined
+                : connectionPages[currentPageIndex];
+
+        const activeIndex =
+            activePage === undefined
+                ? undefined
+                : reordered.indexOf(activePage);
+        const activeTabPageByConnection =
+            activeIndex === undefined
+                ? withoutKey(this.activeTabPageByConnection, key)
+                : {...this.activeTabPageByConnection, [key]: activeIndex};
+
+        const reorderedCurrentIndex =
+            currentTabPage === undefined
+                ? undefined
+                : reordered.indexOf(currentTabPage);
+
         return new Workspace(
             this.connections,
             this.lastUsedConnectionIndex,
             this.connectionClient,
             openTabPages,
-            this.activeTabPageByConnection,
-            this.nextTabPageId,
-            this.currentPage,
-        );
-    }
-
-    public withPayload(id: TabPageId, payload: TabPagePayload): Workspace {
-        const index = this.openTabPages.findIndex(page => page.id === id);
-        const page = this.openTabPages[index];
-        if (page === undefined) return this;
-
-        const nextPage = page.withPayload(payload);
-        if (nextPage === page) return this;
-
-        const openTabPages = [...this.openTabPages];
-        openTabPages[index] = nextPage;
-
-        return new Workspace(
-            this.connections,
-            this.lastUsedConnectionIndex,
-            this.connectionClient,
-            openTabPages,
-            this.activeTabPageByConnection,
-            this.nextTabPageId,
-            this.currentPage,
+            activeTabPageByConnection,
+            reorderedCurrentIndex === undefined
+                ? this.currentPage
+                : tabPage(reorderedCurrentIndex),
         );
     }
 
@@ -884,7 +722,6 @@ export class Workspace {
             client,
             this.openTabPages,
             this.activeTabPageByConnection,
-            this.nextTabPageId,
             this.pageForConnection(connectionKey(connection)),
         );
     }
@@ -922,7 +759,6 @@ export class Workspace {
             undefined,
             this.openTabPages,
             withoutKey(this.activeTabPageByConnection, key),
-            this.nextTabPageId,
             this.currentPage,
         );
     }
@@ -952,7 +788,6 @@ export class Workspace {
             this.connectionClient,
             this.openTabPages,
             this.activeTabPageByConnection,
-            this.nextTabPageId,
             this.currentPage,
         );
     }
@@ -981,7 +816,6 @@ export class Workspace {
             this.connectionClient,
             this.openTabPages,
             this.activeTabPageByConnection,
-            this.nextTabPageId,
             this.currentPage,
         );
     }
@@ -1030,7 +864,6 @@ export class Workspace {
             connectionClient,
             this.openTabPages.filter(page => page.connectionKey !== key),
             withoutKey(this.activeTabPageByConnection, key),
-            this.nextTabPageId,
             this.currentPage,
         );
     }
@@ -1042,12 +875,11 @@ export class Workspace {
      * active.
      */
     private pageForConnection(key: string): Page {
-        const id = this.activeTabPageByConnection[key];
-        const page = id === undefined ? undefined : this.tabPageById(id);
+        const index = this.activeTabPageByConnection[key];
+        const page =
+            index === undefined ? undefined : this.tabPagesFor(key)[index];
 
-        if (page !== undefined && page.connectionKey === key) {
-            return tabPage(page.id);
-        }
+        if (page !== undefined && index !== undefined) return tabPage(index);
 
         return fixedPageOf(this.currentPage) ?? homePage;
     }
@@ -1059,9 +891,7 @@ export class Workspace {
 export const isCurrentPageError = (
     value: Workspace | CurrentPageError,
 ): value is CurrentPageError =>
-    value === ConnectionRequired
-    || value === TabPageDoesNotExist
-    || value === TabPageNotInActiveConnection;
+    value === ConnectionRequired || value === TabPageDoesNotExist;
 
 /**
  * The accessor/setter pair for the workspace state.
@@ -1085,7 +915,7 @@ export const useCurrentPage = () => {
  * The client of the active connection, or `undefined` while disconnected.
  *
  * Kept as its own memo so readers that only care about the client identity do
- * not re-run for every tab page payload edit in the workspace signal.
+ * not re-run for unrelated workspace transitions.
  */
 export const useActiveConnectionClient = () => {
     const [workspace] = useWorkspaceState();
@@ -1097,8 +927,7 @@ export const useActiveConnectionClient = () => {
  * The key of the active connection, or `undefined` while disconnected.
  *
  * Kept as its own memo so readers that only care about the knowledge base
- * identity do not re-run for every tab page payload edit in the workspace
- * signal.
+ * identity do not re-run for unrelated workspace transitions.
  */
 export const useActiveConnectionKey = () => {
     const [workspace] = useWorkspaceState();
@@ -1112,7 +941,7 @@ export const useActiveConnectionKey = () => {
 export const useTabPagesOfActiveConnection = () => {
     const [workspace] = useWorkspaceState();
 
-    return createMemo<readonly TabPage[]>(() =>
+    return createMemo<readonly OpenTabPage[]>(() =>
         workspace().tabPagesForActiveConnection(),
     );
 };

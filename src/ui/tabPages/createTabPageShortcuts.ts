@@ -1,7 +1,7 @@
 import {onSettled} from "solid-js";
 
 import {useCurrentPage, useWorkspaceState} from "@/context";
-import {tabPageIdOf} from "@/state/app";
+import {tabPageIndexOf} from "@/state/app";
 
 import {useCloseTabPage} from "./tabPageActions";
 
@@ -15,9 +15,6 @@ import {useCloseTabPage} from "./tabPageActions";
  * Browser chrome may intercept `Ctrl+T`/`Ctrl+W` in a plain browser, but the
  * desktop app can handle them (it defines no menu accelerator). Every action
  * also has a mouse path, so the app does not depend on these chords.
- *
- * Must be called below `TabPageRuntimesContext`, because closing a tab page
- * disposes its runtime.
  */
 export const createTabPageShortcuts = () => {
     const [, setWorkspace] = useWorkspaceState();
@@ -40,11 +37,11 @@ export const createTabPageShortcuts = () => {
                     setWorkspace(current => current.withHomePage());
                     return;
                 case "KeyW": {
-                    const id = tabPageIdOf(currentPage());
-                    if (id === undefined) return;
+                    const index = tabPageIndexOf(currentPage());
+                    if (index === undefined) return;
 
                     event.preventDefault();
-                    closeTabPage(id);
+                    closeTabPage(index);
                     return;
                 }
             }

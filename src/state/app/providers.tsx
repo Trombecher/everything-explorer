@@ -26,8 +26,9 @@ export const AppStateProvider: ParentComponent<{
     initial: InitialAppStates;
 }> = props => {
     // The workspace is one immutable value with user-driven connection, page
-    // and payload transitions. A signal keeps the value unproxied, so the
-    // `ConnectionClient` identity used by validation and caches stays intact.
+    // and tab page transitions. A signal keeps the value unproxied, so the
+    // `ConnectionClient` identity used by validation and caches stays intact
+    // and the tab page runtimes inside it keep their signal identity.
     const [workspace, setWorkspace] = createSignal(props.initial.workspace);
 
     const [preferences, setPreferences] = createStore(

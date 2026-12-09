@@ -19,7 +19,6 @@ import {
     isCurrentPageError,
 } from "@/state/app";
 import type {SignalStateHandle} from "@/state/app";
-import type {TabPageRuntimes} from "@/ui/tabPages/tabPageRuntimes";
 import {assertNever, errorMessage} from "@/util";
 
 /**
@@ -90,17 +89,6 @@ export type ConnectionOperations = {
 };
 
 /**
- * The tab page runtime registry the connection operations need on removal.
- *
- * It is passed in instead of being read from its context because the component
- * that creates the operations also provides that context, and a context is only
- * visible to descendants.
- */
-export type ConnectionOperationsTabPages = {
-    readonly tabPageRuntimes: TabPageRuntimes;
-};
-
-/**
  * Creates the imperative connection operations.
  *
  * This is deliberately outside the state modules: it owns the backend calls,
@@ -108,10 +96,10 @@ export type ConnectionOperationsTabPages = {
  * results from publishing a client. Every mutation still goes through the
  * workspace setter and returns a new immutable `Workspace`.
  */
-export const createConnectionOperations = (
-    [workspace, setWorkspace]: SignalStateHandle<Workspace>,
-    {tabPageRuntimes}: ConnectionOperationsTabPages,
-): ConnectionOperations => {
+export const createConnectionOperations = ([
+    workspace,
+    setWorkspace,
+]: SignalStateHandle<Workspace>): ConnectionOperations => {
     let generation = 0;
     let operationQueue: Promise<unknown> = Promise.resolve();
 
@@ -315,12 +303,6 @@ export const createConnectionOperations = (
                 disconnectFailure = await stopServerAndClear();
             }
 
-            // Dispose only this connection's runtimes. Collect the ids before
-            // the transition drops the tab pages. `dispose` is idempotent, so
-            // this is a no-op for runtimes that the active-client sweep already
-            // released.
-            const tabPageIds = workspace().tabPageIdsFor(key);
-
             setWorkspace(current => {
                 const index = current.indexOfConnectionKey(key);
                 if (index === undefined) return current;
@@ -354,10 +336,6 @@ export const createConnectionOperations = (
 
                 return next;
             });
-
-            for (const id of tabPageIds) {
-                tabPageRuntimes.dispose(id);
-            }
 
             return disconnectFailure;
         });

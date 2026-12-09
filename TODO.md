@@ -54,9 +54,8 @@ other items stay valid.
 - (34) Better UI for parameter nodes and self-nodes.
 
 - (50) maybe get rid of "secondary" contexts applied in AppShell (Root.tsx),
-  namely `ConnectionOperationsContext`, `AtomNamesContext`, and
-  `TabPageRuntimesContext`? Functionality of those could be moved into the
-  primary state contexts, no? Analysis required.
+  namely `ConnectionOperationsContext` and `AtomNamesContext`? Functionality of
+  those could be moved into the primary state contexts, no? Analysis required.
 
 - (52) Unification of instance properties.
     1. rename them to something like "Instance" or "Knowledge (Management)", or

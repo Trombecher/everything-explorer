@@ -9,38 +9,21 @@ import {
     connectionKey,
 } from "@/state/app/connection";
 import {Preferences} from "@/state/app/preferencesState";
+import {createEvaluateTabPage} from "@/state/app/tabPage";
 import {
-    EmptyConnectionKey,
-    InvalidTabPageId,
     PageType,
-    TabPage,
     Workspace,
-    type TabPagePayload,
+    type OpenTabPage,
 } from "@/state/app/workspaceState";
-import {System, TabPageKind} from "@/state/common";
+import {System} from "@/state/common";
 import {Theme} from "@/state/theme";
 
 import {deserializeAppState, serializeAppState} from "./index";
 
 const text = (value: string) => ({type: ObjectType.Text, text: value}) as const;
 
-const evaluatePayload = (object: ReturnType<typeof text>): TabPagePayload => ({
-    kind: TabPageKind.Evaluate,
-    object,
-});
-
-const tabPage = (
-    id: number,
-    key: string,
-    object: ReturnType<typeof text>,
-): TabPage => {
-    const page = TabPage.create(id, key, evaluatePayload(object));
-    if (page === InvalidTabPageId || page === EmptyConnectionKey) {
-        throw new Error("test tab page input is invalid");
-    }
-
-    return page;
-};
+const tabPage = (key: string, object: ReturnType<typeof text>): OpenTabPage =>
+    createEvaluateTabPage(key, object);
 
 const clipboardWith = (slots: readonly ClipboardSlot[]): Clipboard => {
     const clipboard = Clipboard.create(slots);
@@ -51,12 +34,21 @@ const clipboardWith = (slots: readonly ClipboardSlot[]): Clipboard => {
     return clipboard;
 };
 
+const expressionsOf = (workspace: Workspace): readonly string[] =>
+    workspace.openTabPages.map(page => {
+        const object = page.runtime.currentObject();
+        if (object.type !== ObjectType.Text) {
+            throw new Error("test expression is not text");
+        }
+
+        return object.text;
+    });
+
 const expectEmptyWorkspace = (workspace: Workspace) => {
     expect(workspace.connections).toEqual([]);
     expect(workspace.lastUsedConnectionIndex).toBeUndefined();
     expect(workspace.isConnected()).toBe(false);
     expect(workspace.openTabPages).toEqual([]);
-    expect(workspace.nextTabPageId).toBe(1);
     expect(workspace.currentPage).toEqual({type: PageType.Home});
 };
 
@@ -152,7 +144,7 @@ describe("v2 deserialization", () => {
     const local = new LocalConnection("Local", "C:/knowledge.everything");
     const localKey = connectionKey(local);
 
-    it("restores valid tab pages", () => {
+    it("restores valid tab pages from the legacy id-based shape", () => {
         const state = deserializeAppState({
             version: "2",
             connections: [
@@ -181,13 +173,32 @@ describe("v2 deserialization", () => {
             },
         });
 
-        expect(state.workspace.openTabPages.map(page => page.id)).toEqual([
-            1, 2,
-        ]);
-        expect(state.workspace.nextTabPageId).toBe(3);
+        expect(expressionsOf(state.workspace)).toEqual(["a", "b"]);
         expect(
             state.workspace.openTabPages.map(page => page.connectionKey),
         ).toEqual([localKey, localKey]);
+    });
+
+    it("restores tab pages without legacy ids", () => {
+        const state = deserializeAppState({
+            version: "2",
+            connections: [
+                {type: "local", filePath: local.filePath, name: local.name},
+            ],
+            documents: {
+                open: [
+                    {
+                        connection: localKey,
+                        document: {
+                            kind: "evaluate",
+                            object: {type: "text", text: "a"},
+                        },
+                    },
+                ],
+            },
+        });
+
+        expect(expressionsOf(state.workspace)).toEqual(["a"]);
     });
 
     it("keeps base fields when documents is malformed", () => {
@@ -215,15 +226,6 @@ describe("v2 deserialization", () => {
                 open: [
                     {id: 1, connection: localKey},
                     {
-                        id: "2",
-                        connection: localKey,
-                        document: {
-                            kind: "evaluate",
-                            object: {type: "text", text: "x"},
-                        },
-                    },
-                    {
-                        id: 3,
                         connection: localKey,
                         document: {
                             kind: "unknown",
@@ -231,7 +233,6 @@ describe("v2 deserialization", () => {
                         },
                     },
                     {
-                        id: 4,
                         connection: localKey,
                         document: {
                             kind: "evaluate",
@@ -239,75 +240,6 @@ describe("v2 deserialization", () => {
                         },
                     },
                     {
-                        id: 5,
-                        connection: localKey,
-                        document: {
-                            kind: "evaluate",
-                            object: {type: "text", text: "ok"},
-                        },
-                    },
-                ],
-                nextId: 6,
-            },
-        });
-
-        expect(state.workspace.openTabPages.map(page => page.id)).toEqual([5]);
-        expect(state.workspace.nextTabPageId).toBe(6);
-    });
-
-    it("drops duplicate ids", () => {
-        const state = deserializeAppState({
-            version: "2",
-            connections: [
-                {type: "local", filePath: local.filePath, name: local.name},
-            ],
-            documents: {
-                open: [
-                    {
-                        id: 1,
-                        connection: localKey,
-                        document: {
-                            kind: "evaluate",
-                            object: {type: "text", text: "first"},
-                        },
-                    },
-                    {
-                        id: 1,
-                        connection: localKey,
-                        document: {
-                            kind: "evaluate",
-                            object: {type: "text", text: "second"},
-                        },
-                    },
-                ],
-                nextId: 2,
-            },
-        });
-
-        expect(state.workspace.openTabPages).toHaveLength(1);
-        expect(state.workspace.openTabPages[0]?.payload.kind).toBe(
-            TabPageKind.Evaluate,
-        );
-    });
-
-    it("drops tab pages of removed connections and empty connection keys", () => {
-        const state = deserializeAppState({
-            version: "2",
-            connections: [
-                {type: "local", filePath: local.filePath, name: local.name},
-            ],
-            documents: {
-                open: [
-                    {
-                        id: 1,
-                        connection: "remote:http://missing",
-                        document: {
-                            kind: "evaluate",
-                            object: {type: "text", text: "missing"},
-                        },
-                    },
-                    {
-                        id: 2,
                         connection: "",
                         document: {
                             kind: "evaluate",
@@ -315,7 +247,13 @@ describe("v2 deserialization", () => {
                         },
                     },
                     {
-                        id: 3,
+                        connection: "remote:http://missing",
+                        document: {
+                            kind: "evaluate",
+                            object: {type: "text", text: "missing"},
+                        },
+                    },
+                    {
                         connection: localKey,
                         document: {
                             kind: "evaluate",
@@ -323,14 +261,16 @@ describe("v2 deserialization", () => {
                         },
                     },
                 ],
-                nextId: 4,
             },
         });
 
-        expect(state.workspace.openTabPages.map(page => page.id)).toEqual([3]);
+        expect(expressionsOf(state.workspace)).toEqual(["ok"]);
+        expect(
+            state.workspace.openTabPages.map(page => page.connectionKey),
+        ).toEqual([localKey]);
     });
 
-    it("repairs nextTabPageId from a dropped but valid id", () => {
+    it("drops tab pages of removed connections", () => {
         const state = deserializeAppState({
             version: "2",
             connections: [
@@ -339,83 +279,24 @@ describe("v2 deserialization", () => {
             documents: {
                 open: [
                     {
-                        id: 3,
-                        connection: localKey,
+                        connection: "remote:http://missing",
                         document: {
                             kind: "evaluate",
-                            object: {type: "text", text: "kept"},
+                            object: {type: "text", text: "missing"},
                         },
                     },
                     {
-                        id: 10,
-                        connection: "remote:http://removed",
-                        document: {
-                            kind: "evaluate",
-                            object: {type: "text", text: "dropped"},
-                        },
-                    },
-                ],
-                nextId: 1,
-            },
-        });
-
-        expect(state.workspace.openTabPages.map(page => page.id)).toEqual([3]);
-        expect(state.workspace.nextTabPageId).toBe(11);
-    });
-
-    it.each([
-        ["missing", undefined],
-        ["null", null],
-        ["string", "5"],
-        ["fractional", 2.5],
-        ["negative", -1],
-        ["unsafe", Number.MAX_SAFE_INTEGER + 1],
-    ])("falls back for an invalid %s nextId", (_label, nextId) => {
-        const state = deserializeAppState({
-            version: "2",
-            connections: [
-                {type: "local", filePath: local.filePath, name: local.name},
-            ],
-            documents: {
-                open: [
-                    {
-                        id: 7,
                         connection: localKey,
                         document: {
                             kind: "evaluate",
-                            object: {type: "text", text: "x"},
+                            object: {type: "text", text: "ok"},
                         },
                     },
                 ],
-                nextId,
             },
         });
 
-        expect(state.workspace.nextTabPageId).toBe(8);
-    });
-
-    it("keeps a valid nextId above the highest id", () => {
-        const state = deserializeAppState({
-            version: "2",
-            connections: [
-                {type: "local", filePath: local.filePath, name: local.name},
-            ],
-            documents: {
-                open: [
-                    {
-                        id: 2,
-                        connection: localKey,
-                        document: {
-                            kind: "evaluate",
-                            object: {type: "text", text: "x"},
-                        },
-                    },
-                ],
-                nextId: 42,
-            },
-        });
-
-        expect(state.workspace.nextTabPageId).toBe(42);
+        expect(expressionsOf(state.workspace)).toEqual(["ok"]);
     });
 });
 
@@ -425,15 +306,10 @@ describe("serialization", () => {
     const localKey = connectionKey(local);
     const remoteKey = connectionKey(remote);
 
-    const workspace = Workspace.restore(
-        [local, remote],
-        1,
-        [
-            tabPage(3, localKey, text("local tab")),
-            tabPage(9, remoteKey, text("remote tab")),
-        ],
-        12,
-    );
+    const workspace = Workspace.restore([local, remote], 1, [
+        tabPage(localKey, text("local tab")),
+        tabPage(remoteKey, text("remote tab")),
+    ]);
 
     const slots: readonly ClipboardSlot[] = [
         {name: "One", object: text("slot")},
@@ -459,7 +335,6 @@ describe("serialization", () => {
             documents: {
                 open: [
                     {
-                        id: 3,
                         connection: localKey,
                         document: {
                             kind: "evaluate",
@@ -467,7 +342,6 @@ describe("serialization", () => {
                         },
                     },
                     {
-                        id: 9,
                         connection: remoteKey,
                         document: {
                             kind: "evaluate",
@@ -475,7 +349,6 @@ describe("serialization", () => {
                         },
                     },
                 ],
-                nextId: 12,
             },
         });
     });
@@ -521,12 +394,12 @@ describe("serialization", () => {
             ),
         ).toBe(true);
 
-        expect(restored.workspace.openTabPages.map(page => page.id)).toEqual([
-            3, 9,
+        expect(expressionsOf(restored.workspace)).toEqual([
+            "local tab",
+            "remote tab",
         ]);
         expect(
             restored.workspace.openTabPages.map(page => page.connectionKey),
         ).toEqual([localKey, remoteKey]);
-        expect(restored.workspace.nextTabPageId).toBe(12);
     });
 });

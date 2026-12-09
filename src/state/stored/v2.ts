@@ -1,13 +1,8 @@
 import z from "zod";
 
 import type {InitialAppStates} from "@/state/app/initialStates";
-import {
-    EmptyConnectionKey,
-    InvalidTabPageId,
-    TabPage,
-    Workspace,
-    type TabPagePayload,
-} from "@/state/app/workspaceState";
+import {createEvaluateTabPage} from "@/state/app/tabPage";
+import {type OpenTabPage, Workspace} from "@/state/app/workspaceState";
 import {TabPageKind} from "@/state/common";
 import {isRecord} from "@/util";
 
@@ -35,8 +30,6 @@ export const storedTabPageSchema = z.discriminatedUnion("kind", [
 export type StoredTabPage = z.infer<typeof storedTabPageSchema>;
 
 const storedTabPageEntrySchema = z.object({
-    id: z.number(),
-
     /**
      * `connectionKey` of the knowledge base the tab page belongs to.
      */
@@ -46,34 +39,24 @@ const storedTabPageEntrySchema = z.object({
 });
 
 /**
- * The stored open tab pages and the next id to hand out.
+ * The stored open tab pages.
  *
- * The JSON key is still `documents` so that the v2 format keeps loading. `open`
- * is deliberately `unknown[]`: entries are parsed individually so that one
- * invalid entry drops that tab page only, not the whole list.
- * `Workspace.restore` additionally repairs ids, duplicates, unknown kinds and
- * tab pages of removed connections. The current page is never stored. `nextId`
- * is required here because the writer always emits it.
+ * `open` is deliberately `unknown[]`: entries are parsed individually so that
+ * one invalid entry drops that tab page only, not the whole list.
+ * `Workspace.restore` additionally repairs empty connection keys and tab pages
+ * of removed connections. The current page is never stored.
+ *
+ * Older v2 files also contain an `id` per entry and a top-level `nextId`. Both
+ * were replaced by indices and are ignored, so those files keep loading.
  */
-export const storedTabPagesSchema = z.object({
-    open: z.array(z.unknown()),
-    nextId: z.number(),
-});
+export const storedTabPagesSchema = z.object({open: z.array(z.unknown())});
 
 /**
  * Lenient reader for the tab page section.
  *
- * `nextId` is intentionally `unknown` here and validated separately below:
- * `Workspace.restore` repairs a missing or invalid `nextId` from the ids it
- * keeps, so a bad `nextId` must not discard otherwise valid tab pages. A
- * non-array `open` still restores an empty list.
+ * A non-array `open` still restores an empty list.
  */
-const storedTabPagesReaderSchema = z.object({
-    open: z.array(z.unknown()),
-    nextId: z.unknown().optional(),
-});
-
-const storedNextIdSchema = z.number();
+const storedTabPagesReaderSchema = z.object({open: z.array(z.unknown())});
 
 export type StoredTabPages = z.infer<typeof storedTabPagesSchema>;
 
@@ -91,23 +74,26 @@ export type StoredAppState = z.infer<typeof storedAppStateSchema>;
  */
 export type PersistedAppStates = v1.PersistedAppStates;
 
-const storedTabPageFromPayload = (payload: TabPagePayload): StoredTabPage => {
-    switch (payload.kind) {
+const storedTabPageFromPage = (page: OpenTabPage): StoredTabPage => {
+    switch (page.kind) {
         case TabPageKind.Evaluate:
             return {
                 kind: "evaluate",
-                object: objectToStoredObject(payload.object),
+                object: objectToStoredObject(page.runtime.currentObject()),
             };
     }
 };
 
-const payloadFromStored = (stored: StoredTabPage): TabPagePayload => {
+const openTabPageFromStored = (
+    connection: string,
+    stored: StoredTabPage,
+): OpenTabPage => {
     switch (stored.kind) {
         case "evaluate":
-            return {
-                kind: TabPageKind.Evaluate,
-                object: storedObjectToObject(stored.object),
-            };
+            return createEvaluateTabPage(
+                connection,
+                storedObjectToObject(stored.object),
+            );
     }
 };
 
@@ -120,50 +106,27 @@ const payloadFromStored = (stored: StoredTabPage): TabPagePayload => {
 const storedTabPagesOf = (stored: unknown): unknown =>
     isRecord(stored) ? stored.documents : undefined;
 
-type RestoredTabPages = {
-    readonly open: readonly TabPage[];
-    readonly nextId: number;
-};
-
 /**
  * Restores the tab page list from untrusted data.
  *
  * Entries are validated individually, so a single bad tab page does not discard
- * the others. A non-array `open` restores an empty list. A missing or invalid
- * `nextId` falls back to `1`; `Workspace.restore` recomputes it from the
- * highest valid id that appears in the input.
+ * the others. A non-array `open` restores an empty list.
  */
-const restoreTabPages = (stored: unknown): RestoredTabPages => {
+const restoreTabPages = (stored: unknown): readonly OpenTabPage[] => {
     const parsed = storedTabPagesReaderSchema.safeParse(stored);
-    if (!parsed.success) return {open: [], nextId: 1};
+    if (!parsed.success) return [];
 
-    const open: TabPage[] = [];
+    const open: OpenTabPage[] = [];
 
     for (const entry of parsed.data.open) {
         const entryResult = storedTabPageEntrySchema.safeParse(entry);
         if (!entryResult.success) continue;
 
-        const {id, connection, document} = entryResult.data;
-
-        const candidate = TabPage.create(
-            id,
-            connection,
-            payloadFromStored(document),
-        );
-
-        if (
-            candidate === InvalidTabPageId
-            || candidate === EmptyConnectionKey
-        ) {
-            continue;
-        }
-
-        open.push(candidate);
+        const {connection, document} = entryResult.data;
+        open.push(openTabPageFromStored(connection, document));
     }
 
-    const storedNextId = storedNextIdSchema.safeParse(parsed.data.nextId);
-
-    return {open, nextId: storedNextId.success ? storedNextId.data : 1};
+    return open;
 };
 
 /**
@@ -175,11 +138,9 @@ export const serializeAppState = (
     ...v1.serializeAppState(states),
     documents: {
         open: states.workspace.openTabPages.map(page => ({
-            id: page.id,
             connection: page.connectionKey,
-            document: storedTabPageFromPayload(page.payload),
+            document: storedTabPageFromPage(page),
         })),
-        nextId: states.workspace.nextTabPageId,
     },
 });
 
@@ -194,15 +155,12 @@ export const deserializeAppState = (stored: unknown): InitialAppStates => {
     const base = v1.deserializeAppState(stored);
 
     try {
-        const tabPages = restoreTabPages(storedTabPagesOf(stored));
-
         return {
             ...base,
             workspace: Workspace.restore(
                 base.workspace.connections,
                 base.workspace.lastUsedConnectionIndex,
-                tabPages.open,
-                tabPages.nextId,
+                restoreTabPages(storedTabPagesOf(stored)),
             ),
         };
     } catch {

@@ -187,15 +187,13 @@ export class EvaluateRuntime {
     }
 
     /**
-     * Evaluates the current expression.
+     * The current expression. The evaluate history always has one object, so
+     * index 0 exists.
      *
-     * The object is snapshotted before the asynchronous request. The response
-     * only commits if no later request invalidated it and the runtime is still
-     * alive; a stale iterator is deleted immediately.
+     * This reads the history signal, so a caller inside a tracking scope is
+     * notified when the expression changes.
      */
-    public evaluate(client: ConnectionClient): void {
-        if (this.disposed) return;
-
+    public currentObject(): EverythingObject {
         const object = this.history.object(0);
 
         if (object === NoObjectAtIndex) {
@@ -207,6 +205,20 @@ export class EvaluateRuntime {
             );
         }
 
+        return object;
+    }
+
+    /**
+     * Evaluates the current expression.
+     *
+     * The object is snapshotted before the asynchronous request. The response
+     * only commits if no later request invalidated it and the runtime is still
+     * alive; a stale iterator is deleted immediately.
+     */
+    public evaluate(client: ConnectionClient): void {
+        if (this.disposed) return;
+
+        const object = this.currentObject();
         const token = ++this.requestToken;
 
         this.disposeLazy();

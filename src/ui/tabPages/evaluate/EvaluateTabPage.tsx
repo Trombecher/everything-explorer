@@ -6,8 +6,7 @@ import {requestFailureDetail} from "@/connect/errors";
 import {useWorkspaceState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
-import type {TabPageId} from "@/state/app";
-import {TabPageKind} from "@/state/common";
+import {EvaluateState, type EvaluateRuntime} from "@/state/app";
 import {createObjectSelectionFocus} from "@/ui/objects/focus";
 import {NoObjectAtIndex} from "@/ui/objects/history";
 import {LayoutMode} from "@/ui/objects/layout";
@@ -18,7 +17,6 @@ import Button from "@/ui/reuse/Button";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import WidthMeasurer from "@/ui/reuse/WidthMeasurer";
 
-import {EvaluateState, type EvaluateRuntime} from "./evaluateRuntime";
 import LazyResultView from "./LazyResultView";
 
 /**
@@ -29,11 +27,8 @@ import LazyResultView from "./LazyResultView";
  * tab pages or fixed pages unmounts the pane without discarding the expression,
  * the result or the loaded lazy pages.
  */
-export default (props: {
-    readonly id: TabPageId;
-    readonly runtime: EvaluateRuntime;
-}) => {
-    const [workspace, setWorkspace] = useWorkspaceState();
+export default (props: {readonly runtime: EvaluateRuntime}) => {
+    const [workspace] = useWorkspaceState();
     const translate = useTranslate();
 
     const evaluate = () => {
@@ -55,40 +50,6 @@ export default (props: {
                 "there is a bug in the code; invariant `the evaluate history has one object` is violated",
             );
         }
-
-        commitPayload(object);
-    };
-
-    /**
-     * The current expression object. The evaluate history always has one
-     * object, so index 0 exists.
-     */
-    const currentObject = (): EverythingObject => {
-        const object = props.runtime.history.object(0);
-
-        if (object === NoObjectAtIndex) {
-            // Proven unreachable: `EvaluateRuntime` creates the history with
-            // exactly one object and every edit replaces index 0, so the
-            // current entry always has an object at index 0.
-            throw new Error(
-                "there is a bug in the code; invariant `the evaluate history has one object` is violated",
-            );
-        }
-
-        return object;
-    };
-
-    /**
-     * Persists the expression in the tab page payload so a later mount (or a
-     * persisted state) sees the last expression. `withPayload` compares with
-     * `objectsEqual`, so redundant commits are no-ops.
-     */
-    const commitPayload = (object: EverythingObject) => {
-        const id = props.id;
-
-        setWorkspace(current =>
-            current.withPayload(id, {kind: TabPageKind.Evaluate, object}),
-        );
     };
 
     const errorState = () => {
@@ -144,9 +105,7 @@ export default (props: {
                         event.currentTarget.scrollTop;
                 }}
                 onKeyDown={event =>
-                    handleHistoryKeyDown(event, props.runtime.history, () =>
-                        commitPayload(currentObject()),
-                    )
+                    handleHistoryKeyDown(event, props.runtime.history)
                 }
             >
                 <div class="flex items-center gap-2">
@@ -165,7 +124,7 @@ export default (props: {
                                 <ObjectView
                                     indentLeft={false}
                                     siblingCount={1}
-                                    object={currentObject()}
+                                    object={props.runtime.currentObject()}
                                     setObject={setObject}
                                     path={[]}
                                     widthBudgetInPixels={widthBudgetInPixels()}

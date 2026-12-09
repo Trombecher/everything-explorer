@@ -5,7 +5,6 @@ import {Phrase} from "@/i18n/phrases";
 import {
     AppStateProvider,
     type InitialAppStates,
-    useActiveConnectionClient,
     useActiveConnectionKey,
     useTranslate,
     useWorkspaceState,
@@ -17,10 +16,7 @@ import {
 import {createEnvironmentSync} from "@/ui/environmentSync";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createTabPageShortcuts} from "@/ui/tabPages/createTabPageShortcuts";
-import {
-    createTabPageRuntimes,
-    TabPageRuntimesContext,
-} from "@/ui/tabPages/tabPageRuntimes";
+import {createTabPageLifetimes} from "@/ui/tabPages/tabPageLifetimes";
 
 import App from "./ui/App";
 import {AtomNamesContext, createAtomNames} from "./ui/objects/atoms/atomNames";
@@ -31,19 +27,6 @@ export default (props: {readonly initialState: InitialAppStates}) => (
         <AppShell />
     </AppStateProvider>
 );
-
-/**
- * Installs the tab page shortcuts inside the runtime registry.
- *
- * Closing a tab page disposes its runtime, so the shortcuts need
- * `TabPageRuntimesContext`. That context is provided by `AppShell` itself and
- * is only visible to descendants, hence this small child component.
- */
-const TabPageShortcuts = () => {
-    createTabPageShortcuts();
-
-    return null;
-};
 
 /**
  * Fallback for the app-level `<Errored>` boundary.
@@ -100,22 +83,15 @@ const UnexpectedErrorFallback = (props: {
 const AppShell = () => {
     const [workspace, setWorkspace] = useWorkspaceState();
 
-    // Runtime owners only care about the client identity; the memo keeps a
-    // payload edit, rename, add or remove from sweeping runtimes or
-    // invalidating layout caches for an unchanged knowledge base.
-    const connectionClient = useActiveConnectionClient();
+    // The atom names only care about the knowledge base identity; the memo
+    // keeps a rename, add or remove from invalidating caches for an unchanged
+    // connection.
     const connectionKey = useActiveConnectionKey();
 
-    // The registry owns tab page runtimes for the app lifetime, including the
-    // page-unload and teardown sweeps that delete outstanding iterators. It is
-    // created before the connection operations because removing a connection
-    // disposes that connection's runtimes.
-    const tabPageRuntimes = createTabPageRuntimes(connectionClient);
-
-    const connectionOperations = createConnectionOperations(
-        [workspace, setWorkspace],
-        {tabPageRuntimes},
-    );
+    const connectionOperations = createConnectionOperations([
+        workspace,
+        setWorkspace,
+    ]);
 
     const atomNames = createAtomNames(connectionKey);
 
@@ -124,23 +100,22 @@ const AppShell = () => {
     // `createEnvironmentSync` for why it must not live in `App`.
     createEnvironmentSync(connectionOperations);
     createReloadShortcut();
+    createTabPageShortcuts();
+    createTabPageLifetimes();
 
     return (
         <ConnectionOperationsContext value={connectionOperations}>
             <AtomNamesContext value={atomNames}>
-                <TabPageRuntimesContext value={tabPageRuntimes}>
-                    <TabPageShortcuts />
-                    <Errored
-                        fallback={(error, reset) => (
-                            <UnexpectedErrorFallback
-                                error={error()}
-                                reset={reset}
-                            />
-                        )}
-                    >
-                        <App />
-                    </Errored>
-                </TabPageRuntimesContext>
+                <Errored
+                    fallback={(error, reset) => (
+                        <UnexpectedErrorFallback
+                            error={error()}
+                            reset={reset}
+                        />
+                    )}
+                >
+                    <App />
+                </Errored>
             </AtomNamesContext>
         </ConnectionOperationsContext>
     );

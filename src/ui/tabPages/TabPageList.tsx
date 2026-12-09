@@ -8,8 +8,7 @@ import {
     useWorkspaceState,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {tabPageIdOf, type TabPageId} from "@/state/app";
-import {TabPageKind} from "@/state/common";
+import {tabPageIndexOf, type TabPageIndex} from "@/state/app";
 import {useAtomNames} from "@/ui/objects/atoms/atomNames";
 
 import {
@@ -43,62 +42,63 @@ export default (props: {readonly compact?: boolean}) => {
 
     let addButton: HTMLButtonElement | undefined;
 
-    const ids = (): readonly TabPageId[] => tabPages().map(page => page.id);
-
-    const activeTabPageId = (): TabPageId | undefined =>
-        tabPageIdOf(currentPage());
+    const activeTabPageIndex = (): TabPageIndex | undefined =>
+        tabPageIndexOf(currentPage());
 
     /**
      * One title per open tab page of the active connection.
      *
      * The atom names are read here so the titles update when a name is
-     * resolved; the title function itself stays pure.
+     * resolved; the title function itself stays pure. Reading the runtime's
+     * current object also makes the title react to expression edits.
      */
-    const titles = createMemo(() => {
-        const byId = new Map<TabPageId, string>();
+    const titles = createMemo(() =>
+        tabPages().map(
+            page =>
+                tabPageTitle(page.runtime.currentObject(), atomNames.name)
+                ?? translate(Phrase.Evaluate, undefined),
+        ),
+    );
 
-        for (const page of tabPages()) {
-            const title =
-                page.payload.kind === TabPageKind.Evaluate
-                    ? tabPageTitle(page.payload.object, atomNames.name)
-                    : undefined;
+    const tabbableIndex = (): TabPageIndex | undefined => {
+        const active = activeTabPageIndex();
+        const count = tabPages().length;
 
-            byId.set(page.id, title ?? translate(Phrase.Evaluate, undefined));
-        }
-
-        return byId;
-    });
-
-    const tabbableId = (): TabPageId | undefined => {
-        const active = activeTabPageId();
-        const tabPageIds = ids();
-
-        return active !== undefined && tabPageIds.includes(active)
+        return active !== undefined && active < count
             ? active
-            : tabPageIds[0];
+            : count > 0
+              ? 0
+              : undefined;
     };
 
-    const focusTab = (id: TabPageId) => {
-        document.getElementById(tabPageTabId(id))?.focus();
+    const focusTab = (index: TabPageIndex) => {
+        document.getElementById(tabPageTabId(index))?.focus();
     };
 
-    const closeAndFocus = (id: TabPageId) => {
-        const tabPageIds = ids();
-        const index = tabPageIds.indexOf(id);
-        const active = activeTabPageId();
-        const wasActive = active === id;
+    const closeAndFocus = (index: TabPageIndex) => {
+        const count = tabPages().length;
+        const active = activeTabPageIndex();
+        const wasActive = active === index;
 
-        closeTabPage(id);
+        closeTabPage(index);
 
-        const remaining = tabPageIds.filter(candidate => candidate !== id);
+        const remainingCount = count - 1;
         const focusTarget = wasActive
-            ? (remaining[index] ?? remaining[index - 1])
-            : (active ?? remaining[0]);
+            ? index < remainingCount
+                ? index
+                : remainingCount - 1
+            : active === undefined
+              ? remainingCount > 0
+                  ? 0
+                  : undefined
+              : active > index
+                ? active - 1
+                : active;
 
         // Apply the close (and the neighbour activation) before moving focus.
         flush();
 
-        if (focusTarget === undefined) {
+        if (focusTarget === undefined || focusTarget < 0) {
             addButton?.focus();
             return;
         }
@@ -106,12 +106,12 @@ export default (props: {readonly compact?: boolean}) => {
         focusTab(focusTarget);
     };
 
-    const closeOthersAndFocus = (id: TabPageId) => {
-        closeOtherTabPages(id);
+    const closeOthersAndFocus = (index: TabPageIndex) => {
+        closeOtherTabPages(index);
 
-        // The row survives, but re-run the update before moving focus.
+        // The kept row survives, but it moves to the front.
         flush();
-        focusTab(id);
+        focusTab(0);
     };
 
     const closeAllAndFocus = () => {
@@ -125,40 +125,38 @@ export default (props: {readonly compact?: boolean}) => {
      * Moves a tab page to a target index and keeps focus on it, so a keyboard
      * reorder does not have to be re-found after the DOM moved.
      */
-    const reorderAndFocus = (id: TabPageId, targetIndex: number) => {
-        reorderTabPage(id, targetIndex);
+    const reorderAndFocus = (index: TabPageIndex, targetIndex: number) => {
+        reorderTabPage(index, targetIndex);
 
         // Apply the new order before moving focus in the DOM.
         flush();
-        focusTab(id);
+        focusTab(targetIndex);
     };
 
     /**
-     * The tab page id of the tab that contains the focused element, if any.
+     * The index of the tab page that contains the focused element, if any.
      */
-    const focusedTabPageId = (
+    const focusedTabPageIndex = (
         target: EventTarget | null,
-    ): TabPageId | undefined => {
+    ): TabPageIndex | undefined => {
         const focusedTab =
             target instanceof Element ? target.closest('[role="tab"]') : null;
 
         const prefix = "tab-page-tab-";
         if (focusedTab?.id.startsWith(prefix) !== true) return undefined;
 
-        const id = Number(focusedTab.id.slice(prefix.length));
+        const index = Number(focusedTab.id.slice(prefix.length));
 
-        return Number.isSafeInteger(id) ? id : undefined;
+        return Number.isSafeInteger(index) && index >= 0 ? index : undefined;
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-        const tabPageIds = ids();
-        if (tabPageIds.length === 0) return;
+        const count = tabPages().length;
+        if (count === 0) return;
 
-        const active = activeTabPageId();
-        const currentIndex =
-            active === undefined ? 0 : tabPageIds.indexOf(active);
-        const index = currentIndex === -1 ? 0 : currentIndex;
-        const focused = focusedTabPageId(event.target) ?? active;
+        const active = activeTabPageIndex();
+        const index = active !== undefined && active < count ? active : 0;
+        const focused = focusedTabPageIndex(event.target) ?? active;
 
         // Move instead of navigate. Handled before the plain arrow cases so
         // Ctrl+Shift+Arrow never falls through to automatic activation.
@@ -171,18 +169,10 @@ export default (props: {readonly compact?: boolean}) => {
 
             if (focused === undefined) return;
 
-            const focusedIndex = tabPageIds.indexOf(focused);
-            const targetIndex =
-                focusedIndex + (event.key === "ArrowUp" ? -1 : 1);
+            const targetIndex = focused + (event.key === "ArrowUp" ? -1 : 1);
 
             // Ignore the ends instead of wrapping.
-            if (
-                focusedIndex === -1
-                || targetIndex < 0
-                || targetIndex >= tabPageIds.length
-            ) {
-                return;
-            }
+            if (targetIndex < 0 || targetIndex >= count) return;
 
             reorderAndFocus(focused, targetIndex);
             return;
@@ -192,8 +182,7 @@ export default (props: {readonly compact?: boolean}) => {
             case "ArrowDown": {
                 event.preventDefault();
 
-                const next = tabPageIds[(index + 1) % tabPageIds.length];
-                if (next === undefined) return;
+                const next = (index + 1) % count;
 
                 activateTabPage(next);
                 focusTab(next);
@@ -202,11 +191,7 @@ export default (props: {readonly compact?: boolean}) => {
             case "ArrowUp": {
                 event.preventDefault();
 
-                const previous =
-                    tabPageIds[
-                        (index - 1 + tabPageIds.length) % tabPageIds.length
-                    ];
-                if (previous === undefined) return;
+                const previous = (index - 1 + count) % count;
 
                 activateTabPage(previous);
                 focusTab(previous);
@@ -215,29 +200,25 @@ export default (props: {readonly compact?: boolean}) => {
             case "Home": {
                 event.preventDefault();
 
-                const first = tabPageIds[0];
-                if (first === undefined) return;
-
-                activateTabPage(first);
-                focusTab(first);
+                activateTabPage(0);
+                focusTab(0);
                 return;
             }
             case "End": {
                 event.preventDefault();
 
-                const last = tabPageIds[tabPageIds.length - 1];
-                if (last === undefined) return;
+                const last = count - 1;
 
                 activateTabPage(last);
                 focusTab(last);
                 return;
             }
             case "Delete": {
-                const id = focusedTabPageId(event.target) ?? active;
-                if (id === undefined) return;
+                const target = focusedTabPageIndex(event.target) ?? active;
+                if (target === undefined) return;
 
                 event.preventDefault();
-                closeAndFocus(id);
+                closeAndFocus(target);
                 return;
             }
         }
@@ -291,21 +272,20 @@ export default (props: {readonly compact?: boolean}) => {
                     onKeyDown={handleKeyDown}
                 >
                     <For each={tabPages()}>
-                        {(page, index) => (
+                        {(_page, index) => (
                             <TabPageRow
-                                id={page.id}
                                 title={
-                                    titles().get(page.id)
+                                    titles()[index()]
                                     ?? translate(Phrase.Evaluate, undefined)
                                 }
                                 index={index()}
-                                active={page.id === activeTabPageId()}
-                                tabIndex={page.id === tabbableId() ? 0 : -1}
+                                active={index() === activeTabPageIndex()}
+                                tabIndex={index() === tabbableIndex() ? 0 : -1}
                                 compact={props.compact}
-                                onActivate={() => activateTabPage(page.id)}
-                                onClose={() => closeAndFocus(page.id)}
+                                onActivate={() => activateTabPage(index())}
+                                onClose={() => closeAndFocus(index())}
                                 onCloseOthers={() =>
-                                    closeOthersAndFocus(page.id)
+                                    closeOthersAndFocus(index())
                                 }
                                 onCloseAll={closeAllAndFocus}
                                 onReorder={reorderAndFocus}

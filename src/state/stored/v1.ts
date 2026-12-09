@@ -213,7 +213,6 @@ export const deserializeAppState = (stored: unknown): InitialAppStates => {
             (connections ?? []).map(connectionFromStored),
             lastUsedConnectionIndex,
             [],
-            1,
         ),
         preferences: new Preferences(
             languageSettingFromStored(languageSetting),

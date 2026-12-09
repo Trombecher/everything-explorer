@@ -5,13 +5,12 @@ import {requestFailureDetail} from "@/connect/errors";
 import {useWorkspaceState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {ObjectType} from "@/model";
+import type {LazyResultRuntime} from "@/state/app";
 import {LayoutMode} from "@/ui/objects/layout";
 import ObjectView from "@/ui/objects/ObjectView";
 import Button from "@/ui/reuse/Button";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import WidthMeasurer from "@/ui/reuse/WidthMeasurer";
-
-import type {LazyResultRuntime} from "./evaluateRuntime";
 
 /**
  * Renders a lazy result.

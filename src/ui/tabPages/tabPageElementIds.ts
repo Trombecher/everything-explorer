@@ -1,5 +1,7 @@
-import type {TabPageId} from "@/state/app";
+import type {TabPageIndex} from "@/state/app";
 
-export const tabPageTabId = (id: TabPageId): string => `tab-page-tab-${id}`;
+export const tabPageTabId = (index: TabPageIndex): string =>
+    `tab-page-tab-${index}`;
 
-export const tabPagePaneId = (id: TabPageId): string => `tab-page-pane-${id}`;
+export const tabPagePaneId = (index: TabPageIndex): string =>
+    `tab-page-pane-${index}`;

@@ -146,7 +146,7 @@ describe("validationStatusFor", () => {
     const remote = new RemoteConnection("Remote", "http://a");
 
     it("derives the status from the active client", () => {
-        const workspace = Workspace.restore([remote], 0, [], 1);
+        const workspace = Workspace.restore([remote], 0, []);
         const connected = workspace.withActiveConnection(0, clientA);
         if (connected === ConnectionDoesNotExist) {
             throw new Error("test connection failed");
