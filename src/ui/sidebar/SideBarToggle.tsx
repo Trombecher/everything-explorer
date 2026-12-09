@@ -1,3 +1,4 @@
+import {Button} from "@kobalte/core/button";
 import PanelLeftCloseIcon from "@lucide/solid/icons/panel-left-close";
 import PanelLeftOpenIcon from "@lucide/solid/icons/panel-left-open";
 import {Show} from "solid-js";
@@ -16,8 +17,7 @@ export default () => {
     };
 
     return (
-        <button
-            type="button"
+        <Button
             class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-hover active:scale-97"
             title={translate(Phrase.ToggleSidebar, undefined)}
             aria-label={translate(Phrase.ToggleSidebar, undefined)}
@@ -31,6 +31,6 @@ export default () => {
             >
                 <PanelLeftOpenIcon />
             </Show>
-        </button>
+        </Button>
     );
 };
