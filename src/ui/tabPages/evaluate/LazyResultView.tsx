@@ -2,7 +2,7 @@ import ChevronDownIcon from "@lucide/solid/icons/chevron-down";
 import {Show} from "solid-js";
 
 import {requestFailureDetail} from "@/connect/errors";
-import {useWorkspaceState, useTranslate} from "@/context";
+import {useIsWorkspaceBusy, useWorkspaceState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {ObjectType} from "@/model";
 import type {LazyResultRuntime} from "@/state/app";
@@ -21,7 +21,14 @@ import WidthMeasurer from "@/ui/reuse/WidthMeasurer";
  */
 export default (props: {readonly lazy: LazyResultRuntime}) => {
     const [workspace] = useWorkspaceState();
+    const isWorkspaceBusy = useIsWorkspaceBusy();
     const translate = useTranslate();
+
+    const loadMore = () => {
+        if (isWorkspaceBusy()) return;
+
+        props.lazy.loadMore();
+    };
 
     return (
         <div class="flex flex-col gap-2">
@@ -50,9 +57,11 @@ export default (props: {readonly lazy: LazyResultRuntime}) => {
                     <Button
                         class="flex items-center gap-0.5"
                         disabled={
-                            props.lazy.loading() || !workspace().isConnected()
+                            props.lazy.loading()
+                            || isWorkspaceBusy()
+                            || !workspace().isConnected()
                         }
-                        onClick={() => props.lazy.loadMore()}
+                        onClick={loadMore}
                     >
                         <ChevronDownIcon />
                         <span class="pr-1">
@@ -76,7 +85,7 @@ export default (props: {readonly lazy: LazyResultRuntime}) => {
                     <ErrorNotice
                         error={requestFailureDetail(failure())}
                         title={Phrase.LoadMoreFailed}
-                        onRetry={() => props.lazy.loadMore()}
+                        onRetry={loadMore}
                     />
                 )}
             </Show>

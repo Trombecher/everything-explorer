@@ -131,7 +131,8 @@ export default () => {
                             : ButtonSeverity.Primary
                     }
                     disabled={
-                        connectionAction.pending()
+                        workspace().isBusy()
+                        || connectionAction.pending()
                         || (!isConnected()
                             && workspace().lastUsedConnectionId === undefined)
                     }

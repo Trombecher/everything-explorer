@@ -139,6 +139,7 @@ export default (props: {readonly connection: Connection}) => {
                 >
                     <TextField.Input
                         class="w-full rounded-lg bg-transparent px-1 py-0.5 text-sm font-semibold text-fg outline-none placeholder:font-normal placeholder:text-fg-subtle hover:bg-surface-hover focus:bg-surface-hover"
+                        disabled={workspace().isBusy()}
                         placeholder={translate(
                             Phrase.UnnamedConnection,
                             undefined,
@@ -175,7 +176,7 @@ export default (props: {readonly connection: Connection}) => {
 
                     void rowAction.run(operation, props.connection.id);
                 }}
-                disabled={rowAction.pending()}
+                disabled={workspace().isBusy() || rowAction.pending()}
             >
                 <span class="px-2">
                     {translate(
@@ -193,7 +194,7 @@ export default (props: {readonly connection: Connection}) => {
                         props.connection.id,
                     );
                 }}
-                disabled={rowAction.pending()}
+                disabled={workspace().isBusy() || rowAction.pending()}
             />
 
             <Show when={rowAction.error()}>

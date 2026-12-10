@@ -25,10 +25,16 @@ import * as backend from "@/backend/api";
 import type {BlobId, ConnectionClient} from "@/connect";
 import {
     isRequestFailure,
+    isRetiredFailure,
     requestFailureDetail,
     type RequestFailure,
 } from "@/connect/errors";
-import {useWorkspaceState, useTranslate} from "@/context";
+import {
+    useActiveConnectionClient,
+    useIsWorkspaceBusy,
+    useWorkspaceState,
+    useTranslate,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {LocalConnection} from "@/state/app";
 import CopyIcon from "@/ui/icons/actions/CopyIcon";
@@ -262,27 +268,39 @@ const BlobCard = (props: {
 
 export default () => {
     const [workspace] = useWorkspaceState();
+    const connectionClient = useActiveConnectionClient();
+    const isWorkspaceBusy = useIsWorkspaceBusy();
     const translate = useTranslate();
 
     const [actionError, setActionError] = createSignal<string | undefined>();
 
     let fileInput: HTMLInputElement | undefined;
 
-    const blobs = createMemo<readonly BlobId[] | RequestFailure>(async () => {
-        const client = workspace().connectionClient;
-        if (!client) return [];
+    // Keep the previous list while a connection transition is in flight, so a
+    // switch does not blank the gallery and no request reaches the retiring
+    // client. A retired failure that slips through is stale work, not an error.
+    const blobs = createMemo<readonly BlobId[] | RequestFailure>(
+        async previous => {
+            if (isWorkspaceBusy()) return previous ?? [];
 
-        const ids = await client.blobIds();
+            const client = connectionClient();
+            if (!client) return [];
 
-        if (isRequestFailure(ids)) return ids;
+            const ids = await client.blobIds();
 
-        // `ids` is owned by the client and readonly, so sort a copy.
-        return [...ids].sort();
-    });
+            if (isRetiredFailure(ids)) return previous ?? [];
+            if (isRequestFailure(ids)) return ids;
+
+            // `ids` is owned by the client and readonly, so sort a copy.
+            return [...ids].sort();
+        },
+    );
 
     const blobsFailure = createMemo(() => {
         const current = blobs();
-        return isRequestFailure(current) ? current : undefined;
+        return isRequestFailure(current) && !isRetiredFailure(current)
+            ? current
+            : undefined;
     });
 
     const loadedBlobIds = createMemo<readonly BlobId[]>(() => {
@@ -304,13 +322,23 @@ export default () => {
 
     const upload = createAsyncAction(
         async (files: readonly File[]): Promise<void | RequestFailure> => {
-            const client = workspace().connectionClient;
+            const current = workspace();
+            if (current.isBusy()) return;
+
+            const client = current.connectionClient;
             if (!client || files.length === 0) return;
 
             try {
                 for (const file of files) {
                     const data = new Uint8Array(await file.arrayBuffer());
                     const failure = await client.putBlob(data);
+
+                    if (isRetiredFailure(failure)) {
+                        // The client was retired by a connection switch, so the
+                        // remaining files are stale work. The source reload after
+                        // the switch reseeds the list; do not show an error.
+                        return;
+                    }
 
                     if (isRequestFailure(failure)) return failure;
                 }
@@ -336,7 +364,10 @@ export default () => {
         ) => Promise<unknown>,
     ) =>
         createAsyncAction(async () => {
-            const client = workspace().connectionClient;
+            const current = workspace();
+            if (current.isBusy()) return;
+
+            const client = current.connectionClient;
             if (!client) return;
 
             try {
@@ -371,7 +402,8 @@ export default () => {
     };
 
     const busy = () =>
-        upload.pending()
+        workspace().isBusy()
+        || upload.pending()
         || uploadFromFileSystem.pending()
         || moveFromFileSystem.pending();
 

@@ -5,7 +5,11 @@ import TriangleExclamationPointIcon from "@lucide/solid/icons/triangle-exclamati
 import {createMemo, Show} from "solid-js";
 
 import {KnowledgeValidationResult} from "@/connect";
-import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
+import {
+    isRequestFailure,
+    isRetiredFailure,
+    requestFailureDetail,
+} from "@/connect/errors";
 import {
     useWorkspaceState,
     useTranslate,
@@ -90,7 +94,10 @@ export default () => {
             : 0;
 
     const validate = async (keepResult = false) => {
-        const connectionClient = workspace().connectionClient;
+        const workspaceValue = workspace();
+        if (workspaceValue.isBusy()) return;
+
+        const connectionClient = workspaceValue.connectionClient;
         if (!connectionClient || status().kind === ValidationStatus.Validating)
             return;
 
@@ -104,6 +111,12 @@ export default () => {
                     current.withProgress(connectionClient, {validated, total}),
                 ),
         );
+
+        if (isRetiredFailure(validated)) {
+            // Stale work from a connection switch: do not render an error
+            // snapshot for the retired client.
+            return;
+        }
 
         if (isRequestFailure(validated)) {
             setValidation(current =>
@@ -120,10 +133,19 @@ export default () => {
     const addStatement = async (
         statement: MissingStatement,
     ): Promise<boolean> => {
-        const connectionClient = workspace().connectionClient;
+        const workspaceValue = workspace();
+        if (workspaceValue.isBusy()) return false;
+
+        const connectionClient = workspaceValue.connectionClient;
         if (!connectionClient) return false;
 
         const failure = await addMissingStatement(connectionClient, statement);
+
+        if (isRetiredFailure(failure)) {
+            // Stale work from a connection switch: drop it without an error
+            // snapshot. The source reload after the switch reseeds the result.
+            return false;
+        }
 
         if (isRequestFailure(failure)) {
             // The error has already been reported; do not reject, so the
@@ -158,7 +180,11 @@ export default () => {
                 <div class="flex items-center gap-2">
                     <Button
                         class="flex items-center gap-0.5"
-                        disabled={validating() || !workspace().isConnected()}
+                        disabled={
+                            validating()
+                            || workspace().isBusy()
+                            || !workspace().isConnected()
+                        }
                         onClick={() => void validate()}
                     >
                         <Show

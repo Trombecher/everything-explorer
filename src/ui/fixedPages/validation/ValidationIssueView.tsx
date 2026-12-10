@@ -12,7 +12,7 @@ import {
 } from "solid-js";
 
 import {KnowledgeIssue, ObjectIssue, PropertyIssue} from "@/connect";
-import {useTranslate} from "@/context";
+import {useIsWorkspaceBusy, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
@@ -163,10 +163,11 @@ const RepairButton = (props: {
     readonly addStatement: AddMissingStatement;
 }) => {
     const translate = useTranslate();
+    const isWorkspaceBusy = useIsWorkspaceBusy();
     const [adding, setAdding] = createSignal(false);
 
     const add = async () => {
-        if (adding()) return;
+        if (adding() || isWorkspaceBusy()) return;
 
         setAdding(true);
         try {
@@ -182,7 +183,7 @@ const RepairButton = (props: {
         <Button
             severity={ButtonSeverity.Secondary}
             class="flex w-fit items-center gap-0.5 px-2"
-            disabled={adding()}
+            disabled={adding() || isWorkspaceBusy()}
             onClick={() => void add()}
         >
             <Show when={adding()} fallback={<PlusIcon />}>

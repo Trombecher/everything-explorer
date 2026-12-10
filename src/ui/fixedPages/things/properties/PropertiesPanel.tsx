@@ -5,8 +5,18 @@ import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
 import {createEffect, createMemo, For, Loading, refresh, Show} from "solid-js";
 
-import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
-import {useWorkspaceState, useTranslate} from "@/context";
+import {
+    isRequestFailure,
+    isRetiredFailure,
+    requestFailureDetail,
+    type RequestFailure,
+} from "@/connect/errors";
+import {
+    useActiveConnectionClient,
+    useIsWorkspaceBusy,
+    useWorkspaceState,
+    useTranslate,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
@@ -39,19 +49,33 @@ export default (props: {
     readonly close: () => void;
 }) => {
     const [workspace] = useWorkspaceState();
+    const connectionClient = useActiveConnectionClient();
+    const isWorkspaceBusy = useIsWorkspaceBusy();
     const translate = useTranslate();
     const name = createAtomName(() => props.selectedAtom);
 
-    const properties = createMemo(async () => {
-        const connectionClient = workspace().connectionClient;
-        if (!connectionClient) return [];
+    // Keep the previous properties while a connection transition is in flight,
+    // so a switch does not blank the panel and no request reaches the retiring
+    // client. The memo re-runs when the new client identity lands. A retired
+    // failure that slips through is stale work, not a displayable error.
+    const properties = createMemo<readonly EverythingObject[] | RequestFailure>(
+        async previous => {
+            if (isWorkspaceBusy()) return previous ?? [];
 
-        return connectionClient.propertiesOfObject(props.selectedAtom);
-    });
+            const client = connectionClient();
+            if (!client) return [];
+
+            const result = await client.propertiesOfObject(props.selectedAtom);
+
+            return isRetiredFailure(result) ? (previous ?? []) : result;
+        },
+    );
 
     const propertiesFailure = createMemo(() => {
         const current = properties();
-        return isRequestFailure(current) ? current : undefined;
+        return isRequestFailure(current) && !isRetiredFailure(current)
+            ? current
+            : undefined;
     });
 
     const loadedProperties = createMemo<readonly EverythingObject[]>(() => {

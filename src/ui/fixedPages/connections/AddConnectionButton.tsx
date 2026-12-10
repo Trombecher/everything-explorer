@@ -16,7 +16,7 @@ import {
 import AddRemoteConnectionDialog from "./AddRemoteConnectionDialog";
 
 export default () => {
-    const [, requestTransition] = useWorkspaceState();
+    const [workspace, requestTransition] = useWorkspaceState();
     const translate = useTranslate();
 
     const [remoteDialogOpen, setRemoteDialogOpen] = createSignal(false);
@@ -73,7 +73,10 @@ export default () => {
     return (
         <>
             <DropdownMenu>
-                <DropdownMenu.Trigger class="flex rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-expanded:bg-primary-active">
+                <DropdownMenu.Trigger
+                    class="flex rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-primary-active"
+                    disabled={workspace().isBusy()}
+                >
                     <span>{translate(Phrase.AddKnowledgeBase, undefined)}</span>
                     <DropdownMenu.Icon class="origin-center transition-transform data-expanded:-scale-100">
                         <ChevronDownIcon />
@@ -84,12 +87,14 @@ export default () => {
                         <For each={entries()}>
                             {entry => (
                                 <DropdownMenu.Item
-                                    disabled={entry.disabled}
+                                    disabled={
+                                        entry.disabled || workspace().isBusy()
+                                    }
                                     onClick={entry.handler}
                                     title={entry.title}
                                     class={[
                                         "flex gap-1 rounded-xl py-1 pr-3 pl-1",
-                                        entry.disabled
+                                        entry.disabled || workspace().isBusy()
                                             ? "cursor-not-allowed text-fg-subtle"
                                             : "hover:bg-primary hover:text-on-primary active:scale-97",
                                     ]}

@@ -7,8 +7,13 @@ import {
     untrack,
 } from "solid-js";
 
-import {isRequestFailure, type RequestFailure} from "@/connect/errors";
-import {useWorkspaceState} from "@/context";
+import type {ConnectionClient} from "@/connect";
+import {
+    isRequestFailure,
+    isRetiredFailure,
+    type RequestFailure,
+} from "@/connect/errors";
+import {useIsWorkspaceBusy, useWorkspaceState} from "@/context";
 import {objectsEqual, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 import {ObjectHistory} from "@/ui/objects/history";
@@ -18,6 +23,7 @@ export const createPropertySync = (
     properties: Accessor<readonly EverythingObject[]>,
 ) => {
     const [workspace] = useWorkspaceState();
+    const isWorkspaceBusy = useIsWorkspaceBusy();
 
     const clientAndAtom = () => {
         const connectionClient = workspace().connectionClient;
@@ -74,6 +80,17 @@ export const createPropertySync = (
      * `syncedObjects`.
      */
     let pendingSync: readonly EverythingObject[] | undefined;
+
+    /**
+     * The client that `pendingSync` was queued against.
+     *
+     * A pending edit must only be sent to the connection it was made on. When
+     * the client identity changes (a switch, reconnect or disconnect), the new
+     * source reload reseeds the history and the pending edit is dropped instead
+     * of being applied to another knowledge base.
+     */
+    let pendingClient: ConnectionClient | undefined;
+
     let syncInProgress = false;
 
     /**
@@ -82,6 +99,11 @@ export const createPropertySync = (
      * cannot resurrect the sync or show an error.
      */
     let disposed = false;
+
+    const clearPending = () => {
+        pendingSync = undefined;
+        pendingClient = undefined;
+    };
 
     /**
      * Reconciles the server with `pendingSync`.
@@ -97,7 +119,23 @@ export const createPropertySync = (
         // must not make the effect that starts it depend on them.
         const current = untrack(clientAndAtom);
         if (!current) {
-            pendingSync = undefined;
+            clearPending();
+            return;
+        }
+
+        // Never start a knowledge request while a connection transition is in
+        // flight. The edit stays pending; the idle effect below retries it once
+        // the new client identity has landed.
+        if (untrack(() => workspace().isBusy())) return;
+
+        // A pending edit belongs to the client it was made on. A changed client
+        // means the old one was retired and the source reload will reseed the
+        // history, so do not apply the edit to a different knowledge base.
+        if (
+            pendingSync !== undefined
+            && pendingClient !== current.connectionClient
+        ) {
+            clearPending();
             return;
         }
 
@@ -129,6 +167,15 @@ export const createPropertySync = (
                             selectedAtom,
                             {add, remove},
                         );
+
+                        if (isRetiredFailure(failure)) {
+                            // The client was retired by a connection switch, so
+                            // this pass is stale work. Drop the pending edit
+                            // instead of showing an error; the source reload
+                            // after the switch reseeds the history.
+                            clearPending();
+                            return;
+                        }
 
                         if (isRequestFailure(failure)) {
                             // Stop this pass. `syncedObjects` still names the
@@ -172,6 +219,7 @@ export const createPropertySync = (
 
         setLastError(undefined);
         pendingSync = current.objects();
+        pendingClient = clientAndAtom()?.connectionClient;
         syncProperties(current);
     };
 
@@ -179,7 +227,7 @@ export const createPropertySync = (
         // Stop the loop after its current request. Signal writes are guarded by
         // `disposed`; there is no server-side resource to release here.
         disposed = true;
-        pendingSync = undefined;
+        clearPending();
     });
 
     /**
@@ -201,14 +249,39 @@ export const createPropertySync = (
 
             if (sourceChanged) {
                 syncedObjects = objects;
-                pendingSync = undefined;
+                clearPending();
                 return;
             }
 
             if (objects === syncedObjects) return;
 
             pendingSync = objects;
+            pendingClient = untrack(() => workspace().connectionClient);
+
+            if (untrack(() => workspace().isBusy())) return;
+
             syncProperties(current);
+        },
+    );
+
+    /**
+     * Retries a queued edit once the connection transition settled.
+     *
+     * The compute only tracks the busy flag; the apply callback is untracked
+     * and starts the sync imperatively. A pending edit from another client is
+     * dropped here because that client has been retired.
+     */
+    createEffect(
+        () => isWorkspaceBusy(),
+        busy => {
+            if (busy || disposed || pendingSync === undefined) return;
+
+            if (pendingClient !== untrack(() => workspace().connectionClient)) {
+                clearPending();
+                return;
+            }
+
+            syncProperties(history());
         },
     );
 

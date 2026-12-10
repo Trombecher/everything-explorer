@@ -2,7 +2,11 @@ import {createMemo, isPending, type Accessor} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
 import {isRequestFailure} from "@/connect/errors";
-import {useActiveConnectionClient, useTranslate} from "@/context";
+import {
+    useActiveConnectionClient,
+    useIsWorkspaceBusy,
+    useTranslate,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
@@ -35,13 +39,19 @@ export const createAtomName = (
     atom: Accessor<Atom>,
 ): Accessor<string | undefined> => {
     const connectionClient = useActiveConnectionClient();
+    const isWorkspaceBusy = useIsWorkspaceBusy();
     const translate = useTranslate();
     const atomNames = useAtomNames();
 
     const loadedNames = createMemo<LoadedNames | undefined>(
-        () => {
+        previous => {
             const client = connectionClient();
             if (!client) return undefined;
+
+            // Do not start a name request against a client that is being
+            // retired. Keep the previous names; once the new client identity
+            // lands, the memo re-runs and fetches from it.
+            if (isWorkspaceBusy()) return previous;
 
             // Read the atom outside the fetch error handling: a pending or
             // failed atom read must not be confused with a failed names fetch.

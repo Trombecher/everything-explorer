@@ -8,7 +8,11 @@ import {type JSX} from "@solidjs/web";
 import {createSignal, Show} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
-import {requestFailureDetail, type RequestFailure} from "@/connect/errors";
+import {
+    isRetiredFailure,
+    requestFailureDetail,
+    type RequestFailure,
+} from "@/connect/errors";
 import {useWorkspaceState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {assertNever} from "@/util";
@@ -122,14 +126,18 @@ export default () => {
             );
 
             try {
-                if (operation.kind === OperationKind.Compact) {
-                    return await operation.client.compact();
-                }
+                const result =
+                    operation.kind === OperationKind.Compact
+                        ? await operation.client.compact()
+                        : await changeKnowledge(
+                              operation.client,
+                              operation.change,
+                          );
 
-                return await changeKnowledge(
-                    operation.client,
-                    operation.change,
-                );
+                // A retired client is stale work from a connection switch: no
+                // error notice, the source reload after the switch reseeds the
+                // view.
+                return isRetiredFailure(result) ? undefined : result;
             } finally {
                 setBusy(undefined);
             }
@@ -138,7 +146,10 @@ export default () => {
     );
 
     const run = (change: KnowledgeChange) => {
-        const connectionClient = workspace().connectionClient;
+        const current = workspace();
+        if (current.isBusy()) return;
+
+        const connectionClient = current.connectionClient;
         if (!connectionClient) return;
 
         void action.run({
@@ -181,7 +192,10 @@ export default () => {
     };
 
     const compact = () => {
-        const connectionClient = workspace().connectionClient;
+        const current = workspace();
+        if (current.isBusy()) return;
+
+        const connectionClient = current.connectionClient;
         if (!connectionClient) return;
 
         void action.run({
@@ -191,7 +205,8 @@ export default () => {
     };
 
     const disabled = () =>
-        workspace().connectionClient === undefined
+        workspace().isBusy()
+        || workspace().connectionClient === undefined
         || busy() !== undefined
         || action.pending();
 

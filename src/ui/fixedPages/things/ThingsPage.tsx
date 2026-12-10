@@ -96,11 +96,13 @@ export default () => {
                         onSearchExpandedChange={setIsSearchExpanded}
                         onAddThing={generateAndSearchNewAtom}
                         addThingDisabled={
-                            workspace().connectionClient === undefined
+                            workspace().isBusy()
+                            || workspace().connectionClient === undefined
                         }
                         onRefreshThings={refreshAtoms}
                         refreshThingsDisabled={
-                            workspace().connectionClient === undefined
+                            workspace().isBusy()
+                            || workspace().connectionClient === undefined
                         }
                     />
                 </div>

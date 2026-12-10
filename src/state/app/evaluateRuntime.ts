@@ -6,7 +6,11 @@ import {
     type ConnectionClient,
     type LazyObjectIterator,
 } from "@/connect";
-import {isRequestFailure, type RequestFailure} from "@/connect/errors";
+import {
+    isRequestFailure,
+    isRetiredFailure,
+    type RequestFailure,
+} from "@/connect/errors";
 import {type EverythingObject} from "@/model";
 import {NoObjectAtIndex, ObjectHistory} from "@/ui/objects/history";
 import {
@@ -104,6 +108,14 @@ export class LazyResultRuntime {
                 const page = await this.iterator.next(LAZY_PAGE_SIZE);
 
                 if (this.disposed) return;
+
+                if (isRetiredFailure(page)) {
+                    // Stale work from a connection switch. Keep the loaded
+                    // pages as they are instead of showing an error; the
+                    // runtime is disposed when the result is cleared on the
+                    // client-identity change.
+                    return;
+                }
 
                 if (isRequestFailure(page)) {
                     this.setError(page);
@@ -237,6 +249,14 @@ export class EvaluateRuntime {
                     void result.iterator.delete();
                 }
 
+                return;
+            }
+
+            if (isRetiredFailure(result)) {
+                // The client was retired by a connection switch while this
+                // evaluation was in flight. That is stale work, not an error:
+                // return to idle instead of showing a failure notice.
+                this.setState({kind: EvaluateState.Idle});
                 return;
             }
 

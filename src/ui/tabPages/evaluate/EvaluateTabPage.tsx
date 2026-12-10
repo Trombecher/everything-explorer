@@ -32,7 +32,10 @@ export default (props: {readonly runtime: EvaluateRuntime}) => {
     const translate = useTranslate();
 
     const evaluate = () => {
-        const client = workspace().connectionClient;
+        const current = workspace();
+        if (current.isBusy()) return;
+
+        const client = current.connectionClient;
         if (client === undefined) return;
 
         props.runtime.evaluate(client);
@@ -141,6 +144,7 @@ export default (props: {readonly runtime: EvaluateRuntime}) => {
                         class="flex items-center gap-0.5"
                         disabled={
                             props.runtime.state().kind === EvaluateState.Loading
+                            || workspace().isBusy()
                             || !workspace().isConnected()
                         }
                         onClick={evaluate}
