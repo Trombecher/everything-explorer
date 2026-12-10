@@ -6,12 +6,12 @@ import {TabPageKind} from "@/state/common";
 import {assertNever} from "@/util";
 
 import {type Connection, type ConnectionId} from "./connection";
-import type {SignalStateHandle} from "./stateHandle";
 import {
     createEvaluateTabPage,
     type OpenTabPage,
     type TabPageId,
 } from "./tabPage";
+import type {WorkspaceHandle} from "./workspaceTransition";
 
 export type {EvaluateTabPage, OpenTabPage, TabPageId} from "./tabPage";
 export type {ConnectionId} from "./connection";
@@ -1187,12 +1187,35 @@ export const isCurrentPageError = (
     || value === TabPageNotInActiveConnection;
 
 /**
- * The accessor/setter pair for the workspace state.
+ * The workspace value and the transition function that changes it.
+ *
+ * The controller owns the underlying signal and is its only writer, so a
+ * consumer can never replace the workspace with a hand-built value.
  */
-export const WorkspaceStateContext =
-    createContext<SignalStateHandle<Workspace>>();
+export const WorkspaceStateContext = createContext<WorkspaceHandle>();
 
 export const useWorkspaceState = () => useContext(WorkspaceStateContext);
+
+/**
+ * The connection lifecycle activity that is currently in flight.
+ *
+ * Kept as its own memo so readers that only care about the lifecycle do not
+ * re-run for unrelated workspace transitions.
+ */
+export const useWorkspaceActivity = () => {
+    const [workspace] = useWorkspaceState();
+
+    return createMemo(() => workspace().activity);
+};
+
+/**
+ * Whether a connection lifecycle transition is in flight.
+ */
+export const useIsWorkspaceBusy = () => {
+    const [workspace] = useWorkspaceState();
+
+    return createMemo(() => workspace().isBusy());
+};
 
 /**
  * The page that is currently shown. This is a field of the workspace state; the

@@ -13,6 +13,7 @@ import {
 } from "./systemTheme";
 import {Validation, ValidationStateContext} from "./validationState";
 import {WorkspaceStateContext} from "./workspaceState";
+import type {WorkspaceHandle} from "./workspaceTransition";
 
 /**
  * Creates one independent store (or signal) per state module and provides the
@@ -24,13 +25,13 @@ import {WorkspaceStateContext} from "./workspaceState";
  */
 export const AppStateProvider: ParentComponent<{
     initial: InitialAppStates;
+    workspace: WorkspaceHandle;
 }> = props => {
     // The workspace is one immutable value with user-driven connection, page
-    // and tab page transitions. A signal keeps the value unproxied, so the
-    // `ConnectionClient` identity used by validation and caches stays intact
-    // and the tab page runtimes inside it keep their signal identity.
-    const [workspace, setWorkspace] = createSignal(props.initial.workspace);
-
+    // and tab page transitions. The controller owns its signal and setter (the
+    // signal keeps the value unproxied, so the `ConnectionClient` identity used
+    // by validation and caches stays intact and the tab page runtimes inside it
+    // keep their signal identity); this provider only forwards the handle.
     const [preferences, setPreferences] = createStore(
         props.initial.preferences ?? defaultPreferences(),
     );
@@ -82,7 +83,7 @@ export const AppStateProvider: ParentComponent<{
     });
 
     return (
-        <WorkspaceStateContext value={[workspace, setWorkspace]}>
+        <WorkspaceStateContext value={props.workspace}>
             <PreferencesStateContext
                 value={[() => preferences, setPreferences]}
             >

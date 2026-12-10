@@ -4,6 +4,7 @@ export {
     useBrowserLanguage,
     useClipboardState,
     useCurrentPage,
+    useIsWorkspaceBusy,
     useLanguage,
     useLayoutState,
     usePreferencesState,
@@ -12,7 +13,6 @@ export {
     useTranslate,
     useValidationState,
     useValidationStatus,
+    useWorkspaceActivity,
     useWorkspaceState,
 } from "./state/app";
-
-export {useConnectionOperations} from "./ui/connectionOperations";

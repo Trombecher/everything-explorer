@@ -4,7 +4,7 @@ import {createEffect} from "solid-js";
 import {useWorkspaceState} from "@/context";
 import {ObjectType} from "@/model";
 import type {Atom} from "@/model/atoms";
-import {ConnectionRequired} from "@/state/app";
+import {TransitionType} from "@/state/app";
 import BigIntTextField from "@/ui/reuse/BigIntTextField";
 
 import {useAtomNames} from "../../atoms/atomNames";
@@ -17,7 +17,7 @@ export default (props: {
     readonly setAtom: ((newAtom: Atom) => void) | undefined;
 }) => {
     const atomNames = useAtomNames();
-    const [workspace, setWorkspace] = useWorkspaceState();
+    const [workspace, requestTransition] = useWorkspaceState();
     const name = createAtomName(() => props.atom);
 
     /**
@@ -30,20 +30,9 @@ export default (props: {
     const selectInThingsPage = (atom: Atom) => {
         if (workspace().activeConnectionId() === undefined) return;
 
-        setWorkspace(current => {
-            const next = current.withAtomSearchText(atom.value.toString());
-
-            if (next === ConnectionRequired) {
-                // Unreachable: the active connection check above and this
-                // synchronous updater observe the same connected workspace,
-                // and `withAtomSearchText` only fails while disconnected.
-
-                throw new Error(
-                    "there is a bug in the code; invariant `workspace is connected` is violated",
-                );
-            }
-
-            return next;
+        void requestTransition({
+            type: TransitionType.SetAtomSearchText,
+            text: atom.value.toString(),
         });
     };
 

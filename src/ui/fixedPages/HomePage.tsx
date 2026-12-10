@@ -6,18 +6,14 @@ import UnplugIcon from "@lucide/solid/icons/unplug";
 import {createMemo, Loading, Show} from "solid-js";
 
 import * as backend from "@/backend/api";
-import {
-    useConnectionOperations,
-    useWorkspaceState,
-    useTranslate,
-} from "@/context";
+import {useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {PageType, isCurrentPageError} from "@/state/app";
-import {
-    ConnectionOperationFailure,
-    describeConnectionOperationFailure,
-} from "@/ui/connectionOperations";
+import {PageType, TransitionType, type TransitionFailure} from "@/state/app";
 import {useOpenEvaluateTabPage} from "@/ui/tabPages/tabPageActions";
+import {
+    describeTransitionFailure,
+    transitionFailure,
+} from "@/ui/workspaceTransitions";
 
 import Button, {ButtonSeverity} from "../reuse/Button";
 import {createAsyncAction} from "../reuse/createAsyncAction";
@@ -36,8 +32,7 @@ const isUserNameUnavailable = (value: string | symbol): value is symbol =>
 
 export default () => {
     const translate = useTranslate();
-    const [workspace, setWorkspace] = useWorkspaceState();
-    const connectionOperations = useConnectionOperations();
+    const [workspace, requestTransition] = useWorkspaceState();
     const openEvaluateTabPage = useOpenEvaluateTabPage();
 
     const userName = createMemo<
@@ -64,33 +59,31 @@ export default () => {
         });
 
     const showConnections = () => {
-        setWorkspace(current => {
-            const next = current.withCurrentPage({type: PageType.Connections});
-
-            if (isCurrentPageError(next)) {
-                // Proven unreachable: Connections is a fixed page that never
-                // requires a connection, and the tab page failures only apply
-                // to tab pages.
-
-                throw new Error(
-                    "there is a bug in showConnections; invariant `Connections is always showable` is violated",
-                );
-            }
-
-            return next;
+        void requestTransition({
+            type: TransitionType.ShowPage,
+            page: {type: PageType.Connections},
         });
     };
 
     const connectionAction = createAsyncAction(
-        async (): Promise<void | ConnectionOperationFailure> => {
-            if (isConnected()) return connectionOperations.disconnect();
+        async (): Promise<TransitionFailure | undefined> => {
+            if (isConnected()) {
+                return transitionFailure(
+                    await requestTransition({type: TransitionType.Disconnect}),
+                );
+            }
 
             const connectionId = workspace().lastUsedConnectionId;
-            if (connectionId === undefined) return;
+            if (connectionId === undefined) return undefined;
 
-            return connectionOperations.connect(connectionId);
+            return transitionFailure(
+                await requestTransition({
+                    type: TransitionType.Connect,
+                    connectionId,
+                }),
+            );
         },
-        describeConnectionOperationFailure,
+        describeTransitionFailure,
     );
 
     return (

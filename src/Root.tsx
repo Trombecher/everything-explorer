@@ -5,28 +5,35 @@ import {Phrase} from "@/i18n/phrases";
 import {
     AppStateProvider,
     type InitialAppStates,
+    createWorkspaceController,
     useActiveConnectionId,
     useTranslate,
-    useWorkspaceState,
 } from "@/state/app";
-import {
-    ConnectionOperationsContext,
-    createConnectionOperations,
-} from "@/ui/connectionOperations";
 import {createEnvironmentSync} from "@/ui/environmentSync";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createTabPageShortcuts} from "@/ui/tabPages/createTabPageShortcuts";
 import {createTabPageLifetimes} from "@/ui/tabPages/tabPageLifetimes";
+import {workspaceEnvironment} from "@/ui/workspaceEnvironment";
 
 import App from "./ui/App";
 import {AtomNamesContext, createAtomNames} from "./ui/objects/atoms/atomNames";
 import {createReloadShortcut} from "./ui/reloadShortcut";
 
-export default (props: {readonly initialState: InitialAppStates}) => (
-    <AppStateProvider initial={props.initialState}>
-        <AppShell />
-    </AppStateProvider>
-);
+export default (props: {readonly initialState: InitialAppStates}) => {
+    // The controller is created once, above the app shell and its error
+    // boundary: a page error must not stop the lifecycle executor. It is the
+    // only writer of the workspace signal.
+    const workspace = createWorkspaceController(
+        props.initialState.workspace,
+        workspaceEnvironment,
+    );
+
+    return (
+        <AppStateProvider initial={props.initialState} workspace={workspace}>
+            <AppShell />
+        </AppStateProvider>
+    );
+};
 
 /**
  * Fallback for the app-level `<Errored>` boundary.
@@ -81,42 +88,30 @@ const UnexpectedErrorFallback = (props: {
 };
 
 const AppShell = () => {
-    const [workspace, setWorkspace] = useWorkspaceState();
-
     // The atom names only care about the knowledge base identity; the memo
     // keeps a rename, add or remove from invalidating caches for an unchanged
     // connection.
     const connectionId = useActiveConnectionId();
-
-    const connectionOperations = createConnectionOperations([
-        workspace,
-        setWorkspace,
-    ]);
 
     const atomNames = createAtomNames(connectionId);
 
     // All state <-> environment syncing (persistence, theme, local server)
     // happens here, in the shell that outlives the pages. See
     // `createEnvironmentSync` for why it must not live in `App`.
-    createEnvironmentSync(connectionOperations);
+    createEnvironmentSync();
     createReloadShortcut();
     createTabPageShortcuts();
     createTabPageLifetimes();
 
     return (
-        <ConnectionOperationsContext value={connectionOperations}>
-            <AtomNamesContext value={atomNames}>
-                <Errored
-                    fallback={(error, reset) => (
-                        <UnexpectedErrorFallback
-                            error={error()}
-                            reset={reset}
-                        />
-                    )}
-                >
-                    <App />
-                </Errored>
-            </AtomNamesContext>
-        </ConnectionOperationsContext>
+        <AtomNamesContext value={atomNames}>
+            <Errored
+                fallback={(error, reset) => (
+                    <UnexpectedErrorFallback error={error()} reset={reset} />
+                )}
+            >
+                <App />
+            </Errored>
+        </AtomNamesContext>
     );
 };

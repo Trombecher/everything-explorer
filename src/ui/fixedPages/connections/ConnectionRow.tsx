@@ -3,21 +3,23 @@ import GlobeIcon from "@lucide/solid/icons/globe";
 import MonitorPcIcon from "@lucide/solid/icons/monitor-pc";
 import {Match, Show, Switch} from "solid-js";
 
-import {
-    useConnectionOperations,
-    useWorkspaceState,
-    useTranslate,
-} from "@/context";
+import {useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {type Connection, type ConnectionId, LocalConnection} from "@/state/app";
 import {
-    type ConnectionOperationFailure,
-    describeConnectionOperationFailure,
-} from "@/ui/connectionOperations";
+    type Connection,
+    type ConnectionId,
+    LocalConnection,
+    TransitionType,
+    type TransitionFailure,
+} from "@/state/app";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import DeleteButton from "@/ui/reuse/DeleteButton";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
+import {
+    describeTransitionFailure,
+    transitionFailure,
+} from "@/ui/workspaceTransitions";
 import {assertNever} from "@/util";
 
 const connectionPath = (connection: Connection) =>
@@ -37,8 +39,7 @@ type RowOperation =
     | typeof RowOperation.Remove;
 
 export default (props: {readonly connection: Connection}) => {
-    const [workspace] = useWorkspaceState();
-    const connectionOperations = useConnectionOperations();
+    const [workspace, requestTransition] = useWorkspaceState();
     const translate = useTranslate();
 
     const isConnected = () =>
@@ -54,19 +55,33 @@ export default (props: {readonly connection: Connection}) => {
         async (
             operation: RowOperation,
             connectionId: ConnectionId,
-        ): Promise<void | ConnectionOperationFailure> => {
+        ): Promise<TransitionFailure | undefined> => {
             switch (operation) {
                 case RowOperation.Connect:
-                    return connectionOperations.connect(connectionId);
+                    return transitionFailure(
+                        await requestTransition({
+                            type: TransitionType.Connect,
+                            connectionId,
+                        }),
+                    );
                 case RowOperation.Disconnect:
-                    return connectionOperations.disconnect();
+                    return transitionFailure(
+                        await requestTransition({
+                            type: TransitionType.Disconnect,
+                        }),
+                    );
                 case RowOperation.Remove:
-                    return connectionOperations.remove(connectionId);
+                    return transitionFailure(
+                        await requestTransition({
+                            type: TransitionType.RemoveConnection,
+                            connectionId,
+                        }),
+                    );
                 default:
                     return assertNever(operation);
             }
         },
-        describeConnectionOperationFailure,
+        describeTransitionFailure,
     );
 
     const typeLabel = () =>
@@ -114,12 +129,13 @@ export default (props: {readonly connection: Connection}) => {
                 <TextField
                     class="min-w-0"
                     value={props.connection.name}
-                    onChange={newName =>
-                        connectionOperations.rename(
-                            props.connection.id,
-                            newName,
-                        )
-                    }
+                    onChange={newName => {
+                        void requestTransition({
+                            type: TransitionType.RenameConnection,
+                            connectionId: props.connection.id,
+                            name: newName,
+                        });
+                    }}
                 >
                     <TextField.Input
                         class="w-full rounded-lg bg-transparent px-1 py-0.5 text-sm font-semibold text-fg outline-none placeholder:font-normal placeholder:text-fg-subtle hover:bg-surface-hover focus:bg-surface-hover"

@@ -1,5 +1,6 @@
 import {describe, expect, it} from "vitest";
 
+import {ConnectionClient} from "@/connect";
 import {Language} from "@/i18n";
 import {ObjectType, objectsEqual} from "@/model";
 import {Clipboard, type ClipboardSlot} from "@/state/app/clipboardState";
@@ -49,6 +50,16 @@ const expectEmptyWorkspace = (workspace: Workspace) => {
     expect(workspace.isConnected()).toBe(false);
     expect(workspace.openTabPages).toEqual([]);
     expect(workspace.currentPage).toEqual({type: PageType.Home});
+};
+
+/**
+ * A test transition that is known to succeed; the symbol result would mean the
+ * test input is wrong.
+ */
+const asWorkspace = (value: Workspace | symbol): Workspace => {
+    if (value instanceof Workspace) return value;
+
+    throw new Error("test workspace transition failed");
 };
 
 describe("deserializeAppState version handling", () => {
@@ -444,6 +455,35 @@ describe("serialization", () => {
 
         expect("languageSetting" in stored).toBe(false);
         expect("themeSetting" in stored).toBe(false);
+    });
+
+    it("ignores the runtime activity and client", () => {
+        const preferences = new Preferences(Language.English, Theme.Light);
+        const clipboard = clipboardWith([{name: "One", object: text("slot")}]);
+
+        const serialize = (candidate: Workspace) =>
+            serializeAppState({workspace: candidate, preferences, clipboard});
+
+        // `Connecting` only records a non-active target and no activity is
+        // serialized, so the stored value equals the idle workspace.
+        const connecting = asWorkspace(workspace.withConnecting(local.id, 1));
+        expect(serialize(connecting)).toEqual(serialize(workspace));
+
+        // `Stopping` needs the active connection and its client; neither the
+        // activity nor the client identity is stored.
+        const connected = asWorkspace(
+            workspace.withActiveConnection(
+                remote.id,
+                new ConnectionClient(remote.url),
+            ),
+        );
+        const stopping = asWorkspace(connected.withStopping(remote.id, 2));
+        expect(serialize(stopping)).toEqual(serialize(connected));
+
+        // `Reconnecting` needs a disconnected workspace whose page is valid
+        // without a connection.
+        const reconnecting = asWorkspace(workspace.withReconnecting(3));
+        expect(serialize(reconnecting)).toEqual(serialize(workspace));
     });
 
     it("round-trips ids, connections, expressions, and clipboard", () => {

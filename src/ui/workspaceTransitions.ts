@@ -7,7 +7,10 @@ import {
     TabPageDoesNotExist,
     TabPageNotInActiveConnection,
 } from "@/state/app/workspaceState";
-import {TransitionFailure} from "@/state/app/workspaceTransition";
+import {
+    TransitionFailure,
+    TransitionOutcome,
+} from "@/state/app/workspaceTransition";
 import {assertNever, errorMessage} from "@/util";
 
 /**
@@ -73,5 +76,27 @@ export const describeTransitionFailure = (
             )}`;
         default:
             return assertNever(failure);
+    }
+};
+
+/**
+ * The failure of a transition outcome, or `undefined` when it applied cleanly.
+ *
+ * `AppliedWithFailure` committed the state change but its follow-up work (for
+ * example stopping the local server) failed, so it still maps to a failure: the
+ * caller shows it as a warning, matching the previous "disconnect still reports
+ * a stop failure" behaviour.
+ */
+export const transitionFailure = (
+    outcome: TransitionOutcome,
+): TransitionFailure | undefined => {
+    switch (outcome.type) {
+        case TransitionOutcome.Applied:
+            return undefined;
+        case TransitionOutcome.AppliedWithFailure:
+        case TransitionOutcome.Failed:
+            return outcome.failure;
+        default:
+            return assertNever(outcome);
     }
 };

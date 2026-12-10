@@ -5,10 +5,9 @@ import {Show} from "solid-js";
 import {useCurrentPage, useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {
-    ConnectionRequired,
     PageType,
+    TransitionType,
     fixedPageOf,
-    isCurrentPageError,
     type FixedPageType,
 } from "@/state/app";
 
@@ -30,7 +29,7 @@ export default (props: {
 }) => {
     const currentPage = useCurrentPage();
     const translate = useTranslate();
-    const [, setWorkspace] = useWorkspaceState();
+    const [, requestTransition] = useWorkspaceState();
 
     const label = () => translate(fixedPageToPhrase[props.page], undefined);
 
@@ -39,26 +38,19 @@ export default (props: {
     const select = () => {
         const page = props.page;
 
-        setWorkspace(current => {
-            if (page === PageType.Home) return current.withHomePage();
+        if (page === PageType.Home) {
+            void requestTransition({type: TransitionType.ShowHome});
+            return;
+        }
 
-            const next = current.withCurrentPage(
+        // A page that requires a connection fails while disconnected; the
+        // promise is ignored because the current page simply stays as it is.
+        void requestTransition({
+            type: TransitionType.ShowPage,
+            page:
                 page === PageType.Things
                     ? {type: PageType.Things, searchText: ""}
                     : {type: page},
-            );
-
-            if (next === ConnectionRequired) return current;
-
-            if (isCurrentPageError(next)) {
-                // Proven unreachable: `page` is a fixed page.
-
-                throw new Error(
-                    "there is a bug in FixedPageButton; invariant `a fixed page transition cannot fail with a tab page error` is violated",
-                );
-            }
-
-            return next;
         });
     };
 

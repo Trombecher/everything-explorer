@@ -1,11 +1,6 @@
 import {ObjectType, type EverythingObject} from "@/model";
 import {nodeToObject, NodeType} from "@/model/nodes";
-import {
-    type TabPageId,
-    PageType,
-    isCurrentPageError,
-    useWorkspaceState,
-} from "@/state/app";
+import {type TabPageId, TransitionType, useWorkspaceState} from "@/state/app";
 
 /**
  * An initial expression that makes it obvious what evaluating does: `1 + 1`.
@@ -32,12 +27,13 @@ export const defaultEvaluateObject = (): EverythingObject =>
  * Does nothing while disconnected.
  */
 export const useOpenEvaluateTabPage = () => {
-    const [, setWorkspace] = useWorkspaceState();
+    const [, requestTransition] = useWorkspaceState();
 
     return () => {
-        setWorkspace(current =>
-            current.withOpenedEvaluateTabPage(defaultEvaluateObject()),
-        );
+        void requestTransition({
+            type: TransitionType.OpenEvaluateTab,
+            initialObject: defaultEvaluateObject(),
+        });
     };
 };
 
@@ -49,10 +45,10 @@ export const useOpenEvaluateTabPage = () => {
  * page lifetime helper disposes the runtime when it leaves the workspace.
  */
 export const useCloseTabPage = () => {
-    const [, setWorkspace] = useWorkspaceState();
+    const [, requestTransition] = useWorkspaceState();
 
     return (id: TabPageId) => {
-        setWorkspace(current => current.withClosedTabPage(id));
+        void requestTransition({type: TransitionType.CloseTab, id});
     };
 };
 
@@ -64,10 +60,14 @@ export const useCloseTabPage = () => {
  * unknown tab page or an invalid index.
  */
 export const useReorderTabPage = () => {
-    const [, setWorkspace] = useWorkspaceState();
+    const [, requestTransition] = useWorkspaceState();
 
     return (id: TabPageId, targetIndex: number) => {
-        setWorkspace(current => current.withReorderedTabPage(id, targetIndex));
+        void requestTransition({
+            type: TransitionType.ReorderTab,
+            id,
+            targetIndex,
+        });
     };
 };
 
@@ -78,10 +78,10 @@ export const useReorderTabPage = () => {
  * Tab pages of other connections are never touched.
  */
 export const useCloseOtherTabPages = () => {
-    const [, setWorkspace] = useWorkspaceState();
+    const [, requestTransition] = useWorkspaceState();
 
     return (id: TabPageId) => {
-        setWorkspace(current => current.withClosedOtherTabPages(id));
+        void requestTransition({type: TransitionType.CloseOtherTabs, id});
     };
 };
 
@@ -91,15 +91,10 @@ export const useCloseOtherTabPages = () => {
  * Tab pages of other connections are never touched.
  */
 export const useCloseAllTabPages = () => {
-    const [, setWorkspace] = useWorkspaceState();
+    const [, requestTransition] = useWorkspaceState();
 
     return () => {
-        setWorkspace(current => {
-            const connectionId = current.activeConnectionId();
-            return connectionId === undefined
-                ? current
-                : current.withClosedTabPages(connectionId);
-        });
+        void requestTransition({type: TransitionType.CloseAllTabs});
     };
 };
 
@@ -107,15 +102,11 @@ export const useCloseAllTabPages = () => {
  * Shows an open tab page of the active connection.
  */
 export const useActivateTabPage = () => {
-    const [, setWorkspace] = useWorkspaceState();
+    const [, requestTransition] = useWorkspaceState();
 
     return (id: TabPageId) => {
-        setWorkspace(current => {
-            const next = current.withCurrentPage({type: PageType.Tab, id});
-
-            // A stale id is an expected no-op. The tab list may refer to a tab
-            // page that disappeared in an earlier transition.
-            return isCurrentPageError(next) ? current : next;
-        });
+        // A stale id is an expected no-op. The tab list may refer to a tab page
+        // that disappeared in an earlier transition.
+        void requestTransition({type: TransitionType.ShowTab, id});
     };
 };

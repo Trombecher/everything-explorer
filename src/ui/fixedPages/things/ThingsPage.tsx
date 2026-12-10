@@ -5,7 +5,7 @@ import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
 import {useLayoutState, useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
-import {ConnectionRequired, InvalidPanelWidth} from "@/state/app";
+import {InvalidPanelWidth, TransitionType} from "@/state/app";
 import Button from "@/ui/reuse/Button";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 
@@ -20,7 +20,7 @@ import PropertiesPanel from "./properties/PropertiesPanel";
 import ThingsToolbar from "./ThingsToolbar";
 
 export default () => {
-    const [workspace, setWorkspace] = useWorkspaceState();
+    const [workspace, requestTransition] = useWorkspaceState();
     const [layout, setLayout] = useLayoutState();
     const searchValue = createMemo(() => workspace().atomSearchText());
     const translate = useTranslate();
@@ -49,10 +49,9 @@ export default () => {
      * the Things page with that text.
      */
     const setSearchValue = (value: string) => {
-        setWorkspace(current => {
-            const next = current.withAtomSearchText(value);
-
-            return next === ConnectionRequired ? current : next;
+        void requestTransition({
+            type: TransitionType.SetAtomSearchText,
+            text: value,
         });
     };
 

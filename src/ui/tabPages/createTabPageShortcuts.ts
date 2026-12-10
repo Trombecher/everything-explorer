@@ -1,7 +1,7 @@
 import {onSettled} from "solid-js";
 
 import {useCurrentPage, useWorkspaceState} from "@/context";
-import {tabPageIdOf} from "@/state/app";
+import {TransitionType, tabPageIdOf} from "@/state/app";
 
 import {useCloseTabPage} from "./tabPageActions";
 
@@ -17,7 +17,7 @@ import {useCloseTabPage} from "./tabPageActions";
  * also has a mouse path, so the app does not depend on these chords.
  */
 export const createTabPageShortcuts = () => {
-    const [, setWorkspace] = useWorkspaceState();
+    const [, requestTransition] = useWorkspaceState();
     const closeTabPage = useCloseTabPage();
     const currentPage = useCurrentPage();
 
@@ -34,7 +34,7 @@ export const createTabPageShortcuts = () => {
             switch (event.code) {
                 case "KeyT":
                     event.preventDefault();
-                    setWorkspace(current => current.withHomePage());
+                    void requestTransition({type: TransitionType.ShowHome});
                     return;
                 case "KeyW": {
                     const id = tabPageIdOf(currentPage());

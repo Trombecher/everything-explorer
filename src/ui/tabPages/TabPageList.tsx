@@ -8,7 +8,7 @@ import {
     useWorkspaceState,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {tabPageIdOf, type TabPageId} from "@/state/app";
+import {TransitionType, tabPageIdOf, type TabPageId} from "@/state/app";
 import {useAtomNames} from "@/ui/objects/atoms/atomNames";
 
 import {
@@ -33,7 +33,7 @@ export default (props: {readonly compact?: boolean}) => {
     const atomNames = useAtomNames();
     const tabPages = useTabPagesOfActiveConnection();
     const currentPage = useCurrentPage();
-    const [, setWorkspace] = useWorkspaceState();
+    const [, requestTransition] = useWorkspaceState();
     const activateTabPage = useActivateTabPage();
     const closeTabPage = useCloseTabPage();
     const closeOtherTabPages = useCloseOtherTabPages();
@@ -265,9 +265,9 @@ export default (props: {readonly compact?: boolean}) => {
                     class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-hover active:scale-97"
                     title={translate(Phrase.Home, undefined)}
                     aria-label={translate(Phrase.Home, undefined)}
-                    onClick={() =>
-                        setWorkspace(current => current.withHomePage())
-                    }
+                    onClick={() => {
+                        void requestTransition({type: TransitionType.ShowHome});
+                    }}
                 >
                     <PlusIcon />
                 </button>

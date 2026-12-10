@@ -2,6 +2,7 @@ import {createEffect, onSettled} from "solid-js";
 
 import * as backend from "@/backend/api";
 import {
+    TransitionType,
     useClipboardState,
     usePreferencesState,
     useSystemTheme,
@@ -15,8 +16,6 @@ import {
 } from "@/state/stored";
 import {Theme} from "@/state/theme";
 
-import type {ConnectionOperations} from "./connectionOperations";
-
 /**
  * Synchronizes the app state with the environment: the persisted workspace, the
  * DOM theme, the native window theme and the local knowledge server.
@@ -25,15 +24,9 @@ import type {ConnectionOperations} from "./connectionOperations";
  * page. The effects are deliberately created above the root error boundary: a
  * page that throws must not stop the theme from being applied (the boundary's
  * fallback uses it) and must not lose a pending persistence write.
- *
- * The connection operations are passed in instead of read from their context
- * because the component that calls this creates and provides that context; a
- * context is only visible to descendants, not to the provider itself.
  */
-export const createEnvironmentSync = (
-    connectionOperations: ConnectionOperations,
-) => {
-    const [workspace] = useWorkspaceState();
+export const createEnvironmentSync = () => {
+    const [workspace, requestTransition] = useWorkspaceState();
     const [preferences] = usePreferencesState();
     const [clipboard] = useClipboardState();
     const [systemTheme] = useSystemTheme();
@@ -115,18 +108,13 @@ export const createEnvironmentSync = (
         );
 
         onSettled(() => {
-            void connectionOperations
-                .tryReconnectToLocalServer()
-                .then(failure => {
-                    if (failure === undefined) return;
-
-                    // Automatic reconnect is best-effort: at this point no
-                    // page is mounted to show a failure, and the stored
-                    // connections are unchanged. The failure is intentionally
-                    // dropped; the user can connect from the connections page.
-                    // (`NotInApp` is impossible because this block only runs
-                    // inside the app.)
-                });
+            // Automatic reconnect is best-effort: at this point no page is
+            // mounted to show a failure, and the stored connections are
+            // unchanged. The outcome is intentionally dropped; the user can
+            // connect from the connections page.
+            void requestTransition({
+                type: TransitionType.ReconnectToLocalServer,
+            });
         });
     }
 };

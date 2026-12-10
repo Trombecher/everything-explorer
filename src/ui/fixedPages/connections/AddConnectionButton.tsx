@@ -4,17 +4,29 @@ import PlusIcon from "@lucide/solid/icons/plus";
 import {createMemo, createSignal, For} from "solid-js";
 
 import * as backend from "@/backend/api";
-import {useConnectionOperations, useTranslate} from "@/context";
+import {useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {LocalConnection, RemoteConnection} from "@/state/app";
+import {
+    type Connection,
+    LocalConnection,
+    RemoteConnection,
+    TransitionType,
+} from "@/state/app";
 
 import AddRemoteConnectionDialog from "./AddRemoteConnectionDialog";
 
 export default () => {
-    const connectionOperations = useConnectionOperations();
+    const [, requestTransition] = useWorkspaceState();
     const translate = useTranslate();
 
     const [remoteDialogOpen, setRemoteDialogOpen] = createSignal(false);
+
+    const addConnection = (connection: Connection) => {
+        void requestTransition({
+            type: TransitionType.AddConnection,
+            connection,
+        });
+    };
 
     // Local knowledge bases are files on this machine, so they can only be
     // picked when the frontend runs inside the Tauri app.
@@ -35,7 +47,7 @@ export default () => {
                         await backend.pickPathForNewKnowledgeBaseFile();
                     if (path === null) return;
 
-                    connectionOperations.add(LocalConnection.create("", path));
+                    addConnection(LocalConnection.create("", path));
                 },
             },
             {
@@ -46,7 +58,7 @@ export default () => {
                     const path = await backend.pickKnowledgeBaseFile();
                     if (path === null) return;
 
-                    connectionOperations.add(LocalConnection.create("", path));
+                    addConnection(LocalConnection.create("", path));
                 },
             },
             {
@@ -94,9 +106,7 @@ export default () => {
                 open={remoteDialogOpen()}
                 onOpenChange={setRemoteDialogOpen}
                 onAdd={(url, name) => {
-                    connectionOperations.add(
-                        RemoteConnection.create(name, url),
-                    );
+                    addConnection(RemoteConnection.create(name, url));
                 }}
             />
         </>
