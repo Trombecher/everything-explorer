@@ -14,7 +14,7 @@ import {
     readResponseBytes,
     readResponseText,
     requestResponse,
-    type RequestFailure,
+    RequestFailure,
 } from "./errors";
 import {
     knowledgeValidationResultFromJson,
@@ -183,13 +183,37 @@ export class LazyObjectIterator {
 export class ConnectionClient {
     public readonly url: string;
 
+    private retired = false;
+
     public constructor(url: string) {
         this.url = url;
+    }
+
+    /**
+     * Retires the client.
+     *
+     * Retirement is terminal and idempotent. Requests that start afterwards
+     * fail fast with {@link RequestFailure.Retired} instead of touching the
+     * network; requests that already started are not cancelled.
+     */
+    public retire(): void {
+        this.retired = true;
+    }
+
+    /**
+     * The failure for requests that start after retirement, or `undefined`
+     * while the client is active.
+     */
+    private retiredFailure(): RequestFailure | undefined {
+        return this.retired ? {kind: RequestFailure.Retired} : undefined;
     }
 
     public async knownAtoms(
         limit: number,
     ): Promise<readonly Atom[] | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(
             `${this.url}/api/v1/knownAtoms?limit=${limit}`,
         );
@@ -219,6 +243,9 @@ export class ConnectionClient {
     public async propertiesOfObject(
         object: EverythingObject,
     ): Promise<readonly EverythingObject[] | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(`${this.url}/api/v1/valuesOf`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
@@ -247,6 +274,9 @@ export class ConnectionClient {
         object: EverythingObject,
         constructor: EverythingObject,
     ): Promise<readonly EverythingObject[] | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(
             `${this.url}/api/v1/constructionValues`,
             {
@@ -283,6 +313,9 @@ export class ConnectionClient {
     public async evaluateObject(
         object: EverythingObject,
     ): Promise<EvaluationResult | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(`${this.url}/api/v1/evaluate`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
@@ -330,6 +363,9 @@ export class ConnectionClient {
             readonly remove: readonly EverythingObject[];
         },
     ): Promise<void | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const body: JsonChangeStatementsRequest = {
             atom: atom.value.toString(),
             add: changes.add.map(objectToJsonObject),
@@ -364,6 +400,9 @@ export class ConnectionClient {
     public async addBaseKnowledge(
         withNames: boolean,
     ): Promise<void | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const body: JsonAddBaseKnowledgeRequest = {withNames};
 
         const response = await requestResponse(
@@ -395,6 +434,9 @@ export class ConnectionClient {
     public async validateKnowledge(
         onProgress?: (validated: number, total: number) => void,
     ): Promise<KnowledgeValidationResult | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(`${this.url}/api/v1/validate`, {
             method: "POST",
         });
@@ -493,6 +535,9 @@ export class ConnectionClient {
      * Returns a {@link RequestFailure} if the knowledge base was not compacted.
      */
     public async compact(): Promise<void | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(`${this.url}/api/v1/compact`, {
             method: "POST",
         });
@@ -507,6 +552,9 @@ export class ConnectionClient {
      * Returns a {@link RequestFailure} if the knowledge base was not cleared.
      */
     public async clearKnowledge(): Promise<void | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(`${this.url}/api/v1/clear`, {
             method: "POST",
         });
@@ -521,6 +569,9 @@ export class ConnectionClient {
      * Returns a {@link RequestFailure} if the path could not be fetched.
      */
     public async servingPath(): Promise<string | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(
             `${this.url}/api/v1/servingPath`,
         );
@@ -540,6 +591,9 @@ export class ConnectionClient {
      * Returns a {@link RequestFailure} if the blob was not uploaded.
      */
     public async putBlob(data: Uint8Array): Promise<BlobId | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(`${this.url}/api/v1/blobs`, {
             method: "POST",
             headers: {"Content-Type": "application/octet-stream"},
@@ -568,6 +622,9 @@ export class ConnectionClient {
      * Returns a {@link RequestFailure} if the blob could not be downloaded.
      */
     public async getBlob(id: BlobId): Promise<Uint8Array | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(this.blobUrl(id));
 
         if (isRequestFailure(response)) return response;
@@ -598,6 +655,9 @@ export class ConnectionClient {
      * Returns a {@link RequestFailure} if the ids could not be fetched.
      */
     public async blobIds(): Promise<readonly BlobId[] | RequestFailure> {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return retired;
+
         const response = await requestResponse(`${this.url}/api/v1/blobs`);
 
         if (isRequestFailure(response)) return response;

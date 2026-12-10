@@ -14,6 +14,13 @@ export namespace RequestFailure {
     export const Network = Symbol();
     export const HttpStatus = Symbol();
     export const MalformedResponse = Symbol();
+    /**
+     * The request was made on a client that has been retired.
+     *
+     * A retired client is stale: its connection is being switched, stopped or
+     * removed, so new requests must fail fast instead of touching the network.
+     */
+    export const Retired = Symbol();
 }
 
 export type RequestFailure =
@@ -26,7 +33,8 @@ export type RequestFailure =
     | {
           readonly kind: typeof RequestFailure.MalformedResponse;
           readonly details: string;
-      };
+      }
+    | {readonly kind: typeof RequestFailure.Retired};
 
 /**
  * Checks whether a value is a request failure.
@@ -45,8 +53,20 @@ export const isRequestFailure = (value: unknown): value is RequestFailure => {
         kind === RequestFailure.Network
         || kind === RequestFailure.HttpStatus
         || kind === RequestFailure.MalformedResponse
+        || kind === RequestFailure.Retired
     );
 };
+
+/**
+ * Checks whether a value is the failure of a request on a retired client.
+ *
+ * Views use this to treat such a failure as stale work instead of showing an
+ * error notice.
+ */
+export const isRetiredFailure = (
+    value: unknown,
+): value is {readonly kind: typeof RequestFailure.Retired} =>
+    isRequestFailure(value) && value.kind === RequestFailure.Retired;
 
 /**
  * A failure caused by a transport problem, for example a rejected connection or
@@ -194,6 +214,7 @@ export namespace RequestFailureDescription {
     export const Network = Symbol();
     export const HttpStatus = Symbol();
     export const MalformedResponse = Symbol();
+    export const Retired = Symbol();
 }
 
 export type RequestFailureDescription =
@@ -209,7 +230,8 @@ export type RequestFailureDescription =
     | {
           readonly kind: typeof RequestFailureDescription.MalformedResponse;
           readonly details: string;
-      };
+      }
+    | {readonly kind: typeof RequestFailureDescription.Retired};
 
 /**
  * Converts a request failure into the data that the UI maps to a phrase.
@@ -234,6 +256,8 @@ export const describeRequestFailure = (
                 kind: RequestFailureDescription.MalformedResponse,
                 details: failure.details,
             };
+        case RequestFailure.Retired:
+            return {kind: RequestFailureDescription.Retired};
         default:
             return assertNever(failure);
     }
@@ -258,6 +282,8 @@ export const requestFailureDetail = (failure: RequestFailure): string => {
                 : `the server responded with status ${description.status}: ${description.body}`;
         case RequestFailureDescription.MalformedResponse:
             return `the server response was malformed: ${description.details}`;
+        case RequestFailureDescription.Retired:
+            return "the connection client has been retired";
         default:
             return assertNever(description);
     }
