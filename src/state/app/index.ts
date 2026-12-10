@@ -10,3 +10,4 @@ export * from "./stateHandle";
 export * from "./systemTheme";
 export * from "./validationState";
 export * from "./workspaceState";
+export * from "./workspaceTransition";
