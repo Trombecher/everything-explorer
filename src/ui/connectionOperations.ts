@@ -15,8 +15,6 @@ import {
     ConnectionDoesNotExist,
     InvalidWorkspace,
     LocalConnection,
-    PageType,
-    isCurrentPageError,
 } from "@/state/app";
 import type {SignalStateHandle} from "@/state/app";
 import {assertNever, errorMessage} from "@/util";
@@ -144,34 +142,6 @@ export const createConnectionOperations = ([
         });
     };
 
-    /**
-     * Disconnects the active connection, falling back to Home when the current
-     * page is not valid without a connection.
-     */
-    const disconnectWorkspace = (current: Workspace): Workspace => {
-        const disconnected = current.withoutActiveConnection();
-        if (disconnected !== InvalidWorkspace) return disconnected;
-
-        const home = current.withCurrentPage({type: PageType.Home});
-        if (isCurrentPageError(home)) {
-            // Proven unreachable: Home is a fixed page that requires no
-            // connection.
-            throw new Error(
-                "there is a bug in disconnectWorkspace; Home requires no connection (!)",
-            );
-        }
-
-        const disconnectedFromHome = home.withoutActiveConnection();
-        if (disconnectedFromHome === InvalidWorkspace) {
-            // Proven unreachable: Home is valid while disconnected.
-            throw new Error(
-                "there is a bug in disconnectWorkspace; Home is valid without a connection (!)",
-            );
-        }
-
-        return disconnectedFromHome;
-    };
-
     const stopServerAndClear = async (): Promise<
         ConnectionOperationFailure | undefined
     > => {
@@ -190,9 +160,9 @@ export const createConnectionOperations = ([
 
         // The active connection is cleared even when stopping the server
         // failed: the client can no longer be used either way. The workspace
-        // transition also forgets the connection's displayed tab page; if the
-        // current page requires a connection, fall back to Home first.
-        setWorkspace(disconnectWorkspace);
+        // transition also forgets the connection's displayed tab page and falls
+        // back to Home when the current page requires a connection.
+        setWorkspace(current => current.withoutActiveConnection());
 
         return failure;
     };
@@ -312,27 +282,9 @@ export const createConnectionOperations = ([
                 }
 
                 if (next === InvalidWorkspace) {
-                    // The current page needs a connection, but removing the
-                    // connection disconnects it. Show Home in the same
-                    // transition so the removal still succeeds.
-                    const home = currentWorkspace.withCurrentPage({
-                        type: PageType.Home,
-                    });
-                    if (isCurrentPageError(home)) {
-                        // Proven unreachable: Home is a fixed page that
-                        // requires no connection.
-
-                        throw new Error(
-                            "there is a bug in remove; Home requires no connection (!)",
-                        );
-                    }
-
-                    const retry = home.withRemovedConnection(connectionId);
-                    if (retry === InvalidWorkspace) return currentWorkspace;
-
-                    return retry === ConnectionDoesNotExist
-                        ? currentWorkspace
-                        : retry;
+                    // Proven unreachable: this layer never starts a lifecycle
+                    // activity, so no activity targets the connection.
+                    throw new Error("there is a bug in remove (!)");
                 }
 
                 return next;

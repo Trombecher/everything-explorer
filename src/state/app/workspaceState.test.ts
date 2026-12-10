@@ -15,9 +15,11 @@ import {
     TabPageDoesNotExist,
     TabPageNotInActiveConnection,
     Workspace,
+    WorkspaceActivity,
     fixedPageOf,
     fixedPageRequiresConnection,
     isCurrentPageError,
+    pageIsValidWithoutConnection,
     tabPageIdOf,
     type FixedPage,
     type FixedPageType,
@@ -91,14 +93,8 @@ const show = (workspace: Workspace, page: FixedPageType): Workspace => {
     return next;
 };
 
-const disconnect = (workspace: Workspace): Workspace => {
-    const next = workspace.withoutActiveConnection();
-    if (next === InvalidWorkspace) {
-        throw new Error("test current page requires a connection");
-    }
-
-    return next;
-};
+const disconnect = (workspace: Workspace): Workspace =>
+    workspace.withoutActiveConnection();
 
 const searchFor = (workspace: Workspace, text: string): Workspace => {
     const next = workspace.withAtomSearchText(text);
@@ -216,6 +212,46 @@ const expectWorkspaceInvariants = (workspace: Workspace): void => {
         expect(page).toBeDefined();
         expect(page?.connectionId).toBe(activeConnectionId);
         expect(workspace.connectionClient).toBeDefined();
+    }
+
+    const {activity} = workspace;
+
+    switch (activity.type) {
+        case WorkspaceActivity.Idle:
+            break;
+        case WorkspaceActivity.Connecting:
+            expect(
+                workspace.connectionById(activity.connectionId),
+            ).toBeDefined();
+            expect(workspace.activeConnectionId()).not.toBe(
+                activity.connectionId,
+            );
+            if (workspace.connectionClient === undefined) {
+                expect(
+                    pageIsValidWithoutConnection(workspace.currentPage),
+                ).toBe(true);
+            }
+            break;
+        case WorkspaceActivity.Stopping:
+        case WorkspaceActivity.Removing:
+            expect(workspace.connectionClient).toBeDefined();
+            expect(workspace.lastUsedConnectionId).toBe(activity.connectionId);
+            expect(workspace.activeConnectionId()).toBe(activity.connectionId);
+            expect(
+                workspace.connectionById(activity.connectionId),
+            ).toBeDefined();
+            break;
+        case WorkspaceActivity.Reconnecting:
+            expect(workspace.connectionClient).toBeUndefined();
+            expect(pageIsValidWithoutConnection(workspace.currentPage)).toBe(
+                true,
+            );
+            if (workspace.lastUsedConnectionId !== undefined) {
+                expect(
+                    workspace.connectionById(workspace.lastUsedConnectionId),
+                ).toBeDefined();
+            }
+            break;
     }
 };
 
@@ -502,14 +538,18 @@ describe("connect and disconnect", () => {
         expect(reconnected.currentPage).toEqual(fixed(PageType.Home));
     });
 
-    it("rejects disconnect while a tab page is current", () => {
+    it("falls back to Home when disconnecting from a tab page", () => {
         const connectedState = connect(
             Workspace.restore([A], undefined, []),
             idA,
             clientA(),
         ).withOpenedEvaluateTabPage(text("opened"));
+        const disconnected = check(disconnect(connectedState));
 
-        expect(connectedState.withoutActiveConnection()).toBe(InvalidWorkspace);
+        expect(disconnected.currentPage).toEqual(fixed(PageType.Home));
+        expect(disconnected.lastUsedConnectionId).toBe(idA);
+        expect(disconnected.openTabPages).toBe(connectedState.openTabPages);
+        expect(disconnected.activeTabPageByConnection[idA]).toBeUndefined();
     });
 
     it("is idempotent while disconnected", () => {
@@ -518,17 +558,15 @@ describe("connect and disconnect", () => {
         expect(workspace.withoutActiveConnection()).toBe(workspace);
     });
 
-    it("rejects disconnect while a connection-requiring page is current", () => {
+    it("falls back to Home when disconnecting from a connection-requiring page", () => {
         const connected = show(
             connect(Workspace.restore([A], undefined, []), idA, clientA()),
             PageType.Things,
         );
+        const disconnected = check(disconnect(connected));
 
-        expect(connected.withoutActiveConnection()).toBe(InvalidWorkspace);
-
-        const home = show(connected, PageType.Home);
-        const disconnected = check(disconnect(home));
         expect(disconnected.currentPage).toEqual(fixed(PageType.Home));
+        expect(disconnected.lastUsedConnectionId).toBe(idA);
         expect(disconnected.withoutActiveConnection()).toBe(disconnected);
     });
 });
@@ -867,7 +905,7 @@ describe("connections", () => {
         expect(workspace.withRenamedConnection(idA, "A")).toBe(workspace);
     });
 
-    it("rejects removing the active connection while a tab page is current", () => {
+    it("removes the active connection while a tab page is current", () => {
         const page = newTab(idA, text("a"), "tab-a");
         const workspace = check(
             showTab(
@@ -879,8 +917,13 @@ describe("connections", () => {
                 page.id,
             ),
         );
+        const removedWorkspace = check(removed(workspace, idA));
 
-        expect(workspace.withRemovedConnection(idA)).toBe(InvalidWorkspace);
+        expect(removedWorkspace.connections).toEqual([B]);
+        expect(removedWorkspace.connectionClient).toBeUndefined();
+        expect(removedWorkspace.lastUsedConnectionId).toBeUndefined();
+        expect(removedWorkspace.openTabPages).toEqual([]);
+        expect(removedWorkspace.currentPage).toEqual(fixed(PageType.Home));
     });
 
     it("removing an active connection after showing Home disconnects", () => {
@@ -963,5 +1006,323 @@ describe("connections", () => {
         expect(workspace.withRemovedConnection("missing")).toBe(
             ConnectionDoesNotExist,
         );
+    });
+});
+
+describe("workspace activity", () => {
+    const idleActivity: WorkspaceActivity = {type: WorkspaceActivity.Idle};
+
+    const connected = (): Workspace =>
+        connect(Workspace.restore([A, B], undefined, []), idA, clientA());
+
+    const connecting = (
+        workspace: Workspace,
+        connectionId: string,
+        request = 1,
+    ): Workspace => {
+        const next = workspace.withConnecting(connectionId, request);
+        if (next === ConnectionDoesNotExist || next === InvalidWorkspace) {
+            throw new Error("test workspace cannot start connecting");
+        }
+
+        return next;
+    };
+
+    const stopping = (
+        workspace: Workspace,
+        connectionId: string,
+        request = 2,
+    ): Workspace => {
+        const next = workspace.withStopping(connectionId, request);
+        if (next === InvalidWorkspace) {
+            throw new Error("test workspace cannot start stopping");
+        }
+
+        return next;
+    };
+
+    const removing = (
+        workspace: Workspace,
+        connectionId: string,
+        request = 3,
+    ): Workspace => {
+        const next = workspace.withRemoving(connectionId, request);
+        if (next === InvalidWorkspace) {
+            throw new Error("test workspace cannot start removing");
+        }
+
+        return next;
+    };
+
+    const reconnecting = (workspace: Workspace, request = 4): Workspace => {
+        const next = workspace.withReconnecting(request);
+        if (next === InvalidWorkspace) {
+            throw new Error("test workspace cannot start reconnecting");
+        }
+
+        return next;
+    };
+
+    it("starts empty and restored workspaces idle", () => {
+        const empty = check(Workspace.empty());
+        const restored = check(Workspace.restore([A], idA, []));
+
+        expect(empty.activity).toEqual(idleActivity);
+        expect(empty.isBusy()).toBe(false);
+        expect(restored.activity).toEqual(idleActivity);
+        expect(restored.isBusy()).toBe(false);
+    });
+
+    it("rejects connecting to an unknown connection", () => {
+        expect(Workspace.empty().withConnecting("missing", 1)).toBe(
+            ConnectionDoesNotExist,
+        );
+    });
+
+    it("rejects connecting while busy", () => {
+        const busy = connecting(connected(), idB);
+
+        expect(busy.withConnecting(idB, 2)).toBe(InvalidWorkspace);
+        expect(busy.withConnecting("missing", 3)).toBe(InvalidWorkspace);
+    });
+
+    it("rejects connecting to the active connection", () => {
+        expect(connected().withConnecting(idA, 1)).toBe(InvalidWorkspace);
+    });
+
+    it("records the activity when connecting", () => {
+        const workspace = check(
+            connecting(Workspace.restore([A, B], undefined, []), idA, 7),
+        );
+
+        expect(workspace.activity).toEqual({
+            type: WorkspaceActivity.Connecting,
+            connectionId: idA,
+            request: 7,
+        });
+        expect(workspace.isBusy()).toBe(true);
+        expect(workspace.connectionClient).toBeUndefined();
+    });
+
+    it("allows switching from a connected workspace", () => {
+        const workspace = connected();
+        const switching = check(connecting(workspace, idB, 4));
+
+        expect(switching.activity).toEqual({
+            type: WorkspaceActivity.Connecting,
+            connectionId: idB,
+            request: 4,
+        });
+        expect(switching.connectionClient).toBe(workspace.connectionClient);
+        expect(switching.lastUsedConnectionId).toBe(idA);
+        expect(switching.currentPage).toBe(workspace.currentPage);
+    });
+
+    it("requires an active connection to stop or remove", () => {
+        const workspace = Workspace.empty();
+
+        expect(workspace.withStopping(idA, 1)).toBe(InvalidWorkspace);
+        expect(workspace.withRemoving(idA, 1)).toBe(InvalidWorkspace);
+    });
+
+    it("requires the active connection id to stop or remove", () => {
+        const workspace = connected();
+
+        expect(workspace.withStopping(idB, 1)).toBe(InvalidWorkspace);
+        expect(workspace.withRemoving(idB, 1)).toBe(InvalidWorkspace);
+    });
+
+    it("rejects stopping and removing while busy", () => {
+        const workspace = connected();
+        const stoppingWorkspace = stopping(workspace, idA);
+
+        expect(stoppingWorkspace.withStopping(idA, 2)).toBe(InvalidWorkspace);
+        expect(stoppingWorkspace.withRemoving(idA, 2)).toBe(InvalidWorkspace);
+    });
+
+    it("records the activity when stopping and removing", () => {
+        const workspace = connected();
+        const stoppingWorkspace = check(stopping(workspace, idA, 5));
+        const removingWorkspace = check(removing(workspace, idA, 6));
+
+        expect(stoppingWorkspace.activity).toEqual({
+            type: WorkspaceActivity.Stopping,
+            connectionId: idA,
+            request: 5,
+        });
+        expect(removingWorkspace.activity).toEqual({
+            type: WorkspaceActivity.Removing,
+            connectionId: idA,
+            request: 6,
+        });
+        expect(stoppingWorkspace.isBusy()).toBe(true);
+        expect(removingWorkspace.isBusy()).toBe(true);
+    });
+
+    it("rejects reconnecting while connected or busy", () => {
+        expect(connected().withReconnecting(1)).toBe(InvalidWorkspace);
+
+        const reconnectingWorkspace = reconnecting(Workspace.empty());
+        expect(reconnectingWorkspace.withReconnecting(2)).toBe(
+            InvalidWorkspace,
+        );
+    });
+
+    it("records the activity when reconnecting", () => {
+        const workspace = check(reconnecting(Workspace.empty(), 8));
+
+        expect(workspace.activity).toEqual({
+            type: WorkspaceActivity.Reconnecting,
+            request: 8,
+        });
+        expect(workspace.isBusy()).toBe(true);
+    });
+
+    it("clears the activity when publishing a connection", () => {
+        const client = clientA();
+        const workspace = check(
+            connect(
+                connecting(Workspace.restore([A, B], undefined, []), idA, 1),
+                idA,
+                client,
+            ),
+        );
+
+        expect(workspace.connectionClient).toBe(client);
+        expect(workspace.lastUsedConnectionId).toBe(idA);
+        expect(workspace.activity).toEqual(idleActivity);
+        expect(workspace.isBusy()).toBe(false);
+    });
+
+    it("replaces the client, preserves state and clears the activity", () => {
+        const page = newTab(idA, text("a"), "tab-a");
+        const workspace = showTab(
+            connect(
+                Workspace.restore([A, B], undefined, [page]),
+                idA,
+                clientA(),
+            ),
+            page.id,
+        );
+        const switching = connecting(workspace, idB);
+        const fresh = clientA();
+        const rolledBack = check(switching.withReplacedClient(fresh));
+
+        expect(rolledBack.connectionClient).toBe(fresh);
+        expect(rolledBack.connectionClient).not.toBe(
+            workspace.connectionClient,
+        );
+        expect(rolledBack.lastUsedConnectionId).toBe(idA);
+        expect(rolledBack.connections).toBe(workspace.connections);
+        expect(rolledBack.currentPage).toBe(workspace.currentPage);
+        expect(rolledBack.openTabPages).toBe(workspace.openTabPages);
+        expect(rolledBack.activeTabPageByConnection).toBe(
+            workspace.activeTabPageByConnection,
+        );
+        expect(rolledBack.activity).toEqual(idleActivity);
+    });
+
+    it("returns a disconnected workspace unchanged when replacing a client", () => {
+        const workspace = Workspace.empty();
+
+        expect(workspace.withReplacedClient(clientA())).toBe(workspace);
+    });
+
+    it("clears the activity without changing anything else", () => {
+        const busy = connecting(connected(), idB);
+        const idle = check(busy.withIdleActivity());
+
+        expect(idle.activity).toEqual(idleActivity);
+        expect(idle.connectionClient).toBe(busy.connectionClient);
+        expect(idle.currentPage).toBe(busy.currentPage);
+        expect(idle.withIdleActivity()).toBe(idle);
+    });
+
+    it("falls back to Home when disconnecting from a tab page", () => {
+        const page = newTab(idA, text("a"), "tab-a");
+        const workspace = showTab(
+            connect(Workspace.restore([A], undefined, [page]), idA, clientA()),
+            page.id,
+        );
+        const disconnected = check(workspace.withoutActiveConnection());
+
+        expect(disconnected.currentPage).toEqual(fixed(PageType.Home));
+        expect(disconnected.connectionClient).toBeUndefined();
+        expect(disconnected.lastUsedConnectionId).toBe(idA);
+        expect(disconnected.openTabPages).toBe(workspace.openTabPages);
+        expect(disconnected.activeTabPageByConnection[idA]).toBeUndefined();
+        expect(disconnected.activity).toEqual(idleActivity);
+        expect(disconnected.isBusy()).toBe(false);
+    });
+
+    it("is total when disconnecting from a connection-requiring page", () => {
+        const workspace = show(connected(), PageType.Things);
+        const disconnected = check(workspace.withoutActiveConnection());
+
+        expect(disconnected.currentPage).toEqual(fixed(PageType.Home));
+        expect(disconnected.activity).toEqual(idleActivity);
+        expect(disconnected.withoutActiveConnection()).toBe(disconnected);
+    });
+
+    it("falls back to Home, clears the client and removes tab pages when removing the active connection", () => {
+        const page = newTab(idA, text("a"), "tab-a");
+        const workspace = showTab(
+            connect(
+                Workspace.restore([A, B], undefined, [page]),
+                idA,
+                clientA(),
+            ),
+            page.id,
+        );
+        const removedWorkspace = check(removed(workspace, idA));
+
+        expect(removedWorkspace.connections).toEqual([B]);
+        expect(removedWorkspace.connectionClient).toBeUndefined();
+        expect(removedWorkspace.lastUsedConnectionId).toBeUndefined();
+        expect(removedWorkspace.openTabPages).toEqual([]);
+        expect(removedWorkspace.activeTabPageByConnection).toEqual({});
+        expect(removedWorkspace.currentPage).toEqual(fixed(PageType.Home));
+        expect(removedWorkspace.activity).toEqual(idleActivity);
+    });
+
+    it("keeps ordinary transitions idle", () => {
+        const workspace = connected();
+        const transitions = [
+            show(workspace, PageType.Things),
+            workspace.withOpenedEvaluateTabPage(text("opened")),
+            added(
+                workspace,
+                new RemoteConnection("connection-c", "C", "http://c"),
+            ),
+            renamed(workspace, idA, "Renamed"),
+            show(workspace, PageType.Home),
+        ];
+
+        for (const next of transitions) {
+            expect(check(next).activity).toEqual(idleActivity);
+            expect(next.isBusy()).toBe(false);
+        }
+    });
+
+    it("rejects removing the connection of a non-idle activity", () => {
+        const workspace = connected();
+
+        expect(stopping(workspace, idA, 1).withRemovedConnection(idA)).toBe(
+            InvalidWorkspace,
+        );
+        expect(removing(workspace, idA, 2).withRemovedConnection(idA)).toBe(
+            InvalidWorkspace,
+        );
+        expect(connecting(workspace, idB, 3).withRemovedConnection(idB)).toBe(
+            InvalidWorkspace,
+        );
+    });
+
+    it("removes an unrelated connection while an activity is in flight", () => {
+        const stoppingWorkspace = stopping(connected(), idA, 1);
+        const next = check(removed(stoppingWorkspace, idB));
+
+        expect(next.connections).toEqual([A]);
+        expect(next.activity).toEqual(stoppingWorkspace.activity);
     });
 });

@@ -3,6 +3,7 @@ import {createContext, createMemo, useContext} from "solid-js";
 import type {ConnectionClient} from "@/connect";
 import type {EverythingObject} from "@/model";
 import {TabPageKind} from "@/state/common";
+import {assertNever} from "@/util";
 
 import {type Connection, type ConnectionId} from "./connection";
 import type {SignalStateHandle} from "./stateHandle";
@@ -60,6 +61,67 @@ export type WorkspaceError =
     | typeof ConnectionDoesNotExist
     | typeof ConnectionAlreadyExists
     | typeof InvalidWorkspace;
+
+export namespace WorkspaceActivity {
+    export const Idle = Symbol();
+    export const Connecting = Symbol();
+    export const Stopping = Symbol();
+    export const Removing = Symbol();
+    export const Reconnecting = Symbol();
+}
+
+/**
+ * The connection lifecycle transition that is currently in flight.
+ *
+ * The activity is part of the workspace value so the connection invariants and
+ * the in-flight transition are enforced together. It is runtime-only: it is
+ * never serialized, and {@link Workspace.restore} always produces `Idle`.
+ *
+ * `request` is the monotonic id that the controller assigns to a started
+ * transition; it pairs the activity with the executor run and guards against
+ * stale completions.
+ */
+export type WorkspaceActivity =
+    | {readonly type: typeof WorkspaceActivity.Idle}
+    | {
+          readonly type: typeof WorkspaceActivity.Connecting;
+          readonly connectionId: ConnectionId;
+          readonly request: number;
+      }
+    | {
+          readonly type: typeof WorkspaceActivity.Stopping;
+          readonly connectionId: ConnectionId;
+          readonly request: number;
+      }
+    | {
+          readonly type: typeof WorkspaceActivity.Removing;
+          readonly connectionId: ConnectionId;
+          readonly request: number;
+      }
+    | {
+          readonly type: typeof WorkspaceActivity.Reconnecting;
+          readonly request: number;
+      };
+
+/**
+ * The connection a non-idle activity is about; `Reconnecting` is not tied to a
+ * specific connection and is `undefined` like `Idle`.
+ */
+const activityConnectionId = (
+    activity: WorkspaceActivity,
+): ConnectionId | undefined => {
+    switch (activity.type) {
+        case WorkspaceActivity.Idle:
+        case WorkspaceActivity.Reconnecting:
+            return undefined;
+        case WorkspaceActivity.Connecting:
+        case WorkspaceActivity.Stopping:
+        case WorkspaceActivity.Removing:
+            return activity.connectionId;
+        default:
+            return assertNever(activity);
+    }
+};
 
 export namespace PageType {
     export const Home = Symbol();
@@ -210,10 +272,20 @@ const withoutValue = <T>(
  * - While disconnected, `currentPage` is a fixed page that does not require a
  *   connection.
  * - A Things fixed page carries its search text, which may be empty.
+ * - `activity` is `Idle` unless a connection lifecycle transition is in flight.
+ * - A `Connecting` activity targets an existing connection that is not the active
+ *   one; while it starts from a disconnected workspace, `currentPage` is valid
+ *   without a connection.
+ * - `Stopping` and `Removing` activities have an active client and target the
+ *   active connection.
+ * - A `Reconnecting` activity has no active client and shows a page that is valid
+ *   without a connection.
  */
 export class Workspace {
     public static empty(): Workspace {
-        return new Workspace([], undefined, undefined, [], {}, homePage);
+        return new Workspace([], undefined, undefined, [], {}, homePage, {
+            type: WorkspaceActivity.Idle,
+        });
     }
 
     /**
@@ -267,6 +339,7 @@ export class Workspace {
             tabPages,
             {},
             homePage,
+            {type: WorkspaceActivity.Idle},
         );
     }
 
@@ -290,10 +363,103 @@ export class Workspace {
             Record<ConnectionId, TabPageId>
         >,
         public readonly currentPage: Page,
-    ) {}
+        public readonly activity: WorkspaceActivity,
+    ) {
+        this.assertActivityInvariants();
+    }
+
+    /**
+     * Checks the invariants that involve `activity`.
+     *
+     * Every public transition validates its input and returns an error value
+     * before it constructs a value, so a violation here can only come from a
+     * bug in this class.
+     */
+    private assertActivityInvariants(): void {
+        const {activity} = this;
+
+        if (activity.type === WorkspaceActivity.Idle) return;
+
+        if (activity.type === WorkspaceActivity.Reconnecting) {
+            // `withReconnecting` only records this activity for a disconnected
+            // workspace that shows a page valid without a connection, and
+            // removing the remembered connection clears that id.
+            if (this.connectionClient !== undefined) {
+                throw new Error(
+                    "there is a bug in Workspace; invariant `Reconnecting has no active client` is violated",
+                );
+            }
+
+            if (!pageIsValidWithoutConnection(this.currentPage)) {
+                throw new Error(
+                    "there is a bug in Workspace; invariant `Reconnecting shows a page that is valid without a connection` is violated",
+                );
+            }
+
+            if (
+                this.lastUsedConnectionId !== undefined
+                && this.connectionById(this.lastUsedConnectionId) === undefined
+            ) {
+                throw new Error(
+                    "there is a bug in Workspace; invariant `a defined lastUsedConnectionId refers to a connection` is violated",
+                );
+            }
+
+            return;
+        }
+
+        if (this.connectionById(activity.connectionId) === undefined) {
+            throw new Error(
+                "there is a bug in Workspace; invariant `the activity connection exists` is violated",
+            );
+        }
+
+        if (activity.type === WorkspaceActivity.Connecting) {
+            // `withConnecting` rejects the active connection as target and only
+            // records this activity after checking the target id and, while
+            // disconnected, the page.
+            if (this.activeConnectionId() === activity.connectionId) {
+                throw new Error(
+                    "there is a bug in Workspace; invariant `Connecting targets a connection that is not active` is violated",
+                );
+            }
+
+            if (
+                this.connectionClient === undefined
+                && !pageIsValidWithoutConnection(this.currentPage)
+            ) {
+                throw new Error(
+                    "there is a bug in Workspace; invariant `Connecting while disconnected shows a page that is valid without a connection` is violated",
+                );
+            }
+
+            return;
+        }
+
+        // `activity` is `Stopping` or `Removing` from here on. `withStopping`
+        // and `withRemoving` require an active client for the same connection.
+        if (this.connectionClient === undefined) {
+            throw new Error(
+                "there is a bug in Workspace; invariant `Stopping and Removing have an active client` is violated",
+            );
+        }
+
+        if (this.activeConnectionId() !== activity.connectionId) {
+            throw new Error(
+                "there is a bug in Workspace; invariant `Stopping and Removing target the active connection` is violated",
+            );
+        }
+    }
 
     public isConnected(): boolean {
         return this.connectionClient !== undefined;
+    }
+
+    /**
+     * Whether a connection lifecycle transition is in flight.
+     */
+    public isBusy(): boolean {
+        return this.activity.type !== WorkspaceActivity.Idle;
     }
 
     public connectionById(id: ConnectionId): Connection | undefined {
@@ -406,6 +572,7 @@ export class Workspace {
                 this.openTabPages,
                 {...this.activeTabPageByConnection, [connectionId]: page.id},
                 page,
+                this.activity,
             );
         }
 
@@ -455,6 +622,7 @@ export class Workspace {
             this.openTabPages,
             activeTabPageByConnection,
             page,
+            this.activity,
         );
     }
 
@@ -478,6 +646,7 @@ export class Workspace {
             [...this.openTabPages, page],
             {...this.activeTabPageByConnection, [connectionId]: page.id},
             tabPage(page.id),
+            this.activity,
         );
     }
 
@@ -540,6 +709,7 @@ export class Workspace {
             openTabPages,
             activeTabPageByConnection,
             currentPage,
+            this.activity,
         );
     }
 
@@ -575,6 +745,7 @@ export class Workspace {
             openTabPages,
             activeTabPageByConnection,
             currentPage,
+            this.activity,
         );
     }
 
@@ -610,6 +781,7 @@ export class Workspace {
             openTabPages,
             activeTabPageByConnection,
             isActiveConnection ? homePage : this.currentPage,
+            this.activity,
         );
     }
 
@@ -669,6 +841,114 @@ export class Workspace {
             openTabPages,
             this.activeTabPageByConnection,
             this.currentPage,
+            this.activity,
+        );
+    }
+
+    /**
+     * Starts connecting to `connectionId`.
+     *
+     * The caller runs the connection I/O; this transition only records the
+     * activity. Requires an idle workspace, a target connection that exists and
+     * that is not already the active connection. A switch records the new
+     * target while the old client stays until it is replaced by
+     * {@link withActiveConnection}.
+     */
+    public withConnecting(
+        connectionId: ConnectionId,
+        request: number,
+    ): Workspace | typeof ConnectionDoesNotExist | typeof InvalidWorkspace {
+        if (this.isBusy()) return InvalidWorkspace;
+        if (this.connectionById(connectionId) === undefined) {
+            return ConnectionDoesNotExist;
+        }
+        if (this.activeConnectionId() === connectionId) return InvalidWorkspace;
+
+        return new Workspace(
+            this.connections,
+            this.lastUsedConnectionId,
+            this.connectionClient,
+            this.openTabPages,
+            this.activeTabPageByConnection,
+            this.currentPage,
+            {type: WorkspaceActivity.Connecting, connectionId, request},
+        );
+    }
+
+    /**
+     * Starts stopping the server of the active connection.
+     *
+     * The caller runs the backend call; this transition only records the
+     * activity. Requires an idle workspace whose active connection is
+     * `connectionId`.
+     */
+    public withStopping(
+        connectionId: ConnectionId,
+        request: number,
+    ): Workspace | typeof InvalidWorkspace {
+        if (this.isBusy()) return InvalidWorkspace;
+        if (this.activeConnectionId() !== connectionId) return InvalidWorkspace;
+
+        return new Workspace(
+            this.connections,
+            this.lastUsedConnectionId,
+            this.connectionClient,
+            this.openTabPages,
+            this.activeTabPageByConnection,
+            this.currentPage,
+            {type: WorkspaceActivity.Stopping, connectionId, request},
+        );
+    }
+
+    /**
+     * Starts removing the active connection.
+     *
+     * The caller runs the backend call and commits with
+     * {@link withRemovedConnection}; this transition only records the activity.
+     * Requires an idle workspace whose active connection is `connectionId`.
+     */
+    public withRemoving(
+        connectionId: ConnectionId,
+        request: number,
+    ): Workspace | typeof InvalidWorkspace {
+        if (this.isBusy()) return InvalidWorkspace;
+        if (this.activeConnectionId() !== connectionId) return InvalidWorkspace;
+
+        return new Workspace(
+            this.connections,
+            this.lastUsedConnectionId,
+            this.connectionClient,
+            this.openTabPages,
+            this.activeTabPageByConnection,
+            this.currentPage,
+            {type: WorkspaceActivity.Removing, connectionId, request},
+        );
+    }
+
+    /**
+     * Starts reconnecting to the local server.
+     *
+     * The caller probes and publishes the connection; this transition only
+     * records the activity. Requires an idle, disconnected workspace on a page
+     * that is valid without a connection.
+     */
+    public withReconnecting(
+        request: number,
+    ): Workspace | typeof InvalidWorkspace {
+        if (this.isBusy()) return InvalidWorkspace;
+        if (this.isConnected()) return InvalidWorkspace;
+        if (!pageIsValidWithoutConnection(this.currentPage)) {
+            return InvalidWorkspace;
+        }
+
+        return new Workspace(
+            this.connections,
+            this.lastUsedConnectionId,
+            this.connectionClient,
+            this.openTabPages,
+            this.activeTabPageByConnection,
+            this.currentPage,
+            {type: WorkspaceActivity.Reconnecting, request},
         );
     }
 
@@ -679,7 +959,8 @@ export class Workspace {
      * server or constructing an HTTP client). This transition only records the
      * result and re-checks the invariants. The connection's remembered tab page
      * is restored; otherwise the current fixed page is kept, or Home is shown
-     * when the current page is a tab of another connection.
+     * when the current page is a tab of another connection. The activity
+     * returns to `Idle`.
      */
     public withActiveConnection(
         connectionId: ConnectionId,
@@ -695,6 +976,49 @@ export class Workspace {
             this.openTabPages,
             this.activeTabPageByConnection,
             this.pageForConnection(connection.id),
+            {type: WorkspaceActivity.Idle},
+        );
+    }
+
+    /**
+     * Replaces the active client with a fresh instance without changing the
+     * active connection, the page or the tab pages, and returns to `Idle`.
+     *
+     * Used to roll back a failed switch: the retired client cannot be revived,
+     * so the previous connection gets a fresh client. A disconnected workspace
+     * has no client to replace and is returned unchanged.
+     */
+    public withReplacedClient(client: ConnectionClient): Workspace {
+        if (this.connectionClient === undefined) return this;
+
+        return new Workspace(
+            this.connections,
+            this.lastUsedConnectionId,
+            client,
+            this.openTabPages,
+            this.activeTabPageByConnection,
+            this.currentPage,
+            {type: WorkspaceActivity.Idle},
+        );
+    }
+
+    /**
+     * Returns to `Idle` without changing anything else.
+     *
+     * Used when a connect from a disconnected workspace fails; the workspace
+     * state itself is unchanged.
+     */
+    public withIdleActivity(): Workspace {
+        if (this.activity.type === WorkspaceActivity.Idle) return this;
+
+        return new Workspace(
+            this.connections,
+            this.lastUsedConnectionId,
+            this.connectionClient,
+            this.openTabPages,
+            this.activeTabPageByConnection,
+            this.currentPage,
+            {type: WorkspaceActivity.Idle},
         );
     }
 
@@ -703,12 +1027,12 @@ export class Workspace {
      * offer to reconnect to it.
      *
      * The connection's remembered tab page is forgotten (see
-     * `activeTabPageByConnection`). The current page must already be valid
-     * while disconnected; otherwise the transition returns
-     * {@link InvalidWorkspace} and the caller has to show a valid fixed page
-     * first.
+     * `activeTabPageByConnection`). A current page that requires a connection
+     * falls back to Home in the same transition, and the activity returns to
+     * `Idle`, so this transition is total. A disconnected workspace is returned
+     * unchanged.
      */
-    public withoutActiveConnection(): Workspace | typeof InvalidWorkspace {
+    public withoutActiveConnection(): Workspace {
         if (this.connectionClient === undefined) return this;
 
         const connectionId = this.activeConnectionId();
@@ -721,17 +1045,16 @@ export class Workspace {
             );
         }
 
-        if (!pageIsValidWithoutConnection(this.currentPage)) {
-            return InvalidWorkspace;
-        }
-
         return new Workspace(
             this.connections,
             this.lastUsedConnectionId,
             undefined,
             this.openTabPages,
             withoutKey(this.activeTabPageByConnection, connectionId),
-            this.currentPage,
+            pageIsValidWithoutConnection(this.currentPage)
+                ? this.currentPage
+                : homePage,
+            {type: WorkspaceActivity.Idle},
         );
     }
 
@@ -756,6 +1079,7 @@ export class Workspace {
             this.openTabPages,
             this.activeTabPageByConnection,
             this.currentPage,
+            this.activity,
         );
     }
 
@@ -784,17 +1108,22 @@ export class Workspace {
             this.openTabPages,
             this.activeTabPageByConnection,
             this.currentPage,
+            this.activity,
         );
     }
 
     /**
      * Removes a connection and its tab pages.
      *
-     * Removing the active connection also drops the active client and forgets
-     * that connection's displayed tab page. The current page must already be
-     * valid while disconnected; otherwise the transition returns
-     * {@link InvalidWorkspace}. Stopping a local server is the caller's job: the
-     * state itself cannot await.
+     * Removing the active connection also drops the active client, returns the
+     * activity to `Idle`, falls back to Home when the current page requires a
+     * connection, and forgets that connection's displayed tab page. Stopping a
+     * local server is the caller's job: the state itself cannot await.
+     *
+     * Returns {@link InvalidWorkspace} when `connectionId` is the target of a
+     * non-idle activity; the public value constructor must never produce an
+     * invalid value. A connection that is not the activity target can be
+     * removed while another lifecycle transition is in flight.
      */
     public withRemovedConnection(
         connectionId: ConnectionId,
@@ -802,31 +1131,32 @@ export class Workspace {
         const connection = this.connectionById(connectionId);
         if (connection === undefined) return ConnectionDoesNotExist;
 
+        if (activityConnectionId(this.activity) === connectionId) {
+            return InvalidWorkspace;
+        }
+
         const wasActive =
             this.connectionClient !== undefined
             && this.lastUsedConnectionId === connectionId;
 
-        if (wasActive && !pageIsValidWithoutConnection(this.currentPage)) {
-            return InvalidWorkspace;
-        }
-
         let lastUsedConnectionId = this.lastUsedConnectionId;
-        let connectionClient = this.connectionClient;
 
         if (wasActive || lastUsedConnectionId === connectionId) {
             lastUsedConnectionId = undefined;
-            connectionClient = undefined;
         }
 
         return new Workspace(
             this.connections.filter(candidate => candidate.id !== connectionId),
             lastUsedConnectionId,
-            connectionClient,
+            wasActive ? undefined : this.connectionClient,
             this.openTabPages.filter(
                 page => page.connectionId !== connectionId,
             ),
             withoutKey(this.activeTabPageByConnection, connectionId),
-            this.currentPage,
+            wasActive && !pageIsValidWithoutConnection(this.currentPage)
+                ? homePage
+                : this.currentPage,
+            wasActive ? {type: WorkspaceActivity.Idle} : this.activity,
         );
     }
 
