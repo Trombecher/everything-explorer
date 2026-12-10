@@ -24,11 +24,5 @@ pub(crate) async fn server_is_running_on_port(
 
 #[tauri::command]
 pub(crate) async fn stop_serving_knowledge_base(state: State<'_, AppState>) -> Result<(), ()> {
-    let maybe_server = state.server.lock().await.take();
-
-    if let Some(server) = maybe_server {
-        server.shutdown().await.map_err(|_| ())?;
-    }
-
-    Ok(())
+    state.stop_serving_knowledge_base().await.map_err(|_| ())
 }

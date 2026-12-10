@@ -79,4 +79,18 @@ impl AppState {
             Ok(port)
         }
     }
+
+    pub async fn stop_serving_knowledge_base(&self) -> Result<(), String> {
+        // Hold the guard across shutdown like `serve_knowledge_base` does across
+        // startup. Releasing it before the old server has released its port would
+        // let a concurrent call see an empty state and start a second server that,
+        // in debug builds, collides with the fixed dev port.
+        let mut maybe_server = self.server.lock().await;
+
+        if let Some(server) = maybe_server.take() {
+            server.shutdown().await.map_err(|error| error.to_string())?;
+        }
+
+        Ok(())
+    }
 }
