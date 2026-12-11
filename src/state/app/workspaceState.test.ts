@@ -5,6 +5,7 @@ import {ObjectType, type EverythingObject} from "@/model";
 import {TabPageKind} from "@/state/common";
 
 import {RemoteConnection} from "./connection";
+import {fixedPageRequiresConnection} from "./pageCatalog";
 import {createEvaluateTabPage} from "./tabPage";
 import {
     ConnectionAlreadyExists,
@@ -17,7 +18,6 @@ import {
     Workspace,
     WorkspaceActivity,
     fixedPageOf,
-    fixedPageRequiresConnection,
     isCurrentPageError,
     pageIsValidWithoutConnection,
     tabPageIdOf,

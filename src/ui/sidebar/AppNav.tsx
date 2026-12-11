@@ -1,27 +1,24 @@
-import BugIcon from "@lucide/solid/icons/bug";
-import CableIcon from "@lucide/solid/icons/cable";
-import SettingsIcon from "@lucide/solid/icons/settings";
+import {For} from "solid-js";
 
-import {PageType} from "@/state/app";
+import {
+    type FixedPageType,
+    fixedPageDescriptors,
+    fixedPageOrder,
+    PageType,
+} from "@/state/app";
 
 import FixedPageButton from "./FixedPageButton";
 
+const globalPages: readonly FixedPageType[] = fixedPageOrder.filter(
+    page =>
+        page !== PageType.Home
+        && !fixedPageDescriptors[page].requiresConnection,
+);
+
 export default (props: {readonly compact?: boolean}) => (
     <div class="flex shrink-0 flex-col gap-0.5">
-        <FixedPageButton
-            compact={props.compact}
-            icon={<CableIcon />}
-            page={PageType.Connections}
-        />
-        <FixedPageButton
-            compact={props.compact}
-            icon={<SettingsIcon />}
-            page={PageType.AppSettings}
-        />
-        <FixedPageButton
-            compact={props.compact}
-            icon={<BugIcon />}
-            page={PageType.Debug}
-        />
+        <For each={globalPages}>
+            {page => <FixedPageButton compact={props.compact} page={page} />}
+        </For>
     </div>
 );

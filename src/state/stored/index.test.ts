@@ -373,6 +373,28 @@ describe("v3 deserialization", () => {
         expect(state.workspace.lastUsedConnectionId).toBeUndefined();
         expect(expressionsOf(state.workspace)).toEqual(["ok"]);
     });
+
+    it("restores only known optional view ids", () => {
+        const state = deserializeAppState({
+            version: "3",
+            enabledOptionalViews: [
+                "calendar",
+                "unknown-view",
+                "things",
+                "calendar",
+            ],
+        });
+
+        expect(state.preferences?.enabledOptionalViews).toEqual(
+            new Set([PageType.Calendar]),
+        );
+        expect(
+            state.preferences?.isOptionalViewEnabled(PageType.Calendar),
+        ).toBe(true);
+        expect(state.preferences?.isOptionalViewEnabled(PageType.Things)).toBe(
+            true,
+        );
+    });
 });
 
 describe("serialization", () => {
@@ -423,6 +445,7 @@ describe("serialization", () => {
             ],
             lastUsedConnectionId: remote.id,
             clipboard: [{name: "One", object: {type: "text", text: "slot"}}],
+            enabledOptionalViews: [],
             documents: {
                 open: [
                     {

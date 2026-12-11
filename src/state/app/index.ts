@@ -4,6 +4,16 @@ export * from "./connection";
 export * from "./evaluateRuntime";
 export * from "./initialStates";
 export * from "./layoutState";
+export {
+    fixedPageDescriptor,
+    fixedPageDescriptors,
+    fixedPageIsOptional,
+    fixedPageOrder,
+    fixedPageRequiresConnection,
+    optionalFixedPageFromStoredId,
+    optionalFixedPages,
+    optionalFixedPageStoredId,
+} from "./pageCatalog";
 export * from "./preferencesState";
 export * from "./providers";
 export * from "./stateHandle";

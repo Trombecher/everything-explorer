@@ -6,6 +6,7 @@ import {System} from "@/state/common";
 import type {ThemeSetting} from "@/state/theme";
 
 import {type BrowserLanguage, useBrowserLanguage} from "./browserLanguage";
+import {fixedPageIsOptional, type FixedPageType} from "./pageCatalog";
 import type {StoreStateHandle} from "./stateHandle";
 
 export type LanguageSetting = Language | typeof System;
@@ -21,18 +22,62 @@ export class Preferences {
     public constructor(
         public readonly languageSetting: LanguageSetting,
         public readonly themeSetting: ThemeSetting,
+        /**
+         * The optional fixed pages the user has enabled. Every optional page is
+         * hidden by default.
+         */
+        public readonly enabledOptionalViews: ReadonlySet<FixedPageType> = new Set(),
     ) {}
 
     public withLanguageSetting(setting: LanguageSetting): Preferences {
         if (setting === this.languageSetting) return this;
 
-        return new Preferences(setting, this.themeSetting);
+        return new Preferences(
+            setting,
+            this.themeSetting,
+            this.enabledOptionalViews,
+        );
     }
 
     public withThemeSetting(setting: ThemeSetting): Preferences {
         if (setting === this.themeSetting) return this;
 
-        return new Preferences(this.languageSetting, setting);
+        return new Preferences(
+            this.languageSetting,
+            setting,
+            this.enabledOptionalViews,
+        );
+    }
+
+    /**
+     * Whether an optional page is enabled. Core pages are always available.
+     */
+    public isOptionalViewEnabled(view: FixedPageType): boolean {
+        if (!fixedPageIsOptional(view)) return true;
+
+        return this.enabledOptionalViews.has(view);
+    }
+
+    public withOptionalViewEnabled(
+        view: FixedPageType,
+        enabled: boolean,
+    ): Preferences {
+        if (!fixedPageIsOptional(view)) return this;
+        if (this.enabledOptionalViews.has(view) === enabled) return this;
+
+        const enabledOptionalViews = new Set(this.enabledOptionalViews);
+
+        if (enabled) {
+            enabledOptionalViews.add(view);
+        } else {
+            enabledOptionalViews.delete(view);
+        }
+
+        return new Preferences(
+            this.languageSetting,
+            this.themeSetting,
+            enabledOptionalViews,
+        );
     }
 }
 

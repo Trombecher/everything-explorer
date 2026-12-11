@@ -11,6 +11,7 @@ import ErrorNotice from "@/ui/reuse/ErrorNotice";
 
 import LanguageSelector from "./LanguageSelector";
 import ThemeSelector from "./ThemeSelector";
+import ViewsSettings from "./ViewsSettings";
 
 /**
  * The settings path is unavailable because the IPC request failed.
@@ -52,6 +53,8 @@ export default () => {
                     <LanguageSelector />
                     <ThemeSelector />
                 </div>
+
+                <ViewsSettings />
 
                 <Show when={backend.isApp()}>
                     <div class="mt-6 border-t border-line-subtle pt-4">

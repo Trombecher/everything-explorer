@@ -293,4 +293,63 @@ export const english = {
     [Phrase.CloseAllTabs]: () => "Close all tabs",
     [Phrase.OpenTabs]: () => "Open tabs",
     [Phrase.NoOpenTabs]: () => "No open tabs yet.",
+    [Phrase.OptionalViewsDescription]: () =>
+        "Optional views add specialized tools on top of this knowledge base. They stay hidden in the sidebar until you enable them.",
+    [Phrase.Calendar]: () => "Calendar",
+    [Phrase.CalendarDescription]: () =>
+        "Browse atoms with `starts_at` and `ends_at` properties on a month grid and edit them as events.",
+    [Phrase.CalendarPreviousMonth]: () => "Previous month",
+    [Phrase.CalendarNextMonth]: () => "Next month",
+    [Phrase.CalendarToday]: () => "Today",
+    [Phrase.CalendarNewEvent]: () => "New event",
+    [Phrase.CalendarRefresh]: () => "Refresh calendar",
+    [Phrase.CalendarLoadFailed]: () =>
+        "The calendar could not be loaded from this knowledge base.",
+    [Phrase.CalendarModelInvalidTitle]: () =>
+        "This knowledge base has no usable calendar model",
+    [Phrase.CalendarModelInvalidDescription]: () =>
+        "The fixed calendar atoms are missing or declare incompatible properties. Set up or repair the model before reading or editing events.",
+    [Phrase.CalendarModelSetUp]: () => "Set up calendar model",
+    [Phrase.CalendarModelFix]: () => "Fix calendar model",
+    [Phrase.CalendarModelRecheck]: () => "Recheck",
+    [Phrase.CalendarModelRepairing]: () => "Repairing calendar model...",
+    [Phrase.CalendarModelRepairConfirmation]: () =>
+        "Repairing replaces incompatible declarations on the reserved calendar atoms. Existing event atoms and unrelated atoms are not touched. Continue?",
+    [Phrase.CalendarModelIssueMissing]: ({atom, property}) =>
+        `${atom} is missing the ${property} property.`,
+    [Phrase.CalendarModelIssueIncompatible]: ({atom, property}) =>
+        `${atom} has an incompatible ${property} property.`,
+    [Phrase.CalendarMalformedTitle]: () => "Some events could not be read",
+    [Phrase.CalendarMalformedDescription]: ({count}) =>
+        `${count} event${count === 1 ? "" : "s"} ${count === 1 ? "is" : "are"} incomplete or malformed and ${count === 1 ? "was" : "were"} skipped.`,
+    [Phrase.CalendarMalformedMissingStart]: () => "missing start",
+    [Phrase.CalendarMalformedMissingEnd]: () => "missing end",
+    [Phrase.CalendarMalformedAmbiguousStart]: () => "multiple starts",
+    [Phrase.CalendarMalformedAmbiguousEnd]: () => "multiple ends",
+    [Phrase.CalendarMalformedInvalidStart]: () => "invalid start",
+    [Phrase.CalendarMalformedInvalidEnd]: () => "invalid end",
+    [Phrase.CalendarMalformedEndBeforeStart]: () => "ends before it starts",
+    [Phrase.CalendarNoEvents]: () => "No events in this month.",
+    [Phrase.CalendarNewEventTitle]: () => "New event",
+    [Phrase.CalendarEditEventTitle]: () => "Edit event",
+    [Phrase.CalendarEventTitle]: () => "Title",
+    [Phrase.CalendarEventTitleRequired]: () => "An event needs a title.",
+    [Phrase.CalendarEventStartsAt]: () => "Starts",
+    [Phrase.CalendarEventEndsAt]: () => "Ends",
+    [Phrase.CalendarEventDate]: () => "Date",
+    [Phrase.CalendarEventTime]: () => "Time",
+    [Phrase.CalendarEventDuration]: ({duration}) => `Duration: ${duration}`,
+    [Phrase.CalendarEventSave]: () => "Save",
+    [Phrase.CalendarEventSaving]: () => "Saving...",
+    [Phrase.CalendarEventDelete]: () => "Delete event",
+    [Phrase.CalendarEventDeleting]: () => "Deleting event...",
+    [Phrase.CalendarEventDeleteTitle]: () => "Delete event?",
+    [Phrase.CalendarEventDeleteDescription]: ({title, count}) =>
+        `Delete "${title}" and all ${count} propert${count === 1 ? "y" : "ies"} of its atom? Properties that do not belong to the event are removed too. This cannot be undone.`,
+    [Phrase.CalendarEventDeleteConfirm]: () => "Delete",
+    [Phrase.CalendarEventShowInThings]: () => "Show atom in Things",
+    [Phrase.CalendarEventInvalidDateTime]: () =>
+        "Enter a valid date and time for both the start and the end.",
+    [Phrase.CalendarEventEndBeforeStart]: () =>
+        "The event must not end before it starts.",
 } as const satisfies TranslationTable;

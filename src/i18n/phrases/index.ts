@@ -1,4 +1,5 @@
 import {blobPhrases, type BlobsTranslationArguments} from "./blobs";
+import {calendarPhrases, type CalendarTranslationArguments} from "./calendar";
 import {
     clipboardPhrases,
     type ClipboardTranslationArguments,
@@ -23,6 +24,7 @@ const phrases = {
     ...commonPhrases,
     ...connectionPhrases,
     ...blobPhrases,
+    ...calendarPhrases,
     ...thingsPhrases,
     ...evaluatePhrases,
     ...settingsPhrases,
@@ -45,6 +47,7 @@ export namespace Phrase {
         CommonTranslationArguments
             & ConnectionTranslationArguments
             & BlobsTranslationArguments
+            & CalendarTranslationArguments
             & ThingsTranslationArguments
             & EvaluateTranslationArguments
             & SettingsTranslationArguments

@@ -127,8 +127,7 @@ other items stay valid.
 
 ## Tertiary
 
-- (10001) More views / plugins, like todo cards maybe. Or a calender. Or
-  gallery.
+- (10001) More views / plugins, like todo cards maybe. Or gallery.
 
 - (10002) How do we incorporate (local) AI? MCP? I'd like for the user of
   Everything Explorer to write a prompt and the AI answers based on the stuff it

@@ -1,52 +1,43 @@
 import type {Atom} from "./atoms";
 import {CONTAINS_ATOM_VALUE} from "./atomValues";
+import {ObjectType as ObjectTypes} from "./objectTypes";
 
-export namespace ObjectType {
-    export const Atom = Symbol("ObjectType.Atom");
-    export const Composite = Symbol("ObjectType.Composite");
-    export const Set = Symbol("ObjectType.Set");
-    export const Construction = Symbol("ObjectType.Construction");
-    export const Text = Symbol("ObjectType.Text");
-    export const Integer = Symbol("ObjectType.Integer");
-    export const Character = Symbol("ObjectType.Character");
-    export const Byte = Symbol("ObjectType.Byte");
-}
-
-export type ObjectType = EverythingObject["type"];
+export * from "./objectTypes";
+export * from "./rational";
 
 export type EverythingComposite = {
-    readonly type: typeof ObjectType.Composite;
+    readonly type: typeof ObjectTypes.Composite;
     readonly properties: readonly EverythingObject[];
 };
 
 export type EverythingSet = {
-    readonly type: typeof ObjectType.Set;
+    readonly type: typeof ObjectTypes.Set;
     readonly items: readonly EverythingObject[];
 };
 
 export type Construction = {
-    readonly type: typeof ObjectType.Construction;
+    readonly type: typeof ObjectTypes.Construction;
     readonly constructor: EverythingObject;
     readonly value: EverythingObject;
 };
 
 export type TextObject = {
-    readonly type: typeof ObjectType.Text;
+    readonly type: typeof ObjectTypes.Text;
     readonly text: string;
 };
 
 export type IntegerObject = {
-    readonly type: typeof ObjectType.Integer;
+    readonly type: typeof ObjectTypes.Integer;
     readonly value: bigint;
 };
 
 export type CharacterObject = {
-    readonly type: typeof ObjectType.Character;
+    readonly type: typeof ObjectTypes.Character;
     readonly value: string;
 };
 
 export type ByteObject = {
-    readonly type: typeof ObjectType.Byte;
+    readonly type: typeof ObjectTypes.Byte;
     readonly value: number;
 };
 
@@ -63,10 +54,10 @@ export type EverythingObject =
 export const construction = (
     constructor: EverythingObject,
     value: EverythingObject,
-): Construction => ({type: ObjectType.Construction, constructor, value});
+): Construction => ({type: ObjectTypes.Construction, constructor, value});
 
 const containsAtom = {
-    type: ObjectType.Atom,
+    type: ObjectTypes.Atom,
     value: CONTAINS_ATOM_VALUE,
 } as const satisfies Atom;
 
@@ -82,8 +73,8 @@ export const containsProperty = (item: EverythingObject): Construction =>
 export const itemOfContainsProperty = (
     property: EverythingObject,
 ): EverythingObject | undefined => {
-    if (property.type !== ObjectType.Construction) return undefined;
-    if (property.constructor.type !== ObjectType.Atom) return undefined;
+    if (property.type !== ObjectTypes.Construction) return undefined;
+    if (property.constructor.type !== ObjectTypes.Atom) return undefined;
     if (property.constructor.value !== CONTAINS_ATOM_VALUE) return undefined;
 
     return property.value;
@@ -119,7 +110,7 @@ export const compositePropertiesToSetItems = (
 };
 
 export const defaultObject = {
-    type: ObjectType.Composite,
+    type: ObjectTypes.Composite,
     properties: [],
 } as const satisfies EverythingObject;
 
@@ -166,9 +157,9 @@ const collectionPropertiesOf = (
     object: EverythingObject,
 ): readonly EverythingObject[] | undefined => {
     switch (object.type) {
-        case ObjectType.Composite:
+        case ObjectTypes.Composite:
             return object.properties;
-        case ObjectType.Set:
+        case ObjectTypes.Set:
             return setItemsToCompositeProperties(object.items);
         default:
             return undefined;
@@ -197,29 +188,33 @@ export const objectsEqual = (
     }
 
     switch (left.type) {
-        case ObjectType.Atom:
-            return right.type === ObjectType.Atom && left.value === right.value;
-        case ObjectType.Construction:
+        case ObjectTypes.Atom:
             return (
-                right.type === ObjectType.Construction
+                right.type === ObjectTypes.Atom && left.value === right.value
+            );
+        case ObjectTypes.Construction:
+            return (
+                right.type === ObjectTypes.Construction
                 && objectsEqual(left.constructor, right.constructor)
                 && objectsEqual(left.value, right.value)
             );
-        case ObjectType.Text:
-            return right.type === ObjectType.Text && left.text === right.text;
-        case ObjectType.Integer:
+        case ObjectTypes.Text:
+            return right.type === ObjectTypes.Text && left.text === right.text;
+        case ObjectTypes.Integer:
             return (
-                right.type === ObjectType.Integer && left.value === right.value
+                right.type === ObjectTypes.Integer && left.value === right.value
             );
-        case ObjectType.Character:
+        case ObjectTypes.Character:
             return (
-                right.type === ObjectType.Character
+                right.type === ObjectTypes.Character
                 && left.value === right.value
             );
-        case ObjectType.Byte:
-            return right.type === ObjectType.Byte && left.value === right.value;
-        case ObjectType.Composite:
-        case ObjectType.Set:
+        case ObjectTypes.Byte:
+            return (
+                right.type === ObjectTypes.Byte && left.value === right.value
+            );
+        case ObjectTypes.Composite:
+        case ObjectTypes.Set:
             return false;
     }
 };

@@ -1,6 +1,19 @@
-import {useCurrentPage, useLayoutState, useTranslate} from "@/context";
+import {createEffect} from "solid-js";
+
+import {
+    useCurrentPage,
+    useLayoutState,
+    usePreferencesState,
+    useTranslate,
+    useWorkspaceState,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {InvalidPanelWidth} from "@/state/app";
+import {
+    fixedPageIsOptional,
+    fixedPageOf,
+    InvalidPanelWidth,
+    TransitionType,
+} from "@/state/app";
 
 import ClipboardPanel from "./clipboard/ClipboardPanel";
 import {
@@ -15,7 +28,30 @@ import SideBar from "./sidebar/SideBar";
 export default () => {
     const [layout, setLayout] = useLayoutState();
     const currentPage = useCurrentPage();
+    const [preferences] = usePreferencesState();
+    const [, requestTransition] = useWorkspaceState();
     const translate = useTranslate();
+
+    // A disabled optional page must not stay visible, e.g. after the setting is
+    // turned off or a stale request reaches the workspace. Core pages are
+    // always available and a disconnected workspace already falls back to Home
+    // inside the workspace itself.
+    createEffect(
+        () => {
+            const page = fixedPageOf(currentPage());
+
+            return (
+                page !== undefined
+                && fixedPageIsOptional(page.type)
+                && !preferences().isOptionalViewEnabled(page.type)
+            );
+        },
+        disabled => {
+            if (!disabled) return;
+
+            void requestTransition({type: TransitionType.ShowHome});
+        },
+    );
 
     const {setContainer, maximumClipboardPanelWidth} =
         createClipboardPanelResize();

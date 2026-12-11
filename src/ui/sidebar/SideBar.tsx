@@ -1,4 +1,3 @@
-import HouseIcon from "@lucide/solid/icons/house";
 import {Show} from "solid-js";
 
 import {useLayoutState, useWorkspaceState} from "@/context";
@@ -26,7 +25,6 @@ export default () => {
             <div class="flex shrink-0 flex-col gap-0.5">
                 <FixedPageButton
                     compact={layout().sidebarCollapsed}
-                    icon={<HouseIcon />}
                     page={PageType.Home}
                 />
                 <AppNav compact={layout().sidebarCollapsed} />

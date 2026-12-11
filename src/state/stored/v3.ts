@@ -6,6 +6,12 @@ import {
     type Connection,
 } from "@/state/app/connection";
 import type {InitialAppStates} from "@/state/app/initialStates";
+import {
+    optionalFixedPageFromStoredId,
+    optionalFixedPageStoredId,
+    type FixedPageType,
+} from "@/state/app/pageCatalog";
+import {defaultPreferences, Preferences} from "@/state/app/preferencesState";
 import {createEvaluateTabPage} from "@/state/app/tabPage";
 import {type OpenTabPage, Workspace} from "@/state/app/workspaceState";
 import {TabPageKind} from "@/state/common";
@@ -75,6 +81,13 @@ export const storedAppStateSchema = v1.storedAppStateSchema
         lastUsedConnectionId: z.unknown().optional(),
 
         documents: storedTabPagesSchema.optional(),
+
+        /**
+         * Stable ids of enabled optional views. Missing or unknown ids are
+         * ignored individually; the field is additive, so old files restore
+         * with every optional view hidden.
+         */
+        enabledOptionalViews: z.array(z.string()).optional(),
     });
 
 export type StoredAppState = z.infer<typeof storedAppStateSchema>;
@@ -170,6 +183,13 @@ export const serializeAppState = (
         ...(languageSetting === undefined ? {} : {languageSetting}),
         ...(themeSetting === undefined ? {} : {themeSetting}),
         clipboard,
+        enabledOptionalViews: [
+            ...states.preferences.enabledOptionalViews,
+        ].flatMap(page => {
+            const id = optionalFixedPageStoredId(page);
+
+            return id === undefined ? [] : [id];
+        }),
         connections: states.workspace.connections.map(connectionToStored),
         ...(lastUsedConnectionId === undefined ? {} : {lastUsedConnectionId}),
         documents: {
@@ -209,8 +229,21 @@ export const deserializeAppState = (stored: unknown): InitialAppStates => {
             ? parsed.data.lastUsedConnectionId
             : undefined;
 
+    const basePreferences = base.preferences ?? defaultPreferences();
+    const enabledOptionalViews = new Set<FixedPageType>();
+
+    for (const id of parsed.data.enabledOptionalViews ?? []) {
+        const page = optionalFixedPageFromStoredId(id);
+        if (page !== undefined) enabledOptionalViews.add(page);
+    }
+
     return {
         ...base,
+        preferences: new Preferences(
+            basePreferences.languageSetting,
+            basePreferences.themeSetting,
+            enabledOptionalViews,
+        ),
         workspace: Workspace.restore(
             connections,
             lastUsedConnectionId,

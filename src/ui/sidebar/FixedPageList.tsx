@@ -1,17 +1,28 @@
-import ImagesIcon from "@lucide/solid/icons/images";
-import LayoutGrid from "@lucide/solid/icons/layout-grid";
-import Settings2Icon from "@lucide/solid/icons/settings-2";
-import ShieldCheckIcon from "@lucide/solid/icons/shield-check";
-import {For, Show} from "solid-js";
+import {createMemo, For, Show} from "solid-js";
 
-import {useTranslate} from "@/context";
+import {usePreferencesState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {PageType} from "@/state/app";
+import {
+    type FixedPageType,
+    fixedPageDescriptors,
+    fixedPageOrder,
+} from "@/state/app";
 
 import FixedPageButton from "./FixedPageButton";
 
+const connectionPages: readonly FixedPageType[] = fixedPageOrder.filter(
+    page => fixedPageDescriptors[page].requiresConnection,
+);
+
 export default (props: {readonly compact?: boolean}) => {
     const translate = useTranslate();
+    const [preferences] = usePreferencesState();
+
+    const visiblePages = createMemo(() =>
+        connectionPages.filter(page =>
+            preferences().isOptionalViewEnabled(page),
+        ),
+    );
 
     return (
         <div class="flex shrink-0 flex-col gap-0.5">
@@ -20,22 +31,9 @@ export default (props: {readonly compact?: boolean}) => {
                     {translate(Phrase.Views, undefined)}
                 </h2>
             </Show>
-            <For
-                each={
-                    [
-                        [PageType.Things, <LayoutGrid />],
-                        [PageType.Validation, <ShieldCheckIcon />],
-                        [PageType.Blobs, <ImagesIcon />],
-                        [PageType.InstanceProperties, <Settings2Icon />],
-                    ] as const
-                }
-            >
-                {([page, icon]) => (
-                    <FixedPageButton
-                        compact={props.compact}
-                        icon={icon}
-                        page={page}
-                    />
+            <For each={visiblePages()}>
+                {page => (
+                    <FixedPageButton compact={props.compact} page={page} />
                 )}
             </For>
         </div>

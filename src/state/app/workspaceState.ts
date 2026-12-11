@@ -6,6 +6,7 @@ import {TabPageKind} from "@/state/common";
 import {assertNever} from "@/util";
 
 import {type Connection, type ConnectionId} from "./connection";
+import {fixedPageRequiresConnection, PageType} from "./pageCatalog";
 import {
     createEvaluateTabPage,
     type OpenTabPage,
@@ -13,6 +14,8 @@ import {
 } from "./tabPage";
 import type {WorkspaceHandle} from "./workspaceTransition";
 
+export {PageType} from "./pageCatalog";
+export type {FixedPageType} from "./pageCatalog";
 export type {EvaluateTabPage, OpenTabPage, TabPageId} from "./tabPage";
 export type {ConnectionId} from "./connection";
 
@@ -123,31 +126,6 @@ const activityConnectionId = (
     }
 };
 
-export namespace PageType {
-    export const Home = Symbol();
-    export const Things = Symbol();
-    export const Validation = Symbol();
-    export const Blobs = Symbol();
-    export const InstanceProperties = Symbol();
-    export const Connections = Symbol();
-    export const AppSettings = Symbol();
-    export const Debug = Symbol();
-    export const Tab = Symbol();
-}
-
-export type PageType =
-    | typeof PageType.Home
-    | typeof PageType.Things
-    | typeof PageType.Validation
-    | typeof PageType.Blobs
-    | typeof PageType.InstanceProperties
-    | typeof PageType.Connections
-    | typeof PageType.AppSettings
-    | typeof PageType.Debug
-    | typeof PageType.Tab;
-
-export type FixedPageType = Exclude<PageType, typeof PageType.Tab>;
-
 /**
  * A fixed page with its runtime state.
  *
@@ -161,6 +139,7 @@ export type FixedPage =
               | typeof PageType.Validation
               | typeof PageType.Blobs
               | typeof PageType.InstanceProperties
+              | typeof PageType.Calendar
               | typeof PageType.Connections
               | typeof PageType.AppSettings
               | typeof PageType.Debug;
@@ -201,18 +180,6 @@ const sameFixedPage = (a: FixedPage, b: FixedPage): boolean => {
 };
 
 const tabPage = (id: TabPageId): Page => ({type: PageType.Tab, id});
-
-/**
- * Whether a fixed page shows content of the active knowledge base.
- *
- * Those pages cannot be shown while disconnected; selecting one is an invalid
- * transition until a connection is active.
- */
-export const fixedPageRequiresConnection = (page: FixedPageType): boolean =>
-    page !== PageType.Home
-    && page !== PageType.Connections
-    && page !== PageType.AppSettings
-    && page !== PageType.Debug;
 
 /**
  * Whether a page may be shown while no connection is active.

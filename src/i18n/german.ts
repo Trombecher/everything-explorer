@@ -304,4 +304,65 @@ export const german = {
     [Phrase.CloseAllTabs]: () => "Alle Tabs schließen",
     [Phrase.OpenTabs]: () => "Offene Tabs",
     [Phrase.NoOpenTabs]: () => "Noch keine offenen Tabs.",
+    [Phrase.OptionalViewsDescription]: () =>
+        "Optionale Ansichten ergänzen spezialisierte Werkzeuge für diese Wissensbasis. Sie bleiben in der Seitenleiste verborgen, bis du sie aktivierst.",
+    [Phrase.Calendar]: () => "Kalender",
+    [Phrase.CalendarDescription]: () =>
+        "Durchsuche Atome mit den Eigenschaften `starts_at` und `ends_at` in einer Monatsansicht und bearbeite sie als Termine.",
+    [Phrase.CalendarPreviousMonth]: () => "Vorheriger Monat",
+    [Phrase.CalendarNextMonth]: () => "Nächster Monat",
+    [Phrase.CalendarToday]: () => "Heute",
+    [Phrase.CalendarNewEvent]: () => "Neuer Termin",
+    [Phrase.CalendarRefresh]: () => "Kalender aktualisieren",
+    [Phrase.CalendarLoadFailed]: () =>
+        "Der Kalender konnte nicht aus dieser Wissensbasis geladen werden.",
+    [Phrase.CalendarModelInvalidTitle]: () =>
+        "Diese Wissensbasis hat kein nutzbares Kalendermodell",
+    [Phrase.CalendarModelInvalidDescription]: () =>
+        "Die festen Kalenderatome fehlen oder deklarieren unpassende Eigenschaften. Richte das Modell ein oder repariere es, bevor du Termine liest oder bearbeitest.",
+    [Phrase.CalendarModelSetUp]: () => "Kalendermodell einrichten",
+    [Phrase.CalendarModelFix]: () => "Kalendermodell reparieren",
+    [Phrase.CalendarModelRecheck]: () => "Erneut prüfen",
+    [Phrase.CalendarModelRepairing]: () => "Kalendermodell wird repariert...",
+    [Phrase.CalendarModelRepairConfirmation]: () =>
+        "Beim Reparieren werden unpassende Deklarationen auf den reservierten Kalenderatomen ersetzt. Bestehende Terminatome und unbeteiligte Atome werden nicht verändert. Fortfahren?",
+    [Phrase.CalendarModelIssueMissing]: ({atom, property}) =>
+        `${atom} fehlt die Eigenschaft ${property}.`,
+    [Phrase.CalendarModelIssueIncompatible]: ({atom, property}) =>
+        `${atom} hat eine unpassende Eigenschaft ${property}.`,
+    [Phrase.CalendarMalformedTitle]: () =>
+        "Einige Termine konnten nicht gelesen werden",
+    [Phrase.CalendarMalformedDescription]: ({count}) =>
+        `${count} ${count === 1 ? "Termin ist" : "Termine sind"} unvollständig oder fehlerhaft und ${count === 1 ? "wurde" : "wurden"} übersprungen.`,
+    [Phrase.CalendarMalformedMissingStart]: () => "Start fehlt",
+    [Phrase.CalendarMalformedMissingEnd]: () => "Ende fehlt",
+    [Phrase.CalendarMalformedAmbiguousStart]: () => "mehrere Starts",
+    [Phrase.CalendarMalformedAmbiguousEnd]: () => "mehrere Enden",
+    [Phrase.CalendarMalformedInvalidStart]: () => "ungültiger Start",
+    [Phrase.CalendarMalformedInvalidEnd]: () => "ungültiges Ende",
+    [Phrase.CalendarMalformedEndBeforeStart]: () => "endet vor dem Start",
+    [Phrase.CalendarNoEvents]: () => "Keine Termine in diesem Monat.",
+    [Phrase.CalendarNewEventTitle]: () => "Neuer Termin",
+    [Phrase.CalendarEditEventTitle]: () => "Termin bearbeiten",
+    [Phrase.CalendarEventTitle]: () => "Titel",
+    [Phrase.CalendarEventTitleRequired]: () =>
+        "Ein Termin braucht einen Titel.",
+    [Phrase.CalendarEventStartsAt]: () => "Beginn",
+    [Phrase.CalendarEventEndsAt]: () => "Ende",
+    [Phrase.CalendarEventDate]: () => "Datum",
+    [Phrase.CalendarEventTime]: () => "Uhrzeit",
+    [Phrase.CalendarEventDuration]: ({duration}) => `Dauer: ${duration}`,
+    [Phrase.CalendarEventSave]: () => "Speichern",
+    [Phrase.CalendarEventSaving]: () => "Wird gespeichert...",
+    [Phrase.CalendarEventDelete]: () => "Termin löschen",
+    [Phrase.CalendarEventDeleting]: () => "Termin wird gelöscht...",
+    [Phrase.CalendarEventDeleteTitle]: () => "Termin löschen?",
+    [Phrase.CalendarEventDeleteDescription]: ({title, count}) =>
+        `"${title}" und alle ${count} ${count === 1 ? "Eigenschaft" : "Eigenschaften"} des Atoms löschen? Auch Eigenschaften, die nicht zum Termin gehören, werden entfernt. Dies kann nicht rückgängig gemacht werden.`,
+    [Phrase.CalendarEventDeleteConfirm]: () => "Löschen",
+    [Phrase.CalendarEventShowInThings]: () => "Atom in Dingen anzeigen",
+    [Phrase.CalendarEventInvalidDateTime]: () =>
+        "Gib für Beginn und Ende ein gültiges Datum und eine gültige Uhrzeit ein.",
+    [Phrase.CalendarEventEndBeforeStart]: () =>
+        "Der Termin darf nicht vor seinem Beginn enden.",
 } as const satisfies TranslationTable;

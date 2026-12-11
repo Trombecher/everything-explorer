@@ -5,6 +5,7 @@ import {Phrase} from "@/i18n/phrases";
 import {System} from "@/state/common";
 import {Theme} from "@/state/theme";
 
+import {PageType} from "./pageCatalog";
 import {
     languageIsNotAvailableFor,
     Preferences,
@@ -87,6 +88,58 @@ describe("Preferences transitions", () => {
             preferences,
         );
         expect(preferences.withThemeSetting(Theme.Light)).toBe(preferences);
+    });
+});
+
+describe("Preferences optional views", () => {
+    const preferences = new Preferences(Language.English, Theme.Light);
+
+    it("hides optional views by default and always enables core views", () => {
+        expect(preferences.isOptionalViewEnabled(PageType.Calendar)).toBe(
+            false,
+        );
+        expect(preferences.isOptionalViewEnabled(PageType.Things)).toBe(true);
+    });
+
+    it("enables and disables an optional view", () => {
+        const enabled = preferences.withOptionalViewEnabled(
+            PageType.Calendar,
+            true,
+        );
+        expect(enabled.isOptionalViewEnabled(PageType.Calendar)).toBe(true);
+        expect(enabled.withOptionalViewEnabled(PageType.Calendar, true)).toBe(
+            enabled,
+        );
+
+        const disabled = enabled.withOptionalViewEnabled(
+            PageType.Calendar,
+            false,
+        );
+        expect(disabled.isOptionalViewEnabled(PageType.Calendar)).toBe(false);
+    });
+
+    it("preserves the enabled set when language or theme changes", () => {
+        const enabled = preferences.withOptionalViewEnabled(
+            PageType.Calendar,
+            true,
+        );
+
+        expect(
+            enabled
+                .withLanguageSetting(Language.German)
+                .isOptionalViewEnabled(PageType.Calendar),
+        ).toBe(true);
+        expect(
+            enabled
+                .withThemeSetting(Theme.Dark)
+                .isOptionalViewEnabled(PageType.Calendar),
+        ).toBe(true);
+    });
+
+    it("ignores core pages", () => {
+        expect(preferences.withOptionalViewEnabled(PageType.Things, true)).toBe(
+            preferences,
+        );
     });
 });
 

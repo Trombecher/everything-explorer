@@ -12,6 +12,7 @@ const OpenSettingsFile = Symbol();
 const OpenSettingsFileFailed = Symbol();
 const SettingsFilePathLoadFailed = Symbol();
 const AppSettingsFileNotForManualEditing = Symbol();
+const OptionalViewsDescription = Symbol();
 
 export const settingsPhrases = {
     German,
@@ -28,6 +29,7 @@ export const settingsPhrases = {
     OpenSettingsFileFailed,
     SettingsFilePathLoadFailed,
     AppSettingsFileNotForManualEditing,
+    OptionalViewsDescription,
 } as const;
 
 export type SettingsTranslationArguments = {
@@ -45,4 +47,5 @@ export type SettingsTranslationArguments = {
     [OpenSettingsFileFailed]: undefined;
     [SettingsFilePathLoadFailed]: undefined;
     [AppSettingsFileNotForManualEditing]: undefined;
+    [OptionalViewsDescription]: undefined;
 };

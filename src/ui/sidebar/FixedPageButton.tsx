@@ -1,37 +1,33 @@
 import {Button} from "@kobalte/core/button";
-import type {Element} from "solid-js";
+import {Dynamic} from "@solidjs/web";
 import {Show} from "solid-js";
 
 import {useCurrentPage, useTranslate, useWorkspaceState} from "@/context";
-import {Phrase} from "@/i18n/phrases";
 import {
     PageType,
     TransitionType,
     fixedPageOf,
     type FixedPageType,
 } from "@/state/app";
-
-export const fixedPageToPhrase = {
-    [PageType.Things]: Phrase.Things,
-    [PageType.Validation]: Phrase.Validation,
-    [PageType.Blobs]: Phrase.Blobs,
-    [PageType.InstanceProperties]: Phrase.InstanceProperties,
-    [PageType.Connections]: Phrase.Connections,
-    [PageType.AppSettings]: Phrase.AppSettings,
-    [PageType.Home]: Phrase.Home,
-    [PageType.Debug]: Phrase.Debug,
-} as const satisfies Record<FixedPageType, Phrase>;
+import {fixedPageRegistry} from "@/ui/fixedPages/registry";
 
 export default (props: {
     readonly page: FixedPageType;
-    readonly icon: Element;
     readonly compact?: boolean;
 }) => {
     const currentPage = useCurrentPage();
     const translate = useTranslate();
     const [, requestTransition] = useWorkspaceState();
 
-    const label = () => translate(fixedPageToPhrase[props.page], undefined);
+    const entry = () => fixedPageRegistry[props.page];
+
+    const label = () => translate(entry().phrase, undefined);
+
+    const preload = () => {
+        void entry()
+            .preload?.()
+            .catch(() => {});
+    };
 
     const isActive = () => fixedPageOf(currentPage())?.type === props.page;
 
@@ -84,6 +80,8 @@ export default (props: {
                 selectedOnPress = true;
                 select();
             }}
+            onPointerEnter={preload}
+            onFocus={preload}
             onClick={() => {
                 // Keyboard and assistive tech also end up here, with the press
                 // never having been handled above.
@@ -95,7 +93,7 @@ export default (props: {
                 select();
             }}
         >
-            {props.icon}
+            <Dynamic component={entry().icon} />
             <Show when={!props.compact}>{label()}</Show>
         </Button>
     );
