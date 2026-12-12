@@ -28,7 +28,6 @@ const CalendarMalformedAmbiguousEnd = Symbol();
 const CalendarMalformedInvalidStart = Symbol();
 const CalendarMalformedInvalidEnd = Symbol();
 const CalendarMalformedEndBeforeStart = Symbol();
-const CalendarNoEvents = Symbol();
 const CalendarDayPanelTitle = Symbol();
 const CalendarDayPanelEventCount = Symbol();
 const CalendarDayPanelNoEvents = Symbol();
@@ -85,7 +84,6 @@ export const calendarPhrases = {
     CalendarMalformedInvalidStart,
     CalendarMalformedInvalidEnd,
     CalendarMalformedEndBeforeStart,
-    CalendarNoEvents,
     CalendarDayPanelTitle,
     CalendarDayPanelEventCount,
     CalendarDayPanelNoEvents,
@@ -143,7 +141,6 @@ export type CalendarTranslationArguments = {
     [CalendarMalformedInvalidStart]: undefined;
     [CalendarMalformedInvalidEnd]: undefined;
     [CalendarMalformedEndBeforeStart]: undefined;
-    [CalendarNoEvents]: undefined;
     [CalendarDayPanelTitle]: undefined;
     [CalendarDayPanelEventCount]: {count: number};
     [CalendarDayPanelNoEvents]: undefined;

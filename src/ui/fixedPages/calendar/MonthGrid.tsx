@@ -58,17 +58,20 @@ export default (props: {
             ref={element => {
                 unregisterSection = props.registerSection(element);
             }}
-            class="flex min-h-full min-w-0 flex-col px-3 pt-3 pb-2"
-            style={{"min-height": "100cqh"}}
+            class="flex min-w-0 flex-col pt-3"
+            style={{
+                "min-height":
+                    "calc(100cqh - var(--calendar-header-height, 0px))",
+            }}
         >
-            <div class="flex items-baseline gap-2 px-1 pb-1.5">
+            <div class="flex items-baseline gap-2 px-4 pb-1.5">
                 <h3 class="text-lg font-semibold tracking-tight text-fg-strong">
                     {label()}
                 </h3>
             </div>
 
             <div
-                class="grid min-h-0 flex-1 grid-cols-7 gap-px overflow-hidden rounded-2xl border border-line-subtle bg-line-subtle"
+                class="grid min-h-0 flex-1 grid-cols-7 gap-px overflow-hidden bg-line-subtle"
                 style={{
                     "grid-template-rows": `auto repeat(${rowCount()}, minmax(4rem, 1fr))`,
                 }}

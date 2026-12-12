@@ -184,6 +184,8 @@ export default () => {
     let lastVisibleMonthIndex = initialMonthIndex;
 
     let scrollerElement: HTMLDivElement | undefined;
+    let headerObserver: ResizeObserver | undefined;
+    let headerHeight = 0;
     const sectionElements = new Map<number, HTMLElement>();
 
     const [editor, setEditor] = createSignal<EventEditorModeType | undefined>();
@@ -338,7 +340,9 @@ export default () => {
     const updateVisibleMonth = (
         element: HTMLDivElement,
     ): number | undefined => {
-        const top = element.getBoundingClientRect().top;
+        // The floating header covers the top of the scroll container, so the
+        // month that is actually readable starts below it.
+        const top = element.getBoundingClientRect().top + headerHeight;
 
         for (const index of monthIndexes()) {
             const section = sectionElements.get(index);
@@ -401,7 +405,8 @@ export default () => {
         const section = sectionElements.get(target);
         if (section === undefined) return;
 
-        element.scrollTop += sectionOffset(element, section);
+        // Align the month below the floating header, not below the panel edge.
+        element.scrollTop += sectionOffset(element, section) - headerHeight;
         setVisibleMonth(target);
     };
 
@@ -426,8 +431,7 @@ export default () => {
         scrollerElement = element;
         if (element === undefined) return;
 
-        // The ref runs before the browser has a usable layout, and the scroll
-        // container is mounted again whenever month mode returns. A microtask
+        // The ref runs before the browser has a usable layout. A microtask
         // lets the month sections and their refs settle before measuring them.
         queueMicrotask(() => {
             if (scrollerElement !== element) return;
@@ -435,6 +439,80 @@ export default () => {
             scrollToMonth(element, lastVisibleMonthIndex, lastMonthWindow);
         });
     };
+
+    /**
+     * Publishes the floating header's height to the scroller.
+     *
+     * The month sections are as tall as the panel minus the header, so a
+     * scrolled month fills the viewport without hiding behind the header.
+     */
+    const attachHeader = (element: HTMLDivElement | undefined) => {
+        headerObserver?.disconnect();
+        headerObserver = undefined;
+        if (element === undefined) return;
+
+        const scroller = element.parentElement;
+        if (scroller === null) return;
+
+        const publishHeight = () => {
+            // getBoundingClientRect forces a layout, so this is already right
+            // during the ref pass before the first paint.
+            const next = element.getBoundingClientRect().height;
+            const changed = Math.abs(next - headerHeight) > 0.5;
+
+            headerHeight = next;
+            scroller.style.setProperty(
+                "--calendar-header-height",
+                `${headerHeight}px`,
+            );
+
+            if (!changed || next === 0) return;
+
+            // A wrapped header changes how much of a month is visible. Keep the
+            // current month aligned below it instead of leaving it clipped.
+            const scrollElement = scrollerElement;
+            if (scrollElement !== scroller) return;
+
+            queueMicrotask(() => {
+                if (scrollerElement !== scrollElement) return;
+
+                scrollToMonth(
+                    scrollElement,
+                    lastVisibleMonthIndex,
+                    lastMonthWindow,
+                );
+            });
+        };
+
+        publishHeight();
+
+        const observer = new ResizeObserver(publishHeight);
+        observer.observe(element);
+        headerObserver = observer;
+    };
+
+    onCleanup(() => headerObserver?.disconnect());
+
+    // The panel itself is the scroll container, so it survives mode switches.
+    // Re-position to the remembered month whenever the month grid mounts.
+    createEffect(
+        () => ({
+            month: mode() === CalendarMode.Month,
+            ready: loaded() !== undefined && !modelIsInvalid(),
+        }),
+        ({month, ready}) => {
+            if (!month || !ready) return;
+
+            const element = scrollerElement;
+            if (element === undefined) return;
+
+            queueMicrotask(() => {
+                if (scrollerElement !== element) return;
+
+                scrollToMonth(element, lastVisibleMonthIndex, lastMonthWindow);
+            });
+        },
+    );
 
     const changeMonth = (delta: number) => {
         scrollToMonthIndex(visibleMonthIndex() + delta);
@@ -490,7 +568,13 @@ export default () => {
     };
 
     const selectDay = (day: Date) => {
-        setSelectedDay(startOfLocalDay(day));
+        const next = startOfLocalDay(day);
+
+        if (selectedKey() === localDayKey(next)) {
+            setSelectedDay(undefined);
+        } else {
+            setSelectedDay(next);
+        }
     };
 
     const showAtomInThings = (atom: CalendarEvent["atom"]) => {
@@ -506,8 +590,16 @@ export default () => {
 
     return (
         <div class="my-2 flex min-h-0 w-full min-w-0 grow gap-3">
-            <div class="flex min-h-0 min-w-0 grow flex-col gap-3 overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel p-4">
-                <div class="flex flex-wrap items-center gap-2">
+            <div
+                ref={attachScroller}
+                class="relative flex min-h-0 min-w-0 grow scrollbar-none flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel"
+                style={{"container-type": "size"}}
+                onScroll={handleScroll}
+            >
+                <div
+                    ref={attachHeader}
+                    class="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line-subtle bg-surface-panel/95 px-4 py-3 backdrop-blur-md"
+                >
                     <CalendarDaysIcon class="shrink-0" />
                     <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
                         {translate(Phrase.Calendar, undefined)}
@@ -620,20 +712,22 @@ export default () => {
                         <Match
                             when={state().kind === CalendarStateKind.Loading}
                         >
-                            <p class="text-fg-muted">
+                            <p class="p-4 text-fg-muted">
                                 {translate(Phrase.Loading, undefined)}
                             </p>
                         </Match>
 
                         <Match when={errorState()} keyed>
                             {current => (
-                                <ErrorNotice
-                                    error={requestFailureDetail(
-                                        current.failure,
-                                    )}
-                                    title={Phrase.CalendarLoadFailed}
-                                    onRetry={reload}
-                                />
+                                <div class="p-4">
+                                    <ErrorNotice
+                                        error={requestFailureDetail(
+                                            current.failure,
+                                        )}
+                                        title={Phrase.CalendarLoadFailed}
+                                        onRetry={reload}
+                                    />
+                                </div>
                             )}
                         </Match>
 
@@ -646,7 +740,7 @@ export default () => {
                                         <Show
                                             when={mode() === CalendarMode.Month}
                                             fallback={
-                                                <div class="flex min-h-0 grow items-center justify-center">
+                                                <div class="flex min-h-0 grow items-center justify-center p-4">
                                                     <p class="text-fg-muted">
                                                         {translate(
                                                             Phrase.CalendarViewNotImplemented,
@@ -656,81 +750,64 @@ export default () => {
                                                 </div>
                                             }
                                         >
-                                            <div class="flex min-h-0 grow flex-col gap-3">
+                                            <div class="flex min-h-0 grow flex-col">
                                                 <Show
                                                     when={
                                                         current.malformed.length
                                                         > 0
                                                     }
                                                 >
-                                                    <MalformedPanel
-                                                        malformed={
-                                                            current.malformed
-                                                        }
-                                                    />
+                                                    <div class="px-4 pt-3">
+                                                        <MalformedPanel
+                                                            malformed={
+                                                                current.malformed
+                                                            }
+                                                        />
+                                                    </div>
                                                 </Show>
 
-                                                <Show
-                                                    when={events().length === 0}
-                                                >
-                                                    <p class="text-sm text-fg-muted">
-                                                        {translate(
-                                                            Phrase.CalendarNoEvents,
-                                                            undefined,
-                                                        )}
-                                                    </p>
-                                                </Show>
-
-                                                <div
-                                                    ref={attachScroller}
-                                                    class="min-h-0 grow overflow-y-auto"
-                                                    style={{
-                                                        "container-type":
-                                                            "size",
-                                                    }}
-                                                    onScroll={handleScroll}
-                                                >
-                                                    <For each={monthIndexes()}>
-                                                        {index => (
-                                                            <MonthGrid
-                                                                index={index}
-                                                                locale={locale()}
-                                                                weekdays={weekdays()}
-                                                                todayKey={
-                                                                    todayKey
-                                                                }
-                                                                selectedKey={selectedKey()}
-                                                                eventsForDay={
-                                                                    eventsForDay
-                                                                }
-                                                                onSelectDay={
-                                                                    selectDay
-                                                                }
-                                                                onOpenEvent={
-                                                                    openEvent
-                                                                }
-                                                                registerSection={element =>
-                                                                    registerMonthSection(
-                                                                        index,
-                                                                        element,
-                                                                    )
-                                                                }
-                                                            />
-                                                        )}
-                                                    </For>
-                                                </div>
+                                                <For each={monthIndexes()}>
+                                                    {index => (
+                                                        <MonthGrid
+                                                            index={index}
+                                                            locale={locale()}
+                                                            weekdays={weekdays()}
+                                                            todayKey={todayKey}
+                                                            selectedKey={selectedKey()}
+                                                            eventsForDay={
+                                                                eventsForDay
+                                                            }
+                                                            onSelectDay={
+                                                                selectDay
+                                                            }
+                                                            onOpenEvent={
+                                                                openEvent
+                                                            }
+                                                            registerSection={element =>
+                                                                registerMonthSection(
+                                                                    index,
+                                                                    element,
+                                                                )
+                                                            }
+                                                        />
+                                                    )}
+                                                </For>
                                             </div>
                                         </Show>
                                     }
                                 >
                                     {model => (
-                                        <ModelPanel
-                                            model={model}
-                                            repairing={repair.pending()}
-                                            error={repair.error()}
-                                            onRepair={() => void repair.run()}
-                                            onRecheck={reload}
-                                        />
+                                        <div class="p-4">
+                                            <ModelPanel
+                                                model={model}
+                                                repairing={repair.pending()}
+                                                error={repair.error()}
+                                                onRepair={() =>
+                                                    void repair.run()
+                                                }
+                                                onRecheck={reload}
+                                            />
+                                        </div>
                                     )}
                                 </Show>
                             )}

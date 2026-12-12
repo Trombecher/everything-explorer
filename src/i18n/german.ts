@@ -346,7 +346,6 @@ export const german = {
     [Phrase.CalendarMalformedInvalidStart]: () => "ungültiger Start",
     [Phrase.CalendarMalformedInvalidEnd]: () => "ungültiges Ende",
     [Phrase.CalendarMalformedEndBeforeStart]: () => "endet vor dem Start",
-    [Phrase.CalendarNoEvents]: () => "Keine Termine.",
     [Phrase.CalendarDayPanelTitle]: () => "Tagesdetails",
     [Phrase.CalendarDayPanelEventCount]: ({count}) =>
         `${count} ${count === 1 ? "Termin" : "Termine"}`,

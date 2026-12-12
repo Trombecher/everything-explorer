@@ -334,7 +334,6 @@ export const english = {
     [Phrase.CalendarMalformedInvalidStart]: () => "invalid start",
     [Phrase.CalendarMalformedInvalidEnd]: () => "invalid end",
     [Phrase.CalendarMalformedEndBeforeStart]: () => "ends before it starts",
-    [Phrase.CalendarNoEvents]: () => "No events.",
     [Phrase.CalendarDayPanelTitle]: () => "Day details",
     [Phrase.CalendarDayPanelEventCount]: ({count}) =>
         `${count} event${count === 1 ? "" : "s"}`,
