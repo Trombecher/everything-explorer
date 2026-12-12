@@ -77,15 +77,20 @@ const calendarModeOptions: readonly {
 ];
 
 /**
- * How many months one scroll boundary extends the rendered window by.
+ * How many months stay mounted above and below the visible month.
+ *
+ * The scroll position is recentered as the visible month changes, so the
+ * calendar behaves like an endless list while only `2 * radius + 1` months
+ * exist in the DOM.
  */
-const MONTHS_PER_EXTENSION = 3;
+const MONTH_WINDOW_RADIUS = 5;
 
-/**
- * How many months are rendered around the initial month.
- */
-const INITIAL_MONTHS_BEFORE = 2;
-const INITIAL_MONTHS_AFTER = 2;
+const monthWindowAround = (
+    index: number,
+): {readonly start: number; readonly end: number} => ({
+    start: index - MONTH_WINDOW_RADIUS,
+    end: index + MONTH_WINDOW_RADIUS,
+});
 
 const malformedReasonPhrase = (reason: CalendarMalformedReason): Phrase => {
     switch (reason) {
@@ -165,10 +170,7 @@ export default () => {
     const initialMonthIndex = monthIndexOfLocalDate(now);
     const todayKey = localDayKey(now);
 
-    const initialMonthWindow = {
-        start: initialMonthIndex - INITIAL_MONTHS_BEFORE,
-        end: initialMonthIndex + INITIAL_MONTHS_AFTER,
-    };
+    const initialMonthWindow = monthWindowAround(initialMonthIndex);
 
     const [mode, setMode] = createSignal<CalendarMode>(CalendarMode.Month);
     const [monthWindow, setMonthWindow] = createSignal(initialMonthWindow);
@@ -313,10 +315,29 @@ export default () => {
         return day;
     });
 
-    const updateVisibleMonth = () => {
-        const element = scrollerElement;
-        if (element === undefined) return;
+    const sectionOffset = (
+        element: HTMLDivElement,
+        section: HTMLElement,
+    ): number =>
+        section.getBoundingClientRect().top
+        - element.getBoundingClientRect().top;
 
+    const registerMonthSection = (
+        index: number,
+        element: HTMLElement,
+    ): (() => void) => {
+        sectionElements.set(index, element);
+
+        return () => {
+            if (sectionElements.get(index) === element) {
+                sectionElements.delete(index);
+            }
+        };
+    };
+
+    const updateVisibleMonth = (
+        element: HTMLDivElement,
+    ): number | undefined => {
         const top = element.getBoundingClientRect().top;
 
         for (const index of monthIndexes()) {
@@ -324,10 +345,45 @@ export default () => {
             if (section === undefined) continue;
 
             if (section.getBoundingClientRect().bottom > top + 1) {
-                setVisibleMonth(index);
-                return;
+                if (index !== lastVisibleMonthIndex) setVisibleMonth(index);
+
+                return index;
             }
         }
+
+        return undefined;
+    };
+
+    /**
+     * Keeps the visible month centered in the mounted window.
+     *
+     * When the window shifts, months are dropped on one side and mounted on the
+     * other. The scroll offset is corrected by the same amount, so the content
+     * under the viewport does not move.
+     */
+    const recenterMonthWindow = (
+        element: HTMLDivElement,
+        visibleIndex: number,
+    ) => {
+        const current = monthWindow();
+        const next = monthWindowAround(visibleIndex);
+
+        if (next.start === current.start && next.end === current.end) return;
+
+        const previousSection = sectionElements.get(visibleIndex);
+        const previousOffset =
+            previousSection === undefined
+                ? undefined
+                : sectionOffset(element, previousSection);
+
+        applyMonthWindow(next);
+        flush();
+
+        const nextSection = sectionElements.get(visibleIndex);
+        if (previousOffset === undefined || nextSection === undefined) return;
+
+        element.scrollTop +=
+            sectionOffset(element, nextSection) - previousOffset;
     };
 
     const scrollToMonth = (
@@ -335,15 +391,9 @@ export default () => {
         target: number,
         window: {readonly start: number; readonly end: number},
     ) => {
-        let next = window;
+        const next = monthWindowAround(target);
 
-        if (target < window.start) {
-            next = {start: target - 1, end: window.end};
-        } else if (target > window.end) {
-            next = {start: window.start, end: target + 1};
-        }
-
-        if (next !== window) {
+        if (next.start !== window.start || next.end !== window.end) {
             applyMonthWindow(next);
             flush();
         }
@@ -351,10 +401,7 @@ export default () => {
         const section = sectionElements.get(target);
         if (section === undefined) return;
 
-        element.scrollTop =
-            section.getBoundingClientRect().top
-            - element.getBoundingClientRect().top
-            + element.scrollTop;
+        element.scrollTop += sectionOffset(element, section);
         setVisibleMonth(target);
     };
 
@@ -365,47 +412,14 @@ export default () => {
         scrollToMonth(element, target, monthWindow());
     };
 
-    const extendMonths = (direction: "start" | "end") => {
-        const element = scrollerElement;
-        const previousHeight = element?.scrollHeight ?? 0;
-        const previousTop = element?.scrollTop ?? 0;
-        const current = monthWindow();
-
-        applyMonthWindow(
-            direction === "start"
-                ? {
-                      start: current.start - MONTHS_PER_EXTENSION,
-                      end: current.end,
-                  }
-                : {
-                      start: current.start,
-                      end: current.end + MONTHS_PER_EXTENSION,
-                  },
-        );
-        flush();
-
-        if (element !== undefined && direction === "start") {
-            element.scrollTop =
-                previousTop + (element.scrollHeight - previousHeight);
-        }
-    };
-
     const handleScroll = () => {
         const element = scrollerElement;
         if (element === undefined) return;
 
-        updateVisibleMonth();
+        const visibleIndex = updateVisibleMonth(element);
+        if (visibleIndex === undefined) return;
 
-        const threshold = Math.max(200, element.clientHeight * 0.5);
-
-        if (element.scrollTop < threshold) {
-            extendMonths("start");
-        } else if (
-            element.scrollHeight - element.scrollTop - element.clientHeight
-            < threshold
-        ) {
-            extendMonths("end");
-        }
+        recenterMonthWindow(element, visibleIndex);
     };
 
     const attachScroller = (element: HTMLDivElement | undefined) => {
@@ -695,12 +709,12 @@ export default () => {
                                                                 onOpenEvent={
                                                                     openEvent
                                                                 }
-                                                                registerSection={element => {
-                                                                    sectionElements.set(
+                                                                registerSection={element =>
+                                                                    registerMonthSection(
                                                                         index,
                                                                         element,
-                                                                    );
-                                                                }}
+                                                                    )
+                                                                }
                                                             />
                                                         )}
                                                     </For>

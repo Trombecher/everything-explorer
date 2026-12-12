@@ -1,4 +1,4 @@
-import {createMemo, For, Show} from "solid-js";
+import {createMemo, For, onCleanup, Show} from "solid-js";
 
 import EventChip from "./EventChip";
 import {monthLabelFor} from "./formatting";
@@ -30,8 +30,12 @@ export default (props: {
     readonly eventsForDay: (date: Date) => readonly CalendarEvent[];
     readonly onSelectDay: (date: Date) => void;
     readonly onOpenEvent: (event: CalendarEvent) => void;
-    readonly registerSection: (element: HTMLElement) => void;
+    readonly registerSection: (element: HTMLElement) => () => void;
 }) => {
+    let unregisterSection = () => {};
+
+    onCleanup(() => unregisterSection());
+
     const cells = createMemo<readonly MonthCell[]>(() =>
         weeksOfLocalMonth(props.index).flatMap(week =>
             week.map(date => ({
@@ -51,7 +55,9 @@ export default (props: {
 
     return (
         <section
-            ref={element => props.registerSection(element)}
+            ref={element => {
+                unregisterSection = props.registerSection(element);
+            }}
             class="flex min-h-full min-w-0 flex-col px-3 pt-3 pb-2"
             style={{"min-height": "100cqh"}}
         >
