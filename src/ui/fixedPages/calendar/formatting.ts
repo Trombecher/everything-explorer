@@ -32,3 +32,28 @@ export const timeLabelFor = (locale: string, event: CalendarEvent): string =>
         hour: "2-digit",
         minute: "2-digit",
     }).format(localDateOf(event.start));
+
+export const timeRangeLabelFor = (
+    locale: string,
+    event: CalendarEvent,
+): string => {
+    const formatter = new Intl.DateTimeFormat(locale, {
+        hour: "2-digit",
+        minute: "2-digit",
+    });
+
+    return `${formatter.format(localDateOf(event.start))} – ${formatter.format(localDateOf(event.end))}`;
+};
+
+export const hourLabelFor = (
+    locale: string,
+    date: Date,
+    hour: number,
+): string =>
+    new Intl.DateTimeFormat(locale, {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+    }).format(
+        new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour),
+    );

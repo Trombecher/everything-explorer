@@ -337,8 +337,8 @@ export const english = {
     [Phrase.CalendarDayPanelTitle]: () => "Day details",
     [Phrase.CalendarDayPanelEventCount]: ({count}) =>
         `${count} event${count === 1 ? "" : "s"}`,
-    [Phrase.CalendarDayPanelNoEvents]: () => "No events on this day.",
     [Phrase.CalendarCloseDayPanel]: () => "Close day details",
+    [Phrase.CalendarResizeDayPanel]: () => "Resize day details",
     [Phrase.CalendarNewEventOnDay]: () => "New event on this day",
     [Phrase.CalendarNewEventTitle]: () => "New event",
     [Phrase.CalendarEditEventTitle]: () => "Edit event",

@@ -15,6 +15,9 @@ describe("PanelLayout.create", () => {
         expect(PanelLayout.create(600.5, 340.25, false)).not.toBe(
             InvalidPanelWidth,
         );
+        expect(PanelLayout.create(600, 340, false, 320.5)).not.toBe(
+            InvalidPanelWidth,
+        );
     });
 
     it.each([
@@ -31,6 +34,15 @@ describe("PanelLayout.create", () => {
             InvalidPanelWidth,
         );
     });
+
+    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+        "rejects an invalid calendar day panel width (%d)",
+        calendarDayPanelWidth => {
+            expect(
+                PanelLayout.create(600, 340, false, calendarDayPanelWidth),
+            ).toBe(InvalidPanelWidth);
+        },
+    );
 });
 
 describe("PanelLayout.default", () => {
@@ -39,6 +51,7 @@ describe("PanelLayout.default", () => {
 
         expect(layout.propertiesPanelWidth).toBe(600);
         expect(layout.clipboardPanelWidth).toBe(340);
+        expect(layout.calendarDayPanelWidth).toBe(320);
         expect(layout.sidebarCollapsed).toBe(false);
     });
 });
@@ -53,6 +66,9 @@ describe("PanelLayout transitions", () => {
         expect(layout.withClipboardPanelWidth(400)).toEqual(
             PanelLayout.create(600, 400, false),
         );
+        expect(layout.withCalendarDayPanelWidth(300)).toEqual(
+            PanelLayout.create(600, 340, false, 300),
+        );
     });
 
     it("rejects invalid widths", () => {
@@ -66,6 +82,10 @@ describe("PanelLayout transitions", () => {
         expect(layout.withClipboardPanelWidth(Number.POSITIVE_INFINITY)).toBe(
             InvalidPanelWidth,
         );
+        expect(layout.withCalendarDayPanelWidth(0)).toBe(InvalidPanelWidth);
+        expect(layout.withCalendarDayPanelWidth(Number.POSITIVE_INFINITY)).toBe(
+            InvalidPanelWidth,
+        );
     });
 
     it("is a no-op for equal widths and sidebar state", () => {
@@ -73,6 +93,7 @@ describe("PanelLayout transitions", () => {
 
         expect(layout.withPropertiesPanelWidth(600)).toBe(layout);
         expect(layout.withClipboardPanelWidth(340)).toBe(layout);
+        expect(layout.withCalendarDayPanelWidth(320)).toBe(layout);
         expect(layout.withSidebarCollapsed(false)).toBe(layout);
     });
 

@@ -349,8 +349,8 @@ export const german = {
     [Phrase.CalendarDayPanelTitle]: () => "Tagesdetails",
     [Phrase.CalendarDayPanelEventCount]: ({count}) =>
         `${count} ${count === 1 ? "Termin" : "Termine"}`,
-    [Phrase.CalendarDayPanelNoEvents]: () => "Keine Termine an diesem Tag.",
     [Phrase.CalendarCloseDayPanel]: () => "Tagesdetails schließen",
+    [Phrase.CalendarResizeDayPanel]: () => "Größe der Tagesdetails ändern",
     [Phrase.CalendarNewEventOnDay]: () => "Neuer Termin an diesem Tag",
     [Phrase.CalendarNewEventTitle]: () => "Neuer Termin",
     [Phrase.CalendarEditEventTitle]: () => "Termin bearbeiten",

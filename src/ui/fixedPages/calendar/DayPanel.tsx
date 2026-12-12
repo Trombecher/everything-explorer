@@ -1,13 +1,21 @@
 import CalendarPlusIcon from "@lucide/solid/icons/calendar-plus";
 import XIcon from "@lucide/solid/icons/x";
-import {For, Show} from "solid-js";
+import {createMemo, For, onSettled} from "solid-js";
 
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 
-import {dayLabelFor, timeLabelFor} from "./formatting";
+import {dayLabelFor, hourLabelFor, timeRangeLabelFor} from "./formatting";
 import type {CalendarEvent} from "./model";
+import {addLocalDays, localDateOf, localDayKey, startOfLocalDay} from "./model";
+import {
+    TIMELINE_HOUR_HEIGHT,
+    TIMELINE_HOURS,
+    timelineBlocksFor,
+} from "./timeline";
+
+const MINUTES_PER_HOUR = 60;
 
 /**
  * The auxiliary panel for one selected day.
@@ -18,6 +26,7 @@ import type {CalendarEvent} from "./model";
 export default (props: {
     readonly date: Date;
     readonly locale: string;
+    readonly width: number;
     readonly events: readonly CalendarEvent[];
     readonly canCreate: boolean;
     readonly onClose: () => void;
@@ -26,8 +35,67 @@ export default (props: {
 }) => {
     const translate = useTranslate();
 
+    let timelineScroller: HTMLDivElement | undefined;
+
+    const hourLabels = createMemo(() =>
+        Array.from({length: TIMELINE_HOURS}, (_, hour) =>
+            hourLabelFor(props.locale, props.date, hour),
+        ),
+    );
+
+    const blocks = createMemo(() =>
+        timelineBlocksFor(props.events, props.date),
+    );
+
+    /**
+     * Opens the timeline at the current time for today, at the first event for
+     * other days, and at office hours for an empty day.
+     */
+    const initialScrollTop = (): number => {
+        const now = new Date();
+        const dayStart = startOfLocalDay(props.date);
+        const dayStartMs = dayStart.getTime();
+        const dayEndMs = addLocalDays(dayStart, 1).getTime();
+
+        let earliest: number | undefined;
+
+        for (const event of props.events) {
+            const start = localDateOf(event.start);
+
+            if (start.getTime() >= dayEndMs) continue;
+
+            const minutes =
+                start.getTime() <= dayStartMs
+                    ? 0
+                    : start.getHours() * MINUTES_PER_HOUR + start.getMinutes();
+
+            earliest =
+                earliest === undefined ? minutes : Math.min(earliest, minutes);
+        }
+
+        const minutes =
+            localDayKey(now) === localDayKey(props.date)
+                ? now.getHours() * MINUTES_PER_HOUR + now.getMinutes() - 30
+                : (earliest ?? 8 * MINUTES_PER_HOUR) - 30;
+
+        return Math.max(0, (minutes / MINUTES_PER_HOUR) * TIMELINE_HOUR_HEIGHT);
+    };
+
+    onSettled(() => {
+        const element = timelineScroller;
+        if (element === undefined) return;
+
+        element.scrollTop = Math.min(
+            initialScrollTop(),
+            Math.max(0, element.scrollHeight - element.clientHeight),
+        );
+    });
+
     return (
-        <aside class="flex min-h-0 w-80 shrink-0 flex-col gap-3 overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel p-4">
+        <aside
+            class="flex min-h-0 shrink-0 flex-col gap-3 overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel p-4"
+            style={{width: `${props.width}px`}}
+        >
             <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                     <p class="text-xs font-medium tracking-wide text-fg-muted uppercase">
@@ -57,35 +125,72 @@ export default (props: {
                 })}
             </p>
 
-            <div class="flex min-h-0 grow flex-col gap-1 overflow-y-auto">
-                <Show
-                    when={props.events.length > 0}
-                    fallback={
-                        <p class="text-sm text-fg-muted">
-                            {translate(
-                                Phrase.CalendarDayPanelNoEvents,
-                                undefined,
+            <div
+                ref={element => {
+                    timelineScroller = element;
+                }}
+                class="min-h-0 grow scrollbar-none overflow-y-auto rounded-2xl border border-line-subtle"
+            >
+                <div class="flex pt-2">
+                    <div class="flex w-12 shrink-0 flex-col">
+                        <For each={hourLabels()}>
+                            {label => (
+                                <div
+                                    class="relative shrink-0"
+                                    style={{
+                                        height: `${TIMELINE_HOUR_HEIGHT}px`,
+                                    }}
+                                >
+                                    <span class="absolute top-0 right-1 -translate-y-1/2 text-[0.6875rem] text-fg-subtle">
+                                        {label}
+                                    </span>
+                                </div>
                             )}
-                        </p>
-                    }
-                >
-                    <For each={props.events}>
-                        {event => (
-                            <button
-                                type="button"
-                                class="flex flex-col gap-0.5 rounded-2xl bg-surface-sunken px-3 py-2 text-left hover:bg-surface-hover"
-                                onClick={() => props.onOpenEvent(event)}
-                            >
-                                <span class="text-xs font-medium text-primary-fg">
-                                    {timeLabelFor(props.locale, event)}
-                                </span>
-                                <span class="truncate font-medium text-fg">
-                                    {event.title}
-                                </span>
-                            </button>
-                        )}
-                    </For>
-                </Show>
+                        </For>
+                    </div>
+
+                    <div class="relative grow border-l border-line-subtle">
+                        <For each={hourLabels()}>
+                            {() => (
+                                <div
+                                    class="border-t border-line-subtle"
+                                    style={{
+                                        height: `${TIMELINE_HOUR_HEIGHT}px`,
+                                    }}
+                                />
+                            )}
+                        </For>
+
+                        <For each={blocks()}>
+                            {block => (
+                                <button
+                                    type="button"
+                                    class="absolute z-10 cursor-pointer overflow-hidden rounded-lg border border-primary/40 bg-primary-subtle px-1.5 py-0.5 text-left text-xs text-primary-fg hover:bg-surface-hover"
+                                    title={block.event.title}
+                                    style={{
+                                        top: `${block.top}px`,
+                                        height: `${block.height}px`,
+                                        left: `calc(${(block.column * 100) / block.columnCount}% + 0.25rem)`,
+                                        width: `calc(${100 / block.columnCount}% - 0.5rem)`,
+                                    }}
+                                    onClick={() =>
+                                        props.onOpenEvent(block.event)
+                                    }
+                                >
+                                    <span class="block truncate font-medium">
+                                        {block.event.title}
+                                    </span>
+                                    <span class="block truncate text-[0.6875rem] opacity-80">
+                                        {timeRangeLabelFor(
+                                            props.locale,
+                                            block.event,
+                                        )}
+                                    </span>
+                                </button>
+                            )}
+                        </For>
+                    </div>
+                </div>
             </div>
 
             <Button

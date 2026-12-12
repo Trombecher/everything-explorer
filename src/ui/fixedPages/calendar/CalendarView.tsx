@@ -21,17 +21,23 @@ import {
     useActiveConnectionClient,
     useIsWorkspaceBusy,
     useLanguage,
+    useLayoutState,
     useTranslate,
     useWorkspaceState,
 } from "@/context";
 import {Language} from "@/i18n";
 import {Phrase} from "@/i18n/phrases";
-import {TransitionType} from "@/state/app";
+import {InvalidPanelWidth, TransitionType} from "@/state/app";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
+import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 
 import {CalendarModelValidation, repairCalendarModel} from "./calendarModel";
+import {
+    MIN_DAY_PANEL_WIDTH,
+    createDayPanelResize,
+} from "./createDayPanelResize";
 import DayPanel from "./DayPanel";
 import EventEditor, {
     EventEditorMode,
@@ -160,6 +166,9 @@ export default () => {
     const connectionClient = useActiveConnectionClient();
     const isWorkspaceBusy = useIsWorkspaceBusy();
     const [, requestTransition] = useWorkspaceState();
+    const [layout, setLayout] = useLayoutState();
+
+    const {setContainer, maximumDayPanelWidth} = createDayPanelResize();
 
     const runtime = new CalendarRuntime();
     const serialize = createSerialWriteQueue();
@@ -520,6 +529,7 @@ export default () => {
 
     const goToToday = () => {
         scrollToMonthIndex(initialMonthIndex);
+        setSelectedDay(startOfLocalDay(now));
     };
 
     const defaultNewEventDay = (): Date => {
@@ -589,244 +599,301 @@ export default () => {
         loaded() !== undefined && !modelIsInvalid() && !isWorkspaceBusy();
 
     return (
-        <div class="my-2 flex min-h-0 w-full min-w-0 grow gap-3">
+        <div
+            ref={element => setContainer(element)}
+            class="my-2 flex min-h-0 w-full min-w-0 grow gap-3"
+        >
             <div
-                ref={attachScroller}
-                class="relative flex min-h-0 min-w-0 grow scrollbar-none flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel"
+                class="relative flex min-h-0 min-w-0 grow flex-col overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel"
                 style={{"container-type": "size"}}
-                onScroll={handleScroll}
             >
                 <div
-                    ref={attachHeader}
-                    class="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line-subtle bg-surface-panel/95 px-4 py-3 backdrop-blur-md"
+                    ref={attachScroller}
+                    class="flex min-h-0 grow scrollbar-none flex-col overflow-y-auto"
+                    onScroll={handleScroll}
                 >
-                    <CalendarDaysIcon class="shrink-0" />
-                    <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
-                        {translate(Phrase.Calendar, undefined)}
-                    </h2>
+                    <div
+                        ref={attachHeader}
+                        class="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line-subtle bg-surface-panel/95 px-4 py-3 backdrop-blur-md"
+                    >
+                        <CalendarDaysIcon class="shrink-0" />
+                        <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
+                            {translate(Phrase.Calendar, undefined)}
+                        </h2>
 
-                    <div class="ml-auto flex flex-wrap items-center gap-2">
-                        <div class="flex items-center rounded-2xl bg-surface-control p-0.5">
-                            <For each={calendarModeOptions}>
-                                {option => (
-                                    <button
-                                        type="button"
-                                        class={[
-                                            "cursor-pointer rounded-xl px-2.5 py-1 text-sm font-medium transition-colors",
-                                            mode() === option.mode
-                                                ? "bg-surface-panel text-fg-strong shadow-sm"
-                                                : "text-fg-muted hover:text-fg",
-                                        ]}
-                                        aria-pressed={
-                                            mode() === option.mode
-                                                ? "true"
-                                                : "false"
-                                        }
-                                        onClick={() => setMode(option.mode)}
-                                    >
-                                        {translate(option.phrase, undefined)}
-                                    </button>
-                                )}
-                            </For>
-                        </div>
+                        <div class="ml-auto flex flex-wrap items-center gap-2">
+                            <div class="flex items-center rounded-2xl bg-surface-control p-0.5">
+                                <For each={calendarModeOptions}>
+                                    {option => (
+                                        <button
+                                            type="button"
+                                            class={[
+                                                "cursor-pointer rounded-xl px-2.5 py-1 text-sm font-medium transition-colors",
+                                                mode() === option.mode
+                                                    ? "bg-surface-panel text-fg-strong shadow-sm"
+                                                    : "text-fg-muted hover:text-fg",
+                                            ]}
+                                            aria-pressed={
+                                                mode() === option.mode
+                                                    ? "true"
+                                                    : "false"
+                                            }
+                                            onClick={() => setMode(option.mode)}
+                                        >
+                                            {translate(
+                                                option.phrase,
+                                                undefined,
+                                            )}
+                                        </button>
+                                    )}
+                                </For>
+                            </div>
 
-                        <Show when={mode() === CalendarMode.Month}>
-                            <Button
-                                severity={ButtonSeverity.Secondary}
-                                class="p-2"
-                                title={translate(
-                                    Phrase.CalendarPreviousMonth,
-                                    undefined,
-                                )}
-                                aria-label={translate(
-                                    Phrase.CalendarPreviousMonth,
-                                    undefined,
-                                )}
-                                onClick={() => changeMonth(-1)}
-                            >
-                                <ChevronLeftIcon />
-                            </Button>
-                            <p class="min-w-44 px-1 text-center font-medium text-fg">
-                                {visibleMonthLabel()}
-                            </p>
-                            <Button
-                                severity={ButtonSeverity.Secondary}
-                                class="p-2"
-                                title={translate(
-                                    Phrase.CalendarNextMonth,
-                                    undefined,
-                                )}
-                                aria-label={translate(
-                                    Phrase.CalendarNextMonth,
-                                    undefined,
-                                )}
-                                onClick={() => changeMonth(1)}
-                            >
-                                <ChevronRightIcon />
-                            </Button>
-                            <Button
-                                severity={ButtonSeverity.Secondary}
-                                onClick={goToToday}
-                            >
-                                <span class="px-1">
-                                    {translate(Phrase.CalendarToday, undefined)}
-                                </span>
-                            </Button>
-                            <Button
-                                severity={ButtonSeverity.Secondary}
-                                class="p-2"
-                                title={translate(
-                                    Phrase.CalendarRefresh,
-                                    undefined,
-                                )}
-                                aria-label={translate(
-                                    Phrase.CalendarRefresh,
-                                    undefined,
-                                )}
-                                disabled={
-                                    isWorkspaceBusy() || !connectionClient()
-                                }
-                                onClick={reload}
-                            >
-                                <RefreshCwIcon />
-                            </Button>
-                            <Button
-                                class="flex items-center gap-0.5"
-                                disabled={!canEdit()}
-                                onClick={() => openNewEvent()}
-                            >
-                                <CalendarPlusIcon />
-                                <span class="pr-1">
-                                    {translate(
-                                        Phrase.CalendarNewEvent,
+                            <Show when={mode() === CalendarMode.Month}>
+                                <Button
+                                    severity={ButtonSeverity.Secondary}
+                                    class="p-2"
+                                    title={translate(
+                                        Phrase.CalendarPreviousMonth,
                                         undefined,
                                     )}
-                                </span>
-                            </Button>
-                        </Show>
-                    </div>
-                </div>
-
-                <div class="flex min-h-0 grow flex-col">
-                    <Switch>
-                        <Match
-                            when={state().kind === CalendarStateKind.Loading}
-                        >
-                            <p class="p-4 text-fg-muted">
-                                {translate(Phrase.Loading, undefined)}
-                            </p>
-                        </Match>
-
-                        <Match when={errorState()} keyed>
-                            {current => (
-                                <div class="p-4">
-                                    <ErrorNotice
-                                        error={requestFailureDetail(
-                                            current.failure,
-                                        )}
-                                        title={Phrase.CalendarLoadFailed}
-                                        onRetry={reload}
-                                    />
-                                </div>
-                            )}
-                        </Match>
-
-                        <Match when={loaded()} keyed>
-                            {current => (
-                                <Show
-                                    when={invalidModelOf(current.model)}
-                                    keyed
-                                    fallback={
-                                        <Show
-                                            when={mode() === CalendarMode.Month}
-                                            fallback={
-                                                <div class="flex min-h-0 grow items-center justify-center p-4">
-                                                    <p class="text-fg-muted">
-                                                        {translate(
-                                                            Phrase.CalendarViewNotImplemented,
-                                                            undefined,
-                                                        )}
-                                                    </p>
-                                                </div>
-                                            }
-                                        >
-                                            <div class="flex min-h-0 grow flex-col">
-                                                <Show
-                                                    when={
-                                                        current.malformed.length
-                                                        > 0
-                                                    }
-                                                >
-                                                    <div class="px-4 pt-3">
-                                                        <MalformedPanel
-                                                            malformed={
-                                                                current.malformed
-                                                            }
-                                                        />
-                                                    </div>
-                                                </Show>
-
-                                                <For each={monthIndexes()}>
-                                                    {index => (
-                                                        <MonthGrid
-                                                            index={index}
-                                                            locale={locale()}
-                                                            weekdays={weekdays()}
-                                                            todayKey={todayKey}
-                                                            selectedKey={selectedKey()}
-                                                            eventsForDay={
-                                                                eventsForDay
-                                                            }
-                                                            onSelectDay={
-                                                                selectDay
-                                                            }
-                                                            onOpenEvent={
-                                                                openEvent
-                                                            }
-                                                            registerSection={element =>
-                                                                registerMonthSection(
-                                                                    index,
-                                                                    element,
-                                                                )
-                                                            }
-                                                        />
-                                                    )}
-                                                </For>
-                                            </div>
-                                        </Show>
-                                    }
-                                >
-                                    {model => (
-                                        <div class="p-4">
-                                            <ModelPanel
-                                                model={model}
-                                                repairing={repair.pending()}
-                                                error={repair.error()}
-                                                onRepair={() =>
-                                                    void repair.run()
-                                                }
-                                                onRecheck={reload}
-                                            />
-                                        </div>
+                                    aria-label={translate(
+                                        Phrase.CalendarPreviousMonth,
+                                        undefined,
                                     )}
-                                </Show>
-                            )}
-                        </Match>
-                    </Switch>
+                                    onClick={() => changeMonth(-1)}
+                                >
+                                    <ChevronLeftIcon />
+                                </Button>
+                                <p class="min-w-44 px-1 text-center font-medium text-fg">
+                                    {visibleMonthLabel()}
+                                </p>
+                                <Button
+                                    severity={ButtonSeverity.Secondary}
+                                    class="p-2"
+                                    title={translate(
+                                        Phrase.CalendarNextMonth,
+                                        undefined,
+                                    )}
+                                    aria-label={translate(
+                                        Phrase.CalendarNextMonth,
+                                        undefined,
+                                    )}
+                                    onClick={() => changeMonth(1)}
+                                >
+                                    <ChevronRightIcon />
+                                </Button>
+                                <Button
+                                    severity={ButtonSeverity.Secondary}
+                                    onClick={goToToday}
+                                >
+                                    <span class="px-1">
+                                        {translate(
+                                            Phrase.CalendarToday,
+                                            undefined,
+                                        )}
+                                    </span>
+                                </Button>
+                                <Button
+                                    severity={ButtonSeverity.Secondary}
+                                    class="p-2"
+                                    title={translate(
+                                        Phrase.CalendarRefresh,
+                                        undefined,
+                                    )}
+                                    aria-label={translate(
+                                        Phrase.CalendarRefresh,
+                                        undefined,
+                                    )}
+                                    disabled={
+                                        isWorkspaceBusy() || !connectionClient()
+                                    }
+                                    onClick={reload}
+                                >
+                                    <RefreshCwIcon />
+                                </Button>
+                                <Button
+                                    class="flex items-center gap-0.5"
+                                    disabled={!canEdit()}
+                                    onClick={() => openNewEvent()}
+                                >
+                                    <CalendarPlusIcon />
+                                    <span class="pr-1">
+                                        {translate(
+                                            Phrase.CalendarNewEvent,
+                                            undefined,
+                                        )}
+                                    </span>
+                                </Button>
+                            </Show>
+                        </div>
+                    </div>
+
+                    <div class="flex min-h-0 grow flex-col">
+                        <Switch>
+                            <Match
+                                when={
+                                    state().kind === CalendarStateKind.Loading
+                                }
+                            >
+                                <p class="p-4 text-fg-muted">
+                                    {translate(Phrase.Loading, undefined)}
+                                </p>
+                            </Match>
+
+                            <Match when={errorState()} keyed>
+                                {current => (
+                                    <div class="p-4">
+                                        <ErrorNotice
+                                            error={requestFailureDetail(
+                                                current.failure,
+                                            )}
+                                            title={Phrase.CalendarLoadFailed}
+                                            onRetry={reload}
+                                        />
+                                    </div>
+                                )}
+                            </Match>
+
+                            <Match when={loaded()} keyed>
+                                {current => (
+                                    <Show
+                                        when={invalidModelOf(current.model)}
+                                        keyed
+                                        fallback={
+                                            <Show
+                                                when={
+                                                    mode()
+                                                    === CalendarMode.Month
+                                                }
+                                                fallback={
+                                                    <div class="flex min-h-0 grow items-center justify-center p-4">
+                                                        <p class="text-fg-muted">
+                                                            {translate(
+                                                                Phrase.CalendarViewNotImplemented,
+                                                                undefined,
+                                                            )}
+                                                        </p>
+                                                    </div>
+                                                }
+                                            >
+                                                <div class="flex min-h-0 grow flex-col">
+                                                    <Show
+                                                        when={
+                                                            current.malformed
+                                                                .length > 0
+                                                        }
+                                                    >
+                                                        <div class="px-4 pt-3">
+                                                            <MalformedPanel
+                                                                malformed={
+                                                                    current.malformed
+                                                                }
+                                                            />
+                                                        </div>
+                                                    </Show>
+
+                                                    <For each={monthIndexes()}>
+                                                        {index => (
+                                                            <MonthGrid
+                                                                index={index}
+                                                                locale={locale()}
+                                                                weekdays={weekdays()}
+                                                                todayKey={
+                                                                    todayKey
+                                                                }
+                                                                selectedKey={selectedKey()}
+                                                                eventsForDay={
+                                                                    eventsForDay
+                                                                }
+                                                                onSelectDay={
+                                                                    selectDay
+                                                                }
+                                                                onOpenEvent={
+                                                                    openEvent
+                                                                }
+                                                                registerSection={element =>
+                                                                    registerMonthSection(
+                                                                        index,
+                                                                        element,
+                                                                    )
+                                                                }
+                                                            />
+                                                        )}
+                                                    </For>
+                                                </div>
+                                            </Show>
+                                        }
+                                    >
+                                        {model => (
+                                            <div class="p-4">
+                                                <ModelPanel
+                                                    model={model}
+                                                    repairing={repair.pending()}
+                                                    error={repair.error()}
+                                                    onRepair={() =>
+                                                        void repair.run()
+                                                    }
+                                                    onRecheck={reload}
+                                                />
+                                            </div>
+                                        )}
+                                    </Show>
+                                )}
+                            </Match>
+                        </Switch>
+                    </div>
                 </div>
             </div>
 
             <Show when={dayPanelDay()} keyed>
                 {day => (
-                    <DayPanel
-                        date={day}
-                        locale={locale()}
-                        events={eventsForDay(day)}
-                        canCreate={canEdit()}
-                        onClose={() => setSelectedDay(undefined)}
-                        onOpenEvent={openEvent}
-                        onNewEvent={selected => openNewEvent(selected)}
-                    />
+                    <>
+                        {/*
+                         * Negative margin makes the separator occupy the
+                         * `gap-3` between the panels instead of adding to it.
+                         */}
+                        <ResizeSeparator
+                            label={translate(
+                                Phrase.CalendarResizeDayPanel,
+                                undefined,
+                            )}
+                            width={() => layout().calendarDayPanelWidth}
+                            setWidth={width => {
+                                setLayout(current => {
+                                    const next =
+                                        current.withCalendarDayPanelWidth(
+                                            width,
+                                        );
+
+                                    if (next === InvalidPanelWidth) {
+                                        console.error(
+                                            "invalid calendar day panel width",
+                                            width,
+                                        );
+
+                                        return current;
+                                    }
+
+                                    return next;
+                                });
+                            }}
+                            minWidth={MIN_DAY_PANEL_WIDTH}
+                            maxWidth={maximumDayPanelWidth}
+                            resizedSide="end"
+                            class="-mx-2.5"
+                        />
+                        <DayPanel
+                            date={day}
+                            locale={locale()}
+                            width={layout().calendarDayPanelWidth}
+                            events={eventsForDay(day)}
+                            canCreate={canEdit()}
+                            onClose={() => setSelectedDay(undefined)}
+                            onOpenEvent={openEvent}
+                            onNewEvent={selected => openNewEvent(selected)}
+                        />
+                    </>
                 )}
             </Show>
 
