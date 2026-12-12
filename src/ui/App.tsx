@@ -1,4 +1,4 @@
-import {createEffect} from "solid-js";
+import {createEffect, createMemo, Show} from "solid-js";
 
 import {
     useCurrentPage,
@@ -12,6 +12,7 @@ import {
     fixedPageIsOptional,
     fixedPageOf,
     InvalidPanelWidth,
+    PageType,
     TransitionType,
 } from "@/state/app";
 
@@ -56,6 +57,12 @@ export default () => {
     const {setContainer, maximumClipboardPanelWidth} =
         createClipboardPanelResize();
 
+    // The calendar has its own auxiliary day panel and uses the full page
+    // width, so the shared clipboard/keybinds panel is hidden there.
+    const sidePanelVisible = createMemo(
+        () => fixedPageOf(currentPage())?.type !== PageType.Calendar,
+    );
+
     return (
         <>
             <SideBar />
@@ -67,43 +74,49 @@ export default () => {
                     <PageContent page={currentPage()} />
                 </div>
 
-                <ResizeSeparator
-                    label={translate(Phrase.ResizeClipboardPanel, undefined)}
-                    width={() => layout().clipboardPanelWidth}
-                    setWidth={width => {
-                        setLayout(current => {
-                            const next = current.withClipboardPanelWidth(width);
+                <Show when={sidePanelVisible()}>
+                    <ResizeSeparator
+                        label={translate(
+                            Phrase.ResizeClipboardPanel,
+                            undefined,
+                        )}
+                        width={() => layout().clipboardPanelWidth}
+                        setWidth={width => {
+                            setLayout(current => {
+                                const next =
+                                    current.withClipboardPanelWidth(width);
 
-                            if (next === InvalidPanelWidth) {
-                                console.error(
-                                    "invalid clipboard panel width",
-                                    width,
-                                );
+                                if (next === InvalidPanelWidth) {
+                                    console.error(
+                                        "invalid clipboard panel width",
+                                        width,
+                                    );
 
-                                return current;
-                            }
+                                    return current;
+                                }
 
-                            return next;
-                        });
-                    }}
-                    minWidth={MIN_CLIPBOARD_PANEL_WIDTH}
-                    maxWidth={maximumClipboardPanelWidth}
-                    resizedSide="end"
-                    class="-mx-2"
-                />
+                                return next;
+                            });
+                        }}
+                        minWidth={MIN_CLIPBOARD_PANEL_WIDTH}
+                        maxWidth={maximumClipboardPanelWidth}
+                        resizedSide="end"
+                        class="-mx-2"
+                    />
 
-                <aside
-                    class="flex min-h-0 shrink-0 flex-col gap-2 py-2"
-                    aria-label={translate(Phrase.SidePanel, undefined)}
-                    style={{width: `${layout().clipboardPanelWidth}px`}}
-                >
-                    <div class="min-h-0 flex-1">
-                        <ClipboardPanel />
-                    </div>
-                    <div class="min-h-0 flex-1">
-                        <KeybindsPanel />
-                    </div>
-                </aside>
+                    <aside
+                        class="flex min-h-0 shrink-0 flex-col gap-2 py-2"
+                        aria-label={translate(Phrase.SidePanel, undefined)}
+                        style={{width: `${layout().clipboardPanelWidth}px`}}
+                    >
+                        <div class="min-h-0 flex-1">
+                            <ClipboardPanel />
+                        </div>
+                        <div class="min-h-0 flex-1">
+                            <KeybindsPanel />
+                        </div>
+                    </aside>
+                </Show>
             </div>
         </>
     );

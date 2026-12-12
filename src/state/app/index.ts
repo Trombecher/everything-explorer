@@ -13,6 +13,7 @@ export {
     optionalFixedPageFromStoredId,
     optionalFixedPages,
     optionalFixedPageStoredId,
+    PageType,
 } from "./pageCatalog";
 export * from "./preferencesState";
 export * from "./providers";

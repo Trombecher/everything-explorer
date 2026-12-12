@@ -268,6 +268,58 @@ export const addLocalDays = (date: Date, days: number): Date => {
     return next;
 };
 
+/**
+ * A month as a single comparable integer (`year * 12 + month`).
+ *
+ * Month-index arithmetic is linear across year boundaries, so scrolling and
+ * navigation do not need separate year and month bookkeeping.
+ */
+export const monthIndexOfLocalDate = (date: Date): number =>
+    date.getFullYear() * 12 + date.getMonth();
+
+export const localMonthParts = (
+    index: number,
+): {readonly year: number; readonly month: number} => {
+    const year = Math.floor(index / 12);
+
+    return {year, month: index - year * 12};
+};
+
+/**
+ * The weeks of one local month, Monday first.
+ *
+ * Cells outside the month are `undefined`, so a month always begins on a fresh
+ * row and its days stay in their weekday columns. The five-week minimum keeps
+ * short months from stretching into unusually tall rows.
+ */
+export const weeksOfLocalMonth = (
+    index: number,
+): readonly (readonly (Date | undefined)[])[] => {
+    const {year, month} = localMonthParts(index);
+    const first = new Date(year, month, 1);
+    const leading = (first.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const weekCount = Math.max(5, Math.ceil((leading + daysInMonth) / 7));
+    const weeks: (Date | undefined)[][] = [];
+
+    for (let week = 0; week < weekCount; week += 1) {
+        const days: (Date | undefined)[] = [];
+
+        for (let weekday = 0; weekday < 7; weekday += 1) {
+            const dayOfMonth = week * 7 + weekday - leading + 1;
+            days.push(
+                dayOfMonth >= 1 && dayOfMonth <= daysInMonth
+                    ? new Date(year, month, dayOfMonth)
+                    : undefined,
+            );
+        }
+
+        weeks.push(days);
+    }
+
+    return weeks;
+};
+
 const isLocalMidnight = (date: Date): boolean =>
     date.getHours() === 0
     && date.getMinutes() === 0

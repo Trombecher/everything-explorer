@@ -2,6 +2,10 @@ const Calendar = Symbol();
 const CalendarDescription = Symbol();
 const CalendarPreviousMonth = Symbol();
 const CalendarNextMonth = Symbol();
+const CalendarModeDay = Symbol();
+const CalendarModeWeek = Symbol();
+const CalendarModeMonth = Symbol();
+const CalendarViewNotImplemented = Symbol();
 const CalendarToday = Symbol();
 const CalendarNewEvent = Symbol();
 const CalendarRefresh = Symbol();
@@ -25,6 +29,11 @@ const CalendarMalformedInvalidStart = Symbol();
 const CalendarMalformedInvalidEnd = Symbol();
 const CalendarMalformedEndBeforeStart = Symbol();
 const CalendarNoEvents = Symbol();
+const CalendarDayPanelTitle = Symbol();
+const CalendarDayPanelEventCount = Symbol();
+const CalendarDayPanelNoEvents = Symbol();
+const CalendarCloseDayPanel = Symbol();
+const CalendarNewEventOnDay = Symbol();
 const CalendarNewEventTitle = Symbol();
 const CalendarEditEventTitle = Symbol();
 const CalendarEventTitle = Symbol();
@@ -50,6 +59,10 @@ export const calendarPhrases = {
     CalendarDescription,
     CalendarPreviousMonth,
     CalendarNextMonth,
+    CalendarModeDay,
+    CalendarModeWeek,
+    CalendarModeMonth,
+    CalendarViewNotImplemented,
     CalendarToday,
     CalendarNewEvent,
     CalendarRefresh,
@@ -73,6 +86,11 @@ export const calendarPhrases = {
     CalendarMalformedInvalidEnd,
     CalendarMalformedEndBeforeStart,
     CalendarNoEvents,
+    CalendarDayPanelTitle,
+    CalendarDayPanelEventCount,
+    CalendarDayPanelNoEvents,
+    CalendarCloseDayPanel,
+    CalendarNewEventOnDay,
     CalendarNewEventTitle,
     CalendarEditEventTitle,
     CalendarEventTitle,
@@ -99,6 +117,10 @@ export type CalendarTranslationArguments = {
     [CalendarDescription]: undefined;
     [CalendarPreviousMonth]: undefined;
     [CalendarNextMonth]: undefined;
+    [CalendarModeDay]: undefined;
+    [CalendarModeWeek]: undefined;
+    [CalendarModeMonth]: undefined;
+    [CalendarViewNotImplemented]: undefined;
     [CalendarToday]: undefined;
     [CalendarNewEvent]: undefined;
     [CalendarRefresh]: undefined;
@@ -122,6 +144,11 @@ export type CalendarTranslationArguments = {
     [CalendarMalformedInvalidEnd]: undefined;
     [CalendarMalformedEndBeforeStart]: undefined;
     [CalendarNoEvents]: undefined;
+    [CalendarDayPanelTitle]: undefined;
+    [CalendarDayPanelEventCount]: {count: number};
+    [CalendarDayPanelNoEvents]: undefined;
+    [CalendarCloseDayPanel]: undefined;
+    [CalendarNewEventOnDay]: undefined;
     [CalendarNewEventTitle]: undefined;
     [CalendarEditEventTitle]: undefined;
     [CalendarEventTitle]: undefined;
