@@ -28,7 +28,7 @@ export const measureText = (text: string): number => {
 };
 
 /**
- * Widths of the fixed punctuation that several blocks measure. Only these
+ * Widths of the fixed punctuation that several objects measure. Only these
  * static strings are cached: caching dynamic text would keep an unbounded
  * number of strings alive.
  */

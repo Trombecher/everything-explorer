@@ -38,6 +38,10 @@ import {
  * clipboard handling do not call it. A raw composite therefore stays raw while
  * it is edited, even when its properties happen to complete an integer- or
  * node-shaped structure.
+ *
+ * A recognized typed node is still only a shallow UI representation.
+ * Normalizing does not validate it against the backend, resolve atom-defined
+ * nodes, or guarantee that its children are executable nodes.
  */
 export const normalizeObject = (object: EverythingObject): EverythingObject => {
     if (isNode(object)) return normalizeNode(object);

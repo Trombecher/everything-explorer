@@ -45,7 +45,8 @@ export type ByteObject = {
  * A typed {@link Node `Node`} is the shallow, composite-backed UI representation
  * of a node-shaped object. It is deliberately a member of this union: a raw
  * node-shaped composite and a typed node coexist, and a typed node makes no
- * claim about backend validity.
+ * claim about backend validity, depth, or atom resolution. Raw composites only
+ * become typed nodes through an explicit `normalizeObject` call.
  */
 export type EverythingObject =
     | Atom

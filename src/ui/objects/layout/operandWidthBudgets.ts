@@ -7,7 +7,7 @@ import {
 import type {LayoutOptions} from "./options";
 
 /**
- * The width available inside a block, excluding its own chrome.
+ * The width available inside an object, excluding its own chrome.
  */
 const innerWidthBudgetInPixels = (
     widthBudgetInPixels: number,
@@ -22,7 +22,7 @@ const innerWidthBudgetInPixels = (
     );
 
 /**
- * The width available for the operand of a block with a leading icon.
+ * The width available for the operand of an object with a leading icon.
  */
 const iconOperandWidthBudgetInPixels = (
     widthBudgetInPixels: number,

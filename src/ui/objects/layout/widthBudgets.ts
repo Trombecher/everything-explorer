@@ -52,7 +52,7 @@ export const calculateCollectionElementWidthBudgetInPixels = (
             // The layout algorithm has determined that this collection can be
             // layed out in row mode within the available width budget.
             //
-            // Under the second rule of block layout, this means that all
+            // Under the second rule of object layout, this means that all
             // descendants must be in row mode and everything fits. Therefore,
             // we can tell each child, it has infinite space because it can't
             // exceed this space.

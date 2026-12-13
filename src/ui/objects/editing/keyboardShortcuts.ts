@@ -94,7 +94,7 @@ export const handleKeyDown = (options: {
             options.objectSelection.selectParent();
         } else if (options.leftArrowSiblingIndex !== undefined) {
             // The sibling layout of this object is not simply row or column,
-            // so the block tells us which sibling the left arrow selects.
+            // so the object tells us which sibling the left arrow selects.
             options.objectSelection.selectSibling(
                 options.leftArrowSiblingIndex,
             );

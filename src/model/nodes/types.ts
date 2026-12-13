@@ -380,6 +380,20 @@ export type ParameterNode = {
     readonly rest: readonly EverythingObject[];
 };
 
+/**
+ * A typed node: a shallow, structural, composite-backed UI representation.
+ *
+ * A node is not a separate wire type and not a validity proof. It is the
+ * frontend's convenient view of a composite whose properties use the node
+ * property atoms, and it makes no claim that every child is a backend-valid
+ * executable node, that depths satisfy every backend restriction, or that
+ * atom-defined nodes resolve against the loaded knowledge.
+ *
+ * Raw node-shaped composites and typed nodes deliberately coexist as members of
+ * {@link EverythingObject}. A raw composite remains raw until an explicit
+ * `normalizeObject` call recognizes it, so do not reintroduce an invariant that
+ * every node-shaped composite must immediately become a typed node.
+ */
 export type Node =
     | FunctionNode
     | FunctionSelfNode

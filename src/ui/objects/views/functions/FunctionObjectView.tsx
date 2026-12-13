@@ -24,7 +24,7 @@ export default (props: {
         | undefined;
     readonly widthBudgetInPixels: number;
     /**
-     * The layout mode of the function block itself.
+     * The layout mode of the function object itself.
      */
     readonly layoutMode: LayoutMode;
 }) => {

@@ -10,7 +10,7 @@ import {handleKeyDown} from "./editing/keyboardShortcuts";
 import {objectPathKey} from "./focus";
 import {calculateLayoutModeOfObject, LayoutMode} from "./layout";
 import {
-    blockInColumnModeIsItemsCenter,
+    objectInColumnModeIsItemsCenter,
     objectViewBackgroundClass,
     objectViewBorderClass,
 } from "./objectViewAppearance";
@@ -147,7 +147,7 @@ export const ObjectView = (props: {
                 layoutMode() === LayoutMode.Column
                     ? [
                           "flex-col",
-                          blockInColumnModeIsItemsCenter(props.object.type)
+                          objectInColumnModeIsItemsCenter(props.object.type)
                               ? "items-center"
                               : "items-start",
                       ]

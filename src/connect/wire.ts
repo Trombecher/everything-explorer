@@ -330,6 +330,10 @@ export const jsonBlobUploadResponseSchema: z.ZodType<JsonBlobUploadResponse> =
 
 /**
  * Converts a wire object into the internal object model.
+ *
+ * Decoding does not classify nodes: a composite that happens to be node-shaped
+ * is returned as `ObjectType.Composite` and stays raw until an explicit
+ * `normalizeObject` call.
  */
 export const jsonObjectToObject = (json: JsonObject): KnowledgeObject => {
     switch (json.type) {

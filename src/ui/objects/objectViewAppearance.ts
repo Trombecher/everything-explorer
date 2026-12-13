@@ -167,7 +167,13 @@ export const objectViewBorderClass = (
     objectType: EverythingObject["type"],
 ): string => colorCategoryBorderClasses[objectViewColorCategory(objectType)];
 
-export const blockInColumnModeIsItemsCenter = (
+/**
+ * Whether an object is centered on the cross axis in column mode.
+ *
+ * Objects with two side-by-side children read better when both children are
+ * centered under the icon or operator that connects them.
+ */
+export const objectInColumnModeIsItemsCenter = (
     objectType: EverythingObject["type"],
 ) => {
     switch (objectType) {

@@ -8,6 +8,11 @@ import {NodeType} from "@/model/nodes";
  * functional, computation, boolean, set, literal, query, control,
  * constructions, and values.
  *
+ * The last group, "Raw and specialized counterparts", cuts across the color
+ * categories: it pairs deliberately raw composites with their integer, typed
+ * node, and canonical-set counterparts so that the difference between an
+ * unnormalized object and its recognized representation stays visible.
+ *
  * When adding a fixture for a new node, sort it into the group matching its
  * category in `objectViewColorCategory` (`objectViewAppearance.ts`) instead of
  * appending it to the end. Keep the groups in the order above.

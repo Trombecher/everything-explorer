@@ -142,6 +142,6 @@ export const countBarMarginXInPixels = 2;
 
 /**
  * Width of the editable function parameter name field, excluding the function
- * block's own padding and gaps.
+ * object's own padding and gaps.
  */
 export const functionParameterNameFieldWidthInPixels = 80;

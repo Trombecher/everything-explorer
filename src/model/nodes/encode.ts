@@ -4,6 +4,18 @@ import {construction, type EverythingObject} from "../objects";
 import {ObjectType} from "../objectTypes";
 import {type Node, NodeType} from "./types";
 
+/**
+ * Lowers one typed node to the composite that encodes it.
+ *
+ * This is the serialization and domain-construction primitive: the wire and
+ * stored-state codecs use it before recursing, semantic equality uses it to
+ * compare a typed node with its raw encoding, and fixed pages such as the
+ * calendar and validation build expected raw objects with it.
+ *
+ * Do not use it to round-trip an editable view. UI constructors and edit paths
+ * return typed nodes directly, and `normalizeObject` recognizes raw
+ * composites.
+ */
 export const nodeToObject = (node: Node): EverythingObject => {
     switch (node.type) {
         case NodeType.Times:
