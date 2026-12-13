@@ -1,6 +1,12 @@
 import {describe, expect, it} from "vitest";
 
-import {defaultObject, ObjectType, type EverythingObject} from "@/model";
+import {
+    construction,
+    defaultObject,
+    ObjectType,
+    type EverythingObject,
+} from "@/model";
+import {Atom} from "@/model/atoms";
 import {NodeType, nodeToObject, type Node} from "@/model/nodes";
 
 import {insertObjectForShortcut, isInsertionShortcut} from "./insertObject";
@@ -15,6 +21,22 @@ const text = (value: string): EverythingObject => ({
     type: ObjectType.Text,
     text: value,
 });
+const composite = (
+    ...properties: readonly EverythingObject[]
+): EverythingObject => ({type: ObjectType.Composite, properties});
+
+/**
+ * Reads a child field of the object a shortcut inserts.
+ *
+ * Typed nodes are not members of `EverythingObject` until the model widening,
+ * so fields such as `first` or `operand` cannot be accessed through the
+ * original type yet. The helper still fails when the insertion is not a typed
+ * node because the field is then absent.
+ */
+const insertedNodeChild = (
+    object: EverythingObject | undefined,
+    field: string,
+): unknown => (object === undefined ? undefined : Reflect.get(object, field));
 
 const operand = text("operand");
 const second = text("second");
@@ -355,5 +377,75 @@ describe("retypeQueryNode", () => {
             propertyConstructor: defaultObject,
             rest: [],
         });
+    });
+});
+
+describe("typed node insertion", () => {
+    it("inserts typed binary, unary, and parameter nodes", () => {
+        expect(insertObjectForShortcut("+", operand)?.object).toEqual({
+            type: NodeType.Plus,
+            first: operand,
+            second: defaultObject,
+            rest: [],
+        });
+        expect(insertObjectForShortcut("!", operand)?.object).toEqual({
+            type: NodeType.Not,
+            operand,
+            rest: [],
+        });
+        expect(insertObjectForShortcut("p", operand)?.object).toEqual({
+            type: NodeType.Parameter,
+            depth: 0n,
+            rest: [],
+        });
+        expect(insertObjectForShortcut("s", operand)?.object).toEqual({
+            type: NodeType.FunctionSelf,
+            depth: 0n,
+            rest: [],
+        });
+    });
+
+    it("inserts typed literal, function, and collection nodes", () => {
+        expect(insertObjectForShortcut("l", operand)?.object).toEqual({
+            type: NodeType.Literal,
+            object: operand,
+            rest: [],
+        });
+        expect(insertObjectForShortcut("f", operand)?.object).toEqual({
+            type: NodeType.Function,
+            body: operand,
+            parameterName: undefined,
+            rest: [],
+        });
+        expect(insertObjectForShortcut("N", operand)?.object).toEqual({
+            type: NodeType.NewSet,
+            items: [operand],
+            rest: [],
+        });
+        expect(insertObjectForShortcut("O", operand)?.object).toEqual({
+            type: NodeType.NewComposite,
+            properties: [operand],
+            rest: [],
+        });
+    });
+});
+
+describe("raw representation stability on insertion", () => {
+    it("keeps a raw canonical integer composite as the unwrapped first operand", () => {
+        const rawInteger = composite(construction(Atom.SuccessorOf, Atom.Zero));
+        const insertion = insertObjectForShortcut("+", rawInteger);
+
+        expect(insertedNodeChild(insertion?.object, "first")).toBe(rawInteger);
+        expect(rawInteger.type).toBe(ObjectType.Composite);
+    });
+
+    it("keeps a raw node-shaped composite as the unwrapped operand", () => {
+        const rawLiteral = composite(construction(Atom.NodeLiteral, text("x")));
+        const insertion = insertObjectForShortcut("!", rawLiteral);
+
+        expect(insertedNodeChild(insertion?.object, "operand")).toBe(
+            rawLiteral,
+        );
+        expect(rawLiteral.type).toBe(ObjectType.Composite);
     });
 });

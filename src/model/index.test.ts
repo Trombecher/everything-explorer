@@ -195,3 +195,93 @@ describe("defaultObject", () => {
         expect(objectsEqual(defaultObject, composite())).toBe(true);
     });
 });
+
+const byteComposite = (value: number): EverythingObject => {
+    const slots = [
+        Atom.BitSlot0,
+        Atom.BitSlot1,
+        Atom.BitSlot2,
+        Atom.BitSlot3,
+        Atom.BitSlot4,
+        Atom.BitSlot5,
+        Atom.BitSlot6,
+        Atom.BitSlot7,
+    ];
+
+    return composite(
+        ...slots.map((slot, index) =>
+            construction(
+                slot,
+                (value & (1 << index)) === 0 ? Atom.BitOff : Atom.BitOn,
+            ),
+        ),
+    );
+};
+
+const rawOne = (): EverythingObject =>
+    composite(construction(Atom.SuccessorOf, Atom.Zero));
+
+describe("objectsEqual raw and specialized representations", () => {
+    it("equates a canonical integer composite with its integer", () => {
+        expect(objectsEqual(rawOne(), integer(1n))).toBe(true);
+        expect(objectsEqual(integer(1n), rawOne())).toBe(true);
+    });
+
+    it("equates atom zero with integer zero", () => {
+        expect(objectsEqual(Atom.Zero, integer(0n))).toBe(true);
+        expect(objectsEqual(integer(0n), Atom.Zero)).toBe(true);
+    });
+
+    it("still distinguishes other atoms from integers", () => {
+        expect(objectsEqual(atom(1n), integer(1n))).toBe(false);
+        expect(objectsEqual(integer(1n), atom(1n))).toBe(false);
+    });
+
+    it("equates a code point composite with its character", () => {
+        const rawCharacter = composite(
+            construction(Atom.CodePoint, integer(0x61n)),
+        );
+
+        expect(objectsEqual(rawCharacter, character("a"))).toBe(true);
+        expect(objectsEqual(character("a"), rawCharacter)).toBe(true);
+    });
+
+    it("equates list item and tail composites with their text", () => {
+        const rawText = composite(
+            construction(Atom.ListItem, character("a")),
+            construction(Atom.ListTail, text("bc")),
+        );
+
+        expect(objectsEqual(rawText, text("abc"))).toBe(true);
+        expect(objectsEqual(text("abc"), rawText)).toBe(true);
+    });
+
+    it("equates a full byte composite with its byte", () => {
+        const rawByte = byteComposite(0b1010_0101);
+
+        expect(objectsEqual(rawByte, byte(0b1010_0101))).toBe(true);
+        expect(objectsEqual(byte(0b1010_0101), rawByte)).toBe(true);
+    });
+
+    it("equates nested raw and specialized children", () => {
+        const rawNested = composite(construction(Atom.Name, rawOne()));
+        const specializedNested = composite(
+            construction(Atom.Name, integer(1n)),
+        );
+
+        expect(objectsEqual(rawNested, specializedNested)).toBe(true);
+        expect(objectsEqual(specializedNested, rawNested)).toBe(true);
+    });
+});
+
+describe("objectsEqual open shapes", () => {
+    it("does not equate an open raw set composite with a specialized set", () => {
+        const openRawSet = composite(
+            containsProperty(rawOne()),
+            construction(Atom.Name, text("n")),
+        );
+
+        expect(objectsEqual(openRawSet, set(integer(1n)))).toBe(false);
+        expect(objectsEqual(set(integer(1n)), openRawSet)).toBe(false);
+    });
+});

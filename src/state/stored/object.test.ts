@@ -215,3 +215,36 @@ describe("objectToStoredObject", () => {
         ).toEqual({type: "integer", value: "0"});
     });
 });
+
+describe("storedObjectToObject raw node shapes", () => {
+    it("keeps a node-shaped composite raw instead of classifying a node", () => {
+        const stored = storedObjectToObject({
+            type: "composite",
+            properties: [
+                {
+                    type: "construction",
+                    constructor: {
+                        type: "atom",
+                        value: Atom.NodeLiteral.value.toString(),
+                    },
+                    value: {type: "text", text: "x"},
+                },
+            ],
+        });
+
+        expect(stored.type).toBe(ObjectType.Composite);
+        expect(stored).toEqual({
+            type: ObjectType.Composite,
+            properties: [
+                {
+                    type: ObjectType.Construction,
+                    constructor: {
+                        type: ObjectType.Atom,
+                        value: Atom.NodeLiteral.value,
+                    },
+                    value: {type: ObjectType.Text, text: "x"},
+                },
+            ],
+        });
+    });
+});

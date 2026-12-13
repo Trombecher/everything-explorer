@@ -1,6 +1,7 @@
 import {describe, expect, it} from "vitest";
 
-import {ObjectType, type EverythingObject} from "@/model";
+import {construction, ObjectType, type EverythingObject} from "@/model";
+import {Atom} from "@/model/atoms";
 
 import {NoObjectAtIndex, ObjectHistory} from "./history";
 import {ObjectSelection} from "./selection";
@@ -9,6 +10,13 @@ const text = (value: string): EverythingObject => ({
     type: ObjectType.Text,
     text: value,
 });
+const integer = (value: bigint): EverythingObject => ({
+    type: ObjectType.Integer,
+    value,
+});
+const composite = (
+    ...properties: readonly EverythingObject[]
+): EverythingObject => ({type: ObjectType.Composite, properties});
 const set = (...items: readonly EverythingObject[]): EverythingObject => ({
     type: ObjectType.Set,
     items,
@@ -178,5 +186,48 @@ describe("ObjectHistory selection", () => {
         history.undo();
 
         expect(history.current().selection.cursorPath()).toEqual([0]);
+    });
+});
+
+describe("ObjectHistory representation-only changes", () => {
+    it("pushes an undo entry for a root representation change", () => {
+        const rawInteger = composite(construction(Atom.SuccessorOf, Atom.Zero));
+        const history = new ObjectHistory([rawInteger]);
+
+        history.pushObjects([integer(1n)]);
+
+        expect(history.canUndo()).toBe(true);
+        expect(history.objects()).toEqual([integer(1n)]);
+
+        history.undo();
+
+        expect(history.objects()[0]).toBe(rawInteger);
+    });
+
+    it("pushes an undo entry for a nested representation change", () => {
+        const rawInteger = composite(construction(Atom.SuccessorOf, Atom.Zero));
+        const before = composite(construction(Atom.Name, rawInteger));
+        const after = composite(construction(Atom.Name, integer(1n)));
+        const history = new ObjectHistory([before]);
+
+        history.pushObjects([after]);
+
+        expect(history.canUndo()).toBe(true);
+        expect(history.objects()).toEqual([after]);
+
+        history.undo();
+
+        expect(history.objects()[0]).toBe(before);
+    });
+
+    it("stays a no-op for a same-representation composite property reorder", () => {
+        const a = text("a");
+        const b = text("b");
+        const history = new ObjectHistory([composite(a, b)]);
+
+        history.pushObjects([composite(b, a)]);
+
+        expect(history.canUndo()).toBe(false);
+        expect(history.objects()).toBe(history.current().objects);
     });
 });

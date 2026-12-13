@@ -195,6 +195,41 @@ describe("jsonObjectToObject", () => {
     });
 });
 
+describe("jsonObjectToObject raw node shapes", () => {
+    it("keeps a node-shaped composite raw instead of classifying a node", () => {
+        const wire: JsonObject = {
+            type: "composite",
+            properties: [
+                {
+                    type: "construction",
+                    constructor: {
+                        type: "atom",
+                        value: Atom.NodeLiteral.value.toString(),
+                    },
+                    value: {type: "text", text: "x"},
+                },
+            ],
+        };
+
+        const decoded = jsonObjectToObject(wire);
+
+        expect(decoded.type).toBe(ObjectType.Composite);
+        expect(decoded).toEqual({
+            type: ObjectType.Composite,
+            properties: [
+                {
+                    type: ObjectType.Construction,
+                    constructor: {
+                        type: ObjectType.Atom,
+                        value: Atom.NodeLiteral.value,
+                    },
+                    value: {type: ObjectType.Text, text: "x"},
+                },
+            ],
+        });
+    });
+});
+
 describe("objectToJsonObject", () => {
     const nested = {
         type: ObjectType.Composite,

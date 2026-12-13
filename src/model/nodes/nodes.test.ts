@@ -213,3 +213,47 @@ describe("objectToNode", () => {
         expect(objectToNode(object)).toBe(NotANode);
     });
 });
+
+describe("objectToNode typed nodes", () => {
+    /**
+     * Typed nodes are not members of `EverythingObject` until the model
+     * widening, so the future representation is passed through the raw-object
+     * API with an explicit cast.
+     */
+    const asRawObject = (node: Node): EverythingObject =>
+        node as unknown as EverythingObject;
+
+    it("does not classify an already-typed node", () => {
+        expect(
+            objectToNode(
+                asRawObject({type: NodeType.Not, operand: text("x"), rest: []}),
+            ),
+        ).toBe(NotANode);
+        expect(
+            objectToNode(
+                asRawObject({
+                    type: NodeType.Plus,
+                    first: text("a"),
+                    second: text("b"),
+                    rest: [],
+                }),
+            ),
+        ).toBe(NotANode);
+    });
+});
+
+describe("node recognition retains rest", () => {
+    for (const node of nodes) {
+        it(`retains rest for ${String(node.type.description)}`, () => {
+            const decoded = objectToNode(nodeToObject(node));
+
+            expect(decoded).not.toBe(NotANode);
+            if (decoded === NotANode) return;
+
+            expect(decoded.rest).toHaveLength(node.rest.length);
+            node.rest.forEach((property, index) => {
+                expect(decoded.rest[index]).toBe(property);
+            });
+        });
+    }
+});
