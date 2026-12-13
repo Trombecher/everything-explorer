@@ -1,11 +1,10 @@
 import {createContext, createMemo, useContext} from "solid-js";
 
 import {useClipboardState} from "@/context";
-import type {EverythingObject} from "@/model";
+import {normalizeObject, type EverythingObject} from "@/model";
 import type {DeepReadonly} from "@/util";
 
 import {useLayoutOptions} from "./atoms/atomNames";
-import {canonicalizeForDisplay, objectToBlock} from "./blocks";
 import {handleClipboardKeyDown} from "./editing/clipboardShortcuts";
 import {handleKeyDown} from "./editing/keyboardShortcuts";
 import {objectPathKey} from "./focus";
@@ -76,14 +75,13 @@ export const ObjectView = (props: {
     const preview = useContext(ObjectViewPreviewContext);
 
     /**
-     * The object in its canonical display representation. Keyboard actions use
-     * this object as well so that they operate on what the user sees instead of
-     * on a raw representation that happens to be displayed as a
-     * specialization.
+     * The object in its best visual and editor representation. Rendering,
+     * layout, keyboard actions and clipboard actions all use this object so
+     * that they operate on what the user sees.
      */
-    const object = createMemo(() => canonicalizeForDisplay(props.object));
+    const object = createMemo(() => normalizeObject(props.object));
 
-    const block = () => objectToBlock(object());
+    const block = () => object();
     const blockOptions = () => layoutOptions.block;
 
     const widthBudget = createMemo(() => props.widthBudgetInPixels);

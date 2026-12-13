@@ -1,16 +1,14 @@
-import type {EverythingObject} from "@/model";
-import {NotANode, objectToNode, type Node} from "@/model/nodes";
-
-import {canonicalizeForDisplay} from "./canonicalize";
-
-export {canonicalizeForDisplay};
+import {normalizeObject, type EverythingObject} from "@/model";
+import type {Node} from "@/model/nodes";
 
 export type Block = EverythingObject | Node;
 
-export const objectToBlock = (object: EverythingObject): Block => {
-    const canonical = canonicalizeForDisplay(object);
-    const node = objectToNode(canonical);
-    if (node !== NotANode) return node;
-
-    return canonical;
-};
+/**
+ * Temporary bridge for the block-based view and layout code.
+ *
+ * The object model now contains typed nodes directly, so rendering consumes the
+ * normalized object itself. This alias and conversion remain until the view and
+ * layout code use `EverythingObject` directly.
+ */
+export const objectToBlock = (object: EverythingObject): Block =>
+    normalizeObject(object);

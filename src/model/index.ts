@@ -8,5 +8,6 @@
  */
 export * from "./objectTypes";
 export * from "./objects";
+export * from "./normalize";
 export * from "./rational";
 export * from "./equality";

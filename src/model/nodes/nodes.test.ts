@@ -1,8 +1,16 @@
 import {describe, expect, it} from "vitest";
 
-import {nodeToObject, NotANode, NodeType, objectToNode, type Node} from ".";
+import {
+    isNode,
+    nodeToObject,
+    NotANode,
+    NodeType,
+    objectToNode,
+    type Node,
+} from ".";
 import {construction, ObjectType, type EverythingObject} from "..";
 import {Atom} from "../atoms";
+import {normalizeObject} from "../normalize";
 
 const text = (value: string): EverythingObject => ({
     type: ObjectType.Text,
@@ -195,23 +203,6 @@ describe("objectToNode", () => {
             rest: [extra],
         });
     });
-
-    it("caches by object identity", () => {
-        const object = composite(construction(Atom.NodeLiteral, text("value")));
-
-        const first = objectToNode(object);
-        const second = objectToNode(object);
-
-        expect(first).toBe(second);
-        expect(first).not.toBe(NotANode);
-    });
-
-    it("caches NotANode by object identity", () => {
-        const object = text("not a node");
-
-        expect(objectToNode(object)).toBe(NotANode);
-        expect(objectToNode(object)).toBe(NotANode);
-    });
 });
 
 describe("objectToNode typed nodes", () => {
@@ -244,4 +235,38 @@ describe("node recognition retains rest", () => {
             });
         });
     }
+});
+
+describe("normalizeObject recognizes nodes", () => {
+    for (const node of nodes) {
+        it(`normalizes ${String(node.type.description)}`, () => {
+            const object = nodeToObject(node);
+            const normalized = normalizeObject(object);
+
+            expect(normalized).toEqual(node);
+            expect(normalized).not.toBe(object);
+            expect(isNode(normalized)).toBe(true);
+
+            if (!isNode(normalized)) return;
+
+            normalized.rest.forEach((property, index) => {
+                expect(property).toBe(node.rest[index]);
+            });
+            expect(normalizeObject(normalized)).toBe(normalized);
+        });
+    }
+
+    it("retains extra properties of a raw node composite in rest", () => {
+        const extra = construction(Atom.Name, text("name"));
+
+        expect(
+            normalizeObject(
+                composite(construction(Atom.NodeLiteral, text("value")), extra),
+            ),
+        ).toEqual({
+            type: NodeType.Literal,
+            object: text("value"),
+            rest: [extra],
+        });
+    });
 });

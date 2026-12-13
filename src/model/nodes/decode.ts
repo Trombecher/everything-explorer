@@ -4,27 +4,15 @@ import {type EverythingComposite, type EverythingObject} from "../objects";
 import {ObjectType} from "../objectTypes";
 import {type Node, NodeType, NotANode} from "./types";
 
-const objectNodeCache = new WeakMap<EverythingObject, Node | typeof NotANode>();
-
 /**
- * Converts an object to a {@link Node `Node`}. The result is cached.
+ * Recognizes the typed {@link Node `Node`} that a raw node-shaped composite
+ * encodes.
  *
- * This function is cheap on cache hit.
+ * This is the plain, one-level raw-composite recognizer. It is used by explicit
+ * `normalizeObject` calls and focused tests, not during rendering or layout. An
+ * already-typed node is not a composite and therefore yields {@link NotANode}.
  */
 export const objectToNode = (
-    object: EverythingObject,
-): Node | typeof NotANode => {
-    const cachedNode = objectNodeCache.get(object);
-    if (cachedNode !== undefined) {
-        return cachedNode;
-    }
-
-    const node = objectToNodeWithoutCache(object);
-    objectNodeCache.set(object, node);
-    return node;
-};
-
-const objectToNodeWithoutCache = (
     object: EverythingObject,
 ): Node | typeof NotANode => {
     if (object.type !== ObjectType.Composite) return NotANode;
