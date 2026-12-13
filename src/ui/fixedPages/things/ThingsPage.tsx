@@ -87,7 +87,7 @@ export default () => {
             class="flex min-h-0 min-w-0 grow gap-2 py-2"
             ref={el => setContainer(el)}
         >
-            <div class="flex min-h-0 min-w-0 grow flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel px-2 pb-2">
+            <div class="flex min-h-0 min-w-0 grow flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel px-2 pb-2 corner-superellipse">
                 <div class="sticky top-0 z-10 -mx-2 shrink-0 bg-surface-panel px-2 pt-2 pb-4">
                     <ThingsToolbar
                         searchValue={searchValue()}

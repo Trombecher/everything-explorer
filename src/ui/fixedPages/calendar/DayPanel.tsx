@@ -93,7 +93,7 @@ export default (props: {
 
     return (
         <aside
-            class="flex min-h-0 shrink-0 flex-col gap-3 overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel p-4"
+            class="flex min-h-0 shrink-0 flex-col gap-3 overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel p-4 corner-superellipse"
             style={{width: `${props.width}px`}}
         >
             <div class="flex items-start justify-between gap-2">

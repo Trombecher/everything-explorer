@@ -95,7 +95,7 @@ export default (props: {readonly connection: Connection}) => {
     return (
         <div
             class={[
-                "flex flex-wrap items-center gap-3 rounded-3xl border p-3 transition",
+                "flex flex-wrap items-center gap-3 rounded-3xl border p-3 transition corner-superellipse",
                 {
                     "border-primary bg-primary-subtle": isConnected(),
                     "border-line-subtle hover:border-line-strong":

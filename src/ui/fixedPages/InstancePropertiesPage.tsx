@@ -216,7 +216,7 @@ export default () => {
     };
 
     return (
-        <div class="my-2 min-h-0 w-full min-w-0 grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4">
+        <div class="my-2 min-h-0 w-full min-w-0 grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 corner-superellipse">
             <ContentColumn>
                 <div class="mb-4 flex items-center gap-2">
                     <Settings2Icon />

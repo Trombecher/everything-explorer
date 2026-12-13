@@ -11,7 +11,7 @@ export default () => {
     const translate = useTranslate();
 
     return (
-        <div class="flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2">
+        <div class="flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2 corner-superellipse">
             <div class="flex items-center gap-2 p-2">
                 <ClipboardIcon class="shrink-0" />
                 <h2 class="text-xl font-semibold text-fg-strong">

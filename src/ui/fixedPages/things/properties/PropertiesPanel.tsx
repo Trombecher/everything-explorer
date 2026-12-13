@@ -84,7 +84,7 @@ export default (props: {
     });
 
     return (
-        <div class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2">
+        <div class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2 corner-superellipse">
             <div class="flex items-center gap-2 py-2 pr-12 pl-2">
                 <TablePropertiesIcon class="shrink-0" />
                 <h2 class="flex min-w-0 items-center gap-1 text-xl font-semibold text-fg-strong">

@@ -139,7 +139,7 @@ export default (props: {
                     title={props.compact ? props.title : undefined}
                     tabindex={props.tabIndex}
                     class={[
-                        "flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none active:scale-97",
+                        "flex min-w-0 touch-manipulation items-center rounded-3xl text-left transition-transform duration-75 ease-in-out select-none corner-superellipse active:scale-97",
                         props.compact
                             ? "size-10 shrink-0 justify-center p-2"
                             : "grow gap-2 p-2 pr-9",

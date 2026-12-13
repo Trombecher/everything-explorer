@@ -57,7 +57,7 @@ export default (props: {
     return (
         <Button
             class={[
-                "flex touch-manipulation gap-2 rounded-3xl p-2 text-left transition-transform duration-75 ease-in-out select-none active:scale-97",
+                "flex touch-manipulation gap-2 rounded-3xl p-2 text-left transition-transform duration-75 ease-in-out select-none corner-superellipse active:scale-97",
                 props.compact
                     ? "size-10 shrink-0 justify-center self-center"
                     : "w-full",

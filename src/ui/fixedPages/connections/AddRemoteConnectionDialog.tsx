@@ -163,7 +163,7 @@ export default (props: {
             <Dialog.Overlay class="fixed inset-0 z-50 bg-scrim" />
             <Dialog.Content
                 onOpenAutoFocus={event => event.preventDefault()}
-                class="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(90vw,32rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 shadow-raised"
+                class="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(90vw,32rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 shadow-raised corner-superellipse"
             >
                 <Content
                     onAdd={props.onAdd}

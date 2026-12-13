@@ -604,7 +604,7 @@ export default () => {
             class="my-2 flex min-h-0 w-full min-w-0 grow gap-3"
         >
             <div
-                class="relative flex min-h-0 min-w-0 grow flex-col overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel"
+                class="relative flex min-h-0 min-w-0 grow flex-col overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel corner-superellipse"
                 style={{"container-type": "size"}}
             >
                 <div

@@ -266,9 +266,12 @@ html[data-theme="dark"] {
 
 @layer base {
     * {
-        corner-shape: superellipse(1.6);
         @apply outline-offset-2 outline-primary focus-visible:outline-2;
     }
+}
+
+@utility corner-superellipse {
+    corner-shape: superellipse(1.5);
 }
 
 /* The focused object view. `:focus-within` keeps the highlight while one of
