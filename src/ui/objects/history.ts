@@ -1,7 +1,7 @@
 import type {Accessor, Setter} from "solid-js";
 import {createSignal} from "solid-js";
 
-import {objectsEqual, type EverythingObject} from "@/model";
+import {objectRepresentationsEqual, type EverythingObject} from "@/model";
 
 import type {ObjectSelectionHandle, ObjectSelectionSetter} from "./selection";
 import {createObjectSelectionHandle, ObjectSelection} from "./selection";
@@ -93,7 +93,7 @@ const objectListsEqual = (
 ): boolean =>
     left.length === right.length
     // The equal lengths above prove that index `i` exists in `right`.
-    && left.every((object, i) => objectsEqual(object, right[i]!));
+    && left.every((object, i) => objectRepresentationsEqual(object, right[i]!));
 
 /**
  * An undo/redo history of edits to a list of objects.

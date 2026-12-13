@@ -1,12 +1,15 @@
 import {describe, expect, it} from "vitest";
 
 import {
+    construction,
     defaultObject,
     ObjectType,
     objectsEqual,
     type EverythingObject,
 } from "@/model";
 import {Atom} from "@/model/atoms";
+import {nodeToObject} from "@/model/nodes/encode";
+import {type Node, NodeType} from "@/model/nodes/types";
 
 import {
     decimalIntegerStringSchema,
@@ -292,6 +295,63 @@ describe("objectToJsonObject", () => {
             type: ObjectType.Integer,
             value: 0n,
         });
+    });
+});
+
+describe("objectToJsonObject typed nodes", () => {
+    const child: Node = {
+        type: NodeType.Literal,
+        object: {type: ObjectType.Text, text: "x"},
+        rest: [],
+    };
+    const node: Node = {
+        type: NodeType.Plus,
+        first: child,
+        second: {
+            type: NodeType.Literal,
+            object: {type: ObjectType.Integer, value: 2n},
+            rest: [],
+        },
+        rest: [construction(Atom.Name, {type: ObjectType.Text, text: "n"})],
+    };
+
+    it("serializes exactly like the lowered composite", () => {
+        const json = objectToJsonObject(node);
+
+        expect(json).toEqual(objectToJsonObject(nodeToObject(node)));
+        expect(json.type).toBe("composite");
+        expect(accepts(jsonObjectSchema, json)).toBe(true);
+    });
+
+    it("decodes back to the raw composite encoding", () => {
+        const back = jsonObjectToObject(objectToJsonObject(node));
+
+        expect(back).toEqual({
+            type: ObjectType.Composite,
+            properties: [
+                construction(Atom.NodeAddFirst, {
+                    type: ObjectType.Composite,
+                    properties: [
+                        construction(Atom.NodeLiteral, {
+                            type: ObjectType.Text,
+                            text: "x",
+                        }),
+                    ],
+                }),
+                construction(Atom.NodeAddSecond, {
+                    type: ObjectType.Composite,
+                    properties: [
+                        construction(Atom.NodeLiteral, {
+                            type: ObjectType.Integer,
+                            value: 2n,
+                        }),
+                    ],
+                }),
+                construction(Atom.Name, {type: ObjectType.Text, text: "n"}),
+            ],
+        });
+        expect(back.type).toBe(ObjectType.Composite);
+        expect(objectsEqual(back, node)).toBe(true);
     });
 });
 

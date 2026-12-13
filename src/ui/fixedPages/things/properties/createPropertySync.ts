@@ -14,9 +14,11 @@ import {
     type RequestFailure,
 } from "@/connect/errors";
 import {useIsWorkspaceBusy, useWorkspaceState} from "@/context";
-import {objectsEqual, type EverythingObject} from "@/model";
+import type {EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 import {ObjectHistory} from "@/ui/objects/history";
+
+import {statementChange} from "./statementChange";
 
 export const createPropertySync = (
     selectedAtom: () => Atom,
@@ -151,16 +153,7 @@ export const createPropertySync = (
                     if (target === syncedObjects) continue;
 
                     const previous = syncedObjects;
-                    const add = target.filter(
-                        object =>
-                            !previous.some(other =>
-                                objectsEqual(other, object),
-                            ),
-                    );
-                    const remove = previous.filter(
-                        object =>
-                            !target.some(other => objectsEqual(other, object)),
-                    );
+                    const {add, remove} = statementChange(previous, target);
 
                     if (add.length > 0 || remove.length > 0) {
                         const failure = await connectionClient.changeStatements(
