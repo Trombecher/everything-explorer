@@ -1,7 +1,7 @@
-import type {EverythingComposite} from "..";
-import {ObjectType, type EverythingObject} from "..";
 import {Atom} from "../atoms";
 import {integerValueOf} from "../integers";
+import {type EverythingComposite, type EverythingObject} from "../objects";
+import {ObjectType} from "../objectTypes";
 import {type Node, NodeType, NotANode} from "./types";
 
 const objectNodeCache = new WeakMap<EverythingObject, Node | typeof NotANode>();

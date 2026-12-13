@@ -1,6 +1,8 @@
 import z from "zod";
 
 import {defaultObject, ObjectType, type EverythingObject} from "@/model";
+import {nodeToObject} from "@/model/nodes/encode";
+import {isNode} from "@/model/nodes/types";
 
 /**
  * The JSON representation of an object in the stored app state.
@@ -111,10 +113,16 @@ export const storedObjectToObject = (
 
 /**
  * Converts an internal object into its stored representation.
+ *
+ * A typed node is lowered to the composite that encodes it. The stored format
+ * guarantees a semantic round-trip, not that a derived UI representation is
+ * persisted as such.
  */
 export const objectToStoredObject = (
     object: EverythingObject,
 ): StoredObject => {
+    if (isNode(object)) return objectToStoredObject(nodeToObject(object));
+
     switch (object.type) {
         case ObjectType.Atom:
             return {type: "atom", value: object.value.toString()};

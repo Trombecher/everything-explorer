@@ -5,6 +5,8 @@ import {
     ObjectType,
     type EverythingObject as KnowledgeObject,
 } from "@/model";
+import {nodeToObject} from "@/model/nodes/encode";
+import {isNode} from "@/model/nodes/types";
 
 /**
  * A decimal integer encoded as a string, optionally signed.
@@ -367,8 +369,13 @@ export const jsonObjectToObject = (json: JsonObject): KnowledgeObject => {
 
 /**
  * Converts an internal object into its wire representation.
+ *
+ * A typed node is lowered to the composite that encodes it; the wire format has
+ * no separate node tags.
  */
 export const objectToJsonObject = (object: KnowledgeObject): JsonObject => {
+    if (isNode(object)) return objectToJsonObject(nodeToObject(object));
+
     switch (object.type) {
         case ObjectType.Atom:
             return {type: "atom", value: object.value.toString()};

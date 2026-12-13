@@ -1,4 +1,4 @@
-import type {EverythingObject} from "..";
+import type {EverythingObject} from "../objects";
 
 export namespace NodeType {
     export const Function = Symbol("NodeType.Function");
@@ -432,3 +432,72 @@ export type Node =
     | ParameterNode;
 
 export const NotANode = Symbol("NotANode");
+
+/**
+ * Every node type, as a lookup table.
+ *
+ * The `satisfies Record<NodeType, true>` check makes adding a {@link NodeType}
+ * without listing it here a compile error. Every `NodeType` is a unique
+ * `Symbol()`, so a raw `ObjectType` symbol can never be a key of this table.
+ */
+const nodeTypeMarkers = {
+    [NodeType.Function]: true,
+    [NodeType.FunctionSelf]: true,
+    [NodeType.Plus]: true,
+    [NodeType.Literal]: true,
+    [NodeType.Times]: true,
+    [NodeType.Equal]: true,
+    [NodeType.Less]: true,
+    [NodeType.SetContains]: true,
+    [NodeType.And]: true,
+    [NodeType.Or]: true,
+    [NodeType.Xor]: true,
+    [NodeType.Not]: true,
+    [NodeType.SetCount]: true,
+    [NodeType.ListLength]: true,
+    [NodeType.SetUnion]: true,
+    [NodeType.SetIntersection]: true,
+    [NodeType.SetDifference]: true,
+    [NodeType.SetFilter]: true,
+    [NodeType.SetMap]: true,
+    [NodeType.SetFold]: true,
+    [NodeType.SetEvery]: true,
+    [NodeType.SetAny]: true,
+    [NodeType.NewSet]: true,
+    [NodeType.NewComposite]: true,
+    [NodeType.NewConstruction]: true,
+    [NodeType.QueryAtomsWithProperty]: true,
+    [NodeType.QueryAtomsWithConstructor]: true,
+    [NodeType.PropertiesOf]: true,
+    [NodeType.CompositeFromSet]: true,
+    [NodeType.HasASetItem]: true,
+    [NodeType.HasProperty]: true,
+    [NodeType.SetUnwrap]: true,
+    [NodeType.IsAtom]: true,
+    [NodeType.IsConstruction]: true,
+    [NodeType.IsComposite]: true,
+    [NodeType.IsInteger]: true,
+    [NodeType.IsCharacter]: true,
+    [NodeType.IsText]: true,
+    [NodeType.IsByte]: true,
+    [NodeType.IsBytes]: true,
+    [NodeType.IsNode]: true,
+    [NodeType.IsCanonicalList]: true,
+    [NodeType.QueryConstructionValues]: true,
+    [NodeType.QueryConstructions]: true,
+    [NodeType.ConstructionConstructor]: true,
+    [NodeType.ConstructionValue]: true,
+    [NodeType.If]: true,
+    [NodeType.Call]: true,
+    [NodeType.Parameter]: true,
+} as const satisfies Record<NodeType, true>;
+
+/**
+ * Returns `true` iff the object is a typed node.
+ *
+ * A raw object can never be a member of {@link nodeTypeMarkers}: every
+ * `NodeType` is a unique `Symbol()` and therefore distinct from every
+ * `ObjectType` symbol.
+ */
+export const isNode = (object: EverythingObject): object is Node =>
+    Object.hasOwn(nodeTypeMarkers, object.type);

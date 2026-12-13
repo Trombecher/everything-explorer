@@ -1,5 +1,6 @@
-import {ObjectType, type EverythingObject} from ".";
 import {Atom} from "./atoms";
+import type {EverythingObject} from "./objects";
+import {ObjectType} from "./objectTypes";
 
 /**
  * Parses the canonical representation of an integer.

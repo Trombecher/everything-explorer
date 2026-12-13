@@ -1,6 +1,6 @@
-import type {EverythingObject} from ".";
 import {Atom} from "./atoms";
 import {integerObject, integerValueOf} from "./integers";
+import type {EverythingObject} from "./objects";
 import {ObjectType} from "./objectTypes";
 
 const makeConstruction = (

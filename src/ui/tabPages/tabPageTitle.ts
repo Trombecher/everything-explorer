@@ -1,5 +1,5 @@
 import {ObjectType, type EverythingObject} from "@/model";
-import {NodeType, NotANode, objectToNode} from "@/model/nodes";
+import {isNode, NodeType, NotANode, objectToNode} from "@/model/nodes";
 import {assertNever} from "@/util";
 
 /**
@@ -43,6 +43,9 @@ const summarizeScalar = (
     object: EverythingObject,
     resolveAtomName: AtomNameResolver | undefined,
 ): string | undefined => {
+    // Typed nodes are summarized by their expression form, not as a scalar.
+    if (isNode(object)) return undefined;
+
     switch (object.type) {
         case ObjectType.Integer:
             return String(object.value);
@@ -74,7 +77,7 @@ const summarize = (
     resolveAtomName: AtomNameResolver | undefined,
     depth: number,
 ): string | undefined => {
-    const node = objectToNode(object);
+    const node = isNode(object) ? object : objectToNode(object);
 
     // Collections and other non-node objects have no expression form.
     if (node === NotANode) return summarizeScalar(object, resolveAtomName);

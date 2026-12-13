@@ -1,6 +1,7 @@
-import {construction, ObjectType, type EverythingObject} from "..";
 import {Atom} from "../atoms";
 import {integerObject} from "../integers";
+import {construction, type EverythingObject} from "../objects";
+import {ObjectType} from "../objectTypes";
 import {type Node, NodeType} from "./types";
 
 export const nodeToObject = (node: Node): EverythingObject => {

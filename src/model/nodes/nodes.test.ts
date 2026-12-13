@@ -215,29 +215,17 @@ describe("objectToNode", () => {
 });
 
 describe("objectToNode typed nodes", () => {
-    /**
-     * Typed nodes are not members of `EverythingObject` until the model
-     * widening, so the future representation is passed through the raw-object
-     * API with an explicit cast.
-     */
-    const asRawObject = (node: Node): EverythingObject =>
-        node as unknown as EverythingObject;
-
     it("does not classify an already-typed node", () => {
         expect(
-            objectToNode(
-                asRawObject({type: NodeType.Not, operand: text("x"), rest: []}),
-            ),
+            objectToNode({type: NodeType.Not, operand: text("x"), rest: []}),
         ).toBe(NotANode);
         expect(
-            objectToNode(
-                asRawObject({
-                    type: NodeType.Plus,
-                    first: text("a"),
-                    second: text("b"),
-                    rest: [],
-                }),
-            ),
+            objectToNode({
+                type: NodeType.Plus,
+                first: text("a"),
+                second: text("b"),
+                rest: [],
+            }),
         ).toBe(NotANode);
     });
 });
