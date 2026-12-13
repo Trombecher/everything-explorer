@@ -2,18 +2,13 @@ import HammerIcon from "@lucide/solid/icons/hammer";
 import {For} from "solid-js";
 
 import type {EverythingObject} from "@/model";
-import {
-    type NewCompositeNode,
-    type NewSetNode,
-    NodeType,
-    nodeToObject,
-} from "@/model/nodes";
+import {type NewCompositeNode, type NewSetNode, NodeType} from "@/model/nodes";
 
 import AngleBracketIcon from "../../../icons/sets/AngleBracketIcon";
 import BraceIcon from "../../../icons/sets/BraceIcon";
 import {useLayoutOptions} from "../../atoms/atomNames";
 import {
-    calculateLayoutModeOfBlock,
+    calculateLayoutModeOfObject,
     calculateNewCollectionChildWidthBudgetInPixels,
     LayoutMode,
 } from "../../layout";
@@ -45,11 +40,11 @@ export default (props: {
         children: readonly EverythingObject[],
     ): EverythingObject =>
         props.block.type === NodeType.NewSet
-            ? nodeToObject({...props.block, items: children})
-            : nodeToObject({...props.block, properties: children});
+            ? {...props.block, items: children}
+            : {...props.block, properties: children};
 
     const layoutMode = () =>
-        calculateLayoutModeOfBlock(
+        calculateLayoutModeOfObject(
             props.block,
             props.wholeWidthBudgetInPixels,
             layoutOptions,

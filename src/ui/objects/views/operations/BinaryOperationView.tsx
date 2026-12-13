@@ -14,7 +14,7 @@ import {
 } from "../../blocks/binaryOperationAccessors";
 import {
     binaryBlockSlotWidthBudgetInPixels,
-    calculateLayoutModeOfBlock,
+    calculateLayoutModeOfObject,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
@@ -35,7 +35,7 @@ export default (props: {
     const second = () => getSecond(props.block);
 
     const layoutMode = () =>
-        calculateLayoutModeOfBlock(
+        calculateLayoutModeOfObject(
             props.block,
             props.wholeWidthBudgetInPixels,
             layoutOptions,

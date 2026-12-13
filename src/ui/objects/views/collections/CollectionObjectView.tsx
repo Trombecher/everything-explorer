@@ -14,7 +14,7 @@ import BraceIcon from "../../../icons/sets/BraceIcon";
 import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateCollectionElementWidthBudgetInPixels,
-    calculateLayoutModeOfBlock,
+    calculateLayoutModeOfObject,
     LayoutMode,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
@@ -52,7 +52,7 @@ export default (props: {
     };
 
     const layoutMode = () =>
-        calculateLayoutModeOfBlock(
+        calculateLayoutModeOfObject(
             props.collection,
             props.widthBudgetInPixels,
             layoutOptions,

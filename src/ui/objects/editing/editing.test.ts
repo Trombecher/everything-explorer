@@ -7,9 +7,14 @@ import {
     type EverythingObject,
 } from "@/model";
 import {Atom} from "@/model/atoms";
-import {NodeType, nodeToObject, type Node} from "@/model/nodes";
+import {isNode, NodeType, type Node} from "@/model/nodes";
+import {variant} from "@/util";
 
-import {insertObjectForShortcut, isInsertionShortcut} from "./insertObject";
+import {
+    insertObjectForShortcut,
+    isInsertionShortcut,
+    type ObjectInsertion,
+} from "./insertObject";
 import {retypeQueryNode, type QueryNode} from "./queryNodeVariants";
 import {
     NoRetainedChild,
@@ -26,17 +31,19 @@ const composite = (
 ): EverythingObject => ({type: ObjectType.Composite, properties});
 
 /**
- * Reads a child field of the object a shortcut inserts.
+ * Reads a child field of the typed node a shortcut inserts.
  *
- * Typed nodes are not members of `EverythingObject` until the model widening,
- * so fields such as `first` or `operand` cannot be accessed through the
- * original type yet. The helper still fails when the insertion is not a typed
- * node because the field is then absent.
+ * Returns `undefined` when the insertion is missing or not a typed node, so a
+ * test that expects a typed node fails on the identity comparison.
  */
 const insertedNodeChild = (
-    object: EverythingObject | undefined,
-    field: string,
-): unknown => (object === undefined ? undefined : Reflect.get(object, field));
+    insertion: ObjectInsertion | undefined,
+    field: (node: Node) => EverythingObject | undefined,
+): EverythingObject | undefined => {
+    const object = insertion?.object;
+
+    return object !== undefined && isNode(object) ? field(object) : undefined;
+};
 
 const operand = text("operand");
 const second = text("second");
@@ -145,39 +152,55 @@ const retainedCases: readonly [Node, EverythingObject][] = [
 describe("replaceWithRetainedChild", () => {
     for (const [node, expected] of retainedCases) {
         it(`retains a child of ${String(node.type.description)}`, () => {
-            expect(replaceWithRetainedChild(nodeToObject(node))).toBe(expected);
+            expect(replaceWithRetainedChild(node)).toBe(expected);
         });
     }
 
     it("removes non-nodes and times nodes", () => {
         expect(replaceWithRetainedChild(text("not a node"))).toBe(RemoveObject);
         expect(
-            replaceWithRetainedChild(
-                nodeToObject({
-                    type: NodeType.Times,
-                    first: operand,
-                    second,
-                    rest: [],
-                }),
-            ),
+            replaceWithRetainedChild({
+                type: NodeType.Times,
+                first: operand,
+                second,
+                rest: [],
+            }),
         ).toBe(RemoveObject);
     });
 
     it("returns no retained child for self and parameter nodes", () => {
         expect(
-            replaceWithRetainedChild(
-                nodeToObject({
-                    type: NodeType.FunctionSelf,
-                    depth: 0n,
-                    rest: [],
-                }),
-            ),
+            replaceWithRetainedChild({
+                type: NodeType.FunctionSelf,
+                depth: 0n,
+                rest: [],
+            }),
         ).toBe(NoRetainedChild);
         expect(
-            replaceWithRetainedChild(
-                nodeToObject({type: NodeType.Parameter, depth: 0n, rest: []}),
-            ),
+            replaceWithRetainedChild({
+                type: NodeType.Parameter,
+                depth: 0n,
+                rest: [],
+            }),
         ).toBe(NoRetainedChild);
+    });
+
+    it("removes a raw node-shaped composite instead of its child", () => {
+        const child = text("child");
+        const rawLiteral = composite(construction(Atom.NodeLiteral, child));
+
+        expect(replaceWithRetainedChild(rawLiteral)).toBe(RemoveObject);
+    });
+
+    it("retains the child of a typed counterpart of a raw composite", () => {
+        const child = text("child");
+        const typedLiteral: Node = {
+            type: NodeType.Literal,
+            object: child,
+            rest: [],
+        };
+
+        expect(replaceWithRetainedChild(typedLiteral)).toBe(child);
     });
 });
 
@@ -253,23 +276,23 @@ describe("insertObjectForShortcut", () => {
 
         expect(insertion?.selectChild).toBe(1);
         expect(insertion?.focusFirstInput).toBeUndefined();
-        expect(insertion?.object).toEqual(
-            nodeToObject({
-                type: NodeType.Plus,
-                first: operand,
-                second: defaultObject,
-                rest: [],
-            }),
-        );
+        expect(insertion?.object).toEqual({
+            type: NodeType.Plus,
+            first: operand,
+            second: defaultObject,
+            rest: [],
+        });
     });
 
     it("wraps in unary nodes and selects the operand", () => {
         const insertion = insertObjectForShortcut("!", operand);
 
         expect(insertion?.selectChild).toBe(0);
-        expect(insertion?.object).toEqual(
-            nodeToObject({type: NodeType.Not, operand, rest: []}),
-        );
+        expect(insertion?.object).toEqual({
+            type: NodeType.Not,
+            operand,
+            rest: [],
+        });
     });
 
     it("wraps in construction and selects the value", () => {
@@ -312,12 +335,16 @@ describe("insertObjectForShortcut", () => {
     });
 
     it("inserts parameter and self nodes", () => {
-        expect(insertObjectForShortcut("p", operand)?.object).toEqual(
-            nodeToObject({type: NodeType.Parameter, depth: 0n, rest: []}),
-        );
-        expect(insertObjectForShortcut("s", operand)?.object).toEqual(
-            nodeToObject({type: NodeType.FunctionSelf, depth: 0n, rest: []}),
-        );
+        expect(insertObjectForShortcut("p", operand)?.object).toEqual({
+            type: NodeType.Parameter,
+            depth: 0n,
+            rest: [],
+        });
+        expect(insertObjectForShortcut("s", operand)?.object).toEqual({
+            type: NodeType.FunctionSelf,
+            depth: 0n,
+            rest: [],
+        });
     });
 });
 
@@ -435,7 +462,12 @@ describe("raw representation stability on insertion", () => {
         const rawInteger = composite(construction(Atom.SuccessorOf, Atom.Zero));
         const insertion = insertObjectForShortcut("+", rawInteger);
 
-        expect(insertedNodeChild(insertion?.object, "first")).toBe(rawInteger);
+        expect(
+            insertedNodeChild(
+                insertion,
+                node => variant(node, NodeType.Plus)?.first,
+            ),
+        ).toBe(rawInteger);
         expect(rawInteger.type).toBe(ObjectType.Composite);
     });
 
@@ -443,9 +475,12 @@ describe("raw representation stability on insertion", () => {
         const rawLiteral = composite(construction(Atom.NodeLiteral, text("x")));
         const insertion = insertObjectForShortcut("!", rawLiteral);
 
-        expect(insertedNodeChild(insertion?.object, "operand")).toBe(
-            rawLiteral,
-        );
+        expect(
+            insertedNodeChild(
+                insertion,
+                node => variant(node, NodeType.Not)?.operand,
+            ),
+        ).toBe(rawLiteral);
         expect(rawLiteral.type).toBe(ObjectType.Composite);
     });
 });

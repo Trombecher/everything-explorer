@@ -1,5 +1,5 @@
 import {ObjectType, type EverythingObject} from "@/model";
-import {isNode, NodeType, NotANode, objectToNode} from "@/model/nodes";
+import {isNode, NodeType} from "@/model/nodes";
 import {assertNever} from "@/util";
 
 /**
@@ -77,10 +77,11 @@ const summarize = (
     resolveAtomName: AtomNameResolver | undefined,
     depth: number,
 ): string | undefined => {
-    const node = isNode(object) ? object : objectToNode(object);
+    // A deliberately raw node-shaped composite is summarized as a raw object
+    // until it is explicitly normalized into a typed node.
+    if (!isNode(object)) return summarizeScalar(object, resolveAtomName);
 
-    // Collections and other non-node objects have no expression form.
-    if (node === NotANode) return summarizeScalar(object, resolveAtomName);
+    const node = object;
 
     if (depth > MAX_DEPTH) return nodeName(node.type);
 

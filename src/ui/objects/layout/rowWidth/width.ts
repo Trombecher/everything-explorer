@@ -1,7 +1,7 @@
 import type {LayoutOptions} from "../options";
 
 /**
- * The width of a row of items, including the block's chrome and the gaps
+ * The width of a row of items, including the object's chrome and the gaps
  * between the items.
  */
 export const rowLayoutWidth = (

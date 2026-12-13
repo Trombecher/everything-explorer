@@ -13,7 +13,6 @@ import {NodeType} from "@/model/nodes";
 import type {DeepReadonly} from "@/util";
 import {variant} from "@/util";
 
-import type {Block} from "../blocks";
 import type {BinaryOperationBlock} from "../blocks/binaryOperationAccessors";
 import type {UnaryOperationBlock} from "../blocks/unaryOperationAccessors";
 import type {LayoutMode} from "../layout";
@@ -38,7 +37,7 @@ import IntegerView from "./scalars/IntegerView";
 import TextView from "./scalars/TextView";
 
 type ContentProps = {
-    readonly block: Block;
+    readonly object: EverythingObject;
     readonly path: DeepReadonly<ObjectSelectionPath>;
     readonly setObject:
         | ((newObject: EverythingObject | undefined) => void)
@@ -48,23 +47,23 @@ type ContentProps = {
 };
 
 /**
- * Wraps one view type so the renderer map can narrow the block reactively.
+ * Wraps one view type so the renderer map can narrow the object reactively.
  *
  * The `Show` child receives the narrowed accessor, which the renderer must read
- * in JSX (not call it eagerly) so the view keeps updating when the block
+ * in JSX (not call it eagerly) so the view keeps updating when the object
  * changes within the same type.
  */
 const content =
-    <T extends Block["type"]>(
+    <T extends EverythingObject["type"]>(
         type: T,
         render: (
-            block: Accessor<Block & {type: T}>,
+            object: Accessor<EverythingObject & {type: T}>,
             props: ContentProps,
         ) => Element,
     ): Component<ContentProps> =>
     props => (
-        <Show when={variant(props.block, type)}>
-            {block => render(block, props)}
+        <Show when={variant(props.object, type)}>
+            {object => render(object, props)}
         </Show>
     );
 
@@ -95,13 +94,15 @@ const NotImplementedContent: Component<ContentProps> = () => {
 };
 
 /**
- * Dispatch table instead of one `<Match>` per block type.
+ * Dispatch table instead of one `<Match>` per object type.
  *
- * `dynamicComponent` resolves the next view from `props.block.type` in a single
- * computation. Its result is a stable component per type, so changes within a
- * type only update props and do not remount the view.
+ * `dynamicComponent` resolves the next view from `props.object.type` in a
+ * single computation. Its result is a stable component per type, so changes
+ * within a type only update props and do not remount the view.
  */
-const contentByType: Partial<Record<Block["type"], Component<ContentProps>>> = {
+const contentByType: Partial<
+    Record<EverythingObject["type"], Component<ContentProps>>
+> = {
     [NodeType.Function]: content(NodeType.Function, (node, props) => (
         <FunctionObjectView
             node={node()}
@@ -270,12 +271,12 @@ const contentByType: Partial<Record<Block["type"], Component<ContentProps>>> = {
 
 export default (props: ContentProps) => {
     const Content = dynamicComponent(
-        () => contentByType[props.block.type] ?? NotImplementedContent,
+        () => contentByType[props.object.type] ?? NotImplementedContent,
     );
 
     return (
         <Content
-            block={props.block}
+            object={props.object}
             path={props.path}
             setObject={props.setObject}
             widthBudgetInPixels={props.widthBudgetInPixels}

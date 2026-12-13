@@ -1,7 +1,7 @@
 import QuoteIcon from "@lucide/solid/icons/quote";
 
 import {defaultObject, type EverythingObject} from "@/model";
-import {nodeToObject, type LiteralNode} from "@/model/nodes";
+import {type LiteralNode} from "@/model/nodes";
 import type {DeepReadonly} from "@/util";
 
 import {useLayoutOptions} from "../../atoms/atomNames";
@@ -46,12 +46,10 @@ export default (props: {
                     && (newObject => {
                         // Deleting the inner object replaces it with the empty
                         // object instead of removing the literal.
-                        props.setObject?.(
-                            nodeToObject({
-                                ...props.node,
-                                object: newObject ?? defaultObject,
-                            }),
-                        );
+                        props.setObject?.({
+                            ...props.node,
+                            object: newObject ?? defaultObject,
+                        });
                     })
                 }
                 path={[...props.path, 0]}

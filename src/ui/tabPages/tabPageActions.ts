@@ -1,25 +1,24 @@
-import {ObjectType, type EverythingObject} from "@/model";
-import {nodeToObject, NodeType} from "@/model/nodes";
+import {type EverythingObject, ObjectType} from "@/model";
+import {NodeType} from "@/model/nodes";
 import {type TabPageId, TransitionType, useWorkspaceState} from "@/state/app";
 
 /**
  * An initial expression that makes it obvious what evaluating does: `1 + 1`.
  */
-export const defaultEvaluateObject = (): EverythingObject =>
-    nodeToObject({
-        type: NodeType.Plus,
-        first: nodeToObject({
-            type: NodeType.Literal,
-            object: {type: ObjectType.Integer, value: 1n},
-            rest: [],
-        }),
-        second: nodeToObject({
-            type: NodeType.Literal,
-            object: {type: ObjectType.Integer, value: 1n},
-            rest: [],
-        }),
+export const defaultEvaluateObject = (): EverythingObject => ({
+    type: NodeType.Plus,
+    first: {
+        type: NodeType.Literal,
+        object: {type: ObjectType.Integer, value: 1n},
         rest: [],
-    });
+    },
+    second: {
+        type: NodeType.Literal,
+        object: {type: ObjectType.Integer, value: 1n},
+        rest: [],
+    },
+    rest: [],
+});
 
 /**
  * Opens and shows a new evaluate tab page for the active connection.

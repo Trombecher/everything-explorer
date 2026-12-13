@@ -1,33 +1,35 @@
 import type {EverythingObject} from "@/model";
 
-import {objectToBlock, type Block} from "../../blocks";
 import type {LayoutOptions} from "../options";
 import {
     computeWithRecordedAtomNames,
     namesAreCurrent,
 } from "./atomNameRecorder";
-import {rowWidthOfBlockWithoutCache} from "./block";
+import {rowWidthOfObjectWithoutCache} from "./object";
 
 type RowLayoutWidthCacheEntry = {
     readonly width: number;
 
     /**
      * The atom names this width depends on, including the names of nested
-     * blocks that were served from the cache.
+     * objects that were served from the cache.
      */
     readonly names: ReadonlyMap<bigint, string | undefined>;
 };
 
 /**
- * (Very important) cache of block widths in row mode.
+ * (Very important) cache of object widths in row mode.
+ *
+ * The keys are the actual object identities, including typed nodes, so
+ * unchanged subtrees keep hitting the cache while they are edited.
  */
 const rowLayoutWidthCache = new WeakMap<
     LayoutOptions,
-    WeakMap<Block, RowLayoutWidthCacheEntry>
+    WeakMap<EverythingObject, RowLayoutWidthCacheEntry>
 >();
 
-export const calculateRowLayoutWidthOfBlock = (
-    block: Block,
+export const calculateRowLayoutWidthOfObject = (
+    object: EverythingObject,
     layoutOptions: LayoutOptions,
 ): number => {
     let layoutWidthsCache = rowLayoutWidthCache.get(layoutOptions);
@@ -37,7 +39,7 @@ export const calculateRowLayoutWidthOfBlock = (
         rowLayoutWidthCache.set(layoutOptions, layoutWidthsCache);
     }
 
-    const cachedEntry = layoutWidthsCache.get(block);
+    const cachedEntry = layoutWidthsCache.get(object);
 
     if (
         cachedEntry !== undefined
@@ -46,14 +48,18 @@ export const calculateRowLayoutWidthOfBlock = (
         return cachedEntry.width;
     }
 
-    const objectWidthInPixels = (object: EverythingObject) =>
-        calculateRowLayoutWidthOfBlock(objectToBlock(object), layoutOptions);
+    const objectWidthInPixels = (child: EverythingObject) =>
+        calculateRowLayoutWidthOfObject(child, layoutOptions);
 
     const {width, names} = computeWithRecordedAtomNames(() =>
-        rowWidthOfBlockWithoutCache(block, layoutOptions, objectWidthInPixels),
+        rowWidthOfObjectWithoutCache(
+            object,
+            layoutOptions,
+            objectWidthInPixels,
+        ),
     );
 
-    layoutWidthsCache.set(block, {width, names});
+    layoutWidthsCache.set(object, {width, names});
 
     return width;
 };

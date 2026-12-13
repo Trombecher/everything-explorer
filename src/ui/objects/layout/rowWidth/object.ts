@@ -1,7 +1,6 @@
-import {ObjectType} from "@/model";
+import {ObjectType, type EverythingObject} from "@/model";
 import {NodeType} from "@/model/nodes";
 
-import type {Block} from "../../blocks";
 import type {LayoutOptions} from "../options";
 import {binaryOperationRowWidth} from "./binary";
 import {
@@ -27,22 +26,22 @@ import {
 import type {ObjectWidthInPixels} from "./types";
 import {unaryOperationRowWidth} from "./unary";
 
-export const rowWidthOfBlockWithoutCache = (
-    block: Block,
+export const rowWidthOfObjectWithoutCache = (
+    object: EverythingObject,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number => {
-    switch (block.type) {
+    switch (object.type) {
         case NodeType.Function:
-            return functionRowWidth(block, options, objectWidthInPixels);
+            return functionRowWidth(object, options, objectWidthInPixels);
         case NodeType.FunctionSelf:
             return functionSelfRowWidth(options);
         case NodeType.Parameter:
             return parameterRowWidth(options);
         case NodeType.Literal:
-            return literalRowWidth(block, options, objectWidthInPixels);
+            return literalRowWidth(object, options, objectWidthInPixels);
         case NodeType.If:
-            return ifRowWidth(block, options, objectWidthInPixels);
+            return ifRowWidth(object, options, objectWidthInPixels);
 
         case NodeType.CompositeFromSet:
         case NodeType.ConstructionConstructor:
@@ -65,7 +64,7 @@ export const rowWidthOfBlockWithoutCache = (
         case NodeType.QueryConstructions:
         case NodeType.PropertiesOf:
         case NodeType.SetUnwrap:
-            return unaryOperationRowWidth(block, options, objectWidthInPixels);
+            return unaryOperationRowWidth(object, options, objectWidthInPixels);
 
         case NodeType.Plus:
         case NodeType.Times:
@@ -87,27 +86,31 @@ export const rowWidthOfBlockWithoutCache = (
         case NodeType.QueryConstructionValues:
         case NodeType.Call:
         case ObjectType.Construction:
-            return binaryOperationRowWidth(block, options, objectWidthInPixels);
+            return binaryOperationRowWidth(
+                object,
+                options,
+                objectWidthInPixels,
+            );
 
         case NodeType.NewSet:
         case NodeType.NewComposite:
-            return newCollectionRowWidth(block, options, objectWidthInPixels);
+            return newCollectionRowWidth(object, options, objectWidthInPixels);
         case NodeType.SetCount:
-            return setCountRowWidth(block, options, objectWidthInPixels);
+            return setCountRowWidth(object, options, objectWidthInPixels);
         case NodeType.SetFold:
-            return setFoldRowWidth(block, options, objectWidthInPixels);
+            return setFoldRowWidth(object, options, objectWidthInPixels);
         case ObjectType.Composite:
         case ObjectType.Set:
-            return collectionRowWidth(block, options, objectWidthInPixels);
+            return collectionRowWidth(object, options, objectWidthInPixels);
 
         case ObjectType.Atom:
-            return atomRowWidth(block, options);
+            return atomRowWidth(object, options);
         case ObjectType.Integer:
-            return integerRowWidth(block, options);
+            return integerRowWidth(object, options);
         case ObjectType.Text:
-            return textRowWidth(block, options);
+            return textRowWidth(object, options);
         case ObjectType.Character:
-            return characterRowWidth(block, options);
+            return characterRowWidth(object, options);
         case ObjectType.Byte:
             return byteRowWidth(options);
     }

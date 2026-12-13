@@ -4,7 +4,7 @@ import {Show} from "solid-js";
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
-import {nodeToObject, type FunctionSelfNode} from "@/model/nodes";
+import {type FunctionSelfNode} from "@/model/nodes";
 
 import Select from "../../../reuse/Select";
 import {useEnclosingFunctions} from "../../enclosingFunctions";
@@ -63,9 +63,7 @@ export default (props: {
                     options={options()}
                     value={props.node.depth}
                     onChange={newDepth => {
-                        props.setObject?.(
-                            nodeToObject({...props.node, depth: newDepth}),
-                        );
+                        props.setObject?.({...props.node, depth: newDepth});
                     }}
                     idFromValue={value => String(value)}
                     idToValue={id => BigInt(id)}

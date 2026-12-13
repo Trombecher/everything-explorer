@@ -1,15 +1,14 @@
-import {ObjectType} from "@/model";
+import {ObjectType, type EverythingObject} from "@/model";
 import {NodeType} from "@/model/nodes";
 
-import type {Block} from "../blocks";
-import {childCountOfBlock} from "./childCount";
+import {childCountOfObject} from "./childCount";
 import type {LayoutOptions} from "./options";
-import {calculateRowLayoutWidthOfBlock} from "./rowWidth";
+import {calculateRowLayoutWidthOfObject} from "./rowWidth";
 
 /**
- * The layout mode of a block.
+ * The layout mode of an object.
  *
- * # Layout Rules Of Blocks
+ * # Layout Rules Of Objects
  *
  * 1. Every object layout defaults to row mode, switches to column mode if it does
  *    not fit in the available width budget.
@@ -23,16 +22,16 @@ export namespace LayoutMode {
 export type LayoutMode = typeof LayoutMode.Column | typeof LayoutMode.Row;
 
 /**
- * Calculates the layout mode for the given block, width budget and layout
+ * Calculates the layout mode for the given object, width budget and layout
  * options.
  */
-export const calculateLayoutModeOfBlock = (
-    block: Block,
+export const calculateLayoutModeOfObject = (
+    object: EverythingObject,
     widthBudgetInPixels: number,
     layoutOptions: LayoutOptions,
 ): LayoutMode => {
     if (widthBudgetInPixels === Infinity) {
-        // There is infinite space for this block,
+        // There is infinite space for this object,
         // so we can just choose row layout.
         return LayoutMode.Row;
     }
@@ -42,16 +41,16 @@ export const calculateLayoutModeOfBlock = (
         // addition to their children, and a function has its parameter and
         // arrow next to its body. Column mode can reduce their width even
         // with a single child.
-        (childCountOfBlock(block) >= 2
-            || block.type === NodeType.Function
-            || block.type === NodeType.NewSet
-            || block.type === NodeType.NewComposite
-            || block.type === ObjectType.Composite
-            || block.type === ObjectType.Set)
-        && calculateRowLayoutWidthOfBlock(block, layoutOptions)
+        (childCountOfObject(object) >= 2
+            || object.type === NodeType.Function
+            || object.type === NodeType.NewSet
+            || object.type === NodeType.NewComposite
+            || object.type === ObjectType.Composite
+            || object.type === ObjectType.Set)
+        && calculateRowLayoutWidthOfObject(object, layoutOptions)
             > widthBudgetInPixels
     ) {
-        // The block cannot fit its row layout, and column mode can reduce
+        // The object cannot fit its row layout, and column mode can reduce
         // its width.
         return LayoutMode.Column;
     } else {

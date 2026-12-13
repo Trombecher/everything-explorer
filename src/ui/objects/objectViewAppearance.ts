@@ -1,7 +1,5 @@
-import {ObjectType} from "@/model";
+import {ObjectType, type EverythingObject} from "@/model";
 import {NodeType} from "@/model/nodes";
-
-import type {Block} from "./blocks";
 
 /**
  * The semantic color category an object view is tinted with. This is a UI
@@ -68,14 +66,14 @@ const colorCategoryBorderClasses: Record<ObjectViewColorCategory, string> = {
 };
 
 /**
- * The semantic color category of a block type, covering both node types and
- * object types. A new block type must be categorized here, otherwise the
- * missing return statement fails type checking.
+ * The semantic color category of an object type, covering both typed node types
+ * and raw object types. A new object type must be categorized here, otherwise
+ * the missing return statement fails type checking.
  */
 export const objectViewColorCategory = (
-    blockType: Block["type"],
+    objectType: EverythingObject["type"],
 ): ObjectViewColorCategory => {
-    switch (blockType) {
+    switch (objectType) {
         case NodeType.Function:
         case NodeType.FunctionSelf:
         case NodeType.Call:
@@ -158,17 +156,21 @@ export const objectViewColorCategory = (
 /**
  * The background class for an object view, derived from its color category.
  */
-export const objectViewBackgroundClass = (blockType: Block["type"]): string =>
-    colorCategoryClasses[objectViewColorCategory(blockType)];
+export const objectViewBackgroundClass = (
+    objectType: EverythingObject["type"],
+): string => colorCategoryClasses[objectViewColorCategory(objectType)];
 
 /**
  * The border class for an object view, derived from its color category.
  */
-export const objectViewBorderClass = (blockType: Block["type"]): string =>
-    colorCategoryBorderClasses[objectViewColorCategory(blockType)];
+export const objectViewBorderClass = (
+    objectType: EverythingObject["type"],
+): string => colorCategoryBorderClasses[objectViewColorCategory(objectType)];
 
-export const blockInColumnModeIsItemsCenter = (blockType: Block["type"]) => {
-    switch (blockType) {
+export const blockInColumnModeIsItemsCenter = (
+    objectType: EverythingObject["type"],
+) => {
+    switch (objectType) {
         case NodeType.Plus:
         case NodeType.Times:
         case NodeType.Equal:

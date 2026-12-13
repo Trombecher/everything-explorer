@@ -1,14 +1,14 @@
 import {createContext, createMemo, useContext} from "solid-js";
 
 import {useClipboardState} from "@/context";
-import {normalizeObject, type EverythingObject} from "@/model";
+import type {EverythingObject} from "@/model";
 import type {DeepReadonly} from "@/util";
 
 import {useLayoutOptions} from "./atoms/atomNames";
 import {handleClipboardKeyDown} from "./editing/clipboardShortcuts";
 import {handleKeyDown} from "./editing/keyboardShortcuts";
 import {objectPathKey} from "./focus";
-import {calculateLayoutModeOfBlock, LayoutMode} from "./layout";
+import {calculateLayoutModeOfObject, LayoutMode} from "./layout";
 import {
     blockInColumnModeIsItemsCenter,
     objectViewBackgroundClass,
@@ -58,8 +58,8 @@ export const ObjectView = (props: {
     readonly parentObjectLayoutMode: LayoutMode;
 
     /**
-     * Overrides which sibling the left arrow selects. This is needed for blocks
-     * whose children are laid out both vertically and horizontally.
+     * Overrides which sibling the left arrow selects. This is needed for
+     * objects whose children are laid out both vertically and horizontally.
      */
     readonly leftArrowSiblingIndex?: number;
 
@@ -74,20 +74,12 @@ export const ObjectView = (props: {
 
     const preview = useContext(ObjectViewPreviewContext);
 
-    /**
-     * The object in its best visual and editor representation. Rendering,
-     * layout, keyboard actions and clipboard actions all use this object so
-     * that they operate on what the user sees.
-     */
-    const object = createMemo(() => normalizeObject(props.object));
-
-    const block = () => object();
     const blockOptions = () => layoutOptions.block;
 
     const widthBudget = createMemo(() => props.widthBudgetInPixels);
 
     const layoutMode = () =>
-        calculateLayoutModeOfBlock(block(), widthBudget(), layoutOptions);
+        calculateLayoutModeOfObject(props.object, widthBudget(), layoutOptions);
 
     return (
         <div
@@ -109,7 +101,7 @@ export const ObjectView = (props: {
                 if (
                     handleClipboardKeyDown({
                         event,
-                        object: object(),
+                        object: props.object,
                         setObject: props.setObject,
                         clipboard: clipboard(),
                         setClipboard,
@@ -119,7 +111,7 @@ export const ObjectView = (props: {
 
                 handleKeyDown({
                     event,
-                    object: object(),
+                    object: props.object,
                     siblingCount: props.siblingCount,
                     objectSelection: objectSelection,
                     replaceParentWithThis: props.replaceParentWithThis,
@@ -149,13 +141,13 @@ export const ObjectView = (props: {
             }}
             class={[
                 "flex rounded-xl border-solid text-fg outline-none",
-                objectViewBorderClass(block().type),
+                objectViewBorderClass(props.object.type),
                 preview ? "select-text" : "select-none",
-                objectViewBackgroundClass(block().type),
+                objectViewBackgroundClass(props.object.type),
                 layoutMode() === LayoutMode.Column
                     ? [
                           "flex-col",
-                          blockInColumnModeIsItemsCenter(block().type)
+                          blockInColumnModeIsItemsCenter(props.object.type)
                               ? "items-center"
                               : "items-start",
                       ]
@@ -163,7 +155,7 @@ export const ObjectView = (props: {
             ]}
         >
             <ObjectViewContent
-                block={block()}
+                object={props.object}
                 path={props.path}
                 setObject={props.setObject}
                 widthBudgetInPixels={widthBudget()}

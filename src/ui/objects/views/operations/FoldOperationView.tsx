@@ -1,13 +1,13 @@
 import SquarePlayIcon from "@lucide/solid/icons/square-play";
 
 import {defaultObject, type EverythingObject} from "@/model";
-import {nodeToObject, type SetFoldNode} from "@/model/nodes";
+import {type SetFoldNode} from "@/model/nodes";
 
 import FoldIcon from "../../../icons/query/FoldIcon";
 import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     binaryBlockSlotWidthBudgetInPixels,
-    calculateLayoutModeOfBlock,
+    calculateLayoutModeOfObject,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
@@ -24,7 +24,7 @@ export default (props: {
     const layoutOptions = useLayoutOptions();
 
     const layoutMode = () =>
-        calculateLayoutModeOfBlock(
+        calculateLayoutModeOfObject(
             props.block,
             props.wholeWidthBudgetInPixels,
             layoutOptions,
@@ -43,9 +43,7 @@ export default (props: {
     ) => {
         // Deleting a child replaces it with the empty object instead of
         // removing the fold node.
-        props.setObject?.(
-            nodeToObject({...props.block, [key]: newObject ?? defaultObject}),
-        );
+        props.setObject?.({...props.block, [key]: newObject ?? defaultObject});
     };
 
     const childWidthBudgetInPixels = () =>

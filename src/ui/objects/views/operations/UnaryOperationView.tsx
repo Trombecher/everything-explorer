@@ -10,7 +10,7 @@ import {
     type UnaryOperationBlock,
 } from "../../blocks/unaryOperationAccessors";
 import {
-    calculateLayoutModeOfBlock,
+    calculateLayoutModeOfObject,
     calculateUnaryOperationOperandWidthBudgetInPixels,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
@@ -32,7 +32,7 @@ export default (props: {
     const operand = () => operandOf(props.block);
 
     const layoutMode = () =>
-        calculateLayoutModeOfBlock(
+        calculateLayoutModeOfObject(
             props.block,
             props.wholeWidthBudgetInPixels,
             layoutOptions,

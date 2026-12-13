@@ -8,7 +8,7 @@ import {
     blockIconWidthInPixels,
     functionParameterNameFieldWidthInPixels,
 } from "./iconWidths";
-import {calculateLayoutModeOfBlock, LayoutMode} from "./layoutMode";
+import {calculateLayoutModeOfObject, LayoutMode} from "./layoutMode";
 import type {LayoutOptions} from "./options";
 import {measureStaticText} from "./textMeasurement";
 
@@ -19,7 +19,7 @@ export const calculateCollectionElementWidthBudgetInPixels = (
     elementIndex: number,
 ): number => {
     switch (
-        calculateLayoutModeOfBlock(
+        calculateLayoutModeOfObject(
             collection,
             widthBudgetInPixelsForCollection,
             layoutOptions,

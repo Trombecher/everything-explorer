@@ -1,8 +1,7 @@
 import {defaultObject, ObjectType, type EverythingObject} from "@/model";
-import {NodeType, nodeToObject, NotANode, objectToNode} from "@/model/nodes";
+import {isNode, NodeType} from "@/model/nodes";
 
-import {objectToBlock} from "../blocks";
-import {childCountOfBlock, LayoutMode} from "../layout";
+import {childCountOfObject, LayoutMode} from "../layout";
 import type {ObjectSelectionHandle} from "../selection";
 import {insertObjectForShortcut, isInsertionShortcut} from "./insertObject";
 import {
@@ -84,7 +83,7 @@ export const handleKeyDown = (options: {
         }
     } else if (options.event.key === "ArrowRight") {
         if (options.event.shiftKey) {
-            const childCount = childCountOfBlock(objectToBlock(options.object));
+            const childCount = childCountOfObject(options.object);
 
             if (childCount > 0) options.objectSelection.selectChild("previous");
         } else if (options.parentObjectLayoutMode === LayoutMode.Row) {
@@ -108,46 +107,38 @@ export const handleKeyDown = (options: {
 
         // Try to add a new default object to a collection.
 
-        const node = objectToNode(options.object);
+        if (options.object.type === NodeType.NewSet) {
+            options.setObject({
+                ...options.object,
+                items: [...options.object.items, defaultObject],
+            });
 
-        if (node !== NotANode && node.type === NodeType.NewSet) {
-            options.setObject(
-                nodeToObject({...node, items: [...node.items, defaultObject]}),
+            options.objectSelection.selectChild(options.object.items.length);
+        } else if (options.object.type === NodeType.NewComposite) {
+            options.setObject({
+                ...options.object,
+                properties: [...options.object.properties, defaultObject],
+            });
+
+            options.objectSelection.selectChild(
+                options.object.properties.length,
             );
+        } else if (options.object.type === ObjectType.Composite) {
+            options.setObject({
+                type: ObjectType.Composite,
+                properties: [...options.object.properties, defaultObject],
+            });
 
-            options.objectSelection.selectChild(node.items.length);
-        } else if (node !== NotANode && node.type === NodeType.NewComposite) {
-            options.setObject(
-                nodeToObject({
-                    ...node,
-                    properties: [...node.properties, defaultObject],
-                }),
+            options.objectSelection.selectChild(
+                options.object.properties.length,
             );
+        } else if (options.object.type === ObjectType.Set) {
+            options.setObject({
+                type: ObjectType.Set,
+                items: [...options.object.items, defaultObject],
+            });
 
-            options.objectSelection.selectChild(node.properties.length);
-        } else if (
-            options.object.type === ObjectType.Composite
-            || options.object.type === ObjectType.Set
-        ) {
-            if (options.object.type === ObjectType.Composite) {
-                options.setObject({
-                    type: ObjectType.Composite,
-                    properties: [...options.object.properties, defaultObject],
-                });
-
-                options.objectSelection.selectChild(
-                    options.object.properties.length,
-                );
-            } else {
-                options.setObject({
-                    type: ObjectType.Set,
-                    items: [...options.object.items, defaultObject],
-                });
-
-                options.objectSelection.selectChild(
-                    options.object.items.length,
-                );
-            }
+            options.objectSelection.selectChild(options.object.items.length);
         } else if (
             options.object.type === ObjectType.Atom
             || options.object.type === ObjectType.Integer
@@ -185,15 +176,13 @@ export const handleKeyDown = (options: {
     } else if (isQueryVariantKey(options.event.key)) {
         if (!options.setObject) return;
 
-        const node = objectToNode(options.object);
-
-        if (node === NotANode || !isQueryNode(node)) return;
+        if (!isNode(options.object) || !isQueryNode(options.object)) return;
 
         const variant = queryNodeVariants[Number(options.event.key) - 1];
 
-        if (variant === undefined || variant === node.type) return;
+        if (variant === undefined || variant === options.object.type) return;
 
-        options.setObject(nodeToObject(retypeQueryNode(node, variant)));
+        options.setObject(retypeQueryNode(options.object, variant));
     } else {
         const insertion = insertObjectForShortcut(
             options.event.key,

@@ -3,7 +3,7 @@ import {Show} from "solid-js";
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import type {EverythingObject} from "@/model";
-import {nodeToObject, type ParameterNode} from "@/model/nodes";
+import {type ParameterNode} from "@/model/nodes";
 
 import ItalicXIcon from "../../../icons/functions/ItalicXIcon";
 import Select from "../../../reuse/Select";
@@ -66,9 +66,7 @@ export default (props: {
                     options={options()}
                     value={props.node.depth}
                     onChange={newDepth => {
-                        props.setObject?.(
-                            nodeToObject({...props.node, depth: newDepth}),
-                        );
+                        props.setObject?.({...props.node, depth: newDepth});
                     }}
                     idFromValue={value => String(value)}
                     idToValue={id => BigInt(id)}

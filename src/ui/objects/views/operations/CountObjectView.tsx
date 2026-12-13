@@ -1,10 +1,10 @@
 import {defaultObject, type EverythingObject} from "@/model";
-import {nodeToObject, type SetCountNode} from "@/model/nodes";
+import {type SetCountNode} from "@/model/nodes";
 
 import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateSetCountNodeOperandWidthBudgetInPixels,
-    calculateLayoutModeOfBlock,
+    calculateLayoutModeOfObject,
 } from "../../layout";
 import {blockIconWidthInPixels} from "../../layout/iconWidths";
 import ObjectView from "../../ObjectView";
@@ -22,7 +22,7 @@ export default (props: {
     const layoutOptions = useLayoutOptions();
 
     const layoutMode = () =>
-        calculateLayoutModeOfBlock(
+        calculateLayoutModeOfObject(
             props.block,
             props.wholeWidthBudgetInPixels,
             layoutOptions,
@@ -38,9 +38,7 @@ export default (props: {
     const changeInner = (newObject: EverythingObject | undefined) => {
         // Deleting the inner object replaces it with the empty object instead
         // of removing the count node.
-        props.setObject?.(
-            nodeToObject({...props.block, inner: newObject ?? defaultObject}),
-        );
+        props.setObject?.({...props.block, inner: newObject ?? defaultObject});
     };
 
     const barStyle = {width: `${blockIconWidthInPixels.countBar}px`};

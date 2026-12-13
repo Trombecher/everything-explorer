@@ -7,7 +7,7 @@ import {
     type IntegerObject,
 } from "@/model";
 import {Atom} from "@/model/atoms";
-import {nodeToObject, NodeType, type Node} from "@/model/nodes";
+import {NodeType, type Node} from "@/model/nodes";
 
 import {tabPageTitle} from "./tabPageTitle";
 
@@ -146,41 +146,22 @@ describe("tabPageTitle operators", () => {
             "1 xor 2",
         ],
     ])("formats %s as a binary operator", (node, expected) => {
-        expect(tabPageTitle(nodeToObject(node))).toBe(expected);
+        expect(tabPageTitle(node)).toBe(expected);
     });
 
     it("formats unary prefix operators", () => {
         const cases: readonly [EverythingObject, string][] = [
+            [{type: NodeType.Not, operand: integer(1n), rest: []}, "!1"],
             [
-                nodeToObject({
-                    type: NodeType.Not,
-                    operand: integer(1n),
-                    rest: [],
-                }),
-                "!1",
-            ],
-            [
-                nodeToObject({
-                    type: NodeType.SetCount,
-                    inner: integer(1n),
-                    rest: [],
-                }),
+                {type: NodeType.SetCount, inner: integer(1n), rest: []},
                 "setCount 1",
             ],
             [
-                nodeToObject({
-                    type: NodeType.ListLength,
-                    inner: integer(1n),
-                    rest: [],
-                }),
+                {type: NodeType.ListLength, inner: integer(1n), rest: []},
                 "listLength 1",
             ],
             [
-                nodeToObject({
-                    type: NodeType.PropertiesOf,
-                    inner: integer(1n),
-                    rest: [],
-                }),
+                {type: NodeType.PropertiesOf, inner: integer(1n), rest: []},
                 "propertiesOf 1",
             ],
         ];
@@ -192,37 +173,27 @@ describe("tabPageTitle operators", () => {
 
     it("formats literal nodes by their operand", () => {
         expect(
-            tabPageTitle(
-                nodeToObject({
-                    type: NodeType.Literal,
-                    object: text("x"),
-                    rest: [],
-                }),
-            ),
+            tabPageTitle({type: NodeType.Literal, object: text("x"), rest: []}),
         ).toBe('"x"');
     });
 
     it("falls back to the node name for nodes without a compact form", () => {
         expect(
-            tabPageTitle(
-                nodeToObject({
-                    type: NodeType.SetFold,
-                    set: integer(1n),
-                    folder: integer(2n),
-                    initial: integer(3n),
-                    rest: [],
-                }),
-            ),
+            tabPageTitle({
+                type: NodeType.SetFold,
+                set: integer(1n),
+                folder: integer(2n),
+                initial: integer(3n),
+                rest: [],
+            }),
         ).toBe("SetFold");
         expect(
-            tabPageTitle(
-                nodeToObject({
-                    type: NodeType.Function,
-                    body: integer(1n),
-                    parameterName: undefined,
-                    rest: [],
-                }),
-            ),
+            tabPageTitle({
+                type: NodeType.Function,
+                body: integer(1n),
+                parameterName: undefined,
+                rest: [],
+            }),
         ).toBe("Function");
     });
 
@@ -234,27 +205,30 @@ describe("tabPageTitle operators", () => {
         ).toBeUndefined();
     });
 
+    it("returns undefined for a deliberately raw node-shaped composite", () => {
+        const rawLiteral = composite(construction(Atom.NodeLiteral, text("x")));
+
+        expect(tabPageTitle(rawLiteral)).toBeUndefined();
+        expect(
+            tabPageTitle({type: NodeType.Literal, object: text("x"), rest: []}),
+        ).toBe('"x"');
+    });
+
     it("stops at the depth limit", () => {
         let object: EverythingObject = integer(1n);
         for (let i = 0; i < 8; i++) {
-            object = nodeToObject({
-                type: NodeType.Not,
-                operand: object,
-                rest: [],
-            });
+            object = {type: NodeType.Not, operand: object, rest: []};
         }
 
         expect(tabPageTitle(object)).toBe("!!!!!!!Not");
     });
 
     it("bounds the title length", () => {
-        const title = tabPageTitle(
-            nodeToObject({
-                type: NodeType.Not,
-                operand: text("a".repeat(100)),
-                rest: [],
-            }),
-        );
+        const title = tabPageTitle({
+            type: NodeType.Not,
+            operand: text("a".repeat(100)),
+            rest: [],
+        });
 
         expect(title).toBeDefined();
         expect(title?.length).toBeLessThanOrEqual(32);

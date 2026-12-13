@@ -1,5 +1,5 @@
 import {defaultObject, type EverythingObject} from "@/model";
-import {NodeType, NotANode, objectToNode} from "@/model/nodes";
+import {isNode, NodeType} from "@/model/nodes";
 
 /**
  * Returned for objects that have no child worth retaining. The caller must
@@ -22,105 +22,104 @@ export const RemoveObject = Symbol("RemoveObject");
 export const replaceWithRetainedChild = (
     object: EverythingObject,
 ): EverythingObject | typeof RemoveObject | typeof NoRetainedChild => {
-    const node = objectToNode(object);
-    if (node === NotANode) return RemoveObject;
+    if (!isNode(object)) return RemoveObject;
 
-    switch (node.type) {
+    switch (object.type) {
         case NodeType.Function:
-            return node.body;
+            return object.body;
         case NodeType.FunctionSelf:
         case NodeType.Parameter:
             return NoRetainedChild;
         case NodeType.Literal:
-            return node.object;
+            return object.object;
         case NodeType.Plus:
-            return node.first;
+            return object.first;
         case NodeType.Times:
             // Multiplication has no child that preserves its meaning, so
             // deleting the object removes it (as it did before the outcome was
             // an explicit symbol).
             return RemoveObject;
         case NodeType.Equal:
-            return node.first;
+            return object.first;
         case NodeType.Less:
-            return node.first;
+            return object.first;
         case NodeType.And:
-            return node.first;
+            return object.first;
         case NodeType.Or:
-            return node.first;
+            return object.first;
         case NodeType.Xor:
-            return node.first;
+            return object.first;
         case NodeType.Not:
-            return node.operand;
+            return object.operand;
         case NodeType.SetCount:
         case NodeType.ListLength:
-            return node.inner;
+            return object.inner;
         case NodeType.QueryAtomsWithProperty:
-            return node.property;
+            return object.property;
         case NodeType.QueryAtomsWithConstructor:
-            return node.constructor;
+            return object.constructor;
         case NodeType.QueryConstructions:
-            return node.constructor;
+            return object.constructor;
         case NodeType.PropertiesOf:
-            return node.inner;
+            return object.inner;
         case NodeType.CompositeFromSet:
-            return node.set;
+            return object.set;
         case NodeType.HasASetItem:
-            return node.inner;
+            return object.inner;
         case NodeType.HasProperty:
-            return node.subject;
+            return object.subject;
         case NodeType.SetUnwrap:
-            return node.set;
+            return object.set;
         case NodeType.IsAtom:
-            return node.inner;
+            return object.inner;
         case NodeType.IsConstruction:
-            return node.inner;
+            return object.inner;
         case NodeType.IsComposite:
-            return node.inner;
+            return object.inner;
         case NodeType.IsInteger:
-            return node.inner;
+            return object.inner;
         case NodeType.IsCharacter:
-            return node.inner;
+            return object.inner;
         case NodeType.IsText:
-            return node.inner;
+            return object.inner;
         case NodeType.IsByte:
-            return node.inner;
+            return object.inner;
         case NodeType.IsBytes:
-            return node.inner;
+            return object.inner;
         case NodeType.IsNode:
-            return node.inner;
+            return object.inner;
         case NodeType.IsCanonicalList:
-            return node.inner;
+            return object.inner;
         case NodeType.ConstructionConstructor:
-            return node.construction;
+            return object.construction;
         case NodeType.ConstructionValue:
-            return node.construction;
+            return object.construction;
         case NodeType.SetUnion:
-            return node.first;
+            return object.first;
         case NodeType.SetIntersection:
-            return node.first;
+            return object.first;
         case NodeType.SetDifference:
-            return node.first;
+            return object.first;
         case NodeType.NewConstruction:
-            return node.constructor;
+            return object.constructor;
         case NodeType.SetFilter:
         case NodeType.SetMap:
         case NodeType.SetEvery:
         case NodeType.SetAny:
-            return node.set;
+            return object.set;
         case NodeType.QueryConstructionValues:
-            return node.object;
+            return object.object;
         case NodeType.SetFold:
-            return node.set;
+            return object.set;
         case NodeType.NewSet:
-            return node.items[0] ?? defaultObject;
+            return object.items[0] ?? defaultObject;
         case NodeType.NewComposite:
-            return node.properties[0] ?? defaultObject;
+            return object.properties[0] ?? defaultObject;
         case NodeType.If:
-            return node.condition;
+            return object.condition;
         case NodeType.SetContains:
-            return node.element;
+            return object.element;
         case NodeType.Call:
-            return node.callee;
+            return object.callee;
     }
 };

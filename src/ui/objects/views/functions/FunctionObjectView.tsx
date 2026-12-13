@@ -1,5 +1,5 @@
 import {defaultObject, type EverythingObject} from "@/model";
-import {nodeToObject, type FunctionNode} from "@/model/nodes";
+import {type FunctionNode} from "@/model/nodes";
 import type {DeepReadonly} from "@/util";
 
 import MapsToIcon from "../../../icons/math/MapsToIcon";
@@ -48,12 +48,10 @@ export default (props: {
                     setName={
                         props.setObject
                         && (newName => {
-                            props.setObject?.(
-                                nodeToObject({
-                                    ...props.node,
-                                    parameterName: newName,
-                                }),
-                            );
+                            props.setObject?.({
+                                ...props.node,
+                                parameterName: newName,
+                            });
                         })
                     }
                 />
@@ -79,12 +77,10 @@ export default (props: {
                         && (newBody => {
                             // Deleting the body replaces it with the empty
                             // object instead of removing the function.
-                            props.setObject?.(
-                                nodeToObject({
-                                    ...props.node,
-                                    body: newBody ?? defaultObject,
-                                }),
-                            );
+                            props.setObject?.({
+                                ...props.node,
+                                body: newBody ?? defaultObject,
+                            });
                         })
                     }
                     path={[...props.path, 0]}

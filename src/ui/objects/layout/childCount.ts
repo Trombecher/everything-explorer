@@ -1,10 +1,8 @@
-import {ObjectType} from "@/model";
+import {ObjectType, type EverythingObject} from "@/model";
 import {NodeType} from "@/model/nodes";
 
-import type {Block} from "../blocks";
-
-export const childCountOfBlock = (block: Block): number => {
-    switch (block.type) {
+export const childCountOfObject = (object: EverythingObject): number => {
+    switch (object.type) {
         case ObjectType.Atom:
         case ObjectType.Byte:
         case ObjectType.Character:
@@ -63,12 +61,12 @@ export const childCountOfBlock = (block: Block): number => {
         case NodeType.If:
             return 3;
         case NodeType.NewSet:
-            return block.items.length;
+            return object.items.length;
         case NodeType.NewComposite:
-            return block.properties.length;
+            return object.properties.length;
         case ObjectType.Composite:
-            return block.properties.length;
+            return object.properties.length;
         case ObjectType.Set:
-            return block.items.length;
+            return object.items.length;
     }
 };

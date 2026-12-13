@@ -2,13 +2,13 @@ import CheckIcon from "@lucide/solid/icons/check";
 import XIcon from "@lucide/solid/icons/x";
 
 import {defaultObject, type EverythingObject} from "@/model";
-import {nodeToObject, type IfNode} from "@/model/nodes";
+import {type IfNode} from "@/model/nodes";
 
 import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateIfBranchChildWidthBudgetInPixels,
     calculateIfConditionWidthBudgetInPixels,
-    calculateLayoutModeOfBlock,
+    calculateLayoutModeOfObject,
     LayoutMode,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
@@ -60,7 +60,7 @@ export default (props: {
     const layoutOptions = useLayoutOptions();
 
     const layoutMode = () =>
-        calculateLayoutModeOfBlock(
+        calculateLayoutModeOfObject(
             props.block,
             props.wholeWidthBudgetInPixels,
             layoutOptions,
@@ -81,9 +81,7 @@ export default (props: {
     ) => {
         // Deleting a child replaces it with the empty object instead of
         // removing the if node.
-        props.setObject?.(
-            nodeToObject({...props.block, [key]: newObject ?? defaultObject}),
-        );
+        props.setObject?.({...props.block, [key]: newObject ?? defaultObject});
     };
 
     return (

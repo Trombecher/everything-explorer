@@ -6,7 +6,6 @@ import type {Component} from "solid-js";
 
 import {ObjectType, type Construction, type EverythingObject} from "@/model";
 import {
-    nodeToObject,
     NodeType,
     type AndNode,
     type SetAnyNode,
@@ -193,22 +192,22 @@ export const changeBlockFirst = (
         case NodeType.SetUnion:
         case NodeType.SetIntersection:
         case NodeType.SetDifference:
-            return nodeToObject({...block, first: newFirst});
+            return {...block, first: newFirst};
         case NodeType.SetContains:
-            return nodeToObject({...block, element: newFirst});
+            return {...block, element: newFirst};
         case NodeType.NewConstruction:
-            return nodeToObject({...block, constructor: newFirst});
+            return {...block, constructor: newFirst};
         case NodeType.HasProperty:
-            return nodeToObject({...block, subject: newFirst});
+            return {...block, subject: newFirst};
         case NodeType.SetFilter:
         case NodeType.SetMap:
         case NodeType.SetEvery:
         case NodeType.SetAny:
-            return nodeToObject({...block, set: newFirst});
+            return {...block, set: newFirst};
         case NodeType.QueryConstructionValues:
-            return nodeToObject({...block, object: newFirst});
+            return {...block, object: newFirst};
         case NodeType.Call:
-            return nodeToObject({...block, callee: newFirst});
+            return {...block, callee: newFirst};
         case ObjectType.Construction:
             return {...block, constructor: newFirst};
     }
@@ -229,25 +228,25 @@ export const changeBlockSecond = (
         case NodeType.SetUnion:
         case NodeType.SetIntersection:
         case NodeType.SetDifference:
-            return nodeToObject({...block, second: newSecond});
+            return {...block, second: newSecond};
         case NodeType.SetContains:
-            return nodeToObject({...block, set: newSecond});
+            return {...block, set: newSecond};
         case NodeType.NewConstruction:
-            return nodeToObject({...block, value: newSecond});
+            return {...block, value: newSecond};
         case NodeType.HasProperty:
-            return nodeToObject({...block, property: newSecond});
+            return {...block, property: newSecond};
         case NodeType.SetFilter:
-            return nodeToObject({...block, filterFunction: newSecond});
+            return {...block, filterFunction: newSecond};
         case NodeType.SetMap:
-            return nodeToObject({...block, mapperFunction: newSecond});
+            return {...block, mapperFunction: newSecond};
         case NodeType.SetEvery:
-            return nodeToObject({...block, predicate: newSecond});
+            return {...block, predicate: newSecond};
         case NodeType.SetAny:
-            return nodeToObject({...block, predicate: newSecond});
+            return {...block, predicate: newSecond};
         case NodeType.QueryConstructionValues:
-            return nodeToObject({...block, propertyConstructor: newSecond});
+            return {...block, propertyConstructor: newSecond};
         case NodeType.Call:
-            return nodeToObject({...block, with: newSecond});
+            return {...block, with: newSecond};
         case ObjectType.Construction:
             return {...block, value: newSecond};
     }

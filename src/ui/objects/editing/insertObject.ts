@@ -1,5 +1,5 @@
 import {defaultObject, ObjectType, type EverythingObject} from "@/model";
-import {nodeToObject, NodeType, type Node} from "@/model/nodes";
+import {NodeType, type Node} from "@/model/nodes";
 
 export type ObjectInsertion = {
     readonly object: EverythingObject;
@@ -22,14 +22,14 @@ type Inserter = (object: EverythingObject) => ObjectInsertion;
  */
 const unary =
     (makeNode: (object: EverythingObject) => Node): Inserter =>
-    object => ({object: nodeToObject(makeNode(object)), selectChild: 0});
+    object => ({object: makeNode(object), selectChild: 0});
 
 /**
  * Wraps the object in a binary node and selects the new second operand.
  */
 const binary =
     (makeNode: (object: EverythingObject) => Node): Inserter =>
-    object => ({object: nodeToObject(makeNode(object)), selectChild: 1});
+    object => ({object: makeNode(object), selectChild: 1});
 
 /**
  * Inserts an object around the selected object for a keyboard shortcut.
@@ -226,19 +226,11 @@ const insertions: Readonly<Record<string, Inserter | undefined>> = {
         selectChild: 0,
     }),
     N: object => ({
-        object: nodeToObject({
-            type: NodeType.NewSet,
-            items: [object],
-            rest: [],
-        }),
+        object: {type: NodeType.NewSet, items: [object], rest: []},
         selectChild: 0,
     }),
     O: object => ({
-        object: nodeToObject({
-            type: NodeType.NewComposite,
-            properties: [object],
-            rest: [],
-        }),
+        object: {type: NodeType.NewComposite, properties: [object], rest: []},
         selectChild: 0,
     }),
     b: binary(object => ({
@@ -247,16 +239,8 @@ const insertions: Readonly<Record<string, Inserter | undefined>> = {
         value: defaultObject,
         rest: [],
     })),
-    p: () => ({
-        object: nodeToObject({type: NodeType.Parameter, depth: 0n, rest: []}),
-    }),
-    s: () => ({
-        object: nodeToObject({
-            type: NodeType.FunctionSelf,
-            depth: 0n,
-            rest: [],
-        }),
-    }),
+    p: () => ({object: {type: NodeType.Parameter, depth: 0n, rest: []}}),
+    s: () => ({object: {type: NodeType.FunctionSelf, depth: 0n, rest: []}}),
     z: () => ({
         object: {type: ObjectType.Integer, value: 0n},
         focusFirstInput: true,
