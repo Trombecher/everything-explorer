@@ -11,7 +11,7 @@ import {
     isRetiredFailure,
     type RequestFailure,
 } from "@/connect/errors";
-import {type EverythingObject} from "@/model";
+import {type EverythingObject, normalizeObject} from "@/model";
 import {NoObjectAtIndex, ObjectHistory} from "@/ui/objects/history";
 import {
     createLocalObjectSelectionHandle,
@@ -21,10 +21,10 @@ import {
 /**
  * The number of values to request from a lazy evaluation result per page.
  *
- * This is larger than the largest canonical set specialization (a byte has
- * eight values), so a canonicalizable result always arrives complete in one
- * exhausted page. Otherwise the display could normalize a partial set and then
- * have to undo that when the remaining values arrive.
+ * Each incoming object is normalized on its own before it is appended to the
+ * loaded objects, so a page boundary no longer affects whether a
+ * canonicalizable object is complete: normalization never sees a partial
+ * collection. The page size is only a request batching choice.
  */
 const LAZY_PAGE_SIZE = 100;
 
@@ -122,7 +122,12 @@ export class LazyResultRuntime {
                     return;
                 }
 
-                this.setObjects(current => [...current, ...page.objects]);
+                // Normalize once per incoming object. The view renders these
+                // objects as they are and must not normalize again.
+                this.setObjects(current => [
+                    ...current,
+                    ...page.objects.map(object => normalizeObject(object)),
+                ]);
                 this.setExhausted(page.exhausted);
             } finally {
                 this.loadingMore = false;
@@ -194,7 +199,10 @@ export class EvaluateRuntime {
 
         this.state = state;
         this.setState = setState;
-        this.history = new ObjectHistory([initialObject]);
+        // A restored or default document starts in its best representation.
+        // Ordinary edits never normalize, so a raw object stays raw while it is
+        // edited.
+        this.history = new ObjectHistory([normalizeObject(initialObject)]);
         this.resultSelection = createLocalObjectSelectionHandle();
     }
 
@@ -266,9 +274,11 @@ export class EvaluateRuntime {
             }
 
             if (result.kind === EvaluationResult.Object) {
+                // The result boundary is the one place a non-lazy result is
+                // normalized: it is shown immediately and is not edited.
                 this.setState({
                     kind: EvaluateState.Object,
-                    object: result.object,
+                    object: normalizeObject(result.object),
                 });
                 return;
             }

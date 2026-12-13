@@ -1,10 +1,10 @@
 import ChevronDownIcon from "@lucide/solid/icons/chevron-down";
-import {Show} from "solid-js";
+import {createMemo, Show} from "solid-js";
 
 import {requestFailureDetail} from "@/connect/errors";
 import {useIsWorkspaceBusy, useWorkspaceState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {ObjectType} from "@/model";
+import {defaultObject, ObjectType, type EverythingObject} from "@/model";
 import type {LazyResultRuntime} from "@/state/app";
 import {LayoutMode} from "@/ui/objects/layout";
 import ObjectView from "@/ui/objects/ObjectView";
@@ -30,6 +30,23 @@ export default (props: {readonly lazy: LazyResultRuntime}) => {
         props.lazy.loadMore();
     };
 
+    /**
+     * The loaded values as one collection.
+     *
+     * The runtime normalizes every incoming object already, so the view only
+     * chooses the collection representation: an empty result is the empty
+     * composite (the editable default) and a non-empty result is the canonical
+     * set object. The items array is handed over as is; the view does not copy
+     * or normalize its objects.
+     */
+    const resultObject = createMemo<EverythingObject>(() => {
+        const objects = props.lazy.objects();
+
+        return objects.length === 0
+            ? defaultObject
+            : {type: ObjectType.Set, items: objects};
+    });
+
     return (
         <div class="flex flex-col gap-2">
             <div class="text-sm text-fg-muted">
@@ -40,10 +57,7 @@ export default (props: {readonly lazy: LazyResultRuntime}) => {
                     <ObjectView
                         indentLeft={false}
                         siblingCount={1}
-                        object={{
-                            type: ObjectType.Set,
-                            items: props.lazy.objects(),
-                        }}
+                        object={resultObject()}
                         setObject={undefined}
                         path={[0]}
                         widthBudgetInPixels={widthBudgetInPixels()}

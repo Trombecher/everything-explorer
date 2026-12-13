@@ -1,6 +1,7 @@
 import {describe, expect, it} from "vitest";
 
-import {ObjectType} from "@/model";
+import {type EverythingObject, ObjectType} from "@/model";
+import {NodeType} from "@/model/nodes";
 
 import {Clipboard, InvalidSlotName, type ClipboardSlot} from "./clipboardState";
 
@@ -91,6 +92,20 @@ describe("Clipboard.withCopiedObject", () => {
             "Slot 1",
             "Slot 3",
         ]);
+    });
+
+    it("stores the copied typed node by reference, without normalizing it", () => {
+        const node: EverythingObject = {
+            type: NodeType.Plus,
+            first: text("a"),
+            second: text("b"),
+            rest: [],
+        };
+
+        const clipboard = Clipboard.empty().withCopiedObject(node);
+
+        expect(clipboard.slots[0]?.object).toBe(node);
+        expect(clipboard.slots[0]?.object.type).toBe(NodeType.Plus);
     });
 });
 

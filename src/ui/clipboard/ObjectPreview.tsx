@@ -11,6 +11,9 @@ import {
 import WidthMeasurer from "../reuse/WidthMeasurer";
 
 export default (props: {readonly object: DeepReadonly<EverythingObject>}) => {
+    // The stored representation is rendered exactly as it was copied, with no
+    // normalization: the preview must show the object that a paste inserts.
+    //
     // A selection that never matches a rendered path. Together with the
     // non-interactive object views, this keeps a preview from becoming an
     // editable object while still allowing its text to be selected.

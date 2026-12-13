@@ -14,7 +14,7 @@ import {
     type RequestFailure,
 } from "@/connect/errors";
 import {useIsWorkspaceBusy, useWorkspaceState} from "@/context";
-import type {EverythingObject} from "@/model";
+import {type EverythingObject, normalizeObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 import {ObjectHistory} from "@/ui/objects/history";
 
@@ -43,8 +43,17 @@ export const createPropertySync = (
      * The history follows the loaded properties: a changed source starts a
      * fresh history seeded with the new objects, while edits, undo/redo and
      * selection changes operate on the same instance between loads.
+     *
+     * Seeding normalizes once, so freshly loaded knowledge is shown in its best
+     * representation. Later edits replace individual objects and never
+     * normalize, so a raw object stays raw while it is edited.
      */
-    const history = createMemo(() => new ObjectHistory(properties()));
+    const history = createMemo(
+        () =>
+            new ObjectHistory(
+                properties().map(object => normalizeObject(object)),
+            ),
+    );
 
     /**
      * The error of the last failed sync together with the history it belongs
