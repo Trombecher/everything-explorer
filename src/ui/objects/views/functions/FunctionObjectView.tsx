@@ -5,15 +5,15 @@ import type {DeepReadonly} from "@/util";
 import MapsToIcon from "../../../icons/math/MapsToIcon";
 import {useLayoutOptions} from "../../atoms/atomNames";
 import {
-    useEnclosingFunctions,
-    EnclosingFunctionsContext,
-} from "../../enclosingFunctions";
-import {
     calculateFunctionBodyWidthBudgetInPixels,
     LayoutMode,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
+import {
+    EnclosingFunctionsContext,
+    useEnclosingFunctions,
+} from "./enclosingFunctions";
 import ParameterNameField from "./ParameterNameField";
 
 export default (props: {
@@ -41,7 +41,7 @@ export default (props: {
         <>
             <div
                 class="flex items-center"
-                style={{gap: `${layoutOptions.block.itemGapInPixels}px`}}
+                style={{gap: `${layoutOptions.objectView.itemGapInPixels}px`}}
             >
                 <ParameterNameField
                     name={props.node.parameterName}

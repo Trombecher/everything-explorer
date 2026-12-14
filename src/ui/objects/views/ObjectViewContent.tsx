@@ -13,14 +13,12 @@ import {NodeType} from "@/model/nodes";
 import type {DeepReadonly} from "@/util";
 import {variant} from "@/util";
 
-import type {BinaryOperationBlock} from "../blocks/binaryOperationAccessors";
-import type {UnaryOperationBlock} from "../blocks/unaryOperationAccessors";
 import type {LayoutMode} from "../layout";
+import type {BinaryOperation} from "../operations/binaryOperation";
+import type {UnaryOperation} from "../operations/unaryOperation";
 import type {ObjectSelectionPath} from "../selection";
-import CompositeObjectView from "./collections/CompositeObjectView";
-import NewCompositeOperationView from "./collections/NewCompositeOperationView";
-import NewSetOperationView from "./collections/NewSetOperationView";
-import SetObjectView from "./collections/SetObjectView";
+import CollectionObjectView from "./collections/CollectionObjectView";
+import NewCollectionOperationView from "./collections/NewCollectionOperationView";
 import FunctionObjectView from "./functions/FunctionObjectView";
 import FunctionSelfObjectView from "./functions/FunctionSelfObjectView";
 import ParameterObjectView from "./functions/ParameterObjectView";
@@ -67,20 +65,20 @@ const content =
         </Show>
     );
 
-const binaryContent = <T extends BinaryOperationBlock["type"]>(type: T) =>
-    content(type, (block, props) => (
+const binaryContent = <T extends BinaryOperation["type"]>(type: T) =>
+    content(type, (operation, props) => (
         <BinaryOperationView
-            block={block()}
+            operation={operation()}
             path={props.path}
             wholeWidthBudgetInPixels={props.widthBudgetInPixels}
             setObject={props.setObject}
         />
     ));
 
-const unaryContent = <T extends UnaryOperationBlock["type"]>(type: T) =>
-    content(type, (block, props) => (
+const unaryContent = <T extends UnaryOperation["type"]>(type: T) =>
+    content(type, (operation, props) => (
         <UnaryOperationView
-            block={block()}
+            operation={operation()}
             path={props.path}
             wholeWidthBudgetInPixels={props.widthBudgetInPixels}
             setObject={props.setObject}
@@ -136,9 +134,9 @@ const contentByType: Partial<
     [NodeType.Or]: binaryContent(NodeType.Or),
     [NodeType.Xor]: binaryContent(NodeType.Xor),
     [NodeType.Not]: unaryContent(NodeType.Not),
-    [NodeType.SetCount]: content(NodeType.SetCount, (block, props) => (
+    [NodeType.SetCount]: content(NodeType.SetCount, (node, props) => (
         <CountObjectView
-            block={block()}
+            node={node()}
             path={props.path}
             wholeWidthBudgetInPixels={props.widthBudgetInPixels}
             setObject={props.setObject}
@@ -150,9 +148,9 @@ const contentByType: Partial<
     [NodeType.SetDifference]: binaryContent(NodeType.SetDifference),
     [NodeType.SetFilter]: binaryContent(NodeType.SetFilter),
     [NodeType.SetMap]: binaryContent(NodeType.SetMap),
-    [NodeType.SetFold]: content(NodeType.SetFold, (block, props) => (
+    [NodeType.SetFold]: content(NodeType.SetFold, (node, props) => (
         <FoldOperationView
-            block={block()}
+            node={node()}
             path={props.path}
             wholeWidthBudgetInPixels={props.widthBudgetInPixels}
             setObject={props.setObject}
@@ -160,17 +158,17 @@ const contentByType: Partial<
     )),
     [NodeType.SetEvery]: binaryContent(NodeType.SetEvery),
     [NodeType.SetAny]: binaryContent(NodeType.SetAny),
-    [NodeType.NewSet]: content(NodeType.NewSet, (block, props) => (
-        <NewSetOperationView
-            block={block()}
+    [NodeType.NewSet]: content(NodeType.NewSet, (node, props) => (
+        <NewCollectionOperationView
+            node={node()}
             path={props.path}
             wholeWidthBudgetInPixels={props.widthBudgetInPixels}
             setObject={props.setObject}
         />
     )),
-    [NodeType.NewComposite]: content(NodeType.NewComposite, (block, props) => (
-        <NewCompositeOperationView
-            block={block()}
+    [NodeType.NewComposite]: content(NodeType.NewComposite, (node, props) => (
+        <NewCollectionOperationView
+            node={node()}
             path={props.path}
             wholeWidthBudgetInPixels={props.widthBudgetInPixels}
             setObject={props.setObject}
@@ -206,9 +204,9 @@ const contentByType: Partial<
         NodeType.ConstructionConstructor,
     ),
     [NodeType.ConstructionValue]: unaryContent(NodeType.ConstructionValue),
-    [NodeType.If]: content(NodeType.If, (block, props) => (
+    [NodeType.If]: content(NodeType.If, (node, props) => (
         <IfOperationView
-            block={block()}
+            node={node()}
             path={props.path}
             wholeWidthBudgetInPixels={props.widthBudgetInPixels}
             setObject={props.setObject}
@@ -240,18 +238,18 @@ const contentByType: Partial<
     [ObjectType.Composite]: content(
         ObjectType.Composite,
         (composite, props) => (
-            <CompositeObjectView
-                composite={composite()}
-                setComposite={props.setObject}
+            <CollectionObjectView
+                collection={composite()}
+                setCollection={props.setObject}
                 path={props.path}
                 widthBudgetInPixels={props.widthBudgetInPixels}
             />
         ),
     ),
     [ObjectType.Set]: content(ObjectType.Set, (set, props) => (
-        <SetObjectView
-            set={set()}
-            setSet={props.setObject}
+        <CollectionObjectView
+            collection={set()}
+            setCollection={props.setObject}
             path={props.path}
             widthBudgetInPixels={props.widthBudgetInPixels}
         />
@@ -261,7 +259,7 @@ const contentByType: Partial<
         (construction, props) => (
             <BinaryOperationView
                 wholeWidthBudgetInPixels={props.widthBudgetInPixels}
-                block={construction()}
+                operation={construction()}
                 path={props.path}
                 setObject={props.setObject}
             />

@@ -7,7 +7,7 @@ import {type ParameterNode} from "@/model/nodes";
 
 import ItalicXIcon from "../../../icons/functions/ItalicXIcon";
 import Select from "../../../reuse/Select";
-import {useEnclosingFunctions} from "../../enclosingFunctions";
+import {useEnclosingFunctions} from "./enclosingFunctions";
 
 export default (props: {
     readonly node: ParameterNode;

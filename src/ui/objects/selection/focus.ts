@@ -1,7 +1,7 @@
 import type {Accessor} from "solid-js";
 import {createEffect} from "solid-js";
 
-import type {ObjectSelectionHandle} from "./selection";
+import type {ObjectSelectionHandle} from "./objectSelectionHandle";
 
 /**
  * Serializes a selection path for use as the value of the `data-object-path`

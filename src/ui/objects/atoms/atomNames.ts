@@ -1,19 +1,19 @@
 import type {Accessor} from "solid-js";
-import {
-    createContext,
-    createSignal,
-    createStore,
-    untrack,
-    useContext,
-} from "solid-js";
+import {createContext, createStore, untrack, useContext} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
-import {isRequestFailure, type RequestFailure} from "@/connect/errors";
-import {ObjectType, type EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
 import type {ConnectionId} from "@/state/app/connection";
 
-import {defaultBlockLayoutOptions, type LayoutOptions} from "../layout/options";
+import {
+    defaultObjectViewLayoutOptions,
+    type LayoutOptions,
+} from "../layout/options";
+import {
+    createNameValuesCache,
+    type NameValues,
+    type NameValuesRequest,
+} from "./nameValues";
 
 type AtomNameEntry = {
     /**
@@ -27,16 +27,6 @@ type AtomNameEntry = {
     connectionId: ConnectionId;
     name: string;
 };
-
-type NameValues = readonly EverythingObject[];
-
-/**
- * A pending name-values request.
- *
- * Requests resolve a failure value instead of rejecting, so a view can retry a
- * failed request on a later render.
- */
-type NameValuesRequest = Promise<NameValues | RequestFailure>;
 
 export type AtomNames = {
     /**
@@ -96,25 +86,6 @@ export type AtomNames = {
 };
 
 /**
- * Returns the values of the `name` construction properties of the given
- * property list.
- *
- * This mirrors `ConnectionClient.constructionValuesOfObject(atom, Atom.Name)`
- * for properties that are already known locally, so edited names can be shown
- * without a server round trip.
- */
-export const nameValuesOfProperties = (
-    properties: readonly EverythingObject[],
-): EverythingObject[] =>
-    properties.flatMap(property =>
-        property.type === ObjectType.Construction
-        && property.constructor.type === ObjectType.Atom
-        && property.constructor.value === Atom.Name.value
-            ? [property.value]
-            : [],
-    );
-
-/**
  * The atom display names that layout measurement uses.
  *
  * Atom names belong to a specific knowledge base. Every entry remembers the
@@ -131,15 +102,6 @@ export const createAtomNames = (
     const [entries, setEntries] = createStore<
         Record<string, AtomNameEntry | undefined>
     >({});
-
-    /**
-     * Bumped whenever the name values of an atom change locally.
-     *
-     * The resolved value maps are plain maps (they are not part of the reactive
-     * graph), so `nameValues` reads this signal to be invalidated by
-     * `setNameValues`.
-     */
-    const [nameValuesRevision, setNameValuesRevision] = createSignal(0);
 
     const name = (value: bigint): string | undefined => {
         const activeConnectionId = connectionId();
@@ -197,103 +159,17 @@ export const createAtomNames = (
         });
     };
 
-    /**
-     * Requests and resolved name values, owned by this app-lifetime cache.
-     *
-     * The connection client is the key, so a reconnect (which creates a new
-     * client) starts empty and can never read names from another knowledge
-     * base. The weak maps also let names of an old connection be collected.
-     * Values stay cached for the lifetime of their client; failures are removed
-     * so a later view can retry.
-     */
-    const resolvedNames = new WeakMap<
-        ConnectionClient,
-        Map<string, NameValues>
-    >();
-    const pendingNames = new WeakMap<
-        ConnectionClient,
-        Map<string, NameValuesRequest>
-    >();
-
-    const nameValues = (
-        client: ConnectionClient,
-        atom: Atom,
-    ): NameValues | NameValuesRequest => {
-        // Track local replacements. Without this read, an update to the plain
-        // maps below would not invalidate `createAtomName` readers.
-        nameValuesRevision();
-
-        const key = String(atom.value);
-
-        const resolved = resolvedNames.get(client)?.get(key);
-        if (resolved !== undefined) return resolved;
-
-        let pendingByAtom = pendingNames.get(client);
-        if (pendingByAtom === undefined) {
-            pendingByAtom = new Map();
-            pendingNames.set(client, pendingByAtom);
-        }
-
-        const pending = pendingByAtom.get(key);
-        if (pending !== undefined) return pending;
-
-        let request: NameValuesRequest;
-        request = client
-            .constructionValuesOfObject(atom, Atom.Name)
-            .then(values => {
-                // The request was superseded by a local edit, or replaced by
-                // another request. Do not overwrite newer values, but still
-                // resolve the value the caller is waiting for.
-                if (pendingByAtom.get(key) !== request) return values;
-
-                // Do not cache failures so a later view can retry. Only drop
-                // the entry if it still belongs to this request.
-                pendingByAtom.delete(key);
-
-                if (isRequestFailure(values)) return values;
-
-                let resolvedByAtom = resolvedNames.get(client);
-                if (resolvedByAtom === undefined) {
-                    resolvedByAtom = new Map();
-                    resolvedNames.set(client, resolvedByAtom);
-                }
-
-                resolvedByAtom.set(key, values);
-
-                return values;
-            });
-
-        pendingByAtom.set(key, request);
-        return request;
-    };
-
-    const setNameValues = (
-        client: ConnectionClient,
-        atom: Atom,
-        values: NameValues,
-    ) => {
-        const key = String(atom.value);
-
-        let resolvedByAtom = resolvedNames.get(client);
-        if (resolvedByAtom === undefined) {
-            resolvedByAtom = new Map();
-            resolvedNames.set(client, resolvedByAtom);
-        }
-
-        resolvedByAtom.set(key, values);
-
-        // A request started before the edit must not restore the old name.
-        pendingNames.get(client)?.delete(key);
-
-        setNameValuesRevision(revision => revision + 1);
-    };
+    const nameValuesCache = createNameValuesCache();
 
     return {
-        layoutOptions: {block: defaultBlockLayoutOptions, atomName: name},
+        layoutOptions: {
+            objectView: defaultObjectViewLayoutOptions,
+            atomName: name,
+        },
         name,
-        nameValues,
+        nameValues: nameValuesCache.nameValues,
         setName,
-        setNameValues,
+        setNameValues: nameValuesCache.setNameValues,
     };
 };
 

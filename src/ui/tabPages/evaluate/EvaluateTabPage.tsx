@@ -7,12 +7,13 @@ import {useWorkspaceState, useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
 import {EvaluateState, type EvaluateRuntime} from "@/state/app";
-import {createObjectSelectionFocus} from "@/ui/objects/focus";
-import {NoObjectAtIndex} from "@/ui/objects/history";
+import {NoObjectAtIndex, handleHistoryKeyDown} from "@/ui/objects/history";
 import {LayoutMode} from "@/ui/objects/layout";
 import ObjectView from "@/ui/objects/ObjectView";
-import {ObjectSelectionContext} from "@/ui/objects/selection";
-import {handleHistoryKeyDown} from "@/ui/objects/undoRedoKeys";
+import {
+    createObjectSelectionFocus,
+    ObjectSelectionContext,
+} from "@/ui/objects/selection";
 import Button from "@/ui/reuse/Button";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import WidthMeasurer from "@/ui/reuse/WidthMeasurer";

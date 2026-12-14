@@ -7,7 +7,7 @@ import type {EverythingObject} from "@/model";
 import {type FunctionSelfNode} from "@/model/nodes";
 
 import Select from "../../../reuse/Select";
-import {useEnclosingFunctions} from "../../enclosingFunctions";
+import {useEnclosingFunctions} from "./enclosingFunctions";
 
 export default (props: {
     readonly node: FunctionSelfNode;

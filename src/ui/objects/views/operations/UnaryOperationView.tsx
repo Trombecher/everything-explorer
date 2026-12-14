@@ -4,20 +4,20 @@ import {defaultObject, type EverythingObject} from "@/model";
 
 import {useLayoutOptions} from "../../atoms/atomNames";
 import {
-    BlockIcon,
-    operandOf,
-    withOperand,
-    type UnaryOperationBlock,
-} from "../../blocks/unaryOperationAccessors";
-import {
     calculateLayoutModeOfObject,
     calculateUnaryOperationOperandWidthBudgetInPixels,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
+import {
+    operandOf,
+    unaryOperationIcon,
+    withOperand,
+    type UnaryOperation,
+} from "../../operations/unaryOperation";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
 
 export default (props: {
-    readonly block: UnaryOperationBlock;
+    readonly operation: UnaryOperation;
     readonly path: ObjectSelectionPath;
     readonly wholeWidthBudgetInPixels: number;
     readonly setObject?:
@@ -27,13 +27,15 @@ export default (props: {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();
 
-    const Icon = dynamicComponent(() => BlockIcon[props.block.type]);
+    const Icon = dynamicComponent(
+        () => unaryOperationIcon[props.operation.type],
+    );
 
-    const operand = () => operandOf(props.block);
+    const operand = () => operandOf(props.operation);
 
     const layoutMode = () =>
         calculateLayoutModeOfObject(
-            props.block,
+            props.operation,
             props.wholeWidthBudgetInPixels,
             layoutOptions,
         );
@@ -63,7 +65,7 @@ export default (props: {
                         // surrounding chain stays intact.
                         props.setObject?.(
                             withOperand(
-                                props.block,
+                                props.operation,
                                 newOperand ?? defaultObject,
                             ),
                         );
@@ -71,7 +73,7 @@ export default (props: {
                 }
                 path={[...props.path, 0]}
                 widthBudgetInPixels={calculateUnaryOperationOperandWidthBudgetInPixels(
-                    props.block.type,
+                    props.operation.type,
                     props.wholeWidthBudgetInPixels,
                     layoutOptions,
                 )}

@@ -1,7 +1,7 @@
-import type {UnaryOperationBlock} from "../blocks/unaryOperationAccessors";
+import type {UnaryOperation} from "../operations/unaryOperation";
 import {
-    blockIconWidthInPixels,
     countBarMarginXInPixels,
+    iconWidthInPixels,
     unaryOperationIconWidthInPixels,
 } from "./iconWidths";
 import type {LayoutOptions} from "./options";
@@ -16,9 +16,9 @@ const innerWidthBudgetInPixels = (
     Math.max(
         0,
         widthBudgetInPixels
-            - layoutOptions.block.blockBorderWidthInPixels * 2
-            - layoutOptions.block.blockPaddingLeftInPixels
-            - layoutOptions.block.blockPaddingRightInPixels,
+            - layoutOptions.objectView.borderWidthInPixels * 2
+            - layoutOptions.objectView.paddingLeftInPixels
+            - layoutOptions.objectView.paddingRightInPixels,
     );
 
 /**
@@ -27,27 +27,27 @@ const innerWidthBudgetInPixels = (
 const iconOperandWidthBudgetInPixels = (
     widthBudgetInPixels: number,
     layoutOptions: LayoutOptions,
-    iconWidthInPixels: number,
+    leadingIconWidthInPixels: number,
 ): number =>
     Math.max(
         0,
         innerWidthBudgetInPixels(widthBudgetInPixels, layoutOptions)
-            - iconWidthInPixels
-            - layoutOptions.block.itemGapInPixels,
+            - leadingIconWidthInPixels
+            - layoutOptions.objectView.itemGapInPixels,
     );
 
 /**
- * The width available for the operand of a unary operation block.
+ * The width available for the operand of a unary operation.
  */
 export const calculateUnaryOperationOperandWidthBudgetInPixels = (
-    blockType: UnaryOperationBlock["type"],
+    operationType: UnaryOperation["type"],
     widthBudgetInPixels: number,
     layoutOptions: LayoutOptions,
 ): number =>
     iconOperandWidthBudgetInPixels(
         widthBudgetInPixels,
         layoutOptions,
-        unaryOperationIconWidthInPixels[blockType],
+        unaryOperationIconWidthInPixels[operationType],
     );
 
 export const calculateSetCountNodeOperandWidthBudgetInPixels = (
@@ -57,7 +57,6 @@ export const calculateSetCountNodeOperandWidthBudgetInPixels = (
     Math.max(
         0,
         innerWidthBudgetInPixels(widthBudgetInPixels, layoutOptions)
-            - (blockIconWidthInPixels.countBar + countBarMarginXInPixels * 2)
-                * 2
-            - layoutOptions.block.itemGapInPixels * 2,
+            - (iconWidthInPixels.countBar + countBarMarginXInPixels * 2) * 2
+            - layoutOptions.objectView.itemGapInPixels * 2,
     );

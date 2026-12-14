@@ -6,14 +6,14 @@ import {type SetFoldNode} from "@/model/nodes";
 import FoldIcon from "../../../icons/query/FoldIcon";
 import {useLayoutOptions} from "../../atoms/atomNames";
 import {
-    binaryBlockSlotWidthBudgetInPixels,
+    binaryOperationSlotWidthBudgetInPixels,
     calculateLayoutModeOfObject,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
 
 export default (props: {
-    readonly block: SetFoldNode;
+    readonly node: SetFoldNode;
     readonly path: ObjectSelectionPath;
     readonly wholeWidthBudgetInPixels: number;
     readonly setObject?:
@@ -25,7 +25,7 @@ export default (props: {
 
     const layoutMode = () =>
         calculateLayoutModeOfObject(
-            props.block,
+            props.node,
             props.wholeWidthBudgetInPixels,
             layoutOptions,
         );
@@ -43,11 +43,11 @@ export default (props: {
     ) => {
         // Deleting a child replaces it with the empty object instead of
         // removing the fold node.
-        props.setObject?.({...props.block, [key]: newObject ?? defaultObject});
+        props.setObject?.({...props.node, [key]: newObject ?? defaultObject});
     };
 
     const childWidthBudgetInPixels = () =>
-        binaryBlockSlotWidthBudgetInPixels(
+        binaryOperationSlotWidthBudgetInPixels(
             layoutMode(),
             props.wholeWidthBudgetInPixels,
             layoutOptions,
@@ -59,10 +59,10 @@ export default (props: {
                 indentLeft={false}
                 parentObjectLayoutMode={layoutMode()}
                 replaceParentWithThis={
-                    props.setObject && (() => replaceWith(props.block.set))
+                    props.setObject && (() => replaceWith(props.node.set))
                 }
                 siblingCount={3}
-                object={props.block.set}
+                object={props.node.set}
                 setObject={
                     props.setObject
                     && (newObject => changeChild("set", newObject))
@@ -75,10 +75,10 @@ export default (props: {
                 indentLeft={false}
                 parentObjectLayoutMode={layoutMode()}
                 replaceParentWithThis={
-                    props.setObject && (() => replaceWith(props.block.folder))
+                    props.setObject && (() => replaceWith(props.node.folder))
                 }
                 siblingCount={3}
-                object={props.block.folder}
+                object={props.node.folder}
                 setObject={
                     props.setObject
                     && (newObject => changeChild("folder", newObject))
@@ -91,10 +91,10 @@ export default (props: {
                 indentLeft={false}
                 parentObjectLayoutMode={layoutMode()}
                 replaceParentWithThis={
-                    props.setObject && (() => replaceWith(props.block.initial))
+                    props.setObject && (() => replaceWith(props.node.initial))
                 }
                 siblingCount={3}
-                object={props.block.initial}
+                object={props.node.initial}
                 setObject={
                     props.setObject
                     && (newObject => changeChild("initial", newObject))

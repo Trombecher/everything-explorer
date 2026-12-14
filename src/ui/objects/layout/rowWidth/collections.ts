@@ -12,7 +12,7 @@ import {
     type SetFoldNode,
 } from "@/model/nodes";
 
-import {blockIconWidthInPixels, countBarMarginXInPixels} from "../iconWidths";
+import {countBarMarginXInPixels, iconWidthInPixels} from "../iconWidths";
 import type {LayoutOptions} from "../options";
 import {measureStaticText} from "../textMeasurement";
 import type {ObjectWidthInPixels} from "./types";
@@ -29,20 +29,20 @@ const commaSeparatedWidthsInPixels = (
     );
 
 export const newCollectionRowWidth = (
-    block: NewSetNode | NewCompositeNode,
+    node: NewSetNode | NewCompositeNode,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number => {
-    const isSet = block.type === NodeType.NewSet;
+    const isSet = node.type === NodeType.NewSet;
     const delimiterWidthInPixels = isSet
-        ? blockIconWidthInPixels.brace
-        : blockIconWidthInPixels.angleBracket;
-    const children = isSet ? block.items : block.properties;
+        ? iconWidthInPixels.brace
+        : iconWidthInPixels.angleBracket;
+    const children = isSet ? node.items : node.properties;
 
     return rowLayoutWidth(
         [
-            blockIconWidthInPixels.hammer
-                + options.block.itemGapInPixels
+            iconWidthInPixels.hammer
+                + options.objectView.itemGapInPixels
                 + delimiterWidthInPixels,
             ...commaSeparatedWidthsInPixels(children, objectWidthInPixels),
             delimiterWidthInPixels,
@@ -52,15 +52,15 @@ export const newCollectionRowWidth = (
 };
 
 export const collectionRowWidth = (
-    block: EverythingComposite | EverythingSet,
+    collection: EverythingComposite | EverythingSet,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number => {
-    const isComposite = block.type === ObjectType.Composite;
+    const isComposite = collection.type === ObjectType.Composite;
     const delimiterWidthInPixels = isComposite
-        ? blockIconWidthInPixels.angleBracket
-        : blockIconWidthInPixels.brace;
-    const children = isComposite ? block.properties : block.items;
+        ? iconWidthInPixels.angleBracket
+        : iconWidthInPixels.brace;
+    const children = isComposite ? collection.properties : collection.items;
 
     return rowLayoutWidth(
         [
@@ -73,31 +73,31 @@ export const collectionRowWidth = (
 };
 
 export const setCountRowWidth = (
-    block: SetCountNode,
+    node: SetCountNode,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number => {
     const barWidthInPixels =
-        blockIconWidthInPixels.countBar + countBarMarginXInPixels * 2;
+        iconWidthInPixels.countBar + countBarMarginXInPixels * 2;
 
     return rowLayoutWidth(
-        [barWidthInPixels, objectWidthInPixels(block.inner), barWidthInPixels],
+        [barWidthInPixels, objectWidthInPixels(node.inner), barWidthInPixels],
         options,
     );
 };
 
 export const setFoldRowWidth = (
-    block: SetFoldNode,
+    node: SetFoldNode,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number =>
     rowLayoutWidth(
         [
-            objectWidthInPixels(block.set),
-            blockIconWidthInPixels.fold,
-            objectWidthInPixels(block.folder),
-            blockIconWidthInPixels.squarePlay,
-            objectWidthInPixels(block.initial),
+            objectWidthInPixels(node.set),
+            iconWidthInPixels.fold,
+            objectWidthInPixels(node.folder),
+            iconWidthInPixels.squarePlay,
+            objectWidthInPixels(node.initial),
         ],
         options,
     );

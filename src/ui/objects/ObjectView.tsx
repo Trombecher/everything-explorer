@@ -7,13 +7,13 @@ import type {DeepReadonly} from "@/util";
 import {useLayoutOptions} from "./atoms/atomNames";
 import {handleClipboardKeyDown} from "./editing/clipboardShortcuts";
 import {handleKeyDown} from "./editing/keyboardShortcuts";
-import {objectPathKey} from "./focus";
 import {calculateLayoutModeOfObject, LayoutMode} from "./layout";
 import {
     objectInColumnModeIsItemsCenter,
     objectViewBackgroundClass,
     objectViewBorderClass,
 } from "./objectViewAppearance";
+import {objectPathKey} from "./selection";
 import type {ObjectSelectionPath} from "./selection";
 import {useObjectSelection} from "./selection";
 import ObjectViewContent from "./views/ObjectViewContent";
@@ -74,7 +74,7 @@ export const ObjectView = (props: {
 
     const preview = useContext(ObjectViewPreviewContext);
 
-    const blockOptions = () => layoutOptions.block;
+    const viewOptions = () => layoutOptions.objectView;
 
     const widthBudget = createMemo(() => props.widthBudgetInPixels);
 
@@ -134,10 +134,10 @@ export const ObjectView = (props: {
             data-object-path={objectPathKey(props.path)}
             tabindex={objectSelection.selection().isCursor(props.path) ? 0 : -1}
             style={{
-                "margin-left": `${props.indentLeft ? blockOptions().setElementIndentInPixels : 0}px`,
-                "border-width": `${blockOptions().blockBorderWidthInPixels}px`,
-                gap: `${blockOptions().itemGapInPixels}px`,
-                padding: `4px ${blockOptions().blockPaddingRightInPixels}px 4px ${blockOptions().blockPaddingLeftInPixels}px`,
+                "margin-left": `${props.indentLeft ? viewOptions().setElementIndentInPixels : 0}px`,
+                "border-width": `${viewOptions().borderWidthInPixels}px`,
+                gap: `${viewOptions().itemGapInPixels}px`,
+                padding: `4px ${viewOptions().paddingRightInPixels}px 4px ${viewOptions().paddingLeftInPixels}px`,
             }}
             class={[
                 "flex rounded-xl border-solid text-fg outline-none",

@@ -1,21 +1,18 @@
-import {
-    operandOf,
-    type UnaryOperationBlock,
-} from "../../blocks/unaryOperationAccessors";
+import {operandOf, type UnaryOperation} from "../../operations/unaryOperation";
 import {unaryOperationIconWidthInPixels} from "../iconWidths";
 import type {LayoutOptions} from "../options";
 import type {ObjectWidthInPixels} from "./types";
 import {rowLayoutWidth} from "./width";
 
 export const unaryOperationRowWidth = (
-    block: UnaryOperationBlock,
+    operation: UnaryOperation,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number =>
     rowLayoutWidth(
         [
-            unaryOperationIconWidthInPixels[block.type],
-            objectWidthInPixels(operandOf(block)),
+            unaryOperationIconWidthInPixels[operation.type],
+            objectWidthInPixels(operandOf(operation)),
         ],
         options,
     );

@@ -1,6 +1,6 @@
 import {flush} from "solid-js";
 
-import type {ObjectHistory} from "./history";
+import type {ObjectHistory} from "./objectHistory";
 
 /**
  * Handles the undo/redo keyboard shortcuts of `history`.

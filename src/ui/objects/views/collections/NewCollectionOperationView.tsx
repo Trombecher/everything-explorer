@@ -21,7 +21,7 @@ import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
  * whether their children are set items or composite properties.
  */
 export default (props: {
-    readonly block: NewSetNode | NewCompositeNode;
+    readonly node: NewSetNode | NewCompositeNode;
     readonly path: ObjectSelectionPath;
     readonly wholeWidthBudgetInPixels: number;
     readonly setObject?:
@@ -32,20 +32,20 @@ export default (props: {
     const layoutOptions = useLayoutOptions();
 
     const children = () =>
-        props.block.type === NodeType.NewSet
-            ? props.block.items
-            : props.block.properties;
+        props.node.type === NodeType.NewSet
+            ? props.node.items
+            : props.node.properties;
 
     const withChildren = (
         children: readonly EverythingObject[],
     ): EverythingObject =>
-        props.block.type === NodeType.NewSet
-            ? {...props.block, items: children}
-            : {...props.block, properties: children};
+        props.node.type === NodeType.NewSet
+            ? {...props.node, items: children}
+            : {...props.node, properties: children};
 
     const layoutMode = () =>
         calculateLayoutModeOfObject(
-            props.block,
+            props.node,
             props.wholeWidthBudgetInPixels,
             layoutOptions,
         );
@@ -59,14 +59,14 @@ export default (props: {
         );
 
     const leftDelimiter = () =>
-        props.block.type === NodeType.NewSet ? (
+        props.node.type === NodeType.NewSet ? (
             <BraceIcon side="left" />
         ) : (
             <AngleBracketIcon side="left" />
         );
 
     const rightDelimiter = () =>
-        props.block.type === NodeType.NewSet ? (
+        props.node.type === NodeType.NewSet ? (
             <BraceIcon side="right" />
         ) : (
             <AngleBracketIcon side="right" />
@@ -124,7 +124,7 @@ export default (props: {
         <>
             <div
                 class="flex items-center"
-                style={{gap: `${layoutOptions.block.itemGapInPixels}px`}}
+                style={{gap: `${layoutOptions.objectView.itemGapInPixels}px`}}
             >
                 <HammerIcon />
                 {leftDelimiter()}

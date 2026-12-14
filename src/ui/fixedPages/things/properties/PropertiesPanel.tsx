@@ -20,16 +20,15 @@ import {
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
-import {
-    nameValuesOfProperties,
-    useAtomNames,
-} from "@/ui/objects/atoms/atomNames";
+import {useAtomNames} from "@/ui/objects/atoms/atomNames";
 import {createAtomName} from "@/ui/objects/atoms/createAtomName";
 import {formatAtomNames} from "@/ui/objects/atoms/formatAtomNames";
-import {createObjectSelectionFocus} from "@/ui/objects/focus";
-import {NoObjectAtIndex} from "@/ui/objects/history";
-import {ObjectSelectionContext} from "@/ui/objects/selection";
-import {handleHistoryKeyDown} from "@/ui/objects/undoRedoKeys";
+import {nameValuesOfProperties} from "@/ui/objects/atoms/nameValues";
+import {NoObjectAtIndex, handleHistoryKeyDown} from "@/ui/objects/history";
+import {
+    createObjectSelectionFocus,
+    ObjectSelectionContext,
+} from "@/ui/objects/selection";
 import Button from "@/ui/reuse/Button";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import WidthMeasurer from "@/ui/reuse/WidthMeasurer";

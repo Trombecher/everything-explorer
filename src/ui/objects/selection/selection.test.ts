@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {ObjectSelection} from "./selection";
+import {ObjectSelection} from "./objectSelection";
 
 describe("ObjectSelection.initial", () => {
     it("has an empty cursor", () => {

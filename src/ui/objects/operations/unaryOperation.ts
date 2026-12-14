@@ -46,7 +46,10 @@ import IsCharacterIcon from "../../icons/types/IsCharacterIcon";
 import IsIntegerIcon from "../../icons/types/IsIntegerIcon";
 import IsTextIcon from "../../icons/types/IsTextIcon";
 
-export type UnaryOperationBlock =
+/**
+ * The objects that are displayed as a single-child operation.
+ */
+export type UnaryOperation =
     | CompositeFromSetNode
     | ConstructionConstructorNode
     | ConstructionValueNode
@@ -69,7 +72,7 @@ export type UnaryOperationBlock =
     | PropertiesOfNode
     | SetUnwrapNode;
 
-export const BlockIcon = {
+export const unaryOperationIcon = {
     [NodeType.CompositeFromSet]: CompositeFromSetIcon,
     [NodeType.ConstructionConstructor]: ConstructionConstructorIcon,
     [NodeType.ConstructionValue]: ConstructionValueIcon,
@@ -93,99 +96,99 @@ export const BlockIcon = {
     [NodeType.SetUnwrap]: UnwrapIcon,
 };
 
-export const operandOf = (block: UnaryOperationBlock): EverythingObject => {
-    switch (block.type) {
+export const operandOf = (operation: UnaryOperation): EverythingObject => {
+    switch (operation.type) {
         case NodeType.CompositeFromSet:
-            return block.set;
+            return operation.set;
         case NodeType.ConstructionConstructor:
-            return block.construction;
+            return operation.construction;
         case NodeType.ConstructionValue:
-            return block.construction;
+            return operation.construction;
         case NodeType.HasASetItem:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsAtom:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsConstruction:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsComposite:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsInteger:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsCharacter:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsText:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsByte:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsBytes:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsNode:
-            return block.inner;
+            return operation.inner;
         case NodeType.IsCanonicalList:
-            return block.inner;
+            return operation.inner;
         case NodeType.ListLength:
-            return block.inner;
+            return operation.inner;
         case NodeType.Not:
-            return block.operand;
+            return operation.operand;
         case NodeType.QueryAtomsWithConstructor:
-            return block.constructor;
+            return operation.constructor;
         case NodeType.QueryAtomsWithProperty:
-            return block.property;
+            return operation.property;
         case NodeType.QueryConstructions:
-            return block.constructor;
+            return operation.constructor;
         case NodeType.PropertiesOf:
-            return block.inner;
+            return operation.inner;
         case NodeType.SetUnwrap:
-            return block.set;
+            return operation.set;
     }
 };
 
 export const withOperand = (
-    block: UnaryOperationBlock,
+    operation: UnaryOperation,
     operand: EverythingObject,
 ): EverythingObject => {
-    switch (block.type) {
+    switch (operation.type) {
         case NodeType.CompositeFromSet:
-            return {...block, set: operand};
+            return {...operation, set: operand};
         case NodeType.ConstructionConstructor:
-            return {...block, construction: operand};
+            return {...operation, construction: operand};
         case NodeType.ConstructionValue:
-            return {...block, construction: operand};
+            return {...operation, construction: operand};
         case NodeType.HasASetItem:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsAtom:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsConstruction:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsComposite:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsInteger:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsCharacter:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsText:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsByte:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsBytes:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsNode:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.IsCanonicalList:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.ListLength:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.Not:
-            return {...block, operand};
+            return {...operation, operand};
         case NodeType.QueryAtomsWithConstructor:
-            return {...block, constructor: operand};
+            return {...operation, constructor: operand};
         case NodeType.QueryAtomsWithProperty:
-            return {...block, property: operand};
+            return {...operation, property: operand};
         case NodeType.QueryConstructions:
-            return {...block, constructor: operand};
+            return {...operation, constructor: operand};
         case NodeType.PropertiesOf:
-            return {...block, inner: operand};
+            return {...operation, inner: operand};
         case NodeType.SetUnwrap:
-            return {...block, set: operand};
+            return {...operation, set: operand};
     }
 };

@@ -1,11 +1,16 @@
 import {defaultObject, type EverythingObject} from "@/model";
 
-import {createObjectSelectionFocus} from "../../objects/focus";
-import {NoObjectAtIndex, ObjectHistory} from "../../objects/history";
+import {
+    NoObjectAtIndex,
+    ObjectHistory,
+    handleHistoryKeyDown,
+} from "../../objects/history";
 import {LayoutMode} from "../../objects/layout";
 import ObjectView from "../../objects/ObjectView";
-import {ObjectSelectionContext} from "../../objects/selection";
-import {handleHistoryKeyDown} from "../../objects/undoRedoKeys";
+import {
+    createObjectSelectionFocus,
+    ObjectSelectionContext,
+} from "../../objects/selection";
 import WidthMeasurer from "../../reuse/WidthMeasurer";
 import {createInitialObject2} from "./fixtures";
 import Swatch from "./Swatch";

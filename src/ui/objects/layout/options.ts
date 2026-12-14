@@ -4,7 +4,7 @@
 export type AtomName = (value: bigint) => string | undefined;
 
 export type LayoutOptions = {
-    readonly block: BlockLayoutOptions;
+    readonly objectView: ObjectViewLayoutOptions;
 
     /**
      * The display name of an atom, or `undefined` if it is not known.
@@ -12,20 +12,23 @@ export type LayoutOptions = {
     readonly atomName: AtomName;
 };
 
-export type BlockLayoutOptions = {
+/**
+ * The chrome of a rendered object view.
+ */
+export type ObjectViewLayoutOptions = {
     readonly itemGapInPixels: number;
-    readonly blockBorderWidthInPixels: number;
-    readonly blockPaddingLeftInPixels: number;
-    readonly blockPaddingRightInPixels: number;
+    readonly borderWidthInPixels: number;
+    readonly paddingLeftInPixels: number;
+    readonly paddingRightInPixels: number;
     readonly setElementIndentInPixels: number;
     readonly integerInputPaddingX: number;
 };
 
-export const defaultBlockLayoutOptions = {
-    blockBorderWidthInPixels: 1,
-    blockPaddingLeftInPixels: 4,
-    blockPaddingRightInPixels: 4,
+export const defaultObjectViewLayoutOptions = {
+    borderWidthInPixels: 1,
+    paddingLeftInPixels: 4,
+    paddingRightInPixels: 4,
     integerInputPaddingX: 8,
     itemGapInPixels: 4,
     setElementIndentInPixels: 16,
-} as const satisfies BlockLayoutOptions;
+} as const satisfies ObjectViewLayoutOptions;

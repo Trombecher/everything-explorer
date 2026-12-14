@@ -4,23 +4,23 @@ import {defaultObject, type EverythingObject} from "@/model";
 
 import {useLayoutOptions} from "../../atoms/atomNames";
 import {
-    BinaryOperationBlock,
-    BlockIcon,
-    changeBlockFirst,
-    changeBlockSecond,
-    getFirst,
-    getSecond,
-    prefixIconOf,
-} from "../../blocks/binaryOperationAccessors";
-import {
-    binaryBlockSlotWidthBudgetInPixels,
+    binaryOperationSlotWidthBudgetInPixels,
     calculateLayoutModeOfObject,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
+import {
+    binaryOperationIcon,
+    binaryOperationPrefixIconOf,
+    firstOf,
+    secondOf,
+    withFirst,
+    withSecond,
+    type BinaryOperation,
+} from "../../operations/binaryOperation";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
 
 export default (props: {
-    readonly block: BinaryOperationBlock;
+    readonly operation: BinaryOperation;
     readonly path: ObjectSelectionPath;
     readonly wholeWidthBudgetInPixels: number;
     readonly setObject?: ((newObject: EverythingObject) => void) | undefined;
@@ -28,15 +28,19 @@ export default (props: {
     const objectSelection = useObjectSelection();
     const layoutOptions = useLayoutOptions();
 
-    const PrefixIcon = dynamicComponent(() => prefixIconOf(props.block));
-    const Icon = dynamicComponent(() => BlockIcon[props.block.type]);
+    const PrefixIcon = dynamicComponent(() =>
+        binaryOperationPrefixIconOf(props.operation),
+    );
+    const Icon = dynamicComponent(
+        () => binaryOperationIcon[props.operation.type],
+    );
 
-    const first = () => getFirst(props.block);
-    const second = () => getSecond(props.block);
+    const first = () => firstOf(props.operation);
+    const second = () => secondOf(props.operation);
 
     const layoutMode = () =>
         calculateLayoutModeOfObject(
-            props.block,
+            props.operation,
             props.wholeWidthBudgetInPixels,
             layoutOptions,
         );
@@ -64,15 +68,15 @@ export default (props: {
                         // Deleting the operand replaces it with the empty
                         // object instead of removing the binary node.
                         props.setObject?.(
-                            changeBlockFirst(
-                                props.block,
+                            withFirst(
+                                props.operation,
                                 newFirst ?? defaultObject,
                             ),
                         );
                     })
                 }
                 path={[...props.path, 0]}
-                widthBudgetInPixels={binaryBlockSlotWidthBudgetInPixels(
+                widthBudgetInPixels={binaryOperationSlotWidthBudgetInPixels(
                     layoutMode(),
                     props.wholeWidthBudgetInPixels,
                     layoutOptions,
@@ -99,15 +103,15 @@ export default (props: {
                         // Deleting the operand replaces it with the empty
                         // object instead of removing the binary node.
                         props.setObject?.(
-                            changeBlockSecond(
-                                props.block,
+                            withSecond(
+                                props.operation,
                                 newSecond ?? defaultObject,
                             ),
                         );
                     })
                 }
                 path={[...props.path, 1]}
-                widthBudgetInPixels={binaryBlockSlotWidthBudgetInPixels(
+                widthBudgetInPixels={binaryOperationSlotWidthBudgetInPixels(
                     layoutMode(),
                     props.wholeWidthBudgetInPixels,
                     layoutOptions,

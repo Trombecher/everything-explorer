@@ -46,7 +46,14 @@ import QueryConstructionValuesIcon from "../../icons/query/QueryConstructionValu
 import SetMapIcon from "../../icons/query/SetMapIcon";
 import ColonIcon from "../../icons/syntax/ColonIcon";
 
-export type BinaryOperationBlock =
+/**
+ * The objects that are displayed as a two-child operation.
+ *
+ * The union contains typed nodes and the raw construction object. Every member
+ * has a first and a second child, but the fields that hold them differ, so use
+ * the accessors below instead of reading a field directly.
+ */
+export type BinaryOperation =
     | TimesNode
     | PlusNode
     | EqualNode
@@ -68,7 +75,7 @@ export type BinaryOperationBlock =
     | CallNode
     | Construction;
 
-export const BlockIcon = {
+export const binaryOperationIcon = {
     [NodeType.Times]: DotIcon,
     [NodeType.Plus]: PlusIcon,
     [NodeType.Equal]: EqualIcon,
@@ -97,19 +104,19 @@ export const BlockIcon = {
  * This is used by quantifier-like nodes such as `every` and `any`, which read
  * as `prefix set : predicate`.
  */
-const BlockPrefixIcon: Partial<
-    Record<BinaryOperationBlock["type"], Component<{class?: string}>>
+const binaryOperationPrefixIcon: Partial<
+    Record<BinaryOperation["type"], Component<{class?: string}>>
 > = {
     [NodeType.SetEvery]: ForAllIcon,
     [NodeType.SetAny]: ExistsIcon,
     [NodeType.NewConstruction]: HammerIcon,
 };
 
-export const prefixIconOf = (block: BinaryOperationBlock) =>
-    BlockPrefixIcon[block.type];
+export const binaryOperationPrefixIconOf = (operation: BinaryOperation) =>
+    binaryOperationPrefixIcon[operation.type];
 
-export const getFirst = (block: BinaryOperationBlock) => {
-    switch (block.type) {
+export const firstOf = (operation: BinaryOperation) => {
+    switch (operation.type) {
         case NodeType.Plus:
         case NodeType.Times:
         case NodeType.Equal:
@@ -120,29 +127,29 @@ export const getFirst = (block: BinaryOperationBlock) => {
         case NodeType.SetUnion:
         case NodeType.SetIntersection:
         case NodeType.SetDifference:
-            return block.first;
+            return operation.first;
         case NodeType.SetContains:
-            return block.element;
+            return operation.element;
         case NodeType.NewConstruction:
-            return block.constructor;
+            return operation.constructor;
         case NodeType.HasProperty:
-            return block.subject;
+            return operation.subject;
         case NodeType.SetFilter:
         case NodeType.SetMap:
         case NodeType.SetEvery:
         case NodeType.SetAny:
-            return block.set;
+            return operation.set;
         case NodeType.QueryConstructionValues:
-            return block.object;
+            return operation.object;
         case NodeType.Call:
-            return block.callee;
+            return operation.callee;
         case ObjectType.Construction:
-            return block.constructor;
+            return operation.constructor;
     }
 };
 
-export const getSecond = (block: BinaryOperationBlock) => {
-    switch (block.type) {
+export const secondOf = (operation: BinaryOperation) => {
+    switch (operation.type) {
         case NodeType.Plus:
         case NodeType.Times:
         case NodeType.Equal:
@@ -153,35 +160,35 @@ export const getSecond = (block: BinaryOperationBlock) => {
         case NodeType.SetUnion:
         case NodeType.SetIntersection:
         case NodeType.SetDifference:
-            return block.second;
+            return operation.second;
         case NodeType.SetContains:
-            return block.set;
+            return operation.set;
         case NodeType.NewConstruction:
-            return block.value;
+            return operation.value;
         case NodeType.HasProperty:
-            return block.property;
+            return operation.property;
         case NodeType.SetFilter:
-            return block.filterFunction;
+            return operation.filterFunction;
         case NodeType.SetMap:
-            return block.mapperFunction;
+            return operation.mapperFunction;
         case NodeType.SetEvery:
-            return block.predicate;
+            return operation.predicate;
         case NodeType.SetAny:
-            return block.predicate;
+            return operation.predicate;
         case NodeType.QueryConstructionValues:
-            return block.propertyConstructor;
+            return operation.propertyConstructor;
         case NodeType.Call:
-            return block.with;
+            return operation.with;
         case ObjectType.Construction:
-            return block.value;
+            return operation.value;
     }
 };
 
-export const changeBlockFirst = (
-    block: BinaryOperationBlock,
+export const withFirst = (
+    operation: BinaryOperation,
     newFirst: EverythingObject,
 ) => {
-    switch (block.type) {
+    switch (operation.type) {
         case NodeType.Plus:
         case NodeType.Times:
         case NodeType.Equal:
@@ -192,32 +199,32 @@ export const changeBlockFirst = (
         case NodeType.SetUnion:
         case NodeType.SetIntersection:
         case NodeType.SetDifference:
-            return {...block, first: newFirst};
+            return {...operation, first: newFirst};
         case NodeType.SetContains:
-            return {...block, element: newFirst};
+            return {...operation, element: newFirst};
         case NodeType.NewConstruction:
-            return {...block, constructor: newFirst};
+            return {...operation, constructor: newFirst};
         case NodeType.HasProperty:
-            return {...block, subject: newFirst};
+            return {...operation, subject: newFirst};
         case NodeType.SetFilter:
         case NodeType.SetMap:
         case NodeType.SetEvery:
         case NodeType.SetAny:
-            return {...block, set: newFirst};
+            return {...operation, set: newFirst};
         case NodeType.QueryConstructionValues:
-            return {...block, object: newFirst};
+            return {...operation, object: newFirst};
         case NodeType.Call:
-            return {...block, callee: newFirst};
+            return {...operation, callee: newFirst};
         case ObjectType.Construction:
-            return {...block, constructor: newFirst};
+            return {...operation, constructor: newFirst};
     }
 };
 
-export const changeBlockSecond = (
-    block: BinaryOperationBlock,
+export const withSecond = (
+    operation: BinaryOperation,
     newSecond: EverythingObject,
 ) => {
-    switch (block.type) {
+    switch (operation.type) {
         case NodeType.Times:
         case NodeType.Plus:
         case NodeType.Equal:
@@ -228,26 +235,26 @@ export const changeBlockSecond = (
         case NodeType.SetUnion:
         case NodeType.SetIntersection:
         case NodeType.SetDifference:
-            return {...block, second: newSecond};
+            return {...operation, second: newSecond};
         case NodeType.SetContains:
-            return {...block, set: newSecond};
+            return {...operation, set: newSecond};
         case NodeType.NewConstruction:
-            return {...block, value: newSecond};
+            return {...operation, value: newSecond};
         case NodeType.HasProperty:
-            return {...block, property: newSecond};
+            return {...operation, property: newSecond};
         case NodeType.SetFilter:
-            return {...block, filterFunction: newSecond};
+            return {...operation, filterFunction: newSecond};
         case NodeType.SetMap:
-            return {...block, mapperFunction: newSecond};
+            return {...operation, mapperFunction: newSecond};
         case NodeType.SetEvery:
-            return {...block, predicate: newSecond};
+            return {...operation, predicate: newSecond};
         case NodeType.SetAny:
-            return {...block, predicate: newSecond};
+            return {...operation, predicate: newSecond};
         case NodeType.QueryConstructionValues:
-            return {...block, propertyConstructor: newSecond};
+            return {...operation, propertyConstructor: newSecond};
         case NodeType.Call:
-            return {...block, with: newSecond};
+            return {...operation, with: newSecond};
         case ObjectType.Construction:
-            return {...block, value: newSecond};
+            return {...operation, value: newSecond};
     }
 };

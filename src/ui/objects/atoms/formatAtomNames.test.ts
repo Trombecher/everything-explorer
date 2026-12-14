@@ -1,9 +1,7 @@
 import {describe, expect, it} from "vitest";
 
-import {construction, ObjectType, type EverythingObject} from "@/model";
-import {Atom} from "@/model/atoms";
+import {ObjectType, type EverythingObject} from "@/model";
 
-import {nameValuesOfProperties} from "./atomNames";
 import {formatAtomNames} from "./formatAtomNames";
 
 const text = (value: string): EverythingObject => ({
@@ -30,31 +28,5 @@ describe("formatAtomNames", () => {
 
     it("formats an empty input as an empty string", () => {
         expect(formatAtomNames([], "?")).toBe("");
-    });
-});
-
-describe("nameValuesOfProperties", () => {
-    it("extracts only name construction values in order", () => {
-        const first = text("first");
-        const second = integer(2n);
-
-        const properties: readonly EverythingObject[] = [
-            construction(Atom.Name, first),
-            construction(Atom.Value, text("unrelated")),
-            text("not a construction"),
-            construction(Atom.Name, second),
-        ];
-
-        expect(nameValuesOfProperties(properties)).toEqual([first, second]);
-    });
-
-    it("ignores malformed properties", () => {
-        expect(
-            nameValuesOfProperties([
-                construction(text("not an atom"), text("value")),
-                construction(Atom.Value, text("value")),
-                integer(1n),
-            ]),
-        ).toEqual([]);
     });
 });

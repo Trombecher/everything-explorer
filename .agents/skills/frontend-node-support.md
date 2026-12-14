@@ -57,8 +57,8 @@ other model modules. The union contains the raw object variants and the typed
   `ObjectType.Byte` are the specialized value representations.
 - `Node` is the typed node representation described below.
 
-There is no separate `Block` union layered on top of the object model. There is
-no `objectToBlock`, and the former `Block = EverythingObject | Node` alias is
+There is no separate rendering-only object union layered on top of the object
+model, and the former alias that combined `EverythingObject` with `Node` is
 gone. Rendering, layout, keyboard handling, titles, and history consume
 `EverythingObject` directly and switch on `object.type`, which is either an
 `ObjectType` symbol or a `NodeType` symbol. Those symbol namespaces are
@@ -239,18 +239,18 @@ The renderer map is keyed by `EverythingObject["type"]`, so a `NodeType` and an
 `src/ui/objects/views`: `scalars`, `operations`, `collections`, or `functions`.
 Prefer reusing an existing view when the node has a conventional shape:
 
-- One child: `views/operations/UnaryOperationView.tsx`. Extend its
-  `UnaryOperationBlock` union, `BlockIcon` map, `operandOf`, `withOperand`, and
-  operand width-budget switch.
+- One child: `views/operations/UnaryOperationView.tsx` through
+  `src/ui/objects/operations/unaryOperation.ts`. Extend its `UnaryOperation`
+  union, `unaryOperationIcon` map, `operandOf`, `withOperand`, and operand
+  width-budget switch.
 - Two children: `views/operations/BinaryOperationView.tsx` through
-  `src/ui/objects/blocks/binaryOperationAccessors.ts`. Extend
-  `BinaryOperationBlock`, `BlockIcon`, `getFirst`, `getSecond`,
-  `changeBlockFirst`, and `changeBlockSecond`.
+  `src/ui/objects/operations/binaryOperation.ts`. Extend `BinaryOperation`,
+  `binaryOperationIcon`, `firstOf`, `secondOf`, `withFirst`, and `withSecond`.
 - Three or more children, or a graph-like layout: create a dedicated view in
   `views/operations` modelled on `FoldOperationView.tsx` or
   `IfOperationView.tsx`. It should place child `ObjectView`s with paths
   `[...props.path, index]`, reconstruct the typed node directly (for example
-  `{...props.block, [key]: newObject ?? defaultObject}`), handle deletion of
+  `{...props.node, [key]: newObject ?? defaultObject}`), handle deletion of
   required children, and hand `setObject` down so editing works.
 - Function-like nodes and depth references use the existing
   `views/functions/FunctionObjectView.tsx` / `FunctionSelfObjectView.tsx` /
@@ -324,8 +324,8 @@ conflicts before choosing a shortcut.
 
 Edit paths return typed nodes without a `nodeToObject` round-trip:
 
-- operand updates go through `withOperand` or `changeBlockFirst` /
-  `changeBlockSecond`, which spread the existing node and keep `rest`;
+- operand updates go through `withOperand` or `withFirst` / `withSecond`, which
+  spread the existing node and keep `rest`;
 - collection views (Function, Literal, Parameter, FunctionSelf, SetCount,
   SetFold, If, NewSet, NewComposite) reconstruct the same node variant from
   their fields;

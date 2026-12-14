@@ -1,8 +1,8 @@
 import {
-    getFirst,
-    getSecond,
-    type BinaryOperationBlock,
-} from "../../blocks/binaryOperationAccessors";
+    firstOf,
+    secondOf,
+    type BinaryOperation,
+} from "../../operations/binaryOperation";
 import {
     binaryOperationIconWidthInPixels,
     binaryOperationPrefixIconWidthInPixels,
@@ -12,22 +12,22 @@ import type {ObjectWidthInPixels} from "./types";
 import {rowLayoutWidth} from "./width";
 
 export const binaryOperationRowWidth = (
-    block: BinaryOperationBlock,
+    operation: BinaryOperation,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number => {
     const itemWidthsInPixels: number[] = [];
 
     const prefixIconWidthInPixels =
-        binaryOperationPrefixIconWidthInPixels[block.type];
+        binaryOperationPrefixIconWidthInPixels[operation.type];
     if (prefixIconWidthInPixels !== undefined) {
         itemWidthsInPixels.push(prefixIconWidthInPixels);
     }
 
     itemWidthsInPixels.push(
-        objectWidthInPixels(getFirst(block)),
-        binaryOperationIconWidthInPixels[block.type],
-        objectWidthInPixels(getSecond(block)),
+        objectWidthInPixels(firstOf(operation)),
+        binaryOperationIconWidthInPixels[operation.type],
+        objectWidthInPixels(secondOf(operation)),
     );
 
     return rowLayoutWidth(itemWidthsInPixels, options);

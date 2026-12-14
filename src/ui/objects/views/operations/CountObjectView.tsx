@@ -6,12 +6,12 @@ import {
     calculateSetCountNodeOperandWidthBudgetInPixels,
     calculateLayoutModeOfObject,
 } from "../../layout";
-import {blockIconWidthInPixels} from "../../layout/iconWidths";
+import {iconWidthInPixels} from "../../layout/iconWidths";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
 
 export default (props: {
-    readonly block: SetCountNode;
+    readonly node: SetCountNode;
     readonly path: ObjectSelectionPath;
     readonly wholeWidthBudgetInPixels: number;
     readonly setObject?:
@@ -23,7 +23,7 @@ export default (props: {
 
     const layoutMode = () =>
         calculateLayoutModeOfObject(
-            props.block,
+            props.node,
             props.wholeWidthBudgetInPixels,
             layoutOptions,
         );
@@ -38,10 +38,10 @@ export default (props: {
     const changeInner = (newObject: EverythingObject | undefined) => {
         // Deleting the inner object replaces it with the empty object instead
         // of removing the count node.
-        props.setObject?.({...props.block, inner: newObject ?? defaultObject});
+        props.setObject?.({...props.node, inner: newObject ?? defaultObject});
     };
 
-    const barStyle = {width: `${blockIconWidthInPixels.countBar}px`};
+    const barStyle = {width: `${iconWidthInPixels.countBar}px`};
 
     return (
         <>
@@ -54,10 +54,10 @@ export default (props: {
                 indentLeft={false}
                 parentObjectLayoutMode={layoutMode()}
                 replaceParentWithThis={
-                    props.setObject && (() => replaceWith(props.block.inner))
+                    props.setObject && (() => replaceWith(props.node.inner))
                 }
                 siblingCount={1}
-                object={props.block.inner}
+                object={props.node.inner}
                 setObject={
                     props.setObject && (newObject => changeInner(newObject))
                 }

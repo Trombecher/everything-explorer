@@ -28,7 +28,7 @@ const IfBranchRow = (props: {
     // One row of the stacked branches, with its icon in front of the child.
     const layoutOptions = useLayoutOptions();
 
-    const itemGap = () => `${layoutOptions.block.itemGapInPixels}px`;
+    const itemGap = () => `${layoutOptions.objectView.itemGapInPixels}px`;
 
     return (
         <div class="flex items-center" style={{gap: itemGap()}}>
@@ -49,7 +49,7 @@ const IfBranchRow = (props: {
 };
 
 export default (props: {
-    readonly block: IfNode;
+    readonly node: IfNode;
     readonly path: ObjectSelectionPath;
     readonly wholeWidthBudgetInPixels: number;
     readonly setObject?:
@@ -61,12 +61,12 @@ export default (props: {
 
     const layoutMode = () =>
         calculateLayoutModeOfObject(
-            props.block,
+            props.node,
             props.wholeWidthBudgetInPixels,
             layoutOptions,
         );
 
-    const itemGap = () => `${layoutOptions.block.itemGapInPixels}px`;
+    const itemGap = () => `${layoutOptions.objectView.itemGapInPixels}px`;
 
     const replaceWith = (object: EverythingObject) => {
         if (!props.setObject) return;
@@ -81,7 +81,7 @@ export default (props: {
     ) => {
         // Deleting a child replaces it with the empty object instead of
         // removing the if node.
-        props.setObject?.({...props.block, [key]: newObject ?? defaultObject});
+        props.setObject?.({...props.node, [key]: newObject ?? defaultObject});
     };
 
     return (
@@ -90,11 +90,10 @@ export default (props: {
                 indentLeft={false}
                 parentObjectLayoutMode={layoutMode()}
                 replaceParentWithThis={
-                    props.setObject
-                    && (() => replaceWith(props.block.condition))
+                    props.setObject && (() => replaceWith(props.node.condition))
                 }
                 siblingCount={3}
-                object={props.block.condition}
+                object={props.node.condition}
                 setObject={
                     props.setObject
                     && (newObject => changeChild("condition", newObject))
@@ -109,7 +108,7 @@ export default (props: {
             <div class="flex flex-col items-start" style={{gap: itemGap()}}>
                 <IfBranchRow
                     icon="check"
-                    object={props.block.thenBranch}
+                    object={props.node.thenBranch}
                     path={[...props.path, 1]}
                     widthBudgetInPixels={calculateIfBranchChildWidthBudgetInPixels(
                         props.wholeWidthBudgetInPixels,
@@ -118,7 +117,7 @@ export default (props: {
                     )}
                     replaceParentWithThis={
                         props.setObject
-                        && (() => replaceWith(props.block.thenBranch))
+                        && (() => replaceWith(props.node.thenBranch))
                     }
                     setObject={
                         props.setObject
@@ -130,7 +129,7 @@ export default (props: {
                 />
                 <IfBranchRow
                     icon="x"
-                    object={props.block.otherwiseBranch}
+                    object={props.node.otherwiseBranch}
                     path={[...props.path, 2]}
                     widthBudgetInPixels={calculateIfBranchChildWidthBudgetInPixels(
                         props.wholeWidthBudgetInPixels,
@@ -139,7 +138,7 @@ export default (props: {
                     )}
                     replaceParentWithThis={
                         props.setObject
-                        && (() => replaceWith(props.block.otherwiseBranch))
+                        && (() => replaceWith(props.node.otherwiseBranch))
                     }
                     setObject={
                         props.setObject

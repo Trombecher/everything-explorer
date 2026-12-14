@@ -1,8 +1,8 @@
 import type {FunctionNode, IfNode, LiteralNode} from "@/model/nodes";
 
 import {
-    blockIconWidthInPixels,
     functionParameterNameFieldWidthInPixels,
+    iconWidthInPixels,
 } from "../iconWidths";
 import type {LayoutOptions} from "../options";
 import type {ObjectWidthInPixels} from "./types";
@@ -14,45 +14,45 @@ import {rowLayoutWidth} from "./width";
 const fixedFieldWidthInPixels = 192;
 
 export const functionRowWidth = (
-    block: FunctionNode,
+    node: FunctionNode,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number =>
     rowLayoutWidth(
         [
             functionParameterNameFieldWidthInPixels
-                + options.block.itemGapInPixels
-                + blockIconWidthInPixels.mapsTo,
-            objectWidthInPixels(block.body),
+                + options.objectView.itemGapInPixels
+                + iconWidthInPixels.mapsTo,
+            objectWidthInPixels(node.body),
         ],
         options,
     );
 
 export const literalRowWidth = (
-    block: LiteralNode,
+    node: LiteralNode,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number =>
     rowLayoutWidth(
-        [blockIconWidthInPixels.quote, objectWidthInPixels(block.object)],
+        [iconWidthInPixels.quote, objectWidthInPixels(node.object)],
         options,
     );
 
 export const ifRowWidth = (
-    block: IfNode,
+    node: IfNode,
     options: LayoutOptions,
     objectWidthInPixels: ObjectWidthInPixels,
 ): number =>
     rowLayoutWidth(
         [
-            objectWidthInPixels(block.condition),
+            objectWidthInPixels(node.condition),
             Math.max(
-                blockIconWidthInPixels.check
-                    + options.block.itemGapInPixels
-                    + objectWidthInPixels(block.thenBranch),
-                blockIconWidthInPixels.x
-                    + options.block.itemGapInPixels
-                    + objectWidthInPixels(block.otherwiseBranch),
+                iconWidthInPixels.check
+                    + options.objectView.itemGapInPixels
+                    + objectWidthInPixels(node.thenBranch),
+                iconWidthInPixels.x
+                    + options.objectView.itemGapInPixels
+                    + objectWidthInPixels(node.otherwiseBranch),
             ),
         ],
         options,
@@ -61,8 +61,8 @@ export const ifRowWidth = (
 export const functionSelfRowWidth = (options: LayoutOptions): number =>
     rowLayoutWidth(
         [
-            blockIconWidthInPixels.functionSelf,
-            fixedFieldWidthInPixels + options.block.itemGapInPixels,
+            iconWidthInPixels.functionSelf,
+            fixedFieldWidthInPixels + options.objectView.itemGapInPixels,
         ],
         options,
     );
@@ -70,8 +70,8 @@ export const functionSelfRowWidth = (options: LayoutOptions): number =>
 export const parameterRowWidth = (options: LayoutOptions): number =>
     rowLayoutWidth(
         [
-            blockIconWidthInPixels.x,
-            fixedFieldWidthInPixels + options.block.itemGapInPixels,
+            iconWidthInPixels.x,
+            fixedFieldWidthInPixels + options.objectView.itemGapInPixels,
         ],
         options,
     );

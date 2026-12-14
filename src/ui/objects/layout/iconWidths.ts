@@ -1,10 +1,10 @@
 import {ObjectType} from "@/model";
 import {NodeType} from "@/model/nodes";
 
-import type {BinaryOperationBlock} from "../blocks/binaryOperationAccessors";
-import type {UnaryOperationBlock} from "../blocks/unaryOperationAccessors";
+import type {BinaryOperation} from "../operations/binaryOperation";
+import type {UnaryOperation} from "../operations/unaryOperation";
 
-export const blockIconWidthInPixels = {
+export const iconWidthInPixels = {
     atom: 24,
     atomsWithConstructor: 56,
     atomsWithProperty: 56,
@@ -64,62 +64,62 @@ export const blockIconWidthInPixels = {
  * The width of the icon in front of the single child of a unary operation.
  */
 export const unaryOperationIconWidthInPixels: Record<
-    UnaryOperationBlock["type"],
+    UnaryOperation["type"],
     number
 > = {
-    [NodeType.CompositeFromSet]: blockIconWidthInPixels.compositeFromSet,
+    [NodeType.CompositeFromSet]: iconWidthInPixels.compositeFromSet,
     [NodeType.ConstructionConstructor]:
-        blockIconWidthInPixels.constructionConstructor,
-    [NodeType.ConstructionValue]: blockIconWidthInPixels.constructionValue,
-    [NodeType.HasASetItem]: blockIconWidthInPixels.hasASetItem,
-    [NodeType.IsAtom]: blockIconWidthInPixels.isAtom,
-    [NodeType.IsConstruction]: blockIconWidthInPixels.isConstruction,
-    [NodeType.IsComposite]: blockIconWidthInPixels.isComposite,
-    [NodeType.IsInteger]: blockIconWidthInPixels.isInteger,
-    [NodeType.IsCharacter]: blockIconWidthInPixels.isCharacter,
-    [NodeType.IsText]: blockIconWidthInPixels.isText,
-    [NodeType.IsByte]: blockIconWidthInPixels.isByte,
-    [NodeType.IsBytes]: blockIconWidthInPixels.isBytes,
-    [NodeType.IsNode]: blockIconWidthInPixels.isNode,
-    [NodeType.IsCanonicalList]: blockIconWidthInPixels.isCanonicalList,
-    [NodeType.ListLength]: blockIconWidthInPixels.listLength,
-    [NodeType.Not]: blockIconWidthInPixels.not,
+        iconWidthInPixels.constructionConstructor,
+    [NodeType.ConstructionValue]: iconWidthInPixels.constructionValue,
+    [NodeType.HasASetItem]: iconWidthInPixels.hasASetItem,
+    [NodeType.IsAtom]: iconWidthInPixels.isAtom,
+    [NodeType.IsConstruction]: iconWidthInPixels.isConstruction,
+    [NodeType.IsComposite]: iconWidthInPixels.isComposite,
+    [NodeType.IsInteger]: iconWidthInPixels.isInteger,
+    [NodeType.IsCharacter]: iconWidthInPixels.isCharacter,
+    [NodeType.IsText]: iconWidthInPixels.isText,
+    [NodeType.IsByte]: iconWidthInPixels.isByte,
+    [NodeType.IsBytes]: iconWidthInPixels.isBytes,
+    [NodeType.IsNode]: iconWidthInPixels.isNode,
+    [NodeType.IsCanonicalList]: iconWidthInPixels.isCanonicalList,
+    [NodeType.ListLength]: iconWidthInPixels.listLength,
+    [NodeType.Not]: iconWidthInPixels.not,
     [NodeType.QueryAtomsWithConstructor]:
-        blockIconWidthInPixels.atomsWithConstructor,
-    [NodeType.QueryAtomsWithProperty]: blockIconWidthInPixels.atomsWithProperty,
-    [NodeType.QueryConstructions]: blockIconWidthInPixels.queryConstructions,
-    [NodeType.PropertiesOf]: blockIconWidthInPixels.propertiesOf,
-    [NodeType.SetUnwrap]: blockIconWidthInPixels.unwrap,
+        iconWidthInPixels.atomsWithConstructor,
+    [NodeType.QueryAtomsWithProperty]: iconWidthInPixels.atomsWithProperty,
+    [NodeType.QueryConstructions]: iconWidthInPixels.queryConstructions,
+    [NodeType.PropertiesOf]: iconWidthInPixels.propertiesOf,
+    [NodeType.SetUnwrap]: iconWidthInPixels.unwrap,
 };
 
 /**
  * The width of the icon between the two children of a binary operation.
  */
 export const binaryOperationIconWidthInPixels: Record<
-    BinaryOperationBlock["type"],
+    BinaryOperation["type"],
     number
 > = {
-    [NodeType.Times]: blockIconWidthInPixels.dot,
-    [NodeType.Plus]: blockIconWidthInPixels.plus,
-    [NodeType.Equal]: blockIconWidthInPixels.equals,
-    [NodeType.Less]: blockIconWidthInPixels.lessThan,
-    [NodeType.SetContains]: blockIconWidthInPixels.elementOf,
-    [NodeType.HasProperty]: blockIconWidthInPixels.hasProperty,
-    [NodeType.And]: blockIconWidthInPixels.wedge,
-    [NodeType.Or]: blockIconWidthInPixels.vee,
-    [NodeType.Xor]: blockIconWidthInPixels.xor,
-    [NodeType.SetUnion]: blockIconWidthInPixels.union,
-    [NodeType.SetIntersection]: blockIconWidthInPixels.intersection,
-    [NodeType.SetDifference]: blockIconWidthInPixels.difference,
-    [NodeType.SetFilter]: blockIconWidthInPixels.filter,
-    [NodeType.SetMap]: blockIconWidthInPixels.map,
-    [NodeType.SetEvery]: blockIconWidthInPixels.colon,
-    [NodeType.SetAny]: blockIconWidthInPixels.colon,
-    [NodeType.NewConstruction]: blockIconWidthInPixels.construction,
+    [NodeType.Times]: iconWidthInPixels.dot,
+    [NodeType.Plus]: iconWidthInPixels.plus,
+    [NodeType.Equal]: iconWidthInPixels.equals,
+    [NodeType.Less]: iconWidthInPixels.lessThan,
+    [NodeType.SetContains]: iconWidthInPixels.elementOf,
+    [NodeType.HasProperty]: iconWidthInPixels.hasProperty,
+    [NodeType.And]: iconWidthInPixels.wedge,
+    [NodeType.Or]: iconWidthInPixels.vee,
+    [NodeType.Xor]: iconWidthInPixels.xor,
+    [NodeType.SetUnion]: iconWidthInPixels.union,
+    [NodeType.SetIntersection]: iconWidthInPixels.intersection,
+    [NodeType.SetDifference]: iconWidthInPixels.difference,
+    [NodeType.SetFilter]: iconWidthInPixels.filter,
+    [NodeType.SetMap]: iconWidthInPixels.map,
+    [NodeType.SetEvery]: iconWidthInPixels.colon,
+    [NodeType.SetAny]: iconWidthInPixels.colon,
+    [NodeType.NewConstruction]: iconWidthInPixels.construction,
     [NodeType.QueryConstructionValues]:
-        blockIconWidthInPixels.queryConstructionValues,
-    [NodeType.Call]: blockIconWidthInPixels.call,
-    [ObjectType.Construction]: blockIconWidthInPixels.construction,
+        iconWidthInPixels.queryConstructionValues,
+    [NodeType.Call]: iconWidthInPixels.call,
+    [ObjectType.Construction]: iconWidthInPixels.construction,
 };
 
 /**
@@ -127,11 +127,11 @@ export const binaryOperationIconWidthInPixels: Record<
  * operation, if it has one.
  */
 export const binaryOperationPrefixIconWidthInPixels: Partial<
-    Record<BinaryOperationBlock["type"], number>
+    Record<BinaryOperation["type"], number>
 > = {
-    [NodeType.SetEvery]: blockIconWidthInPixels.prefix,
-    [NodeType.SetAny]: blockIconWidthInPixels.prefix,
-    [NodeType.NewConstruction]: blockIconWidthInPixels.hammer,
+    [NodeType.SetEvery]: iconWidthInPixels.prefix,
+    [NodeType.SetAny]: iconWidthInPixels.prefix,
+    [NodeType.NewConstruction]: iconWidthInPixels.hammer,
 };
 
 /**

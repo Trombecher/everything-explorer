@@ -3,8 +3,8 @@ import {describe, expect, it} from "vitest";
 import {construction, ObjectType, type EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
 
-import {NoObjectAtIndex, ObjectHistory} from "./history";
-import {ObjectSelection} from "./selection";
+import {ObjectSelection} from "../selection";
+import {NoObjectAtIndex, ObjectHistory} from "./objectHistory";
 
 const text = (value: string): EverythingObject => ({
     type: ObjectType.Text,

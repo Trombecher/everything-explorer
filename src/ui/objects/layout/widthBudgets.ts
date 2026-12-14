@@ -5,8 +5,8 @@ import {
 } from "@/model";
 
 import {
-    blockIconWidthInPixels,
     functionParameterNameFieldWidthInPixels,
+    iconWidthInPixels,
 } from "./iconWidths";
 import {calculateLayoutModeOfObject, LayoutMode} from "./layoutMode";
 import type {LayoutOptions} from "./options";
@@ -38,10 +38,10 @@ export const calculateCollectionElementWidthBudgetInPixels = (
             const isNotLastElement = elementIndex < elementCount - 1;
 
             const chrome =
-                layoutOptions.block.blockBorderWidthInPixels * 2
-                + layoutOptions.block.blockPaddingLeftInPixels
-                + layoutOptions.block.blockPaddingRightInPixels
-                + layoutOptions.block.setElementIndentInPixels
+                layoutOptions.objectView.borderWidthInPixels * 2
+                + layoutOptions.objectView.paddingLeftInPixels
+                + layoutOptions.objectView.paddingRightInPixels
+                + layoutOptions.objectView.setElementIndentInPixels
                 + (isNotLastElement ? measureStaticText(",") : 0);
 
             return Math.max(0, widthBudgetInPixelsForCollection - chrome);
@@ -69,9 +69,9 @@ export const calculateFunctionBodyWidthBudgetInPixels = (
     const innerWidthBudgetInPixels = Math.max(
         0,
         widthBudgetInPixelsForFunction
-            - layoutOptions.block.blockBorderWidthInPixels * 2
-            - layoutOptions.block.blockPaddingLeftInPixels
-            - layoutOptions.block.blockPaddingRightInPixels,
+            - layoutOptions.objectView.borderWidthInPixels * 2
+            - layoutOptions.objectView.paddingLeftInPixels
+            - layoutOptions.objectView.paddingRightInPixels,
     );
 
     switch (layoutModeOfFunction) {
@@ -79,32 +79,32 @@ export const calculateFunctionBodyWidthBudgetInPixels = (
             return Math.max(
                 0,
                 innerWidthBudgetInPixels
-                    - layoutOptions.block.itemGapInPixels * 2
-                    - blockIconWidthInPixels.mapsTo
+                    - layoutOptions.objectView.itemGapInPixels * 2
+                    - iconWidthInPixels.mapsTo
                     - functionParameterNameFieldWidthInPixels,
             );
         case LayoutMode.Column:
             return Math.max(
                 0,
                 innerWidthBudgetInPixels
-                    - layoutOptions.block.setElementIndentInPixels,
+                    - layoutOptions.objectView.setElementIndentInPixels,
             );
     }
 };
 
-export const binaryBlockSlotWidthBudgetInPixels = (
-    layoutModeOfBinaryBlock: LayoutMode,
+export const binaryOperationSlotWidthBudgetInPixels = (
+    layoutModeOfBinaryOperation: LayoutMode,
     widthBudgetInPixels: number,
     layoutOptions: LayoutOptions,
 ) => {
-    switch (layoutModeOfBinaryBlock) {
+    switch (layoutModeOfBinaryOperation) {
         case LayoutMode.Column:
             return Math.max(
                 0,
                 widthBudgetInPixels
-                    - layoutOptions.block.blockBorderWidthInPixels * 2
-                    - layoutOptions.block.blockPaddingLeftInPixels
-                    - layoutOptions.block.blockPaddingRightInPixels,
+                    - layoutOptions.objectView.borderWidthInPixels * 2
+                    - layoutOptions.objectView.paddingLeftInPixels
+                    - layoutOptions.objectView.paddingRightInPixels,
             );
         case LayoutMode.Row:
             // See `calculateCollectionElementWidthBudgetInPixels`
@@ -120,9 +120,9 @@ const ifNodeInnerWidthBudgetInPixels = (
     Math.max(
         0,
         widthBudgetInPixels
-            - layoutOptions.block.blockBorderWidthInPixels * 2
-            - layoutOptions.block.blockPaddingLeftInPixels
-            - layoutOptions.block.blockPaddingRightInPixels,
+            - layoutOptions.objectView.borderWidthInPixels * 2
+            - layoutOptions.objectView.paddingLeftInPixels
+            - layoutOptions.objectView.paddingRightInPixels,
     );
 
 export const calculateIfConditionWidthBudgetInPixels = (
@@ -144,8 +144,8 @@ export const calculateIfBranchChildWidthBudgetInPixels = (
         : Math.max(
               0,
               ifNodeInnerWidthBudgetInPixels(widthBudgetInPixels, layoutOptions)
-                  - blockIconWidthInPixels.check
-                  - layoutOptions.block.itemGapInPixels,
+                  - iconWidthInPixels.check
+                  - layoutOptions.objectView.itemGapInPixels,
           );
 
 export const calculateLiteralNodeInnerObjectWidthBudgetInPixels = (
@@ -155,11 +155,11 @@ export const calculateLiteralNodeInnerObjectWidthBudgetInPixels = (
     Math.max(
         0,
         widthBudgetInPixels
-            - layoutOptions.block.blockBorderWidthInPixels * 2
-            - layoutOptions.block.blockPaddingLeftInPixels
-            - layoutOptions.block.blockPaddingRightInPixels
-            - blockIconWidthInPixels.quote
-            - layoutOptions.block.itemGapInPixels,
+            - layoutOptions.objectView.borderWidthInPixels * 2
+            - layoutOptions.objectView.paddingLeftInPixels
+            - layoutOptions.objectView.paddingRightInPixels
+            - iconWidthInPixels.quote
+            - layoutOptions.objectView.itemGapInPixels,
     );
 
 export const calculateNewCollectionChildWidthBudgetInPixels = (
@@ -173,9 +173,9 @@ export const calculateNewCollectionChildWidthBudgetInPixels = (
         : Math.max(
               0,
               widthBudgetInPixels
-                  - layoutOptions.block.blockBorderWidthInPixels * 2
-                  - layoutOptions.block.blockPaddingLeftInPixels
-                  - layoutOptions.block.blockPaddingRightInPixels
-                  - layoutOptions.block.setElementIndentInPixels
+                  - layoutOptions.objectView.borderWidthInPixels * 2
+                  - layoutOptions.objectView.paddingLeftInPixels
+                  - layoutOptions.objectView.paddingRightInPixels
+                  - layoutOptions.objectView.setElementIndentInPixels
                   - (isNotLastChild ? measureStaticText(",") : 0),
           );
