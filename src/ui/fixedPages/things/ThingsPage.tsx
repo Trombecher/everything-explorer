@@ -159,8 +159,8 @@ export default () => {
                     </Loading>
                 </div>
             </div>
-            <Show when={selectedAtom()} keyed>
-                {selectedAtom => (
+            <Show when={selectedAtom()}>
+                {atom => (
                     <>
                         {/*
                          * Negative margin makes the separator occupy the
@@ -201,7 +201,7 @@ export default () => {
                             }}
                         >
                             <PropertiesPanel
-                                selectedAtom={selectedAtom}
+                                selectedAtom={atom()}
                                 close={() => selectAtom(undefined)}
                             />
                         </div>

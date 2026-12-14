@@ -3,7 +3,16 @@ import PlusIcon from "@lucide/solid/icons/plus";
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
 import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
-import {createEffect, createMemo, For, Loading, refresh, Show} from "solid-js";
+import {
+    createDeferred,
+    createEffect,
+    createMemo,
+    For,
+    isPending,
+    Loading,
+    refresh,
+    Show,
+} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
 import {
@@ -48,22 +57,42 @@ type LoadedProperties = {
     readonly values: readonly EverythingObject[];
 };
 
+type PropertiesLoadFailure = {
+    readonly atom: Atom;
+    readonly failure: RequestFailure;
+};
+
+const PropertiesHeading = (props: {readonly atom: Atom}) => {
+    const translate = useTranslate();
+    const name = createAtomName(() => props.atom);
+
+    return (
+        <div class="flex items-center gap-2 py-2 pr-12 pl-2">
+            <TablePropertiesIcon class="shrink-0" />
+            <h2 class="flex min-w-0 items-center gap-1 text-xl font-semibold text-fg-strong">
+                <span class="shrink-0">
+                    {translate(Phrase.PropertiesOf, undefined)}
+                </span>
+                <span class="min-w-0 truncate font-bold text-primary-fg italic">
+                    {name() ?? String(props.atom.value)}
+                </span>
+            </h2>
+        </div>
+    );
+};
+
 export default (props: {
     readonly selectedAtom: Atom;
     readonly close: () => void;
 }) => {
-    const [workspace] = useWorkspaceState();
     const connectionClient = useActiveConnectionClient();
     const isWorkspaceBusy = useIsWorkspaceBusy();
     const translate = useTranslate();
-    const name = createAtomName(() => props.selectedAtom);
 
-    // Keep the previous properties while a connection transition is in flight,
-    // so a switch does not blank the panel and no request reaches the retiring
-    // client. The memo re-runs when the new client identity lands. A retired
-    // failure that slips through is stale work, not a displayable error.
-    const properties = createMemo<
-        LoadedProperties | RequestFailure | undefined
+    // Keep the displayed atom and its properties together while the selection
+    // advances. Wait for the active client before querying after a switch.
+    const properties = createDeferred<
+        LoadedProperties | PropertiesLoadFailure | undefined
     >(async previous => {
         if (isWorkspaceBusy()) return previous;
 
@@ -76,35 +105,22 @@ export default (props: {
 
         if (isRetiredFailure(result)) return previous;
         return isRequestFailure(result)
-            ? result
+            ? {atom, failure: result}
             : {client, atom, values: result};
     });
 
     const propertiesFailure = createMemo(() => {
         const current = properties();
-        return isRequestFailure(current) && !isRetiredFailure(current)
-            ? current
-            : undefined;
+        return current && "failure" in current ? current.failure : undefined;
     });
 
     const loadedProperties = createMemo(() => {
         const current = properties();
-        return isRequestFailure(current) ? undefined : current;
+        return current && "values" in current ? current : undefined;
     });
 
     return (
         <div class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2 corner-superellipse">
-            <div class="flex items-center gap-2 py-2 pr-12 pl-2">
-                <TablePropertiesIcon class="shrink-0" />
-                <h2 class="flex min-w-0 items-center gap-1 text-xl font-semibold text-fg-strong">
-                    <span class="shrink-0">
-                        {translate(Phrase.PropertiesOf, undefined)}
-                    </span>
-                    <span class="min-w-0 truncate font-bold text-primary-fg italic">
-                        {name() ?? String(props.selectedAtom.value)}
-                    </span>
-                </h2>
-            </div>
             <KobalteButton
                 class="absolute top-2 right-2 rounded-2xl p-2 hover:bg-surface-hover"
                 aria-label={translate(Phrase.CloseProperties, undefined)}
@@ -117,13 +133,18 @@ export default (props: {
             </KobalteButton>
 
             <Loading
-                on={[props.selectedAtom, workspace().connectionClient]}
                 fallback={
-                    <p class="px-2 text-sm text-fg-muted">
-                        {translate(Phrase.LoadingProperties, undefined)}
-                    </p>
+                    <>
+                        <PropertiesHeading atom={props.selectedAtom} />
+                        <p class="px-2 text-sm text-fg-muted">
+                            {translate(Phrase.LoadingProperties, undefined)}
+                        </p>
+                    </>
                 }
             >
+                <PropertiesHeading
+                    atom={properties()?.atom ?? props.selectedAtom}
+                />
                 <Show when={propertiesFailure()} keyed>
                     {failure => (
                         <div class="flex flex-col items-start gap-2 px-2">
@@ -137,6 +158,9 @@ export default (props: {
                                 {requestFailureDetail(failure)}
                             </p>
                             <Button
+                                disabled={
+                                    isWorkspaceBusy() || isPending(properties)
+                                }
                                 onClick={() => {
                                     void refresh(properties).catch(() => {});
                                 }}
@@ -152,8 +176,10 @@ export default (props: {
                 <Show when={loadedProperties()}>
                     {loaded => (
                         <PropertiesContent
-                            selectedAtom={props.selectedAtom}
                             properties={loaded()}
+                            readOnly={
+                                isWorkspaceBusy() || isPending(properties)
+                            }
                         />
                     )}
                 </Show>
@@ -163,8 +189,8 @@ export default (props: {
 };
 
 const PropertiesContent = (props: {
-    readonly selectedAtom: Atom;
     readonly properties: LoadedProperties;
+    readonly readOnly: boolean;
 }) => {
     const [workspace] = useWorkspaceState();
     const translate = useTranslate();
@@ -173,7 +199,7 @@ const PropertiesContent = (props: {
         error: syncError,
         retrySync,
     } = createPropertySync(
-        () => props.selectedAtom,
+        () => props.properties.atom,
         () => props.properties.values,
     );
 
@@ -185,11 +211,7 @@ const PropertiesContent = (props: {
     createEffect(
         () => {
             const {client, atom} = props.properties;
-            if (
-                client !== workspace().connectionClient
-                || atom.value !== props.selectedAtom.value
-            )
-                return undefined;
+            if (client !== workspace().connectionClient) return undefined;
 
             return {
                 client,
@@ -229,6 +251,7 @@ const PropertiesContent = (props: {
         <div
             class="flex min-h-0 grow flex-col gap-2"
             ref={element => (focusContainer = element)}
+            inert={props.readOnly}
             tabindex={0}
             onKeyDown={event => {
                 handleHistoryKeyDown(event, history());
@@ -267,7 +290,7 @@ const PropertiesContent = (props: {
                         {translate(Phrase.AddProperty, undefined)}
                     </span>
                 </Button>
-                <CopyAtomIdButton atom={props.selectedAtom} />
+                <CopyAtomIdButton atom={props.properties.atom} />
             </div>
 
             <Show when={syncError()}>

@@ -54,17 +54,16 @@ const FixedPageHost = (props: {readonly page: FixedPageType}) => {
 /**
  * Renders the current page: either a fixed page or a tab page.
  *
- * The page is a single state field, so this component only dispatches on its
- * discriminant. Fixed pages come from the registry, which keeps their labels,
- * icons, components and optional-view metadata in one place.
+ * Key fixed pages by type so local page state, such as the Things search text,
+ * can change without remounting the view. Key tab pages by their id.
  */
 export default (props: {readonly page: Page}) => (
     <Switch>
         <Match when={tabPageIdOf(props.page)} keyed>
             {id => <TabPagePane id={id} />}
         </Match>
-        <Match when={fixedPageOf(props.page)} keyed>
-            {page => <FixedPageHost page={page.type} />}
+        <Match<FixedPageType> when={fixedPageOf(props.page)?.type} keyed>
+            {(type: FixedPageType) => <FixedPageHost page={type} />}
         </Match>
     </Switch>
 );
