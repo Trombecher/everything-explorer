@@ -20,6 +20,7 @@ import {
     minutesOfLocalTime,
     TIMELINE_HOUR_HEIGHT,
     TIMELINE_HOURS,
+    TIMELINE_PADDING,
     timelineBlocksFor,
     timelineTopForMinutes,
 } from "./timeline";
@@ -58,6 +59,14 @@ export default (props: {
         Array.from({length: TIMELINE_HOURS}, (_, hour) =>
             hourLabelFor(props.locale, props.date, hour),
         ),
+    );
+
+    /**
+     * The label on the closing line of the timeline: midnight of the day after
+     * the displayed one.
+     */
+    const lastHourLabel = createMemo(() =>
+        hourLabelFor(props.locale, props.date, TIMELINE_HOURS),
     );
 
     const blocks = createMemo(() =>
@@ -195,7 +204,11 @@ export default (props: {
                 }}
                 class="min-h-0 grow scrollbar-none overflow-y-auto"
             >
-                <div class="flex">
+                {/*
+                 * The padding from the timeline model gives the first and last
+                 * labels room; continuing blocks reach through it to the edge.
+                 */}
+                <div class="flex" style={{padding: `${TIMELINE_PADDING}px 0`}}>
                     <div class="flex w-12 shrink-0 flex-col">
                         <For each={hourLabels()}>
                             {label => (
@@ -211,6 +224,11 @@ export default (props: {
                                 </div>
                             )}
                         </For>
+                        <div class="relative shrink-0">
+                            <span class="absolute top-0 right-1 -translate-y-1/2 text-[0.6875rem] text-fg-subtle">
+                                {lastHourLabel()}
+                            </span>
+                        </div>
                     </div>
 
                     <div class="relative grow border-l border-line-subtle">
@@ -224,12 +242,21 @@ export default (props: {
                                 />
                             )}
                         </For>
+                        <div class="absolute inset-x-0 top-full h-px bg-line-subtle" />
 
                         <For each={blocks()}>
                             {block => (
                                 <button
                                     type="button"
-                                    class="absolute z-10 flex cursor-pointer flex-col justify-start overflow-hidden rounded-lg border border-primary/40 bg-primary-subtle px-1.5 py-0.5 text-left text-xs text-primary-fg hover:bg-surface-hover"
+                                    class={[
+                                        "absolute z-10 flex cursor-pointer flex-col justify-start overflow-hidden rounded-lg border border-primary/40 bg-primary-subtle px-1.5 py-0.5 text-left text-xs text-primary-fg hover:bg-surface-hover",
+                                        block.startsBeforeDay
+                                            ? "rounded-t-none border-t-0"
+                                            : undefined,
+                                        block.endsAfterDay
+                                            ? "rounded-b-none border-b-0"
+                                            : undefined,
+                                    ]}
                                     title={block.event.title}
                                     style={{
                                         top: `${block.top}px`,
@@ -256,7 +283,7 @@ export default (props: {
 
                         <Show when={nowTop() !== undefined}>
                             <div
-                                class="pointer-events-none absolute z-20 h-0.5 bg-danger inset-x-0"
+                                class="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-danger"
                                 style={{top: `${nowTop()}px`}}
                                 aria-hidden="true"
                             >

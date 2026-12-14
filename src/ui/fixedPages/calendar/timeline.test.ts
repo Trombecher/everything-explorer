@@ -6,6 +6,7 @@ import type {CalendarEvent} from "./model";
 import {rationalOfLocalDate} from "./model";
 import {
     minutesOfLocalTime,
+    TIMELINE_EDGE_OVERHANG,
     TIMELINE_HEIGHT,
     TIMELINE_HOUR_HEIGHT,
     timelineBlocksFor,
@@ -141,8 +142,111 @@ describe("timelineBlocksFor", () => {
 
         expect(block?.startMinutes).toBe(0);
         expect(block?.endMinutes).toBe(24 * 60);
-        expect(block?.top).toBe(0);
-        expect(block?.height).toBe(TIMELINE_HEIGHT);
+        expect(block?.top).toBe(-TIMELINE_EDGE_OVERHANG);
+        expect(block?.height).toBe(
+            TIMELINE_HEIGHT + 2 * TIMELINE_EDGE_OVERHANG,
+        );
+        expect(block?.startsBeforeDay).toBe(true);
+        expect(block?.endsAfterDay).toBe(true);
+    });
+
+    it("opens only the sides that continue beyond the day", () => {
+        const [fromPrevious] = timelineBlocksFor(
+            [
+                eventOn(
+                    "Night shift",
+                    new Date(2026, 0, 4, 22),
+                    new Date(2026, 0, 5, 10),
+                ),
+            ],
+            day,
+        );
+        const [intoNext] = timelineBlocksFor(
+            [
+                eventOn(
+                    "Night shift",
+                    new Date(2026, 0, 5, 22),
+                    new Date(2026, 0, 6, 10),
+                ),
+            ],
+            day,
+        );
+
+        expect(fromPrevious?.startsBeforeDay).toBe(true);
+        expect(fromPrevious?.endsAfterDay).toBe(false);
+        expect(intoNext?.startsBeforeDay).toBe(false);
+        expect(intoNext?.endsAfterDay).toBe(true);
+    });
+
+    it("overhangs the midnight line only on continuing sides", () => {
+        const [fromPrevious] = timelineBlocksFor(
+            [
+                eventOn(
+                    "Night shift",
+                    new Date(2026, 0, 4, 22),
+                    new Date(2026, 0, 5, 10),
+                ),
+            ],
+            day,
+        );
+        const [intoNext] = timelineBlocksFor(
+            [
+                eventOn(
+                    "Night shift",
+                    new Date(2026, 0, 5, 22),
+                    new Date(2026, 0, 6, 10),
+                ),
+            ],
+            day,
+        );
+        const [closed] = timelineBlocksFor(
+            [
+                eventOn(
+                    "Wrap up",
+                    new Date(2026, 0, 5, 22),
+                    new Date(2026, 0, 6, 0),
+                ),
+            ],
+            day,
+        );
+
+        expect(fromPrevious?.top).toBe(-TIMELINE_EDGE_OVERHANG);
+        expect(fromPrevious?.height).toBe(
+            10 * TIMELINE_HOUR_HEIGHT + TIMELINE_EDGE_OVERHANG,
+        );
+        expect(intoNext?.top).toBe(22 * TIMELINE_HOUR_HEIGHT);
+        expect(intoNext?.height).toBe(
+            2 * TIMELINE_HOUR_HEIGHT + TIMELINE_EDGE_OVERHANG,
+        );
+        expect(closed?.top).toBe(22 * TIMELINE_HOUR_HEIGHT);
+        expect(closed?.height).toBe(2 * TIMELINE_HOUR_HEIGHT);
+    });
+
+    it("closes events that touch midnight from inside the day", () => {
+        const [fromMidnight] = timelineBlocksFor(
+            [
+                eventOn(
+                    "Early",
+                    new Date(2026, 0, 5, 0),
+                    new Date(2026, 0, 5, 10),
+                ),
+            ],
+            day,
+        );
+        const [toMidnight] = timelineBlocksFor(
+            [
+                eventOn(
+                    "Late",
+                    new Date(2026, 0, 5, 22),
+                    new Date(2026, 0, 6, 0),
+                ),
+            ],
+            day,
+        );
+
+        expect(fromMidnight?.startsBeforeDay).toBe(false);
+        expect(toMidnight?.endsAfterDay).toBe(false);
+        expect(toMidnight?.endMinutes).toBe(24 * 60);
     });
 
     it("ignores events outside the day", () => {

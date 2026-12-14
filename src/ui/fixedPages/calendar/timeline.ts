@@ -19,6 +19,25 @@ export const TIMELINE_HEIGHT = TIMELINE_HOUR_HEIGHT * TIMELINE_HOURS;
  */
 const TIMELINE_MIN_BLOCK_HEIGHT = 18;
 
+/**
+ * Vertical padding above the first and below the last hour line.
+ *
+ * It leaves room for those labels, which are centered on their line and
+ * otherwise stick out of the scroll area.
+ */
+export const TIMELINE_PADDING = 12;
+
+/**
+ * How far a block reaches past midnight when its event continues on another
+ * day.
+ *
+ * The timeline is padded by {@link TIMELINE_PADDING}, so a continuing block
+ * reaches through that padding to the edge of the visible timeline instead of
+ * stopping short of it. This makes it read as coming from the previous or
+ * running into the next day.
+ */
+export const TIMELINE_EDGE_OVERHANG = TIMELINE_PADDING;
+
 const MINUTES_PER_DAY = TIMELINE_HOURS * 60;
 
 /**
@@ -42,6 +61,11 @@ export const timelineTopForMinutes = (minutes: number): number =>
  * `column` and `columnCount` split overlapping events into side-by-side
  * columns, so concurrent events stay readable instead of stacking on top of
  * each other.
+ *
+ * `startsBeforeDay` and `endsAfterDay` say whether the event reaches beyond the
+ * displayed day. Such a side of the block has no border or rounding, and it
+ * overhangs the midnight line by {@link TIMELINE_EDGE_OVERHANG}, which
+ * distinguishes it from an event that really begins or ends at midnight.
  */
 export type TimelineBlock = {
     readonly event: CalendarEvent;
@@ -51,6 +75,8 @@ export type TimelineBlock = {
     readonly height: number;
     readonly column: number;
     readonly columnCount: number;
+    readonly startsBeforeDay: boolean;
+    readonly endsAfterDay: boolean;
 };
 
 type DraftBlock = {
@@ -61,6 +87,8 @@ type DraftBlock = {
     height: number;
     column: number;
     columnCount: number;
+    startsBeforeDay: boolean;
+    endsAfterDay: boolean;
 };
 
 /**
@@ -98,23 +126,31 @@ export const timelineBlocksFor = (
             Math.min(MINUTES_PER_DAY, rawEnd),
         );
 
-        const height = Math.max(
+        const startsBeforeDay = startMs < dayStartMs;
+        const endsAfterDay = endMs > dayEndMs;
+
+        const baseHeight = Math.max(
             TIMELINE_MIN_BLOCK_HEIGHT,
             timelineTopForMinutes(endMinutes - startMinutes),
         );
-        const top = Math.min(
+        const baseTop = Math.min(
             timelineTopForMinutes(startMinutes),
-            Math.max(0, TIMELINE_HEIGHT - height),
+            Math.max(0, TIMELINE_HEIGHT - baseHeight),
         );
+
+        const overhangBefore = startsBeforeDay ? TIMELINE_EDGE_OVERHANG : 0;
+        const overhangAfter = endsAfterDay ? TIMELINE_EDGE_OVERHANG : 0;
 
         drafts.push({
             event,
             startMinutes,
             endMinutes,
-            top,
-            height,
+            top: baseTop - overhangBefore,
+            height: baseHeight + overhangBefore + overhangAfter,
             column: 0,
             columnCount: 1,
+            startsBeforeDay,
+            endsAfterDay,
         });
     }
 
