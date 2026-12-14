@@ -4,50 +4,59 @@ import {
     createMemo,
     createSignal,
     onSettled,
-    untrack,
 } from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
-import {
-    isRequestFailure,
-    isRetiredFailure,
-    type RequestFailure,
-} from "@/connect/errors";
-import {useIsWorkspaceBusy, useWorkspaceState} from "@/context";
+import {isRetiredFailure, type RequestFailure} from "@/connect/errors";
+import {useActiveConnectionClient, useIsWorkspaceBusy} from "@/context";
 import {type EverythingObject, normalizeObject} from "@/model";
 import type {Atom} from "@/model/atoms";
 import {ObjectHistory} from "@/ui/objects/history";
 
 import {statementChange} from "./statementChange";
 
-export const createPropertySync = (
-    selectedAtom: () => Atom,
-    properties: Accessor<readonly EverythingObject[]>,
+type Properties = readonly EverythingObject[];
+
+type PropertyEditor = {
+    readonly history: ObjectHistory;
+    readonly client: ConnectionClient;
+    readonly atom: Atom;
+    observed: Properties;
+    confirmed: Properties;
+    pending?: Properties;
+    writing: boolean;
+};
+
+const writesByClient = new WeakMap<
+    ConnectionClient,
+    Map<bigint, Promise<void>>
+>();
+
+/**
+ * Reopening the panel must read after any edits still draining from the
+ * previous editor. A different atom or client can load independently.
+ */
+export const waitForPropertyWrites = async (
+    client: ConnectionClient,
+    atom: Atom,
 ) => {
-    const [workspace] = useWorkspaceState();
+    const writes = writesByClient.get(client);
+    let writing = writes?.get(atom.value);
+    while (writing !== undefined) {
+        await writing;
+        writing = writes?.get(atom.value);
+    }
+};
+
+export const createPropertySync = (
+    selectedAtom: Accessor<Atom>,
+    properties: Accessor<Properties>,
+) => {
+    const connectionClient = useActiveConnectionClient();
     const isWorkspaceBusy = useIsWorkspaceBusy();
 
-    const clientAndAtom = () => {
-        const connectionClient = workspace().connectionClient;
-        return (
-            connectionClient && {connectionClient, selectedAtom: selectedAtom()}
-        );
-    };
-
-    /**
-     * All properties share one selection and one edit history.
-     *
-     * Selection paths start with the property index, so at most one property
-     * can be selected at a time.
-     *
-     * The history follows the loaded properties: a changed source starts a
-     * fresh history seeded with the new objects, while edits, undo/redo and
-     * selection changes operate on the same instance between loads.
-     *
-     * Seeding normalizes once, so freshly loaded knowledge is shown in its best
-     * representation. Later edits replace individual objects and never
-     * normalize, so a raw object stays raw while it is edited.
-     */
+    // A changed source starts a fresh history. Normalize only the loaded
+    // properties so edits retain their chosen representation.
     const history = createMemo(
         () =>
             new ObjectHistory(
@@ -55,237 +64,141 @@ export const createPropertySync = (
             ),
     );
 
-    /**
-     * The error of the last failed sync together with the history it belongs
-     * to.
-     *
-     * A replaced history hides the error, so a source reload needs no clearing
-     * write.
-     */
     const [lastError, setLastError] = createSignal<
-        | {readonly history: ObjectHistory; readonly failure: RequestFailure}
+        | {readonly editor: PropertyEditor; readonly failure: RequestFailure}
         | undefined
     >();
 
-    const syncError = (): RequestFailure | undefined => {
-        const current = lastError();
+    let editor: PropertyEditor | undefined;
+    let disposed = false;
 
-        return current !== undefined && current.history === history()
+    const drain = (current: PropertyEditor) => {
+        if (current.writing || current.pending === undefined) return;
+
+        current.writing = true;
+        const {client, atom} = current;
+        let writes = writesByClient.get(client);
+        if (writes === undefined) {
+            writes = new Map();
+            writesByClient.set(client, writes);
+        }
+
+        const tracked = Promise.resolve(writes.get(atom.value)).then(
+            async () => {
+                try {
+                    let failure: RequestFailure | undefined;
+
+                    while (current.pending !== undefined) {
+                        const target = current.pending;
+                        current.pending = undefined;
+
+                        // Compare with the last acknowledged value after the preceding
+                        // write. An undo to that write's starting value may still need
+                        // a compensating request.
+                        const changes = statementChange(
+                            current.confirmed,
+                            target,
+                        );
+                        if (
+                            changes.add.length === 0
+                            && changes.remove.length === 0
+                        ) {
+                            failure = undefined;
+                            continue;
+                        }
+
+                        failure =
+                            (await client.changeStatements(atom, changes))
+                            ?? undefined;
+                        if (isRetiredFailure(failure)) {
+                            current.pending = undefined;
+                            return;
+                        }
+
+                        if (failure === undefined) current.confirmed = target;
+                    }
+
+                    if (!disposed && editor === current) {
+                        setLastError(
+                            failure === undefined
+                                ? undefined
+                                : {editor: current, failure},
+                        );
+                    }
+                } finally {
+                    current.writing = false;
+                    if (writes.get(atom.value) === tracked)
+                        writes.delete(atom.value);
+                }
+            },
+        );
+        writes.set(atom.value, tracked);
+    };
+
+    createEffect(
+        () => {
+            const current = history();
+            return {
+                history: current,
+                objects: current.objects(),
+                client: connectionClient(),
+                atom: selectedAtom(),
+                busy: isWorkspaceBusy(),
+            };
+        },
+        ({history: current, objects, client, atom, busy}) => {
+            if (client === undefined) return;
+
+            if (editor?.history !== current) {
+                editor = {
+                    history: current,
+                    client,
+                    atom,
+                    observed: objects,
+                    confirmed: objects,
+                    writing: false,
+                };
+                return;
+            }
+
+            // A switch can retain the old property list while the new query
+            // loads. Those edits still belong to the client that loaded it.
+            if (editor.client !== client || editor.atom.value !== atom.value)
+                return;
+
+            if (objects !== editor.observed) {
+                editor.observed = objects;
+                editor.pending = objects;
+            }
+
+            if (!busy) drain(editor);
+        },
+    );
+
+    onSettled(() => () => {
+        disposed = true;
+        // Accepted edits retain their original target after the editor closes.
+        // A retired client rejects any further writes to that target.
+        if (editor !== undefined) drain(editor);
+    });
+
+    const retrySync = () => {
+        const current = editor;
+        if (disposed || current === undefined || current.history !== history())
+            return;
+        if (connectionClient() !== current.client) return;
+
+        setLastError(undefined);
+        current.pending = current.history.objects();
+        if (!isWorkspaceBusy()) drain(current);
+    };
+
+    const error = () => {
+        const current = lastError();
+        return current?.editor.history === history()
             ? current.failure
             : undefined;
     };
 
-    /**
-     * The object list that is known to match the server. Used to derive the
-     * statements that must be added or removed after every edit.
-     */
-    let syncedObjects: readonly EverythingObject[] = [];
-
-    /**
-     * The latest object list that still has to be sent to the server, or
-     * `undefined` if the server is up to date.
-     *
-     * Only the latest list is kept: if the user edits again while a sync is
-     * running, the older intermediate state is skipped. Syncing the latest
-     * state is enough because the diff is always computed against
-     * `syncedObjects`.
-     */
-    let pendingSync: readonly EverythingObject[] | undefined;
-
-    /**
-     * The client that `pendingSync` was queued against.
-     *
-     * A pending edit must only be sent to the connection it was made on. When
-     * the client identity changes (a switch, reconnect or disconnect), the new
-     * source reload reseeds the history and the pending edit is dropped instead
-     * of being applied to another knowledge base.
-     */
-    let pendingClient: ConnectionClient | undefined;
-
-    let syncInProgress = false;
-
-    /**
-     * Set by the component cleanup. The loop checks it after every await and
-     * stops without writing signals, so a late response from a disposed panel
-     * cannot resurrect the sync or show an error.
-     */
-    let disposed = false;
-
-    const clearPending = () => {
-        pendingSync = undefined;
-        pendingClient = undefined;
-    };
-
-    /**
-     * Reconciles the server with `pendingSync`.
-     *
-     * All requests are serialized through this single async loop. Running them
-     * concurrently would interleave add and remove requests, which can leave
-     * the server with the wrong statements after rapid edit/undo/redo.
-     */
-    const syncProperties = (generation: ObjectHistory) => {
-        if (disposed || syncInProgress) return;
-
-        // Snapshot the active connection and atom: the sync is imperative and
-        // must not make the effect that starts it depend on them.
-        const current = untrack(clientAndAtom);
-        if (!current) {
-            clearPending();
-            return;
-        }
-
-        // Never start a knowledge request while a connection transition is in
-        // flight. The edit stays pending; the idle effect below retries it once
-        // the new client identity has landed.
-        if (untrack(() => workspace().isBusy())) return;
-
-        // A pending edit belongs to the client it was made on. A changed client
-        // means the old one was retired and the source reload will reseed the
-        // history, so do not apply the edit to a different knowledge base.
-        if (
-            pendingSync !== undefined
-            && pendingClient !== current.connectionClient
-        ) {
-            clearPending();
-            return;
-        }
-
-        const {connectionClient, selectedAtom} = current;
-        syncInProgress = true;
-
-        void (async () => {
-            try {
-                while (!disposed && pendingSync) {
-                    const target = pendingSync;
-                    pendingSync = undefined;
-
-                    if (target === syncedObjects) continue;
-
-                    const previous = syncedObjects;
-                    const {add, remove} = statementChange(previous, target);
-
-                    if (add.length > 0 || remove.length > 0) {
-                        const failure = await connectionClient.changeStatements(
-                            selectedAtom,
-                            {add, remove},
-                        );
-
-                        if (isRetiredFailure(failure)) {
-                            // The client was retired by a connection switch, so
-                            // this pass is stale work. Drop the pending edit
-                            // instead of showing an error; the source reload
-                            // after the switch reseeds the history.
-                            clearPending();
-                            return;
-                        }
-
-                        if (isRequestFailure(failure)) {
-                            // Stop this pass. `syncedObjects` still names the
-                            // last state that the server confirmed, so the next
-                            // attempt recomputes the whole diff.
-                            if (!disposed) {
-                                setLastError({history: generation, failure});
-                            }
-                            return;
-                        }
-                    }
-
-                    syncedObjects = target;
-                }
-
-                // The server now matches the editor again.
-                if (!disposed) setLastError(undefined);
-            } finally {
-                syncInProgress = false;
-
-                // An edit that arrived while the failed sync was running is
-                // still pending. Try to sync it instead of dropping it.
-                if (
-                    !disposed
-                    && pendingSync !== undefined
-                    && pendingSync !== syncedObjects
-                ) {
-                    syncProperties(generation);
-                }
-            }
-        })();
-    };
-
-    /**
-     * Retries the failed sync with the current editor state.
-     */
-    const retrySync = () => {
-        if (disposed) return;
-
-        const current = history();
-
-        setLastError(undefined);
-        pendingSync = current.objects();
-        pendingClient = clientAndAtom()?.connectionClient;
-        syncProperties(current);
-    };
-
-    onSettled(() => () => {
-        // Stop the loop after its current request. Signal writes are guarded by
-        // `disposed`; there is no server-side resource to release here.
-        disposed = true;
-        clearPending();
-    });
-
-    /**
-     * Distinguishes a source reload from an editor change.
-     *
-     * A reload replaces the history with one seeded from the server, so its
-     * objects are already in sync. An edit keeps the history and must be sent.
-     */
-    let lastHistory: ObjectHistory | undefined;
-    createEffect(
-        () => {
-            const current = history();
-
-            return {history: current, objects: current.objects()};
-        },
-        ({history: current, objects}) => {
-            const sourceChanged = current !== lastHistory;
-            lastHistory = current;
-
-            if (sourceChanged) {
-                syncedObjects = objects;
-                clearPending();
-                return;
-            }
-
-            if (objects === syncedObjects) return;
-
-            pendingSync = objects;
-            pendingClient = untrack(() => workspace().connectionClient);
-
-            if (untrack(() => workspace().isBusy())) return;
-
-            syncProperties(current);
-        },
-    );
-
-    /**
-     * Retries a queued edit once the connection transition settled.
-     *
-     * The compute only tracks the busy flag; the apply callback is untracked
-     * and starts the sync imperatively. A pending edit from another client is
-     * dropped here because that client has been retired.
-     */
-    createEffect(
-        () => isWorkspaceBusy(),
-        busy => {
-            if (busy || disposed || pendingSync === undefined) return;
-
-            if (pendingClient !== untrack(() => workspace().connectionClient)) {
-                clearPending();
-                return;
-            }
-
-            syncProperties(history());
-        },
-    );
-
-    return {history, error: syncError, retrySync};
+    return {history, error, retrySync};
 };

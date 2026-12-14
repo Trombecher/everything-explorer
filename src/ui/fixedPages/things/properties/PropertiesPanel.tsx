@@ -34,7 +34,7 @@ import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import WidthMeasurer from "@/ui/reuse/WidthMeasurer";
 
 import CopyAtomIdButton from "./CopyAtomIdButton";
-import {createPropertySync} from "./createPropertySync";
+import {createPropertySync, waitForPropertyWrites} from "./createPropertySync";
 import PropertyRow from "./PropertyRow";
 
 /**
@@ -64,7 +64,9 @@ export default (props: {
             const client = connectionClient();
             if (!client) return [];
 
-            const result = await client.propertiesOfObject(props.selectedAtom);
+            const atom = props.selectedAtom;
+            await waitForPropertyWrites(client, atom);
+            const result = await client.propertiesOfObject(atom);
 
             return isRetiredFailure(result) ? (previous ?? []) : result;
         },

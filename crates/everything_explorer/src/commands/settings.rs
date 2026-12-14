@@ -1,6 +1,11 @@
-use std::path::PathBuf;
+use std::{
+    fs,
+    io::Write,
+    path::{Path, PathBuf},
+};
 
 use tauri::{Manager, Theme, WebviewWindow};
+use tempfile::NamedTempFile;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -61,22 +66,60 @@ pub(crate) async fn set_app_settings(
     app: tauri::AppHandle,
     settings: String,
 ) -> Result<(), String> {
-    let parsed: serde_json::Value = serde_json::from_str(&settings)
+    let path = app_settings_path(&app)?;
+    tokio::task::spawn_blocking(move || write_app_settings(&path, &settings))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+fn write_app_settings(path: &Path, settings: &str) -> Result<(), String> {
+    let parsed: serde_json::Value = serde_json::from_str(settings)
         .map_err(|error| format!("app settings must be valid JSON: {error}"))?;
 
     if !parsed.is_object() {
         return Err("app settings must be a JSON object".to_owned());
     }
 
-    let path = app_settings_path(&app)?;
+    let parent = path.parent().ok_or("app settings path has no parent")?;
+    fs::create_dir_all(parent).map_err(|error| error.to_string())?;
 
-    if let Some(parent) = path.parent() {
-        tokio::fs::create_dir_all(parent)
-            .await
-            .map_err(|error| error.to_string())?;
+    // Keep the temporary file on the same filesystem so persist can replace
+    // the previous settings atomically.
+    let mut temporary = NamedTempFile::new_in(parent).map_err(|error| error.to_string())?;
+    temporary
+        .write_all(settings.as_bytes())
+        .and_then(|()| temporary.as_file().sync_all())
+        .map_err(|error| error.to_string())?;
+    temporary.persist(path).map_err(|error| error.to_string())?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn replaces_settings_and_preserves_them_on_invalid_input() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("config").join("settings.json");
+        let latest = r#"{"version":"3"}"#;
+
+        write_app_settings(&path, r#"{"version":"2","clipboard":[]}"#).unwrap();
+        write_app_settings(&path, latest).unwrap();
+        assert!(write_app_settings(&path, "[]").is_err());
+        assert_eq!(fs::read_to_string(path).unwrap(), latest);
     }
 
-    tokio::fs::write(path, settings)
-        .await
-        .map_err(|error| error.to_string())
+    #[test]
+    fn removes_the_temporary_file_if_replacement_fails() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("settings.json");
+        fs::create_dir(&path).unwrap();
+        let existing = path.join("existing");
+        fs::write(&existing, "keep").unwrap();
+
+        assert!(write_app_settings(&path, "{}").is_err());
+        assert_eq!(fs::read_to_string(existing).unwrap(), "keep");
+        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 1);
+    }
 }

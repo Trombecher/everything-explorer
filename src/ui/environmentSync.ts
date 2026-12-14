@@ -9,12 +9,10 @@ import {
     useWorkspaceState,
 } from "@/state/app";
 import {System} from "@/state/common";
-import {
-    localStorageAppStateKey,
-    serializeAppState,
-    type StoredAppState,
-} from "@/state/stored";
+import {localStorageAppStateKey, serializeAppState} from "@/state/stored";
 import {Theme} from "@/state/theme";
+
+import {createSettingsWriter} from "./settingsWriter";
 
 /**
  * Synchronizes the app state with the environment: the persisted workspace, the
@@ -31,36 +29,16 @@ export const createEnvironmentSync = () => {
     const [clipboard] = useClipboardState();
     const [systemTheme] = useSystemTheme();
 
-    // Persistence failures must not stop the reactive system, but they are
-    // still worth seeing in the console.
-    const persist = backend.isApp()
-        ? (state: StoredAppState) => {
-              void backend
-                  .setAppSettings(JSON.stringify(state))
-                  .catch(cause =>
-                      console.error("failed to persist app settings", cause),
-                  );
-          }
-        : (state: StoredAppState) => {
-              try {
+    const persist = createSettingsWriter(
+        backend.isApp()
+            ? state => backend.setAppSettings(JSON.stringify(state))
+            : state =>
                   localStorage.setItem(
                       localStorageAppStateKey,
                       JSON.stringify(state),
-                  );
-              } catch (cause) {
-                  console.error(
-                      "failed to persist app settings in localStorage",
-                      cause,
-                  );
-              }
-          };
-
-    // Coalesce writes within one flush: the effect still serializes on every
-    // tracked change, but only the latest state is persisted. The microtask is
-    // intentionally not cancelled on disposal so that a final pending write is
-    // not lost.
-    let pendingState: StoredAppState | undefined;
-    let writeScheduled = false;
+                  ),
+        cause => console.error("failed to persist app settings", cause),
+    );
 
     createEffect(
         () =>
@@ -69,21 +47,7 @@ export const createEnvironmentSync = () => {
                 preferences: preferences(),
                 clipboard: clipboard(),
             }),
-        state => {
-            pendingState = state;
-            if (writeScheduled) return;
-
-            writeScheduled = true;
-            queueMicrotask(() => {
-                writeScheduled = false;
-
-                const latest = pendingState;
-                pendingState = undefined;
-                if (latest === undefined) return;
-
-                persist(latest);
-            });
-        },
+        persist,
     );
 
     const applyTheme = (theme: Theme) => {
