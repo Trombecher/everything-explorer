@@ -272,10 +272,15 @@ export default (props: {
                                         {block.event.title}
                                     </span>
                                     <span class="block truncate text-[0.6875rem] opacity-80">
-                                        {timeRangeLabelFor(
-                                            props.locale,
-                                            block.event,
-                                        )}
+                                        {block.event.allDay === undefined
+                                            ? timeRangeLabelFor(
+                                                  props.locale,
+                                                  block.event,
+                                              )
+                                            : translate(
+                                                  Phrase.CalendarAllDay,
+                                                  undefined,
+                                              )}
                                     </span>
                                 </button>
                             )}

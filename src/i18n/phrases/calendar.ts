@@ -9,6 +9,17 @@ const CalendarViewNotImplemented = Symbol();
 const CalendarToday = Symbol();
 const CalendarNewEvent = Symbol();
 const CalendarRefresh = Symbol();
+const CalendarAllDay = Symbol();
+const CalendarIcsImport = Symbol();
+const CalendarIcsImporting = Symbol();
+const CalendarIcsImported = Symbol();
+const CalendarIcsSkipped = Symbol();
+const CalendarIcsRejectedFiles = Symbol();
+const CalendarIcsImportFailed = Symbol();
+const CalendarIcsDrop = Symbol();
+const CalendarIcsUntitled = Symbol();
+const CalendarIcsExport = Symbol();
+const CalendarIcsExportFailed = Symbol();
 const CalendarLoadFailed = Symbol();
 const CalendarModelInvalidTitle = Symbol();
 const CalendarModelInvalidDescription = Symbol();
@@ -65,6 +76,17 @@ export const calendarPhrases = {
     CalendarToday,
     CalendarNewEvent,
     CalendarRefresh,
+    CalendarAllDay,
+    CalendarIcsImport,
+    CalendarIcsImporting,
+    CalendarIcsImported,
+    CalendarIcsSkipped,
+    CalendarIcsRejectedFiles,
+    CalendarIcsImportFailed,
+    CalendarIcsDrop,
+    CalendarIcsUntitled,
+    CalendarIcsExport,
+    CalendarIcsExportFailed,
     CalendarLoadFailed,
     CalendarModelInvalidTitle,
     CalendarModelInvalidDescription,
@@ -122,6 +144,17 @@ export type CalendarTranslationArguments = {
     [CalendarToday]: undefined;
     [CalendarNewEvent]: undefined;
     [CalendarRefresh]: undefined;
+    [CalendarAllDay]: undefined;
+    [CalendarIcsImport]: undefined;
+    [CalendarIcsImporting]: undefined;
+    [CalendarIcsImported]: {count: number};
+    [CalendarIcsSkipped]: {count: number};
+    [CalendarIcsRejectedFiles]: {files: string};
+    [CalendarIcsImportFailed]: undefined;
+    [CalendarIcsDrop]: undefined;
+    [CalendarIcsUntitled]: undefined;
+    [CalendarIcsExport]: undefined;
+    [CalendarIcsExportFailed]: undefined;
     [CalendarLoadFailed]: undefined;
     [CalendarModelInvalidTitle]: undefined;
     [CalendarModelInvalidDescription]: undefined;

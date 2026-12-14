@@ -26,6 +26,9 @@ importers:
       fuse.js:
         specifier: 7.6.0-beta.6
         version: 7.6.0-beta.6
+      ical.js:
+        specifier: ^2.2.1
+        version: 2.2.1
       solid-js:
         specifier: ^2.0.5
         version: 2.0.5
@@ -1098,6 +1101,9 @@ packages:
   html-tags@3.3.1:
     resolution: {integrity: sha512-ztqyC3kLto0e9WbNp0aeP+M3kTt+nbaIveGmUxAtZa+8iFgKLUOD4YKM5j+f3QD89bra7UeumolZHKuOXnTmeQ==}
     engines: {node: '>=8'}
+
+  ical.js@2.2.1:
+    resolution: {integrity: sha512-yK/UlPbEs316igb/tjRgbFA8ZV75rCsBJp/hWOatpyaPNlgw0dGDmU+FoicOcwX4xXkeXOkYiOmCqNPFpNPkQg==}
 
   inline-style-parser@0.2.7:
     resolution: {integrity: sha512-Nb2ctOyNR8DqQoR0OwRG95uNWIC0C1lCgf5Naz5H6Ji72KZ8OcFZLz2P5sNgwlyoJ8Yif11oMuYs5pBQa86csA==}
@@ -2183,6 +2189,8 @@ snapshots:
   graceful-fs@4.2.11: {}
 
   html-tags@3.3.1: {}
+
+  ical.js@2.2.1: {}
 
   inline-style-parser@0.2.7: {}
 

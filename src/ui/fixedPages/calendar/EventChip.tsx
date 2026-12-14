@@ -22,7 +22,9 @@ export default (props: {
             }}
         >
             <span class="font-medium">
-                {timeLabelFor(props.locale, props.event)}
+                {props.event.allDay === undefined
+                    ? timeLabelFor(props.locale, props.event)
+                    : translate(Phrase.CalendarAllDay, undefined)}
             </span>{" "}
             <span class="opacity-90">{props.event.title}</span>
             <span class="sr-only">

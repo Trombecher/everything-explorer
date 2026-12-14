@@ -4,6 +4,7 @@ import ChevronLeftIcon from "@lucide/solid/icons/chevron-left";
 import ChevronRightIcon from "@lucide/solid/icons/chevron-right";
 import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
 import TriangleExclamationPointIcon from "@lucide/solid/icons/triangle-exclamation-point";
+import UploadIcon from "@lucide/solid/icons/upload";
 import {
     createEffect,
     createMemo,
@@ -44,9 +45,12 @@ import EventEditor, {
     type EventEditorMode as EventEditorModeType,
 } from "./EventEditor";
 import {monthLabelFor, weekdayLabelsFor} from "./formatting";
+import {InvalidIcsCalendar, parseIcsCalendar} from "./ical";
 import {
     CalendarRuntime,
     CalendarStateKind,
+    type CalendarEventInput,
+    createCalendarEvent,
     createSerialWriteQueue,
 } from "./knowledge";
 import {
@@ -598,10 +602,97 @@ export default () => {
     const canEdit = () =>
         loaded() !== undefined && !modelIsInvalid() && !isWorkspaceBusy();
 
+    let fileInput: HTMLInputElement | undefined;
+    const [draggingFiles, setDraggingFiles] = createSignal(false);
+    const [importResult, setImportResult] = createSignal<{
+        readonly imported: number;
+        readonly skipped: number;
+        readonly rejectedFiles: readonly string[];
+    }>();
+    const importFiles = createAsyncAction(async (files: readonly File[]) => {
+        const client = connectionClient();
+        if (client === undefined || !canEdit()) return;
+
+        setImportResult(undefined);
+        const rejectedFiles: string[] = [];
+        const inputs: CalendarEventInput[] = [];
+        let skipped = 0;
+        for (const file of files) {
+            if (!file.name.toLowerCase().endsWith(".ics")) {
+                rejectedFiles.push(file.name);
+                continue;
+            }
+            const source = await file.text().catch(() => undefined);
+            const parsed =
+                source === undefined
+                    ? InvalidIcsCalendar
+                    : parseIcsCalendar(
+                          source,
+                          translate(Phrase.CalendarIcsUntitled, undefined),
+                      );
+            if (parsed === InvalidIcsCalendar) {
+                rejectedFiles.push(file.name);
+                continue;
+            }
+            for (const input of parsed.events) inputs.push(input);
+            skipped += parsed.skipped;
+        }
+
+        return serialize(async () => {
+            let imported = 0;
+            try {
+                for (const input of inputs) {
+                    if (connectionClient() !== client || isWorkspaceBusy())
+                        break;
+                    const failure = await createCalendarEvent(client, input);
+                    if (failure !== undefined) return failure;
+                    imported += 1;
+                }
+            } finally {
+                if (connectionClient() === client) {
+                    setImportResult({
+                        imported,
+                        skipped: skipped + inputs.length - imported,
+                        rejectedFiles,
+                    });
+                    if (imported > 0) runtime.load(client);
+                }
+            }
+        });
+    }, requestFailureDetail);
+
+    const canImport = () => canEdit() && !importFiles.pending();
+    const dragOver = (event: DragEvent) => {
+        const transfer = event.dataTransfer;
+        if (transfer === null || !transfer.types.includes("Files")) return;
+        event.preventDefault();
+        const allowed = canImport();
+        transfer.dropEffect = allowed ? "copy" : "none";
+        setDraggingFiles(allowed);
+    };
+
+    const drop = (event: DragEvent) => {
+        const transfer = event.dataTransfer;
+        setDraggingFiles(false);
+        if (transfer === null || !transfer.types.includes("Files")) return;
+        event.preventDefault();
+        if (canImport()) void importFiles.run(Array.from(transfer.files));
+    };
+
     return (
         <div
             ref={element => setContainer(element)}
             class="my-2 flex min-h-0 w-full min-w-0 grow gap-3"
+            onDragOver={dragOver}
+            onDragLeave={event => {
+                if (
+                    !(event.relatedTarget instanceof Node)
+                    || !event.currentTarget.contains(event.relatedTarget)
+                ) {
+                    setDraggingFiles(false);
+                }
+            }}
+            onDrop={drop}
         >
             <div
                 class="relative flex min-h-0 min-w-0 grow flex-col overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel corner-superellipse"
@@ -713,6 +804,37 @@ export default () => {
                                     <RefreshCwIcon />
                                 </Button>
                                 <Button
+                                    severity={ButtonSeverity.Secondary}
+                                    class="flex items-center gap-0.5"
+                                    disabled={!canImport()}
+                                    onClick={() => fileInput?.click()}
+                                >
+                                    <UploadIcon />
+                                    <span class="pr-1">
+                                        {translate(
+                                            Phrase.CalendarIcsImport,
+                                            undefined,
+                                        )}
+                                    </span>
+                                </Button>
+                                <input
+                                    ref={element => {
+                                        fileInput = element;
+                                    }}
+                                    type="file"
+                                    accept=".ics,text/calendar"
+                                    multiple
+                                    hidden
+                                    onChange={event => {
+                                        const files = Array.from(
+                                            event.currentTarget.files ?? [],
+                                        );
+                                        event.currentTarget.value = "";
+                                        if (files.length > 0 && canImport())
+                                            void importFiles.run(files);
+                                    }}
+                                />
+                                <Button
                                     class="flex items-center gap-0.5"
                                     disabled={!canEdit()}
                                     onClick={() => openNewEvent()}
@@ -728,6 +850,69 @@ export default () => {
                             </Show>
                         </div>
                     </div>
+
+                    <Show
+                        when={
+                            importFiles.pending()
+                            || importResult() !== undefined
+                            || importFiles.error() !== undefined
+                        }
+                    >
+                        <div class="space-y-1 px-4 py-2 text-sm text-fg-muted">
+                            <Show when={importFiles.pending()}>
+                                <p role="status">
+                                    {translate(
+                                        Phrase.CalendarIcsImporting,
+                                        undefined,
+                                    )}
+                                </p>
+                            </Show>
+                            <Show when={importResult()} keyed>
+                                {result => (
+                                    <div role="status">
+                                        <p>
+                                            {translate(
+                                                Phrase.CalendarIcsImported,
+                                                {count: result.imported},
+                                            )}
+                                        </p>
+                                        <Show when={result.skipped > 0}>
+                                            <p>
+                                                {translate(
+                                                    Phrase.CalendarIcsSkipped,
+                                                    {count: result.skipped},
+                                                )}
+                                            </p>
+                                        </Show>
+                                        <Show
+                                            when={
+                                                result.rejectedFiles.length > 0
+                                            }
+                                        >
+                                            <p>
+                                                {translate(
+                                                    Phrase.CalendarIcsRejectedFiles,
+                                                    {
+                                                        files: result.rejectedFiles.join(
+                                                            ", ",
+                                                        ),
+                                                    },
+                                                )}
+                                            </p>
+                                        </Show>
+                                    </div>
+                                )}
+                            </Show>
+                            <Show when={importFiles.error()}>
+                                {error => (
+                                    <ErrorNotice
+                                        error={error()}
+                                        title={Phrase.CalendarIcsImportFailed}
+                                    />
+                                )}
+                            </Show>
+                        </div>
+                    </Show>
 
                     <div class="flex min-h-0 grow flex-col">
                         <Switch>
@@ -844,6 +1029,11 @@ export default () => {
                         </Switch>
                     </div>
                 </div>
+                <Show when={draggingFiles() && canImport()}>
+                    <div class="pointer-events-none absolute inset-0 z-30 grid place-items-center border-2 border-dashed border-primary bg-surface-panel/90 text-lg font-medium text-fg">
+                        {translate(Phrase.CalendarIcsDrop, undefined)}
+                    </div>
+                </Show>
             </div>
 
             <Show when={dayPanelDay()} keyed>

@@ -21,6 +21,32 @@ export type CalendarEvent = {
     readonly title: string;
     readonly start: Rational;
     readonly end: Rational;
+    readonly allDay?: CalendarDateRange;
+};
+
+export type CalendarDateRange = {readonly start: string; readonly end: string};
+
+/**
+ * Resolves an ISO calendar date at midnight in the viewer's time zone.
+ */
+export const localDateOfCalendarDate = (value: string): Date | undefined => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+    const utc = new Date(`${value}T00:00:00Z`);
+    if (
+        !Number.isFinite(utc.getTime())
+        || !utc.toISOString().startsWith(value)
+    ) {
+        return undefined;
+    }
+
+    const local = new Date(0);
+    local.setFullYear(
+        utc.getUTCFullYear(),
+        utc.getUTCMonth(),
+        utc.getUTCDate(),
+    );
+    local.setHours(0, 0, 0, 0);
+    return local;
 };
 
 export namespace CalendarMalformedReason {
@@ -192,15 +218,49 @@ export const parseCalendarEvent = (
     if (ends.length === 0) return malformed(CalendarMalformedReason.MissingEnd);
     if (ends.length > 1) return malformed(CalendarMalformedReason.AmbiguousEnd);
 
-    const start = temporalValueOf(starts[0]?.value);
+    const startValue = starts[0]?.value;
+    const endValue = ends[0]?.value;
+    const startDate =
+        startValue?.type === ObjectType.Text
+            ? localDateOfCalendarDate(startValue.text)
+            : undefined;
+    const endDate =
+        endValue?.type === ObjectType.Text
+            ? localDateOfCalendarDate(endValue.text)
+            : undefined;
+    const allDay =
+        startDate !== undefined
+        && endDate !== undefined
+        && startValue?.type === ObjectType.Text
+        && endValue?.type === ObjectType.Text
+            ? {start: startValue.text, end: endValue.text}
+            : undefined;
+    const start =
+        startDate === undefined
+            ? temporalValueOf(startValue)
+            : rationalOfLocalDate(startDate);
     if (start === undefined) {
         return malformed(CalendarMalformedReason.InvalidStart);
     }
 
-    const end = temporalValueOf(ends[0]?.value);
+    const end =
+        endDate === undefined
+            ? temporalValueOf(endValue)
+            : rationalOfLocalDate(endDate);
     if (end === undefined) return malformed(CalendarMalformedReason.InvalidEnd);
 
-    if (compareRational(start, end) === 1) {
+    if ((startDate === undefined) !== (endDate === undefined)) {
+        return malformed(
+            startDate === undefined
+                ? CalendarMalformedReason.InvalidStart
+                : CalendarMalformedReason.InvalidEnd,
+        );
+    }
+
+    if (
+        compareRational(start, end) === 1
+        || (allDay !== undefined && allDay.start >= allDay.end)
+    ) {
         return malformed(CalendarMalformedReason.EndBeforeStart);
     }
 
@@ -214,6 +274,7 @@ export const parseCalendarEvent = (
                     : title,
             start,
             end,
+            ...(allDay === undefined ? {} : {allDay}),
         },
     };
 };
@@ -237,11 +298,16 @@ export const temporalValue = (seconds: Rational): EverythingComposite => ({
     ],
 });
 
-export const startProperty = (seconds: Rational): EverythingObject =>
-    construction(CalendarAtom.StartsAt, temporalValue(seconds));
+const calendarTimeValue = (value: Rational | string): EverythingObject =>
+    typeof value === "string"
+        ? {type: ObjectType.Text, text: value}
+        : temporalValue(value);
 
-export const endProperty = (seconds: Rational): EverythingObject =>
-    construction(CalendarAtom.EndsAt, temporalValue(seconds));
+export const startProperty = (value: Rational | string): EverythingObject =>
+    construction(CalendarAtom.StartsAt, calendarTimeValue(value));
+
+export const endProperty = (value: Rational | string): EverythingObject =>
+    construction(CalendarAtom.EndsAt, calendarTimeValue(value));
 
 export const namePropertyOf = (title: string): EverythingObject =>
     construction(Atom.Name, {type: ObjectType.Text, text: title});

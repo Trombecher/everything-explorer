@@ -319,6 +319,24 @@ export const german = {
     [Phrase.CalendarToday]: () => "Heute",
     [Phrase.CalendarNewEvent]: () => "Neuer Termin",
     [Phrase.CalendarRefresh]: () => "Kalender aktualisieren",
+    [Phrase.CalendarAllDay]: () => "Ganztägig",
+    [Phrase.CalendarIcsImport]: () => ".ics importieren",
+    [Phrase.CalendarIcsImporting]: () =>
+        "Kalenderereignisse werden importiert…",
+    [Phrase.CalendarIcsImported]: ({count}) =>
+        count === 1
+            ? "1 Ereignis importiert."
+            : `${count} Ereignisse importiert.`,
+    [Phrase.CalendarIcsSkipped]: ({count}) =>
+        `${count} Ereignisse oder Serien übersprungen. Serien müssen ein Ende haben und dürfen höchstens 1.000 Termine enthalten.`,
+    [Phrase.CalendarIcsRejectedFiles]: ({files}) =>
+        `Konnten nicht als .ics gelesen werden: ${files}`,
+    [Phrase.CalendarIcsImportFailed]: () => "Kalenderimport abgebrochen",
+    [Phrase.CalendarIcsDrop]: () => ".ics-Dateien zum Importieren hier ablegen",
+    [Phrase.CalendarIcsUntitled]: () => "Unbenanntes Ereignis",
+    [Phrase.CalendarIcsExport]: () => ".ics exportieren",
+    [Phrase.CalendarIcsExportFailed]: () =>
+        "Die Daten dieses Ereignisses können nicht als .ics exportiert werden.",
     [Phrase.CalendarLoadFailed]: () =>
         "Der Kalender konnte nicht aus dieser Wissensbasis geladen werden.",
     [Phrase.CalendarModelInvalidTitle]: () =>

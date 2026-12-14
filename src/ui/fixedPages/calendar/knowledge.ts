@@ -26,6 +26,7 @@ import {
     validateCalendarModel,
 } from "./calendarModel";
 import {
+    type CalendarDateRange,
     type CalendarEvent,
     type CalendarMalformedEvent,
     compareEvents,
@@ -352,6 +353,7 @@ export type CalendarEventInput = {
     readonly title: string;
     readonly start: Rational;
     readonly end: Rational;
+    readonly allDay?: CalendarDateRange;
 };
 
 /**
@@ -388,8 +390,8 @@ export const createCalendarEvent = async (
         {
             add: [
                 namePropertyOf(input.title),
-                startProperty(input.start),
-                endProperty(input.end),
+                startProperty(input.allDay?.start ?? input.start),
+                endProperty(input.allDay?.end ?? input.end),
             ],
             remove: [],
         },
@@ -430,8 +432,8 @@ export const updateCalendarEvent = async (
     }
 
     const add: EverythingObject[] = [
-        startProperty(input.start),
-        endProperty(input.end),
+        startProperty(input.allDay?.start ?? input.start),
+        endProperty(input.allDay?.end ?? input.end),
     ];
 
     if (addName) add.push(namePropertyOf(input.title));

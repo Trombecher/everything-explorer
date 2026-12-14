@@ -1,4 +1,5 @@
 import {Dialog} from "@kobalte/core/dialog";
+import DownloadIcon from "@lucide/solid/icons/download";
 import ExternalLinkIcon from "@lucide/solid/icons/external-link";
 import LoaderCircleIcon from "@lucide/solid/icons/loader-circle";
 import TrashIcon from "@lucide/solid/icons/trash";
@@ -12,6 +13,7 @@ import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 
+import {InvalidIcsExportDate, serializeIcsEvent} from "./ical";
 import {
     calendarEventPropertyCount,
     createCalendarEvent,
@@ -178,6 +180,7 @@ export default (props: {
     const [endTime, setEndTime] = createSignal(timeInputValue(initialEnd));
 
     const [deleteCount, setDeleteCount] = createSignal<number | undefined>();
+    const [exportFailed, setExportFailed] = createSignal(false);
 
     const start = createMemo(() =>
         parseLocalDateTime(startDate(), startTime()),
@@ -233,6 +236,13 @@ export default (props: {
             title: titleText().trim(),
             start: rationalOfLocalDate(startValue),
             end: rationalOfLocalDate(endValue),
+            ...(mode.kind === EventEditorMode.Edit
+            && mode.event.allDay !== undefined
+            && startTime() === timeInputValue(initialStart)
+            && endTime() === timeInputValue(initialEnd)
+            && startDate() < endDate()
+                ? {allDay: {start: startDate(), end: endDate()}}
+                : {}),
         };
 
         const failure = await props.serialize(() =>
@@ -282,6 +292,26 @@ export default (props: {
     }, requestFailureDetail);
 
     const busy = () => save.pending() || remove.pending();
+
+    const exportEvent = () => {
+        if (mode.kind !== EventEditorMode.Edit) return;
+        const source = serializeIcsEvent(mode.event, new Date());
+        setExportFailed(source === InvalidIcsExportDate);
+        if (source === InvalidIcsExportDate) return;
+
+        const url = URL.createObjectURL(
+            new Blob([source], {type: "text/calendar;charset=utf-8"}),
+        );
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        const filename = mode.event.title
+            .replace(/[<>:"/\\|?*\p{Cc}]/gu, "-")
+            .trim()
+            .slice(0, 100);
+        anchor.download = `${filename || mode.event.atom.value}.ics`;
+        anchor.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
 
     return (
         <Dialog
@@ -384,6 +414,14 @@ export default (props: {
                                 title={Phrase.KnowledgeOperationFailed}
                             />
                         )}
+                    </Show>
+                    <Show when={exportFailed()}>
+                        <p role="alert" class="text-sm text-danger-fg">
+                            {translate(
+                                Phrase.CalendarIcsExportFailed,
+                                undefined,
+                            )}
+                        </p>
                     </Show>
 
                     <Show when={mode.kind === EventEditorMode.Edit}>
@@ -490,6 +528,20 @@ export default (props: {
 
                     <div class="mt-1 flex flex-wrap items-center gap-2">
                         <Show when={mode.kind === EventEditorMode.Edit}>
+                            <Button
+                                class="flex items-center gap-0.5"
+                                severity={ButtonSeverity.Secondary}
+                                disabled={busy()}
+                                onClick={exportEvent}
+                            >
+                                <DownloadIcon />
+                                <span class="pr-1">
+                                    {translate(
+                                        Phrase.CalendarIcsExport,
+                                        undefined,
+                                    )}
+                                </span>
+                            </Button>
                             <Button
                                 class="flex items-center gap-0.5"
                                 severity={ButtonSeverity.Secondary}

@@ -308,6 +308,21 @@ export const english = {
     [Phrase.CalendarToday]: () => "Today",
     [Phrase.CalendarNewEvent]: () => "New event",
     [Phrase.CalendarRefresh]: () => "Refresh calendar",
+    [Phrase.CalendarAllDay]: () => "All day",
+    [Phrase.CalendarIcsImport]: () => "Import .ics",
+    [Phrase.CalendarIcsImporting]: () => "Importing calendar events…",
+    [Phrase.CalendarIcsImported]: ({count}) =>
+        count === 1 ? "Imported 1 event." : `Imported ${count} events.`,
+    [Phrase.CalendarIcsSkipped]: ({count}) =>
+        `${count} events or series skipped. Recurring series must end and can contain up to 1,000 occurrences.`,
+    [Phrase.CalendarIcsRejectedFiles]: ({files}) =>
+        `Could not read as .ics: ${files}`,
+    [Phrase.CalendarIcsImportFailed]: () => "Calendar import stopped",
+    [Phrase.CalendarIcsDrop]: () => "Drop .ics files to import events",
+    [Phrase.CalendarIcsUntitled]: () => "Untitled event",
+    [Phrase.CalendarIcsExport]: () => "Export .ics",
+    [Phrase.CalendarIcsExportFailed]: () =>
+        "This event’s dates cannot be exported to .ics.",
     [Phrase.CalendarLoadFailed]: () =>
         "The calendar could not be loaded from this knowledge base.",
     [Phrase.CalendarModelInvalidTitle]: () =>
