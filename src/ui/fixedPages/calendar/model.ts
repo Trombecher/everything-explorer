@@ -1,7 +1,10 @@
 import {
     compareRational,
     construction,
+    type Construction,
+    type EverythingComposite,
     ObjectType,
+    objectsEqual,
     type EverythingObject,
     type Rational,
     rationalObject,
@@ -60,59 +63,65 @@ export type ParsedCalendarEvent =
           readonly event: CalendarMalformedEvent;
       };
 
+const hasConstructor = (
+    property: EverythingObject | undefined,
+    constructor: AtomType,
+): property is Construction =>
+    property?.type === ObjectType.Construction
+    && property.constructor.type === ObjectType.Atom
+    && property.constructor.value === constructor.value;
+
 const constructionsWithConstructor = (
     properties: readonly EverythingObject[],
     constructor: AtomType,
-): EverythingObject[] =>
-    properties.filter(
-        property =>
-            property.type === ObjectType.Construction
-            && property.constructor.type === ObjectType.Atom
-            && property.constructor.value === constructor.value,
+): Construction[] =>
+    properties.filter((property): property is Construction =>
+        hasConstructor(property, constructor),
     );
 
 /**
- * Decodes the option 3 temporal value:
- *
- * `starts_at ·· (date_time_unix ·· ⟨duration ·· <rational seconds>⟩)`.
- *
- * The argument is the top-level `starts_at` (or `ends_at`) construction.
+ * Reads `⟨datetime_unix ·· <rational seconds>⟩` and the original encoding
+ * stored by older versions of the calendar.
  */
 const temporalValueOf = (
-    temporalProperty: EverythingObject | undefined,
+    dateTime: EverythingObject | undefined,
 ): Rational | undefined => {
-    if (
-        temporalProperty === undefined
-        || temporalProperty.type !== ObjectType.Construction
-    ) {
+    if (dateTime?.type === ObjectType.Composite) {
+        const [timestamp] = dateTime.properties;
+        if (
+            dateTime.properties.length !== 1
+            || !hasConstructor(timestamp, CalendarAtom.DateTimeUnix)
+        ) {
+            return undefined;
+        }
+
+        const seconds = rationalValueOf(timestamp.value);
+        if (
+            seconds !== undefined
+            && objectsEqual(timestamp.value, rationalObject(seconds))
+        ) {
+            return seconds;
+        }
+
         return undefined;
     }
 
-    const dateTime = temporalProperty.value;
-
     if (
-        dateTime.type !== ObjectType.Construction
-        || dateTime.constructor.type !== ObjectType.Atom
-        || dateTime.constructor.value !== CalendarAtom.DateTimeUnix.value
+        !hasConstructor(dateTime, CalendarAtom.DateTimeUnix)
+        || dateTime.value.type !== ObjectType.Composite
     ) {
         return undefined;
     }
-
-    const composite = dateTime.value;
-    if (composite.type !== ObjectType.Composite) return undefined;
 
     const durations = constructionsWithConstructor(
-        composite.properties,
-        CalendarAtom.Duration,
+        dateTime.value.properties,
+        CalendarAtom.LegacyDuration,
     );
-    if (durations.length !== 1) return undefined;
+    const [duration] = durations;
 
-    const duration = durations[0];
-    if (duration === undefined || duration.type !== ObjectType.Construction) {
-        return undefined;
-    }
-
-    return rationalValueOf(duration.value);
+    return durations.length === 1 && duration !== undefined
+        ? rationalValueOf(duration.value)
+        : undefined;
 };
 
 /**
@@ -167,12 +176,12 @@ export const parseCalendarEvent = (
     if (ends.length === 0) return malformed(CalendarMalformedReason.MissingEnd);
     if (ends.length > 1) return malformed(CalendarMalformedReason.AmbiguousEnd);
 
-    const start = temporalValueOf(starts[0]);
+    const start = temporalValueOf(starts[0]?.value);
     if (start === undefined) {
         return malformed(CalendarMalformedReason.InvalidStart);
     }
 
-    const end = temporalValueOf(ends[0]);
+    const end = temporalValueOf(ends[0]?.value);
     if (end === undefined) return malformed(CalendarMalformedReason.InvalidEnd);
 
     if (compareRational(start, end) === 1) {
@@ -194,17 +203,14 @@ export const parseCalendarEvent = (
 };
 
 /**
- * The option 3 temporal object:
- *
- * `date_time_unix ·· ⟨duration ·· <rational seconds>⟩`.
+ * A date-time is a composite containing one UNIX epoch duration in seconds.
  */
-export const temporalValue = (seconds: Rational): EverythingObject =>
-    construction(CalendarAtom.DateTimeUnix, {
-        type: ObjectType.Composite,
-        properties: [
-            construction(CalendarAtom.Duration, rationalObject(seconds)),
-        ],
-    });
+export const temporalValue = (seconds: Rational): EverythingComposite => ({
+    type: ObjectType.Composite,
+    properties: [
+        construction(CalendarAtom.DateTimeUnix, rationalObject(seconds)),
+    ],
+});
 
 export const startProperty = (seconds: Rational): EverythingObject =>
     construction(CalendarAtom.StartsAt, temporalValue(seconds));

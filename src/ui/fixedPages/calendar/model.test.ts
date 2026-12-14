@@ -1,11 +1,97 @@
 import {describe, expect, it} from "vitest";
 
+import {construction, ObjectType, rationalObject} from "@/model";
+import {Atom} from "@/model/atoms";
+
+import {CalendarAtom} from "./calendarModel";
 import {
+    CalendarMalformedReason,
+    endProperty,
     localDayKey,
     localMonthParts,
     monthIndexOfLocalDate,
+    parseCalendarEvent,
+    ParsedCalendarEvent,
+    startProperty,
     weeksOfLocalMonth,
 } from "./model";
+
+describe("calendar date-times", () => {
+    const atom = {type: ObjectType.Atom, value: 123n} as const;
+    const start = {numerator: -1n, denominator: 2n};
+    const end = {numerator: 0n, denominator: 1n};
+    const timestamp = construction(
+        CalendarAtom.DateTimeUnix,
+        rationalObject(start),
+    );
+
+    it("writes a closed composite and reads exact epoch durations", () => {
+        expect(startProperty(start)).toEqual(
+            construction(CalendarAtom.StartsAt, {
+                type: ObjectType.Composite,
+                properties: [timestamp],
+            }),
+        );
+        expect(
+            parseCalendarEvent(atom, [startProperty(start), endProperty(end)]),
+        ).toEqual({
+            kind: ParsedCalendarEvent.Event,
+            event: {atom, title: "123", start, end},
+        });
+    });
+
+    it.each([
+        {properties: []},
+        {properties: [Atom.True]},
+        {properties: [timestamp, Atom.True]},
+        {
+            properties: [
+                timestamp,
+                construction(CalendarAtom.DateTimeUnix, Atom.Zero),
+            ],
+        },
+        {properties: [construction(CalendarAtom.DateTimeUnix, Atom.True)]},
+    ])("rejects malformed date-time properties %#", ({properties}) => {
+        expect(
+            parseCalendarEvent(atom, [
+                construction(CalendarAtom.StartsAt, {
+                    type: ObjectType.Composite,
+                    properties,
+                }),
+                endProperty(end),
+            ]),
+        ).toEqual({
+            kind: ParsedCalendarEvent.Malformed,
+            event: {
+                atom,
+                title: undefined,
+                reason: CalendarMalformedReason.InvalidStart,
+            },
+        });
+    });
+
+    it("reads a start saved with the original duration wrapper", () => {
+        const legacyStart = construction(
+            CalendarAtom.StartsAt,
+            construction(CalendarAtom.DateTimeUnix, {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(
+                        CalendarAtom.LegacyDuration,
+                        rationalObject(start),
+                    ),
+                ],
+            }),
+        );
+
+        expect(
+            parseCalendarEvent(atom, [legacyStart, endProperty(end)]),
+        ).toEqual({
+            kind: ParsedCalendarEvent.Event,
+            event: {atom, title: "123", start, end},
+        });
+    });
+});
 
 describe("monthIndexOfLocalDate", () => {
     it("is linear across year boundaries", () => {
