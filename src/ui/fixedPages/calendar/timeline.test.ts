@@ -5,9 +5,11 @@ import {ObjectType} from "@/model";
 import type {CalendarEvent} from "./model";
 import {rationalOfLocalDate} from "./model";
 import {
+    minutesOfLocalTime,
     TIMELINE_HEIGHT,
     TIMELINE_HOUR_HEIGHT,
     timelineBlocksFor,
+    timelineTopForMinutes,
 } from "./timeline";
 
 const eventOn = (
@@ -23,6 +25,41 @@ const eventOn = (
 });
 
 const day = new Date(2026, 0, 5);
+
+describe("timelineTopForMinutes", () => {
+    it("maps a minute of the day onto the hour grid", () => {
+        expect(timelineTopForMinutes(0)).toBe(0);
+        expect(timelineTopForMinutes(9 * 60)).toBe(9 * TIMELINE_HOUR_HEIGHT);
+        expect(timelineTopForMinutes(24 * 60)).toBe(TIMELINE_HEIGHT);
+    });
+
+    it("matches the top of an event block", () => {
+        const [block] = timelineBlocksFor(
+            [
+                eventOn(
+                    "Standup",
+                    new Date(2026, 0, 5, 9, 30),
+                    new Date(2026, 0, 5, 10),
+                ),
+            ],
+            day,
+        );
+
+        expect(block?.top).toBe(
+            timelineTopForMinutes(
+                minutesOfLocalTime(new Date(2026, 0, 5, 9, 30)),
+            ),
+        );
+    });
+});
+
+describe("minutesOfLocalTime", () => {
+    it("includes hours, minutes and seconds", () => {
+        expect(minutesOfLocalTime(new Date(2026, 0, 5, 14, 45, 30))).toBe(
+            14 * 60 + 45.5,
+        );
+    });
+});
 
 describe("timelineBlocksFor", () => {
     it("places an event at its start time with its duration", () => {

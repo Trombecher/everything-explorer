@@ -1,6 +1,13 @@
 import CalendarPlusIcon from "@lucide/solid/icons/calendar-plus";
 import XIcon from "@lucide/solid/icons/x";
-import {createMemo, For, onSettled} from "solid-js";
+import {
+    createMemo,
+    createSignal,
+    For,
+    onCleanup,
+    onSettled,
+    Show,
+} from "solid-js";
 
 import {useTranslate} from "@/context";
 import {Phrase} from "@/i18n/phrases";
@@ -10,12 +17,22 @@ import {dayLabelFor, hourLabelFor, timeRangeLabelFor} from "./formatting";
 import type {CalendarEvent} from "./model";
 import {addLocalDays, localDateOf, localDayKey, startOfLocalDay} from "./model";
 import {
+    minutesOfLocalTime,
     TIMELINE_HOUR_HEIGHT,
     TIMELINE_HOURS,
     timelineBlocksFor,
+    timelineTopForMinutes,
 } from "./timeline";
 
 const MINUTES_PER_HOUR = 60;
+
+/**
+ * How often the current-time indicator is repositioned.
+ *
+ * It sits on a five minute grid, so the bar moves in the same steps as the
+ * clock and no more often than the minute labels change.
+ */
+const NOW_REFRESH_MS = 5 * 60 * 1000;
 
 /**
  * The auxiliary panel for one selected day.
@@ -46,6 +63,37 @@ export default (props: {
     const blocks = createMemo(() =>
         timelineBlocksFor(props.events, props.date),
     );
+
+    const [now, setNow] = createSignal(new Date());
+    let nowTimer: ReturnType<typeof setTimeout> | undefined;
+
+    /**
+     * Realigns the refresh with the next five minute boundary, so a new
+     * position is published right after the wall clock crosses it.
+     */
+    const scheduleNowRefresh = () => {
+        const delay = NOW_REFRESH_MS - (Date.now() % NOW_REFRESH_MS);
+
+        nowTimer = setTimeout(() => {
+            setNow(new Date());
+            scheduleNowRefresh();
+        }, delay);
+    };
+
+    scheduleNowRefresh();
+    onCleanup(() => clearTimeout(nowTimer));
+
+    /**
+     * The offset of the current time, or `undefined` when the panel shows
+     * another day.
+     */
+    const nowTop = createMemo(() => {
+        const current = now();
+
+        if (localDayKey(current) !== localDayKey(props.date)) return undefined;
+
+        return timelineTopForMinutes(minutesOfLocalTime(current));
+    });
 
     /**
      * Opens the timeline at the current time for today, at the first event for
@@ -78,7 +126,7 @@ export default (props: {
                 ? now.getHours() * MINUTES_PER_HOUR + now.getMinutes() - 30
                 : (earliest ?? 8 * MINUTES_PER_HOUR) - 30;
 
-        return Math.max(0, (minutes / MINUTES_PER_HOUR) * TIMELINE_HOUR_HEIGHT);
+        return Math.max(0, timelineTopForMinutes(minutes));
     };
 
     onSettled(() => {
@@ -93,10 +141,10 @@ export default (props: {
 
     return (
         <aside
-            class="flex min-h-0 shrink-0 flex-col gap-3 overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel p-4 corner-superellipse"
+            class="flex min-h-0 shrink-0 flex-col overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel corner-superellipse"
             style={{width: `${props.width}px`}}
         >
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start justify-between gap-2 px-4 pt-4">
                 <div class="min-w-0">
                     <p class="text-xs font-medium tracking-wide text-fg-muted uppercase">
                         {translate(Phrase.CalendarDayPanelTitle, undefined)}
@@ -119,19 +167,35 @@ export default (props: {
                 </Button>
             </div>
 
-            <p class="text-sm text-fg-muted">
-                {translate(Phrase.CalendarDayPanelEventCount, {
-                    count: props.events.length,
-                })}
-            </p>
+            <div class="flex flex-wrap items-center gap-2 px-4 py-3">
+                <Button
+                    class="flex items-center gap-0.5"
+                    disabled={!props.canCreate}
+                    onClick={() => props.onNewEvent(props.date)}
+                >
+                    <CalendarPlusIcon />
+                    <span class="pr-1">
+                        {translate(Phrase.CalendarNewEventOnDay, undefined)}
+                    </span>
+                </Button>
+                <p class="ml-auto text-sm text-fg-muted">
+                    {translate(Phrase.CalendarDayPanelEventCount, {
+                        count: props.events.length,
+                    })}
+                </p>
+            </div>
 
+            {/*
+             * The timeline fills the rest of the panel edge to edge, like the
+             * month grid in the calendar view.
+             */}
             <div
                 ref={element => {
                     timelineScroller = element;
                 }}
-                class="min-h-0 grow scrollbar-none overflow-y-auto rounded-2xl border border-line-subtle"
+                class="min-h-0 grow scrollbar-none overflow-y-auto"
             >
-                <div class="flex pt-2">
+                <div class="flex">
                     <div class="flex w-12 shrink-0 flex-col">
                         <For each={hourLabels()}>
                             {label => (
@@ -165,7 +229,7 @@ export default (props: {
                             {block => (
                                 <button
                                     type="button"
-                                    class="absolute z-10 cursor-pointer overflow-hidden rounded-lg border border-primary/40 bg-primary-subtle px-1.5 py-0.5 text-left text-xs text-primary-fg hover:bg-surface-hover"
+                                    class="absolute z-10 flex cursor-pointer flex-col justify-start overflow-hidden rounded-lg border border-primary/40 bg-primary-subtle px-1.5 py-0.5 text-left text-xs text-primary-fg hover:bg-surface-hover"
                                     title={block.event.title}
                                     style={{
                                         top: `${block.top}px`,
@@ -189,20 +253,19 @@ export default (props: {
                                 </button>
                             )}
                         </For>
+
+                        <Show when={nowTop() !== undefined}>
+                            <div
+                                class="pointer-events-none absolute z-20 h-0.5 bg-danger inset-x-0"
+                                style={{top: `${nowTop()}px`}}
+                                aria-hidden="true"
+                            >
+                                <span class="absolute -top-1 -left-1 size-2 rounded-full bg-danger" />
+                            </div>
+                        </Show>
                     </div>
                 </div>
             </div>
-
-            <Button
-                class="flex items-center gap-0.5 self-start"
-                disabled={!props.canCreate}
-                onClick={() => props.onNewEvent(props.date)}
-            >
-                <CalendarPlusIcon />
-                <span class="pr-1">
-                    {translate(Phrase.CalendarNewEventOnDay, undefined)}
-                </span>
-            </Button>
         </aside>
     );
 };

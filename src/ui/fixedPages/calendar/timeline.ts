@@ -14,7 +14,27 @@ export const TIMELINE_HOURS = 24;
 
 export const TIMELINE_HEIGHT = TIMELINE_HOUR_HEIGHT * TIMELINE_HOURS;
 
+/**
+ * The minimum height of a block, so zero-length events stay clickable.
+ */
+const TIMELINE_MIN_BLOCK_HEIGHT = 18;
+
 const MINUTES_PER_DAY = TIMELINE_HOURS * 60;
+
+/**
+ * Minutes of the local wall clock time of `date`, including seconds.
+ */
+export const minutesOfLocalTime = (date: Date): number =>
+    date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+
+/**
+ * Vertical offset of a minute-of-day position on the timeline.
+ *
+ * Used for block starts and for the current-time indicator, so both line up
+ * with the hour grid.
+ */
+export const timelineTopForMinutes = (minutes: number): number =>
+    (minutes / 60) * TIMELINE_HOUR_HEIGHT;
 
 /**
  * A block placed on one day's timeline.
@@ -42,9 +62,6 @@ type DraftBlock = {
     column: number;
     columnCount: number;
 };
-
-const minutesOfLocalTime = (date: Date): number =>
-    date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
 
 /**
  * Clamps an event's span to `date` and converts it to timeline blocks.
@@ -82,11 +99,11 @@ export const timelineBlocksFor = (
         );
 
         const height = Math.max(
-            18,
-            ((endMinutes - startMinutes) / 60) * TIMELINE_HOUR_HEIGHT,
+            TIMELINE_MIN_BLOCK_HEIGHT,
+            timelineTopForMinutes(endMinutes - startMinutes),
         );
         const top = Math.min(
-            (startMinutes / 60) * TIMELINE_HOUR_HEIGHT,
+            timelineTopForMinutes(startMinutes),
             Math.max(0, TIMELINE_HEIGHT - height),
         );
 
