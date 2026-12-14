@@ -28,6 +28,10 @@ export const CalendarAtom = {
         type: ObjectType.Atom,
         value: 2172449822120037019177578417022438546n,
     },
+    DurationSeconds: {
+        type: ObjectType.Atom,
+        value: 2172753442908669098832357439268661072n,
+    },
     // Retained for reading events saved with the original model.
     LegacyDuration: {
         type: ObjectType.Atom,
@@ -41,7 +45,7 @@ export const CalendarAtom = {
  * It is not stored in the knowledge base. Future versions can add a
  * model-version atom if forward repair is not possible.
  */
-export const CALENDAR_MODEL_VERSION = 2;
+export const CALENDAR_MODEL_VERSION = 3;
 
 /**
  * A property constraint that accepts every subject and every value.
@@ -98,6 +102,11 @@ export const calendarRequirements: readonly CalendarRequirement[] = [
     {
         atom: CalendarAtom.DateTimeUnix,
         name: "datetime_unix",
+        requiredProperties: [propertyConstructorDeclaration()],
+    },
+    {
+        atom: CalendarAtom.DurationSeconds,
+        name: "duration_seconds",
         requiredProperties: [propertyConstructorDeclaration()],
     },
 ];

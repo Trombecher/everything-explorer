@@ -20,12 +20,16 @@ describe("calendar date-times", () => {
     const atom = {type: ObjectType.Atom, value: 123n} as const;
     const start = {numerator: -1n, denominator: 2n};
     const end = {numerator: 0n, denominator: 1n};
-    const timestamp = construction(
-        CalendarAtom.DateTimeUnix,
+    const duration = construction(
+        CalendarAtom.DurationSeconds,
         rationalObject(start),
     );
+    const timestamp = construction(CalendarAtom.DateTimeUnix, {
+        type: ObjectType.Composite,
+        properties: [duration],
+    });
 
-    it("writes a closed composite and reads exact epoch durations", () => {
+    it("writes a nested duration and reads exact epoch seconds", () => {
         expect(startProperty(start)).toEqual(
             construction(CalendarAtom.StartsAt, {
                 type: ObjectType.Composite,
@@ -67,6 +71,56 @@ describe("calendar date-times", () => {
                 title: undefined,
                 reason: CalendarMalformedReason.InvalidStart,
             },
+        });
+    });
+
+    it.each([
+        {properties: []},
+        {properties: [construction(CalendarAtom.LegacyDuration, Atom.Zero)]},
+        {properties: [duration, Atom.True]},
+        {
+            properties: [
+                duration,
+                construction(CalendarAtom.DurationSeconds, Atom.Zero),
+            ],
+        },
+        {properties: [construction(CalendarAtom.DurationSeconds, Atom.True)]},
+    ])("rejects malformed duration properties %#", ({properties}) => {
+        const invalidEnd = construction(CalendarAtom.EndsAt, {
+            type: ObjectType.Composite,
+            properties: [
+                construction(CalendarAtom.DateTimeUnix, {
+                    type: ObjectType.Composite,
+                    properties,
+                }),
+            ],
+        });
+
+        expect(
+            parseCalendarEvent(atom, [startProperty(start), invalidEnd]),
+        ).toEqual({
+            kind: ParsedCalendarEvent.Malformed,
+            event: {
+                atom,
+                title: undefined,
+                reason: CalendarMalformedReason.InvalidEnd,
+            },
+        });
+    });
+
+    it("reads a start saved with rational seconds directly in the datetime", () => {
+        const legacyStart = construction(CalendarAtom.StartsAt, {
+            type: ObjectType.Composite,
+            properties: [
+                construction(CalendarAtom.DateTimeUnix, rationalObject(start)),
+            ],
+        });
+
+        expect(
+            parseCalendarEvent(atom, [legacyStart, endProperty(end)]),
+        ).toEqual({
+            kind: ParsedCalendarEvent.Event,
+            event: {atom, title: "123", start, end},
         });
     });
 

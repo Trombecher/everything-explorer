@@ -79,26 +79,42 @@ const constructionsWithConstructor = (
         hasConstructor(property, constructor),
     );
 
+const singlePropertyValueOf = (
+    object: EverythingObject,
+    constructor: AtomType,
+): EverythingObject | undefined => {
+    if (
+        object.type !== ObjectType.Composite
+        || object.properties.length !== 1
+    ) {
+        return undefined;
+    }
+
+    const [property] = object.properties;
+    return hasConstructor(property, constructor) ? property.value : undefined;
+};
+
 /**
- * Reads `⟨datetime_unix ·· <rational seconds>⟩` and the original encoding
- * stored by older versions of the calendar.
+ * Reads the nested duration and both earlier calendar encodings.
  */
 const temporalValueOf = (
     dateTime: EverythingObject | undefined,
 ): Rational | undefined => {
     if (dateTime?.type === ObjectType.Composite) {
-        const [timestamp] = dateTime.properties;
-        if (
-            dateTime.properties.length !== 1
-            || !hasConstructor(timestamp, CalendarAtom.DateTimeUnix)
-        ) {
-            return undefined;
-        }
+        const duration = singlePropertyValueOf(
+            dateTime,
+            CalendarAtom.DateTimeUnix,
+        );
+        if (duration === undefined) return undefined;
 
-        const seconds = rationalValueOf(timestamp.value);
+        // Earlier datetime composites stored rational seconds directly.
+        const secondsObject =
+            singlePropertyValueOf(duration, CalendarAtom.DurationSeconds)
+            ?? duration;
+        const seconds = rationalValueOf(secondsObject);
         if (
             seconds !== undefined
-            && objectsEqual(timestamp.value, rationalObject(seconds))
+            && objectsEqual(secondsObject, rationalObject(seconds))
         ) {
             return seconds;
         }
@@ -203,12 +219,21 @@ export const parseCalendarEvent = (
 };
 
 /**
- * A date-time is a composite containing one UNIX epoch duration in seconds.
+ * A date-time is a composite containing one duration measured from the UNIX
+ * epoch.
  */
 export const temporalValue = (seconds: Rational): EverythingComposite => ({
     type: ObjectType.Composite,
     properties: [
-        construction(CalendarAtom.DateTimeUnix, rationalObject(seconds)),
+        construction(CalendarAtom.DateTimeUnix, {
+            type: ObjectType.Composite,
+            properties: [
+                construction(
+                    CalendarAtom.DurationSeconds,
+                    rationalObject(seconds),
+                ),
+            ],
+        }),
     ],
 });
 
