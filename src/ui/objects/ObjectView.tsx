@@ -4,10 +4,14 @@ import {useClipboardState} from "@/context";
 import type {EverythingObject} from "@/model";
 import type {DeepReadonly} from "@/util";
 
-import {useLayoutOptions} from "./atoms/atomNames";
 import {handleClipboardKeyDown} from "./editing/clipboardShortcuts";
 import {handleKeyDown} from "./editing/keyboardShortcuts";
-import {calculateLayoutModeOfObject, LayoutMode} from "./layout";
+import {
+    calculateLayoutModeOfObject,
+    defaultLayoutOptions as layoutOptions,
+    LayoutMode,
+    objectStacksItemsInColumnMode,
+} from "./layout";
 import {
     objectInColumnModeIsItemsCenter,
     objectViewBackgroundClass,
@@ -69,17 +73,19 @@ export const ObjectView = (props: {
     readonly indentLeft: boolean;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
     const [clipboard, setClipboard] = useClipboardState();
 
     const preview = useContext(ObjectViewPreviewContext);
 
     const viewOptions = () => layoutOptions.objectView;
 
-    const widthBudget = createMemo(() => props.widthBudgetInPixels);
-
-    const layoutMode = () =>
-        calculateLayoutModeOfObject(props.object, widthBudget(), layoutOptions);
+    const layoutMode = createMemo(() =>
+        calculateLayoutModeOfObject(
+            props.object,
+            props.widthBudgetInPixels,
+            layoutOptions,
+        ),
+    );
 
     return (
         <div
@@ -145,6 +151,7 @@ export const ObjectView = (props: {
                 preview ? "select-text" : "select-none",
                 objectViewBackgroundClass(props.object.type),
                 layoutMode() === LayoutMode.Column
+                && objectStacksItemsInColumnMode(props.object)
                     ? [
                           "flex-col",
                           objectInColumnModeIsItemsCenter(props.object.type)
@@ -158,7 +165,11 @@ export const ObjectView = (props: {
                 object={props.object}
                 path={props.path}
                 setObject={props.setObject}
-                widthBudgetInPixels={widthBudget()}
+                widthBudgetInPixels={
+                    layoutMode() === LayoutMode.Row
+                        ? Infinity
+                        : props.widthBudgetInPixels
+                }
                 layoutMode={layoutMode()}
             />
         </div>

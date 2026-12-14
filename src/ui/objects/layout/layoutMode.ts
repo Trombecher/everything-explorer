@@ -10,9 +10,11 @@ import {calculateRowLayoutWidthOfObject} from "./rowWidth";
  *
  * # Layout Rules Of Objects
  *
- * 1. Every object layout defaults to row mode, switches to column mode if it does
- *    not fit in the available width budget.
- * 2. All children of row mode objects must also be layed out in row mode.
+ * 1. Row mode keeps every descendant in row mode.
+ * 2. If a node with children exceeds its row width budget, column mode lets its
+ *    children choose their own mode within the space available to each.
+ * 3. Unary operations, literals, and set counts keep their horizontal chrome in
+ *    both modes.
  */
 export namespace LayoutMode {
     export const Row = Symbol("LayoutMode.Row");
@@ -20,6 +22,19 @@ export namespace LayoutMode {
 }
 
 export type LayoutMode = typeof LayoutMode.Column | typeof LayoutMode.Row;
+
+/**
+ * Whether the object's own items stack vertically in column mode.
+ */
+export const objectStacksItemsInColumnMode = (
+    object: EverythingObject,
+): boolean =>
+    childCountOfObject(object) >= 2
+    || object.type === NodeType.Function
+    || object.type === NodeType.NewSet
+    || object.type === NodeType.NewComposite
+    || object.type === ObjectType.Composite
+    || object.type === ObjectType.Set;
 
 /**
  * Calculates the layout mode for the given object, width budget and layout
@@ -37,21 +52,13 @@ export const calculateLayoutModeOfObject = (
     }
 
     if (
-        // Collections and new-set / new-composite nodes have delimiters in
-        // addition to their children, and a function has its parameter and
-        // arrow next to its body. Column mode can reduce their width even
-        // with a single child.
-        (childCountOfObject(object) >= 2
-            || object.type === NodeType.Function
-            || object.type === NodeType.NewSet
-            || object.type === NodeType.NewComposite
-            || object.type === ObjectType.Composite
-            || object.type === ObjectType.Set)
+        // A horizontal wrapper can gain space by letting its child use column
+        // mode. Empty collections can still stack their delimiters.
+        (childCountOfObject(object) > 0
+            || objectStacksItemsInColumnMode(object))
         && calculateRowLayoutWidthOfObject(object, layoutOptions)
             > widthBudgetInPixels
     ) {
-        // The object cannot fit its row layout, and column mode can reduce
-        // its width.
         return LayoutMode.Column;
     } else {
         return LayoutMode.Row;

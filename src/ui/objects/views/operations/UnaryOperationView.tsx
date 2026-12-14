@@ -2,10 +2,10 @@ import {dynamicComponent} from "solid-js";
 
 import {defaultObject, type EverythingObject} from "@/model";
 
-import {useLayoutOptions} from "../../atoms/atomNames";
 import {
-    calculateLayoutModeOfObject,
     calculateUnaryOperationOperandWidthBudgetInPixels,
+    LayoutMode,
+    defaultLayoutOptions as layoutOptions,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {
@@ -25,7 +25,6 @@ export default (props: {
         | undefined;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
 
     const Icon = dynamicComponent(
         () => unaryOperationIcon[props.operation.type],
@@ -33,19 +32,12 @@ export default (props: {
 
     const operand = () => operandOf(props.operation);
 
-    const layoutMode = () =>
-        calculateLayoutModeOfObject(
-            props.operation,
-            props.wholeWidthBudgetInPixels,
-            layoutOptions,
-        );
-
     return (
         <>
             <Icon />
             <ObjectView
                 indentLeft={false}
-                parentObjectLayoutMode={layoutMode()}
+                parentObjectLayoutMode={LayoutMode.Row}
                 replaceParentWithThis={
                     props.setObject
                     && (() => {

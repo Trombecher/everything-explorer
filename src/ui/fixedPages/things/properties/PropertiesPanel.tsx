@@ -5,6 +5,7 @@ import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
 import {createEffect, createMemo, For, Loading, refresh, Show} from "solid-js";
 
+import type {ConnectionClient} from "@/connect";
 import {
     isRequestFailure,
     isRetiredFailure,
@@ -20,9 +21,7 @@ import {
 import {Phrase} from "@/i18n/phrases";
 import {defaultObject, type EverythingObject} from "@/model";
 import type {Atom} from "@/model/atoms";
-import {useAtomNames} from "@/ui/objects/atoms/atomNames";
 import {createAtomName} from "@/ui/objects/atoms/createAtomName";
-import {formatAtomNames} from "@/ui/objects/atoms/formatAtomNames";
 import {nameValuesOfProperties} from "@/ui/objects/atoms/nameValues";
 import {NoObjectAtIndex, handleHistoryKeyDown} from "@/ui/objects/history";
 import {
@@ -43,6 +42,12 @@ import PropertyRow from "./PropertyRow";
  */
 const REMOVE_BUTTON_SPACE = 48;
 
+type LoadedProperties = {
+    readonly client: ConnectionClient;
+    readonly atom: Atom;
+    readonly values: readonly EverythingObject[];
+};
+
 export default (props: {
     readonly selectedAtom: Atom;
     readonly close: () => void;
@@ -57,20 +62,23 @@ export default (props: {
     // so a switch does not blank the panel and no request reaches the retiring
     // client. The memo re-runs when the new client identity lands. A retired
     // failure that slips through is stale work, not a displayable error.
-    const properties = createMemo<readonly EverythingObject[] | RequestFailure>(
-        async previous => {
-            if (isWorkspaceBusy()) return previous ?? [];
+    const properties = createMemo<
+        LoadedProperties | RequestFailure | undefined
+    >(async previous => {
+        if (isWorkspaceBusy()) return previous;
 
-            const client = connectionClient();
-            if (!client) return [];
+        const client = connectionClient();
+        if (!client) return undefined;
 
-            const atom = props.selectedAtom;
-            await waitForPropertyWrites(client, atom);
-            const result = await client.propertiesOfObject(atom);
+        const atom = props.selectedAtom;
+        await waitForPropertyWrites(client, atom);
+        const result = await client.propertiesOfObject(atom);
 
-            return isRetiredFailure(result) ? (previous ?? []) : result;
-        },
-    );
+        if (isRetiredFailure(result)) return previous;
+        return isRequestFailure(result)
+            ? result
+            : {client, atom, values: result};
+    });
 
     const propertiesFailure = createMemo(() => {
         const current = properties();
@@ -79,9 +87,9 @@ export default (props: {
             : undefined;
     });
 
-    const loadedProperties = createMemo<readonly EverythingObject[]>(() => {
+    const loadedProperties = createMemo(() => {
         const current = properties();
-        return isRequestFailure(current) ? [] : current;
+        return isRequestFailure(current) ? undefined : current;
     });
 
     return (
@@ -141,11 +149,13 @@ export default (props: {
                         </div>
                     )}
                 </Show>
-                <Show when={!propertiesFailure()}>
-                    <PropertiesContent
-                        selectedAtom={props.selectedAtom}
-                        properties={loadedProperties()}
-                    />
+                <Show when={loadedProperties()}>
+                    {loaded => (
+                        <PropertiesContent
+                            selectedAtom={props.selectedAtom}
+                            properties={loaded()}
+                        />
+                    )}
                 </Show>
             </Loading>
         </div>
@@ -154,18 +164,17 @@ export default (props: {
 
 const PropertiesContent = (props: {
     readonly selectedAtom: Atom;
-    readonly properties: readonly EverythingObject[];
+    readonly properties: LoadedProperties;
 }) => {
     const [workspace] = useWorkspaceState();
     const translate = useTranslate();
-    const atomNames = useAtomNames();
     const {
         history,
         error: syncError,
         retrySync,
     } = createPropertySync(
         () => props.selectedAtom,
-        () => props.properties,
+        () => props.properties.values,
     );
 
     /**
@@ -175,30 +184,22 @@ const PropertiesContent = (props: {
      */
     createEffect(
         () => {
-            // The translation is read in the compute so a language change
-            // updates the cached name, too (the apply callback is untracked).
-            const placeholder = translate(Phrase.ObjectPlaceholder, undefined);
+            const {client, atom} = props.properties;
+            if (
+                client !== workspace().connectionClient
+                || atom.value !== props.selectedAtom.value
+            )
+                return undefined;
 
             return {
-                client: workspace().connectionClient,
-                connectionId: workspace().activeConnectionId(),
-                objects: history().objects(),
-                placeholder,
+                client,
+                atomId: atom.value,
+                values: nameValuesOfProperties(history().objects()),
             };
         },
-        ({client, connectionId, objects, placeholder}) => {
-            if (!client || connectionId === undefined) return;
-
-            const values = nameValuesOfProperties(objects);
-
-            atomNames.setNameValues(client, props.selectedAtom, values);
-            atomNames.setName(
-                connectionId,
-                props.selectedAtom.value,
-                values.length === 0
-                    ? undefined
-                    : formatAtomNames(values, placeholder),
-            );
+        source => {
+            if (!source) return;
+            source.client.setAtomNameValues(source.atomId, source.values);
         },
     );
 

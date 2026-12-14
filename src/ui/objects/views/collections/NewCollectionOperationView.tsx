@@ -1,16 +1,15 @@
 import HammerIcon from "@lucide/solid/icons/hammer";
-import {For} from "solid-js";
+import {createMemo, For} from "solid-js";
 
 import type {EverythingObject} from "@/model";
 import {type NewCompositeNode, type NewSetNode, NodeType} from "@/model/nodes";
 
 import AngleBracketIcon from "../../../icons/sets/AngleBracketIcon";
 import BraceIcon from "../../../icons/sets/BraceIcon";
-import {useLayoutOptions} from "../../atoms/atomNames";
 import {
-    calculateLayoutModeOfObject,
-    calculateNewCollectionChildWidthBudgetInPixels,
+    calculateCollectionChildWidthBudgetInPixels,
     LayoutMode,
+    defaultLayoutOptions as layoutOptions,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
@@ -24,12 +23,12 @@ export default (props: {
     readonly node: NewSetNode | NewCompositeNode;
     readonly path: ObjectSelectionPath;
     readonly wholeWidthBudgetInPixels: number;
+    readonly layoutMode: LayoutMode;
     readonly setObject?:
         | ((newObject: EverythingObject | undefined) => void)
         | undefined;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
 
     const children = () =>
         props.node.type === NodeType.NewSet
@@ -43,20 +42,15 @@ export default (props: {
             ? {...props.node, items: children}
             : {...props.node, properties: children};
 
-    const layoutMode = () =>
-        calculateLayoutModeOfObject(
-            props.node,
+    const childWidthBudget = (hasComma: boolean) =>
+        calculateCollectionChildWidthBudgetInPixels(
             props.wholeWidthBudgetInPixels,
+            props.layoutMode,
             layoutOptions,
+            hasComma,
         );
-
-    const childWidthBudgetInPixels = (index: number) =>
-        calculateNewCollectionChildWidthBudgetInPixels(
-            props.wholeWidthBudgetInPixels,
-            layoutMode(),
-            layoutOptions,
-            index < children().length - 1,
-        );
+    const widthWithComma = createMemo(() => childWidthBudget(true));
+    const widthWithoutComma = createMemo(() => childWidthBudget(false));
 
     const leftDelimiter = () =>
         props.node.type === NodeType.NewSet ? (
@@ -133,8 +127,8 @@ export default (props: {
                 {(child, i) => (
                     <span class="flex items-center">
                         <ObjectView
-                            indentLeft={layoutMode() === LayoutMode.Column}
-                            parentObjectLayoutMode={layoutMode()}
+                            indentLeft={props.layoutMode === LayoutMode.Column}
+                            parentObjectLayoutMode={props.layoutMode}
                             replaceParentWithThis={
                                 props.setObject && (() => replaceWith(child()))
                             }
@@ -145,7 +139,11 @@ export default (props: {
                                 && (newObject => changeChild(i, newObject))
                             }
                             path={[...props.path, i]}
-                            widthBudgetInPixels={childWidthBudgetInPixels(i)}
+                            widthBudgetInPixels={
+                                i < children().length - 1
+                                    ? widthWithComma()
+                                    : widthWithoutComma()
+                            }
                         />
                         {i < children().length - 1 ? "," : ""}
                     </span>

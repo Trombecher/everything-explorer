@@ -1,6 +1,6 @@
 import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import PlayIcon from "@lucide/solid/icons/play";
-import {Match, onSettled, Show, Switch} from "solid-js";
+import {createEffect, Match, Show, Switch} from "solid-js";
 
 import {requestFailureDetail} from "@/connect/errors";
 import {useWorkspaceState, useTranslate} from "@/context";
@@ -83,11 +83,14 @@ export default (props: {readonly runtime: EvaluateRuntime}) => {
      * on every scroll event into the runtime, which outlives this pane, so the
      * pane only has to read it back once after rendering.
      */
-    onSettled(() => {
-        if (scrollContainer === undefined) return;
-
-        scrollContainer.scrollTop = props.runtime.editorScrollTop;
-    });
+    createEffect(
+        () => props.runtime,
+        runtime => {
+            if (scrollContainer !== undefined) {
+                scrollContainer.scrollTop = runtime.editorScrollTop;
+            }
+        },
+    );
 
     createObjectSelectionFocus(
         () => props.runtime.history.objectSelection,

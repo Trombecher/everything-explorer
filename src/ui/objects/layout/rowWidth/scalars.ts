@@ -3,23 +3,15 @@ import {
     type IntegerObject,
     type TextObject,
 } from "@/model";
-import type {Atom} from "@/model/atoms";
 
 import {escapeCharacterForDisplay} from "../../scalarFormatting";
 import {iconWidthInPixels} from "../iconWidths";
-import type {LayoutOptions} from "../options";
+import {atomInputWidthInPixels, type LayoutOptions} from "../options";
 import {measureStaticText, measureText} from "../textMeasurement";
-import {atomNameOf} from "./atomNameRecorder";
 import {rowLayoutWidth} from "./width";
 
-export const atomRowWidth = (atom: Atom, options: LayoutOptions): number => {
-    const name = atomNameOf(options, atom.value);
-
-    return rowLayoutWidth(
-        [iconWidthInPixels.atom, measureText(name ?? String(atom.value))],
-        options,
-    );
-};
+export const atomRowWidth = (options: LayoutOptions): number =>
+    rowLayoutWidth([iconWidthInPixels.atom, atomInputWidthInPixels], options);
 
 export const integerRowWidth = (
     integer: IntegerObject,

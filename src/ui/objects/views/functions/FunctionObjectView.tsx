@@ -3,10 +3,10 @@ import {type FunctionNode} from "@/model/nodes";
 import type {DeepReadonly} from "@/util";
 
 import MapsToIcon from "../../../icons/math/MapsToIcon";
-import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateFunctionBodyWidthBudgetInPixels,
     LayoutMode,
+    defaultLayoutOptions as layoutOptions,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
@@ -29,7 +29,6 @@ export default (props: {
     readonly layoutMode: LayoutMode;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
     const outerEnclosingFunctions = useEnclosingFunctions();
 
     const enclosingFunctionsForBody = () => [

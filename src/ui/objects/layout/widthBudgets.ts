@@ -1,65 +1,10 @@
 import {
-    type EverythingComposite,
-    type EverythingSet,
-    ObjectType,
-} from "@/model";
-
-import {
     functionParameterNameFieldWidthInPixels,
     iconWidthInPixels,
 } from "./iconWidths";
-import {calculateLayoutModeOfObject, LayoutMode} from "./layoutMode";
+import {LayoutMode} from "./layoutMode";
 import type {LayoutOptions} from "./options";
 import {measureStaticText} from "./textMeasurement";
-
-export const calculateCollectionElementWidthBudgetInPixels = (
-    collection: EverythingComposite | EverythingSet,
-    widthBudgetInPixelsForCollection: number,
-    layoutOptions: LayoutOptions,
-    elementIndex: number,
-): number => {
-    switch (
-        calculateLayoutModeOfObject(
-            collection,
-            widthBudgetInPixelsForCollection,
-            layoutOptions,
-        )
-    ) {
-        case LayoutMode.Column: {
-            // ⟨
-            //   property,
-            //   ...
-            // ⟩
-
-            const elementCount =
-                collection.type === ObjectType.Composite
-                    ? collection.properties.length
-                    : collection.items.length;
-            const isNotLastElement = elementIndex < elementCount - 1;
-
-            const chrome =
-                layoutOptions.objectView.borderWidthInPixels * 2
-                + layoutOptions.objectView.paddingLeftInPixels
-                + layoutOptions.objectView.paddingRightInPixels
-                + layoutOptions.objectView.setElementIndentInPixels
-                + (isNotLastElement ? measureStaticText(",") : 0);
-
-            return Math.max(0, widthBudgetInPixelsForCollection - chrome);
-        }
-        case LayoutMode.Row: {
-            // ⟨ property, ... ⟩
-
-            // The layout algorithm has determined that this collection can be
-            // layed out in row mode within the available width budget.
-            //
-            // Under the second rule of object layout, this means that all
-            // descendants must be in row mode and everything fits. Therefore,
-            // we can tell each child, it has infinite space because it can't
-            // exceed this space.
-            return Infinity;
-        }
-    }
-};
 
 export const calculateFunctionBodyWidthBudgetInPixels = (
     widthBudgetInPixelsForFunction: number,
@@ -107,8 +52,7 @@ export const binaryOperationSlotWidthBudgetInPixels = (
                     - layoutOptions.objectView.paddingRightInPixels,
             );
         case LayoutMode.Row:
-            // See `calculateCollectionElementWidthBudgetInPixels`
-            // for why this is chosen.
+            // A row parent already fits with every child in row mode.
             return Infinity;
     }
 };
@@ -162,13 +106,13 @@ export const calculateLiteralNodeInnerObjectWidthBudgetInPixels = (
             - layoutOptions.objectView.itemGapInPixels,
     );
 
-export const calculateNewCollectionChildWidthBudgetInPixels = (
+export const calculateCollectionChildWidthBudgetInPixels = (
     widthBudgetInPixels: number,
-    layoutModeOfNewCollection: LayoutMode,
+    layoutMode: LayoutMode,
     layoutOptions: LayoutOptions,
     isNotLastChild: boolean,
 ): number =>
-    layoutModeOfNewCollection === LayoutMode.Row
+    layoutMode === LayoutMode.Row
         ? Infinity
         : Math.max(
               0,

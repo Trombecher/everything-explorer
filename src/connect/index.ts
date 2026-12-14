@@ -1,7 +1,8 @@
+import {createSignal, type Accessor, type Setter} from "solid-js";
 import z from "zod";
 
 import {ObjectType, type EverythingObject} from "@/model";
-import type {Atom} from "@/model/atoms";
+import {Atom} from "@/model/atoms";
 import {assertNever} from "@/util";
 
 import {
@@ -180,10 +181,20 @@ export class LazyObjectIterator {
     }
 }
 
+type AtomNameValues = readonly EverythingObject[];
+type AtomNameRequest = Promise<AtomNameValues | RequestFailure>;
+
+type AtomNameEntry = {
+    readonly values: Accessor<AtomNameValues | undefined>;
+    readonly setValues: Setter<AtomNameValues | undefined>;
+    request?: AtomNameRequest;
+};
+
 export class ConnectionClient {
     public readonly url: string;
 
     private retired = false;
+    private readonly atomNames = new Map<bigint, AtomNameEntry>();
 
     public constructor(url: string) {
         this.url = url;
@@ -206,6 +217,63 @@ export class ConnectionClient {
      */
     private retiredFailure(): RequestFailure | undefined {
         return this.retired ? {kind: RequestFailure.Retired} : undefined;
+    }
+
+    private atomNameEntry(value: bigint): AtomNameEntry {
+        let entry = this.atomNames.get(value);
+        if (entry === undefined) {
+            const [values, setValues] = createSignal<
+                AtomNameValues | undefined
+            >();
+            entry = {values, setValues};
+            this.atomNames.set(value, entry);
+        }
+        return entry;
+    }
+
+    /**
+     * Reads cached values reactively without requesting them.
+     */
+    public cachedAtomNameValues(value: bigint): AtomNameValues | undefined {
+        return this.atomNameEntry(value).values();
+    }
+
+    /**
+     * Shares one request per atom. Failed requests can be retried.
+     */
+    public loadAtomNameValues(value: bigint): AtomNameRequest {
+        const retired = this.retiredFailure();
+        if (retired !== undefined) return Promise.resolve(retired);
+
+        const entry = this.atomNameEntry(value);
+        if (entry.request !== undefined) return entry.request;
+
+        const atom: Atom = {type: ObjectType.Atom, value};
+        const request = this.constructionValuesOfObject(atom, Atom.Name).then(
+            values => {
+                if (entry.request === request) {
+                    if (isRequestFailure(values)) {
+                        entry.request = undefined;
+                    } else {
+                        entry.setValues(values);
+                    }
+                }
+                return values;
+            },
+        );
+        entry.request = request;
+        return request;
+    }
+
+    /**
+     * Publishes local property edits and supersedes any older request.
+     */
+    public setAtomNameValues(value: bigint, values: AtomNameValues): void {
+        if (this.retired) return;
+
+        const entry = this.atomNameEntry(value);
+        entry.request = Promise.resolve(values);
+        entry.setValues(values);
     }
 
     public async knownAtoms(

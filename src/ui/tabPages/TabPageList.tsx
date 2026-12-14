@@ -2,6 +2,7 @@ import PlusIcon from "@lucide/solid/icons/plus";
 import {createMemo, flush, For, Show} from "solid-js";
 
 import {
+    useActiveConnectionClient,
     useCurrentPage,
     useTabPagesOfActiveConnection,
     useTranslate,
@@ -9,7 +10,7 @@ import {
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {TransitionType, tabPageIdOf, type TabPageId} from "@/state/app";
-import {useAtomNames} from "@/ui/objects/atoms/atomNames";
+import {formatAtomNames} from "@/ui/objects/atoms/formatAtomNames";
 
 import {
     useActivateTabPage,
@@ -30,7 +31,7 @@ import {tabPageTitle} from "./tabPageTitle";
  */
 export default (props: {readonly compact?: boolean}) => {
     const translate = useTranslate();
-    const atomNames = useAtomNames();
+    const connectionClient = useActiveConnectionClient();
     const tabPages = useTabPagesOfActiveConnection();
     const currentPage = useCurrentPage();
     const [, requestTransition] = useWorkspaceState();
@@ -56,10 +57,20 @@ export default (props: {readonly compact?: boolean}) => {
      */
     const titles = createMemo(() => {
         const byId = new Map<TabPageId, string>();
+        const client = connectionClient();
+        const atomName = (value: bigint) => {
+            const names = client?.cachedAtomNameValues(value);
+            return names?.length
+                ? formatAtomNames(
+                      names,
+                      translate(Phrase.ObjectPlaceholder, undefined),
+                  )
+                : undefined;
+        };
 
         for (const page of tabPages()) {
             const title =
-                tabPageTitle(page.runtime.currentObject(), atomNames.name)
+                tabPageTitle(page.runtime.currentObject(), atomName)
                 ?? translate(Phrase.Evaluate, undefined);
 
             byId.set(page.id, title);

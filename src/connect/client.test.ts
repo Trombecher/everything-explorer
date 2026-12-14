@@ -1,3 +1,4 @@
+import {flush} from "solid-js";
 import {afterEach, describe, expect, it, vi} from "vitest";
 
 import {ObjectType, type EverythingObject} from "@/model";
@@ -62,6 +63,10 @@ const requestCalls = (blobId: BlobId): readonly RequestCall[] => [
         name: "constructionValuesOfObject",
         call: client =>
             client.constructionValuesOfObject(textObject, textObject),
+    },
+    {
+        name: "loadAtomNameValues",
+        call: client => client.loadAtomNameValues(Atom.Zero.value),
     },
     {name: "evaluateObject", call: client => client.evaluateObject(textObject)},
     {
@@ -136,6 +141,88 @@ describe("ConnectionClient retirement", () => {
             kind: RequestFailure.Retired,
         });
         expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("ConnectionClient atom names", () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it("shares pending requests and caches empty results per client instance", async () => {
+        const fetchMock = vi.fn(async () => new Response("[]"));
+        vi.stubGlobal("fetch", fetchMock);
+        const client = new ConnectionClient(baseUrl);
+        const reconnected = new ConnectionClient(baseUrl);
+
+        const request = client.loadAtomNameValues(Atom.Zero.value);
+        expect(client.loadAtomNameValues(Atom.Zero.value)).toBe(request);
+        await expect(request).resolves.toEqual([]);
+        flush();
+
+        expect(client.cachedAtomNameValues(Atom.Zero.value)).toEqual([]);
+        await expect(
+            client.loadAtomNameValues(Atom.Zero.value),
+        ).resolves.toEqual([]);
+        expect(
+            reconnected.cachedAtomNameValues(Atom.Zero.value),
+        ).toBeUndefined();
+        await expect(
+            reconnected.loadAtomNameValues(Atom.Zero.value),
+        ).resolves.toEqual([]);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps a local name removal when an older lookup resolves", async () => {
+        const client = new ConnectionClient(baseUrl);
+        let resolveValues: (
+            values: readonly EverythingObject[],
+        ) => void = () => {
+            throw new Error("test setup: no response resolver");
+        };
+        const serverValues = new Promise<readonly EverythingObject[]>(
+            resolve => {
+                resolveValues = resolve;
+            },
+        );
+        vi.spyOn(client, "constructionValuesOfObject").mockReturnValue(
+            serverValues,
+        );
+
+        const request = client.loadAtomNameValues(Atom.Zero.value);
+        client.setAtomNameValues(Atom.Zero.value, []);
+        await expect(
+            client.loadAtomNameValues(Atom.Zero.value),
+        ).resolves.toEqual([]);
+        flush();
+        resolveValues([textObject]);
+        await request;
+        flush();
+
+        expect(client.cachedAtomNameValues(Atom.Zero.value)).toEqual([]);
+    });
+
+    it("retries a failed lookup", async () => {
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValueOnce(new Response(null, {status: 503}))
+            .mockResolvedValueOnce(
+                new Response('[{"type":"text","text":"value"}]'),
+            );
+        vi.stubGlobal("fetch", fetchMock);
+        const client = new ConnectionClient(baseUrl);
+
+        expect(
+            isRequestFailure(await client.loadAtomNameValues(Atom.Zero.value)),
+        ).toBe(true);
+        expect(client.cachedAtomNameValues(Atom.Zero.value)).toBeUndefined();
+        await expect(
+            client.loadAtomNameValues(Atom.Zero.value),
+        ).resolves.toEqual([textObject]);
+        flush();
+        expect(client.cachedAtomNameValues(Atom.Zero.value)).toEqual([
+            textObject,
+        ]);
     });
 });
 

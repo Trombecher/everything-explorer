@@ -123,7 +123,6 @@ const contentByType: Partial<
             path={props.path}
             setObject={props.setObject}
             widthBudgetInPixels={props.widthBudgetInPixels}
-            layoutMode={props.layoutMode}
         />
     )),
     [NodeType.Times]: binaryContent(NodeType.Times),
@@ -163,6 +162,7 @@ const contentByType: Partial<
             node={node()}
             path={props.path}
             wholeWidthBudgetInPixels={props.widthBudgetInPixels}
+            layoutMode={props.layoutMode}
             setObject={props.setObject}
         />
     )),
@@ -171,6 +171,7 @@ const contentByType: Partial<
             node={node()}
             path={props.path}
             wholeWidthBudgetInPixels={props.widthBudgetInPixels}
+            layoutMode={props.layoutMode}
             setObject={props.setObject}
         />
     )),
@@ -243,6 +244,7 @@ const contentByType: Partial<
                 setCollection={props.setObject}
                 path={props.path}
                 widthBudgetInPixels={props.widthBudgetInPixels}
+                layoutMode={props.layoutMode}
             />
         ),
     ),
@@ -252,6 +254,7 @@ const contentByType: Partial<
             setCollection={props.setObject}
             path={props.path}
             widthBudgetInPixels={props.widthBudgetInPixels}
+            layoutMode={props.layoutMode}
         />
     )),
     [ObjectType.Construction]: content(

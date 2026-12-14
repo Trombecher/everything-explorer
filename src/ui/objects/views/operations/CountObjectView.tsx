@@ -1,10 +1,10 @@
 import {defaultObject, type EverythingObject} from "@/model";
 import {type SetCountNode} from "@/model/nodes";
 
-import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateSetCountNodeOperandWidthBudgetInPixels,
-    calculateLayoutModeOfObject,
+    LayoutMode,
+    defaultLayoutOptions as layoutOptions,
 } from "../../layout";
 import {iconWidthInPixels} from "../../layout/iconWidths";
 import ObjectView from "../../ObjectView";
@@ -19,14 +19,6 @@ export default (props: {
         | undefined;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
-
-    const layoutMode = () =>
-        calculateLayoutModeOfObject(
-            props.node,
-            props.wholeWidthBudgetInPixels,
-            layoutOptions,
-        );
 
     const replaceWith = (object: EverythingObject) => {
         if (!props.setObject) return;
@@ -52,7 +44,7 @@ export default (props: {
             />
             <ObjectView
                 indentLeft={false}
-                parentObjectLayoutMode={layoutMode()}
+                parentObjectLayoutMode={LayoutMode.Row}
                 replaceParentWithThis={
                     props.setObject && (() => replaceWith(props.node.inner))
                 }

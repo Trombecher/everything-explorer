@@ -4,10 +4,10 @@ import {defaultObject, type EverythingObject} from "@/model";
 import {type LiteralNode} from "@/model/nodes";
 import type {DeepReadonly} from "@/util";
 
-import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateLiteralNodeInnerObjectWidthBudgetInPixels,
     LayoutMode,
+    defaultLayoutOptions as layoutOptions,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
@@ -19,17 +19,15 @@ export default (props: {
         | ((newObject: EverythingObject | undefined) => void)
         | undefined;
     readonly widthBudgetInPixels: number;
-    readonly layoutMode: LayoutMode;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
 
     return (
         <>
             <QuoteIcon />
             <ObjectView
                 indentLeft={false}
-                parentObjectLayoutMode={props.layoutMode}
+                parentObjectLayoutMode={LayoutMode.Row}
                 replaceParentWithThis={
                     props.setObject
                     && (() => {

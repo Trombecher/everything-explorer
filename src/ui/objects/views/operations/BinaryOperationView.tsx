@@ -2,10 +2,10 @@ import {dynamicComponent} from "solid-js";
 
 import {defaultObject, type EverythingObject} from "@/model";
 
-import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     binaryOperationSlotWidthBudgetInPixels,
     calculateLayoutModeOfObject,
+    defaultLayoutOptions as layoutOptions,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {
@@ -26,7 +26,6 @@ export default (props: {
     readonly setObject?: ((newObject: EverythingObject) => void) | undefined;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
 
     const PrefixIcon = dynamicComponent(() =>
         binaryOperationPrefixIconOf(props.operation),

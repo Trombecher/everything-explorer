@@ -104,7 +104,7 @@ export const rowWidthOfObjectWithoutCache = (
             return collectionRowWidth(object, options, objectWidthInPixels);
 
         case ObjectType.Atom:
-            return atomRowWidth(object, options);
+            return atomRowWidth(options);
         case ObjectType.Integer:
             return integerRowWidth(object, options);
         case ObjectType.Text:

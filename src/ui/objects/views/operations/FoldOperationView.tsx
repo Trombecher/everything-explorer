@@ -4,10 +4,10 @@ import {defaultObject, type EverythingObject} from "@/model";
 import {type SetFoldNode} from "@/model/nodes";
 
 import FoldIcon from "../../../icons/query/FoldIcon";
-import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     binaryOperationSlotWidthBudgetInPixels,
     calculateLayoutModeOfObject,
+    defaultLayoutOptions as layoutOptions,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
@@ -21,7 +21,6 @@ export default (props: {
         | undefined;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
 
     const layoutMode = () =>
         calculateLayoutModeOfObject(

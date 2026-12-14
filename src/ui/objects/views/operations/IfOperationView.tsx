@@ -4,12 +4,12 @@ import XIcon from "@lucide/solid/icons/x";
 import {defaultObject, type EverythingObject} from "@/model";
 import {type IfNode} from "@/model/nodes";
 
-import {useLayoutOptions} from "../../atoms/atomNames";
 import {
     calculateIfBranchChildWidthBudgetInPixels,
     calculateIfConditionWidthBudgetInPixels,
     calculateLayoutModeOfObject,
     LayoutMode,
+    defaultLayoutOptions as layoutOptions,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import {useObjectSelection, type ObjectSelectionPath} from "../../selection";
@@ -26,7 +26,6 @@ const IfBranchRow = (props: {
     readonly leftArrowSiblingIndex: number | undefined;
 }) => {
     // One row of the stacked branches, with its icon in front of the child.
-    const layoutOptions = useLayoutOptions();
 
     const itemGap = () => `${layoutOptions.objectView.itemGapInPixels}px`;
 
@@ -57,7 +56,6 @@ export default (props: {
         | undefined;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
 
     const layoutMode = () =>
         calculateLayoutModeOfObject(

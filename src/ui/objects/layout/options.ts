@@ -1,16 +1,4 @@
-/**
- * Resolves the display name of an atom for layout measurement.
- */
-export type AtomName = (value: bigint) => string | undefined;
-
-export type LayoutOptions = {
-    readonly objectView: ObjectViewLayoutOptions;
-
-    /**
-     * The display name of an atom, or `undefined` if it is not known.
-     */
-    readonly atomName: AtomName;
-};
+export type LayoutOptions = {readonly objectView: ObjectViewLayoutOptions};
 
 /**
  * The chrome of a rendered object view.
@@ -24,11 +12,15 @@ export type ObjectViewLayoutOptions = {
     readonly integerInputPaddingX: number;
 };
 
-export const defaultObjectViewLayoutOptions = {
-    borderWidthInPixels: 1,
-    paddingLeftInPixels: 4,
-    paddingRightInPixels: 4,
-    integerInputPaddingX: 8,
-    itemGapInPixels: 4,
-    setElementIndentInPixels: 16,
-} as const satisfies ObjectViewLayoutOptions;
+export const defaultLayoutOptions: LayoutOptions = {
+    objectView: {
+        borderWidthInPixels: 1,
+        paddingLeftInPixels: 4,
+        paddingRightInPixels: 4,
+        integerInputPaddingX: 8,
+        itemGapInPixels: 4,
+        setElementIndentInPixels: 16,
+    },
+};
+
+export const atomInputWidthInPixels = 128;

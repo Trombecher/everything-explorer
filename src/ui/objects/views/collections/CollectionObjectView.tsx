@@ -1,4 +1,4 @@
-import {For} from "solid-js";
+import {createMemo, For} from "solid-js";
 
 import {
     defaultObject,
@@ -11,11 +11,10 @@ import type {DeepReadonly} from "@/util";
 
 import AngleBracketIcon from "../../../icons/sets/AngleBracketIcon";
 import BraceIcon from "../../../icons/sets/BraceIcon";
-import {useLayoutOptions} from "../../atoms/atomNames";
 import {
-    calculateCollectionElementWidthBudgetInPixels,
-    calculateLayoutModeOfObject,
+    calculateCollectionChildWidthBudgetInPixels,
     LayoutMode,
+    defaultLayoutOptions as layoutOptions,
 } from "../../layout";
 import ObjectView from "../../ObjectView";
 import type {ObjectSelectionPath} from "../../selection";
@@ -29,9 +28,9 @@ export default (props: {
     readonly path: DeepReadonly<ObjectSelectionPath>;
 
     readonly widthBudgetInPixels: number;
+    readonly layoutMode: LayoutMode;
 }) => {
     const objectSelection = useObjectSelection();
-    const layoutOptions = useLayoutOptions();
 
     const objects = () =>
         props.collection.type === ObjectType.Composite
@@ -51,12 +50,15 @@ export default (props: {
             : {type: ObjectType.Set, items: objects};
     };
 
-    const layoutMode = () =>
-        calculateLayoutModeOfObject(
-            props.collection,
+    const childWidthBudget = (hasComma: boolean) =>
+        calculateCollectionChildWidthBudgetInPixels(
             props.widthBudgetInPixels,
+            props.layoutMode,
             layoutOptions,
+            hasComma,
         );
+    const widthWithComma = createMemo(() => childWidthBudget(true));
+    const widthWithoutComma = createMemo(() => childWidthBudget(false));
 
     const leftDelimiter = () =>
         props.collection.type === ObjectType.Composite ? (
@@ -79,8 +81,8 @@ export default (props: {
                 {(object, i) => (
                     <span class="flex items-center">
                         <ObjectView
-                            indentLeft={layoutMode() === LayoutMode.Column}
-                            parentObjectLayoutMode={layoutMode()}
+                            indentLeft={props.layoutMode === LayoutMode.Column}
+                            parentObjectLayoutMode={props.layoutMode}
                             replaceParentWithThis={
                                 props.setCollection
                                 && (() => {
@@ -136,12 +138,11 @@ export default (props: {
                                 })
                             }
                             path={[...props.path, i]}
-                            widthBudgetInPixels={calculateCollectionElementWidthBudgetInPixels(
-                                props.collection,
-                                props.widthBudgetInPixels,
-                                layoutOptions,
-                                i,
-                            )}
+                            widthBudgetInPixels={
+                                i < objects().length - 1
+                                    ? widthWithComma()
+                                    : widthWithoutComma()
+                            }
                         />
                         {i < objects().length - 1 ? "," : ""}
                     </span>

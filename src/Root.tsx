@@ -6,7 +6,6 @@ import {
     AppStateProvider,
     type InitialAppStates,
     createWorkspaceController,
-    useActiveConnectionId,
     useTranslate,
 } from "@/state/app";
 import {createEnvironmentSync} from "@/ui/environmentSync";
@@ -16,7 +15,6 @@ import {createTabPageLifetimes} from "@/ui/tabPages/tabPageLifetimes";
 import {workspaceEnvironment} from "@/ui/workspaceEnvironment";
 
 import App from "./ui/App";
-import {AtomNamesContext, createAtomNames} from "./ui/objects/atoms/atomNames";
 import {createReloadShortcut} from "./ui/reloadShortcut";
 
 export default (props: {readonly initialState: InitialAppStates}) => {
@@ -88,13 +86,6 @@ const UnexpectedErrorFallback = (props: {
 };
 
 const AppShell = () => {
-    // The atom names only care about the knowledge base identity; the memo
-    // keeps a rename, add or remove from invalidating caches for an unchanged
-    // connection.
-    const connectionId = useActiveConnectionId();
-
-    const atomNames = createAtomNames(connectionId);
-
     // All state <-> environment syncing (persistence, theme, local server)
     // happens here, in the shell that outlives the pages. See
     // `createEnvironmentSync` for why it must not live in `App`.
@@ -104,14 +95,12 @@ const AppShell = () => {
     createTabPageLifetimes();
 
     return (
-        <AtomNamesContext value={atomNames}>
-            <Errored
-                fallback={(error, reset) => (
-                    <UnexpectedErrorFallback error={error()} reset={reset} />
-                )}
-            >
-                <App />
-            </Errored>
-        </AtomNamesContext>
+        <Errored
+            fallback={(error, reset) => (
+                <UnexpectedErrorFallback error={error()} reset={reset} />
+            )}
+        >
+            <App />
+        </Errored>
     );
 };

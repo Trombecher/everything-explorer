@@ -37,6 +37,7 @@ export default (props: {
 
     readonly title?: string;
     readonly inputClass?: string;
+    readonly widthInPixels?: number;
 }) => {
     const [editing, setEditing] = createSignal(false);
     const [invalid, setInvalid] = createSignal(false);
@@ -64,7 +65,16 @@ export default (props: {
             }}
             validationState={invalid() ? "invalid" : undefined}
             readOnly={!props.setValue}
-            class="block min-w-0"
+            class={
+                props.widthInPixels === undefined
+                    ? "block min-w-0"
+                    : "block shrink-0"
+            }
+            style={
+                props.widthInPixels === undefined
+                    ? undefined
+                    : {width: `${props.widthInPixels}px`}
+            }
         >
             <TextField.Input
                 spellcheck={false}
@@ -102,7 +112,10 @@ export default (props: {
                     setInvalid(false);
                 }}
                 class={[
-                    "block field-sizing-content data-invalid:outline-2 data-invalid:outline-danger",
+                    "block data-invalid:outline-2 data-invalid:outline-danger",
+                    props.widthInPixels === undefined
+                        ? "field-sizing-content"
+                        : "w-full truncate focus:text-clip",
                     props.inputClass,
                 ]}
             />
