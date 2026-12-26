@@ -4,6 +4,7 @@ import {afterEach, describe, expect, it, vi} from "vitest";
 import {ConnectionClient} from "@/connect";
 import {networkFailure, type RequestFailure} from "@/connect/errors";
 import {useActiveConnectionClient, useIsWorkspaceBusy} from "@/context";
+import type {EverythingObject} from "@/model";
 import {Atom} from "@/model/atoms";
 
 import {createPropertySync, waitForPropertyWrites} from "./createPropertySync";
@@ -38,7 +39,9 @@ afterEach(() => {
     vi.resetAllMocks();
 });
 
-const setup = () => {
+const setup = (
+    onObjectsChange?: (objects: readonly EverythingObject[]) => void,
+) => {
     const client = new ConnectionClient("http://localhost");
     const firstWrite = deferredWrite();
     const changeStatements = vi
@@ -55,6 +58,7 @@ const setup = () => {
             ...createPropertySync(
                 () => Atom.Name,
                 () => original,
+                onObjectsChange,
             ),
             dispose,
         };
@@ -65,6 +69,20 @@ const setup = () => {
 };
 
 describe("property synchronization", () => {
+    it("notifies about local edits but not the initial load", () => {
+        const changes: (readonly EverythingObject[])[] = [];
+        const {history} = setup(objects => changes.push(objects));
+
+        expect(changes).toEqual([]);
+
+        history().pushObjects(edited);
+        flush();
+        history().undo();
+        flush();
+
+        expect(changes).toEqual([edited, original]);
+    });
+
     it("saves an undo back to the original value while the edit is in flight", async () => {
         const {client, changeStatements, firstWrite, history} = setup();
         history().pushObjects(edited);

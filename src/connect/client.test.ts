@@ -202,6 +202,22 @@ describe("ConnectionClient atom names", () => {
         expect(client.cachedAtomNameValues(Atom.Zero.value)).toEqual([]);
     });
 
+    it("keeps the cached array when publishing equal name values", () => {
+        const client = new ConnectionClient(baseUrl);
+
+        client.setAtomNameValues(Atom.Zero.value, [textObject]);
+        flush();
+        const cached = client.cachedAtomNameValues(Atom.Zero.value);
+
+        client.setAtomNameValues(Atom.Zero.value, [
+            {type: ObjectType.Text, text: "value"},
+        ]);
+        flush();
+
+        expect(cached).toEqual([textObject]);
+        expect(client.cachedAtomNameValues(Atom.Zero.value)).toBe(cached);
+    });
+
     it("retries a failed lookup", async () => {
         const fetchMock = vi
             .fn()

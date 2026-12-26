@@ -24,6 +24,10 @@ const objectListsEqual = (
     // The equal lengths above prove that index `i` exists in `right`.
     && left.every((object, i) => objectRepresentationsEqual(object, right[i]!));
 
+export type ObjectHistoryChangeListener = (
+    objects: readonly EverythingObject[],
+) => void;
+
 /**
  * An undo/redo history of edits to a list of objects.
  *
@@ -48,7 +52,10 @@ export class ObjectHistory {
      */
     public readonly objectSelection: ObjectSelectionHandle;
 
-    constructor(initialObjects: readonly EverythingObject[]) {
+    constructor(
+        initialObjects: readonly EverythingObject[],
+        private readonly onObjectsChange?: ObjectHistoryChangeListener,
+    ) {
         const [state, setState] = createSignal<ObjectHistoryState>(
             ObjectHistoryState.create(
                 [
@@ -134,6 +141,7 @@ export class ObjectHistory {
 
             return ObjectHistoryState.create(entries, state.virtualLength + 1);
         });
+        this.onObjectsChange?.(objects);
     }
 
     /**
@@ -146,34 +154,43 @@ export class ObjectHistory {
                 1,
             ),
         );
+        this.onObjectsChange?.(objects);
     }
 
     /**
      * Moves back to the previous entry. Does nothing if there is none.
      */
     public undo() {
-        this.setState(state =>
-            state.virtualLength > 1
-                ? ObjectHistoryState.create(
-                      state.entries,
-                      state.virtualLength - 1,
-                  )
-                : state,
-        );
+        let changedTo: readonly EverythingObject[] | undefined;
+        this.setState(state => {
+            if (state.virtualLength <= 1) return state;
+
+            const next = ObjectHistoryState.create(
+                state.entries,
+                state.virtualLength - 1,
+            );
+            changedTo = next.currentEntry().objects;
+            return next;
+        });
+        if (changedTo !== undefined) this.onObjectsChange?.(changedTo);
     }
 
     /**
      * Moves forward to the next entry. Does nothing if there is none.
      */
     public redo() {
-        this.setState(state =>
-            state.virtualLength < state.entries.length
-                ? ObjectHistoryState.create(
-                      state.entries,
-                      state.virtualLength + 1,
-                  )
-                : state,
-        );
+        let changedTo: readonly EverythingObject[] | undefined;
+        this.setState(state => {
+            if (state.virtualLength >= state.entries.length) return state;
+
+            const next = ObjectHistoryState.create(
+                state.entries,
+                state.virtualLength + 1,
+            );
+            changedTo = next.currentEntry().objects;
+            return next;
+        });
+        if (changedTo !== undefined) this.onObjectsChange?.(changedTo);
     }
 
     private updateCurrent(

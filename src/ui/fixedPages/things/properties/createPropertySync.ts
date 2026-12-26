@@ -11,7 +11,10 @@ import {isRetiredFailure, type RequestFailure} from "@/connect/errors";
 import {useActiveConnectionClient, useIsWorkspaceBusy} from "@/context";
 import {type EverythingObject, normalizeObject} from "@/model";
 import type {Atom} from "@/model/atoms";
-import {ObjectHistory} from "@/ui/objects/history";
+import {
+    type ObjectHistoryChangeListener,
+    ObjectHistory,
+} from "@/ui/objects/history";
 
 import {statementChange} from "./statementChange";
 
@@ -51,6 +54,7 @@ export const waitForPropertyWrites = async (
 export const createPropertySync = (
     selectedAtom: Accessor<Atom>,
     properties: Accessor<Properties>,
+    onObjectsChange?: ObjectHistoryChangeListener,
 ) => {
     const connectionClient = useActiveConnectionClient();
     const isWorkspaceBusy = useIsWorkspaceBusy();
@@ -61,6 +65,7 @@ export const createPropertySync = (
         () =>
             new ObjectHistory(
                 properties().map(object => normalizeObject(object)),
+                onObjectsChange,
             ),
     );
 

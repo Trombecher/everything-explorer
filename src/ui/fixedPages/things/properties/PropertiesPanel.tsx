@@ -5,7 +5,6 @@ import TablePropertiesIcon from "@lucide/solid/icons/table-properties";
 import XIcon from "@lucide/solid/icons/x";
 import {
     createDeferred,
-    createEffect,
     createMemo,
     For,
     isPending,
@@ -194,6 +193,19 @@ const PropertiesContent = (props: {
 }) => {
     const [workspace] = useWorkspaceState();
     const translate = useTranslate();
+
+    /**
+     * Mirrors local property edits into the shared name cache synchronously
+     * with the edit, so the name of the atom updates in the things view and in
+     * the panel header immediately instead of only after a refetch.
+     */
+    const publishNameValues = (objects: readonly EverythingObject[]) => {
+        const {client, atom} = props.properties;
+        if (client !== workspace().connectionClient) return;
+
+        client.setAtomNameValues(atom.value, nameValuesOfProperties(objects));
+    };
+
     const {
         history,
         error: syncError,
@@ -201,28 +213,7 @@ const PropertiesContent = (props: {
     } = createPropertySync(
         () => props.properties.atom,
         () => props.properties.values,
-    );
-
-    /**
-     * Mirrors local property edits into the shared name cache, so the name of
-     * the atom updates in the things view and in the panel header immediately
-     * instead of only after a refetch.
-     */
-    createEffect(
-        () => {
-            const {client, atom} = props.properties;
-            if (client !== workspace().connectionClient) return undefined;
-
-            return {
-                client,
-                atomId: atom.value,
-                values: nameValuesOfProperties(history().objects()),
-            };
-        },
-        source => {
-            if (!source) return;
-            source.client.setAtomNameValues(source.atomId, source.values);
-        },
+        publishNameValues,
     );
 
     let focusContainer: HTMLDivElement | undefined;

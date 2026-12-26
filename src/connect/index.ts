@@ -1,7 +1,11 @@
 import {createSignal, type Accessor, type Setter} from "solid-js";
 import z from "zod";
 
-import {ObjectType, type EverythingObject} from "@/model";
+import {
+    ObjectType,
+    objectRepresentationsEqual,
+    type EverythingObject,
+} from "@/model";
 import {Atom} from "@/model/atoms";
 import {assertNever} from "@/util";
 
@@ -184,6 +188,17 @@ export class LazyObjectIterator {
 type AtomNameValues = readonly EverythingObject[];
 type AtomNameRequest = Promise<AtomNameValues | RequestFailure>;
 
+const atomNameValuesEqual = (
+    left: AtomNameValues | undefined,
+    right: AtomNameValues,
+): boolean =>
+    left === right
+    || (left !== undefined
+        && left.length === right.length
+        && left.every((value, i) =>
+            objectRepresentationsEqual(value, right[i]!),
+        ));
+
 type AtomNameEntry = {
     readonly values: Accessor<AtomNameValues | undefined>;
     readonly setValues: Setter<AtomNameValues | undefined>;
@@ -255,7 +270,11 @@ export class ConnectionClient {
                     if (isRequestFailure(values)) {
                         entry.request = undefined;
                     } else {
-                        entry.setValues(values);
+                        entry.setValues(previous =>
+                            atomNameValuesEqual(previous, values)
+                                ? previous
+                                : values,
+                        );
                     }
                 }
                 return values;
@@ -273,7 +292,9 @@ export class ConnectionClient {
 
         const entry = this.atomNameEntry(value);
         entry.request = Promise.resolve(values);
-        entry.setValues(values);
+        entry.setValues(previous =>
+            atomNameValuesEqual(previous, values) ? previous : values,
+        );
     }
 
     public async knownAtoms(

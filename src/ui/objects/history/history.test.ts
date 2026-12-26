@@ -189,6 +189,29 @@ describe("ObjectHistory selection", () => {
     });
 });
 
+describe("ObjectHistory objects change listener", () => {
+    it("reports edits, undo, redo and reset", () => {
+        const changes: (readonly EverythingObject[])[] = [];
+        const history = new ObjectHistory([text("a")], objects => {
+            changes.push(objects);
+        });
+
+        history.pushObjects([text("b")]);
+        history.pushObjects([text("b")]);
+        history.undo();
+        history.undo();
+        history.redo();
+        history.reset([text("c")]);
+
+        expect(changes).toEqual([
+            [text("b")],
+            [text("a")],
+            [text("b")],
+            [text("c")],
+        ]);
+    });
+});
+
 describe("ObjectHistory representation-only changes", () => {
     it("pushes an undo entry for a root representation change", () => {
         const rawInteger = composite(construction(Atom.SuccessorOf, Atom.Zero));
