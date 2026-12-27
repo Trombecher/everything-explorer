@@ -3,10 +3,10 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.dependencies]
-everything = { path = "../everything/crates/everything" }
-everything_blobs = { path = "../everything/crates/everything_blobs" }
-everything_db = { path = "../everything/crates/everything_db" }
-everything_server = { path = "../everything/crates/everything_server" }
+everything = { git = "https://github.com/Trombecher/everything", rev = "fb47cf73204cce1794372ceb5a9a7668ed11e0e8" }
+everything_blobs = { git = "https://github.com/Trombecher/everything", rev = "fb47cf73204cce1794372ceb5a9a7668ed11e0e8" }
+everything_db = { git = "https://github.com/Trombecher/everything", rev = "fb47cf73204cce1794372ceb5a9a7668ed11e0e8" }
+everything_server = { git = "https://github.com/Trombecher/everything", rev = "fb47cf73204cce1794372ceb5a9a7668ed11e0e8" }
 axum = "0.8.9"
 tokio = "1.54.1"
 tower-http = { version = "0.7.1", features = ["cors"] }

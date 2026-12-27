@@ -27,11 +27,6 @@ The application is in early development.
 Prerequisites: `nub`, the Rust toolchain pinned in `rust-toolchain.toml`, and
 the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your OS.
 
-The backend currently uses path dependencies on the
-[Everything](https://github.com/Trombecher/everything) repository, so you must
-clone its latest version as a sibling directory of this repository
-(`../everything`). This will be changed to regular dependencies in the future.
-
 ```sh
 nub install
 nub run tauri dev

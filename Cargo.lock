@@ -1074,6 +1074,7 @@ dependencies = [
 [[package]]
 name = "everything"
 version = "0.1.0"
+source = "git+https://github.com/Trombecher/everything?rev=fb47cf73204cce1794372ceb5a9a7668ed11e0e8#fb47cf73204cce1794372ceb5a9a7668ed11e0e8"
 dependencies = [
  "arcstr",
  "imbl",
@@ -1085,6 +1086,7 @@ dependencies = [
 [[package]]
 name = "everything_blobs"
 version = "0.1.0"
+source = "git+https://github.com/Trombecher/everything?rev=fb47cf73204cce1794372ceb5a9a7668ed11e0e8#fb47cf73204cce1794372ceb5a9a7668ed11e0e8"
 dependencies = [
  "blake3",
  "fallible-iterator",
@@ -1095,6 +1097,7 @@ dependencies = [
 [[package]]
 name = "everything_db"
 version = "0.1.0"
+source = "git+https://github.com/Trombecher/everything?rev=fb47cf73204cce1794372ceb5a9a7668ed11e0e8#fb47cf73204cce1794372ceb5a9a7668ed11e0e8"
 dependencies = [
  "blake3",
  "everything",
@@ -1108,6 +1111,7 @@ dependencies = [
 [[package]]
 name = "everything_dsl"
 version = "0.1.0"
+source = "git+https://github.com/Trombecher/everything?rev=fb47cf73204cce1794372ceb5a9a7668ed11e0e8#fb47cf73204cce1794372ceb5a9a7668ed11e0e8"
 dependencies = [
  "everything",
  "thiserror 2.0.21",
@@ -1140,6 +1144,7 @@ dependencies = [
 [[package]]
 name = "everything_server"
 version = "0.1.0"
+source = "git+https://github.com/Trombecher/everything?rev=fb47cf73204cce1794372ceb5a9a7668ed11e0e8#fb47cf73204cce1794372ceb5a9a7668ed11e0e8"
 dependencies = [
  "axum",
  "everything",
@@ -1160,6 +1165,7 @@ dependencies = [
 [[package]]
 name = "everything_wire"
 version = "0.1.0"
+source = "git+https://github.com/Trombecher/everything?rev=fb47cf73204cce1794372ceb5a9a7668ed11e0e8#fb47cf73204cce1794372ceb5a9a7668ed11e0e8"
 dependencies = [
  "everything",
  "everything_blobs",
