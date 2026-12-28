@@ -11,12 +11,15 @@ import {
     createSignal,
     flush,
     For,
+    getOwner,
+    isDisposed,
     Match,
-    onCleanup,
+    onSettled,
     Show,
     Switch,
 } from "solid-js";
 
+import type {ConnectionClient} from "@/connect";
 import {requestFailureDetail} from "@/connect/errors";
 import {createSerialWriteQueue} from "@/connect/serialWriteQueue";
 import {
@@ -38,6 +41,7 @@ import SegmentedControl, {
     type SegmentedControlOption,
 } from "@/ui/reuse/SegmentedControl";
 
+import {connectedPage} from "../connectedPage";
 import {CalendarModelValidation, repairCalendarModel} from "./calendarModel";
 import {
     MIN_DAY_PANEL_WIDTH,
@@ -167,7 +171,9 @@ const MalformedPanel = (props: {
     );
 };
 
-export default () => {
+const CalendarContent = (props: {readonly client: ConnectionClient}) => {
+    const owner = getOwner();
+    const isAlive = () => owner === null || !isDisposed(owner);
     const translate = useTranslate();
     const language = useLanguage();
     const connectionClient = useActiveConnectionClient();
@@ -228,27 +234,16 @@ export default () => {
         setMonthWindow(window);
     };
 
-    createEffect(
-        () => ({client: connectionClient(), busy: isWorkspaceBusy()}),
-        ({client, busy}) => {
-            if (busy || client === undefined) return;
+    onSettled(() => {
+        runtime.load(props.client);
+        return () => runtime.dispose();
+    });
 
-            runtime.load(client);
-        },
-    );
-
-    onCleanup(() => runtime.dispose());
-
-    const reload = () => {
-        const client = connectionClient();
-        if (client === undefined) return;
-
-        runtime.load(client);
-    };
+    const reload = () => runtime.load(props.client);
 
     const repair = createAsyncAction(async () => {
-        const client = connectionClient();
-        if (client === undefined) return;
+        const client = props.client;
+        if (isWorkspaceBusy()) return;
 
         const failure = await serialize(() => repairCalendarModel(client));
 
@@ -516,7 +511,7 @@ export default () => {
         headerObserver = observer;
     };
 
-    onCleanup(() => headerObserver?.disconnect());
+    onSettled(() => () => headerObserver?.disconnect());
 
     // The panel itself is the scroll container, so it survives mode switches.
     // Re-position to the remembered month whenever the month grid mounts.
@@ -654,14 +649,18 @@ export default () => {
             let imported = 0;
             try {
                 for (const input of inputs) {
-                    if (connectionClient() !== client || isWorkspaceBusy())
+                    if (
+                        !isAlive()
+                        || connectionClient() !== client
+                        || isWorkspaceBusy()
+                    )
                         break;
                     const failure = await createCalendarEvent(client, input);
                     if (failure !== undefined) return failure;
                     imported += 1;
                 }
             } finally {
-                if (connectionClient() === client) {
+                if (isAlive() && connectionClient() === client) {
                     setImportResult({
                         imported,
                         skipped: skipped + inputs.length - imported,
@@ -1092,3 +1091,5 @@ export default () => {
         </div>
     );
 };
+
+export default connectedPage(CalendarContent);

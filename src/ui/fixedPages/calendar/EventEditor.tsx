@@ -3,7 +3,14 @@ import DownloadIcon from "@lucide/solid/icons/download";
 import ExternalLinkIcon from "@lucide/solid/icons/external-link";
 import LoaderCircleIcon from "@lucide/solid/icons/loader-circle";
 import TrashIcon from "@lucide/solid/icons/trash";
-import {createMemo, createSignal, Show, untrack} from "solid-js";
+import {
+    createMemo,
+    createSignal,
+    getOwner,
+    isDisposed,
+    Show,
+    untrack,
+} from "solid-js";
 
 import {requestFailureDetail, RequestFailure} from "@/connect/errors";
 import {useActiveConnectionClient, useTranslate} from "@/context";
@@ -152,6 +159,8 @@ export default (props: {
 }) => {
     const translate = useTranslate();
     const connectionClient = useActiveConnectionClient();
+    const owner = getOwner();
+    const isAlive = () => owner === null || !isDisposed(owner);
 
     // The editor is mounted per mode (its parent keys it), so the mode is a
     // stable initial draft for the local signals. Snapshot it explicitly so a
@@ -253,6 +262,7 @@ export default (props: {
 
         if (failure !== undefined) return failure;
 
+        if (!isAlive()) return;
         props.onSaved();
         props.onClose();
     }, requestFailureDetail);
@@ -267,7 +277,7 @@ export default (props: {
         const count = await calendarEventPropertyCount(client, event.atom);
 
         if (typeof count === "number") {
-            setDeleteCount(count);
+            if (isAlive()) setDeleteCount(count);
             return;
         }
 
@@ -287,6 +297,7 @@ export default (props: {
 
         if (failure !== undefined) return failure;
 
+        if (!isAlive()) return;
         props.onSaved();
         props.onClose();
     }, requestFailureDetail);
