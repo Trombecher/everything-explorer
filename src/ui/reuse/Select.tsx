@@ -18,7 +18,7 @@ export type SelectVariant =
 
 const triggerClasses: Record<SelectVariant, string> = {
     [SelectVariant.Pill]:
-        "flex min-w-48 rounded-full border border-line-subtle bg-surface-sunken p-1 text-left data-expanded:bg-surface-active",
+        "flex max-w-80 min-w-48 rounded-full border border-line-subtle bg-surface-sunken p-1 text-left data-expanded:bg-surface-active",
     [SelectVariant.Field]:
         "flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-2xl border border-line-subtle bg-surface-sunken px-3 py-2 text-left text-base text-fg data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-surface-active",
     [SelectVariant.Filter]:
@@ -64,21 +64,26 @@ export default <T, I extends string>(props: {
             disallowEmptySelection
             disabled={props.disabled}
             placeholder={props.placeholder}
-            itemComponent={itemProps => (
-                <Select.Item
-                    item={itemProps.item}
-                    class="group flex rounded-xl px-2 py-1 select-none hover:bg-surface-hover"
-                >
-                    <Select.ItemLabel>
-                        {props.stringifyValue(
-                            props.idToValue(itemProps.item.rawValue),
-                        )}
-                    </Select.ItemLabel>
-                    <Select.Icon class="ml-auto hidden group-data-selected:block">
-                        <CheckIcon />
-                    </Select.Icon>
-                </Select.Item>
-            )}
+            itemComponent={itemProps => {
+                const label = props.stringifyValue(
+                    props.idToValue(itemProps.item.rawValue),
+                );
+
+                return (
+                    <Select.Item
+                        item={itemProps.item}
+                        class="group flex items-center gap-2 rounded-xl px-2 py-1 select-none hover:bg-surface-hover"
+                        title={label}
+                    >
+                        <Select.ItemLabel class="min-w-0 truncate">
+                            {label}
+                        </Select.ItemLabel>
+                        <Select.Icon class="ml-auto hidden shrink-0 group-data-selected:block">
+                            <CheckIcon />
+                        </Select.Icon>
+                    </Select.Item>
+                );
+            }}
         >
             <Show when={variant() === SelectVariant.Pill}>
                 <div>
@@ -93,6 +98,7 @@ export default <T, I extends string>(props: {
             </Show>
             <Select.Trigger
                 class={triggerClasses[variant()]}
+                title={props.stringifyValue(props.value)}
                 ref={element => {
                     if (!props.autoFocus) return;
 
@@ -114,7 +120,7 @@ export default <T, I extends string>(props: {
             </Select.Trigger>
 
             <Select.Portal>
-                <Select.Content class="z-50 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
+                <Select.Content class="z-50 max-w-80 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
                     <Show when={props.description !== undefined}>
                         <h3 class="px-2 py-1 text-sm font-medium text-fg-muted">
                             {props.description}
