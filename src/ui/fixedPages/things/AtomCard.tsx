@@ -26,7 +26,7 @@ export default (props: {
                 "flex size-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border p-2 text-center",
                 isSelected()
                     ? "border-primary bg-primary-subtle"
-                    : "border-line-strong bg-surface-control hover:bg-surface-control-hover",
+                    : "border-line-strong bg-surface-sunken hover:bg-surface-hover",
             ]}
         >
             <span class="line-clamp-3 w-full text-sm leading-tight font-medium break-all">
