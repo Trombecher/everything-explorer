@@ -1,5 +1,5 @@
 import type {Accessor} from "solid-js";
-import {createSignal, onCleanup} from "solid-js";
+import {createSignal, onSettled} from "solid-js";
 
 /**
  * Px the resized pane grows or shrinks per arrow key press.
@@ -54,7 +54,12 @@ export default (props: {
     const [resizing, setResizing] = createSignal(false);
 
     let dragOrigin:
-        | {pointerX: number; width: number; userSelect: string}
+        | {
+              readonly pointerId: number;
+              readonly pointerX: number;
+              readonly width: number;
+              readonly userSelect: string;
+          }
         | undefined;
 
     const maximumWidth = () =>
@@ -71,15 +76,20 @@ export default (props: {
         );
     };
 
-    const stopResizing = () => {
+    const releaseSelection = () => {
         if (!dragOrigin) return;
 
         document.body.style.userSelect = dragOrigin.userSelect;
         dragOrigin = undefined;
-        setResizing(false);
     };
 
-    onCleanup(stopResizing);
+    onSettled(() => releaseSelection);
+
+    const stopResizing = (event: PointerEvent) => {
+        if (dragOrigin?.pointerId !== event.pointerId) return;
+        releaseSelection();
+        setResizing(false);
+    };
 
     return (
         <div
@@ -95,10 +105,11 @@ export default (props: {
             aria-valuenow={Math.round(props.width())}
             tabindex={0}
             onPointerDown={event => {
-                if (event.button !== 0) return;
+                if (dragOrigin || event.button !== 0) return;
 
                 event.preventDefault();
                 dragOrigin = {
+                    pointerId: event.pointerId,
                     pointerX: event.clientX,
                     width: props.width(),
                     userSelect: document.body.style.userSelect,
@@ -108,7 +119,7 @@ export default (props: {
                 event.currentTarget.setPointerCapture(event.pointerId);
             }}
             onPointerMove={event => {
-                if (!dragOrigin) return;
+                if (dragOrigin?.pointerId !== event.pointerId) return;
 
                 const pointerDelta = event.clientX - dragOrigin.pointerX;
 
@@ -120,13 +131,14 @@ export default (props: {
                 );
             }}
             onPointerUp={event => {
-                stopResizing();
+                stopResizing(event);
 
                 if (event.currentTarget.hasPointerCapture(event.pointerId)) {
                     event.currentTarget.releasePointerCapture(event.pointerId);
                 }
             }}
             onPointerCancel={stopResizing}
+            onLostPointerCapture={stopResizing}
             onKeyDown={event => {
                 if (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
                     return;
