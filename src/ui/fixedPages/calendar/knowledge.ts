@@ -357,28 +357,6 @@ export type CalendarEventInput = {
 };
 
 /**
- * Creates serialized, non-interleaved calendar writes.
- *
- * The returned function queues each operation behind the previous one, so
- * add/remove requests for one view never interleave.
- */
-export const createSerialWriteQueue = (): (<T>(
-    operation: () => Promise<T>,
-) => Promise<T>) => {
-    let tail: Promise<void> = Promise.resolve();
-
-    return function serialize<T>(operation: () => Promise<T>): Promise<T> {
-        const result = tail.then(operation, operation);
-        tail = result.then(
-            () => undefined,
-            () => undefined,
-        );
-
-        return result;
-    };
-};
-
-/**
  * Creates a new event atom with a name and both temporal properties.
  */
 export const createCalendarEvent = async (

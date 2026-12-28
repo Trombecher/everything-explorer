@@ -18,6 +18,7 @@ import {
 } from "solid-js";
 
 import {requestFailureDetail} from "@/connect/errors";
+import {createSerialWriteQueue} from "@/connect/serialWriteQueue";
 import {
     useActiveConnectionClient,
     useIsWorkspaceBusy,
@@ -54,7 +55,6 @@ import {
     CalendarStateKind,
     type CalendarEventInput,
     createCalendarEvent,
-    createSerialWriteQueue,
 } from "./knowledge";
 import {
     type CalendarEvent,
