@@ -33,6 +33,9 @@ import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
+import SegmentedControl, {
+    type SegmentedControlOption,
+} from "@/ui/reuse/SegmentedControl";
 
 import {CalendarModelValidation, repairCalendarModel} from "./calendarModel";
 import {
@@ -186,6 +189,15 @@ export default () => {
     const initialMonthWindow = monthWindowAround(initialMonthIndex);
 
     const [mode, setMode] = createSignal<CalendarMode>(CalendarMode.Month);
+
+    const modeOptions = createMemo<
+        readonly SegmentedControlOption<CalendarMode>[]
+    >(() =>
+        calendarModeOptions.map(option => ({
+            value: option.mode,
+            label: translate(option.phrase, undefined),
+        })),
+    );
     const [monthWindow, setMonthWindow] = createSignal(initialMonthWindow);
     const [visibleMonthIndex, setVisibleMonthIndex] =
         createSignal(initialMonthIndex);
@@ -713,32 +725,11 @@ export default () => {
                         </h2>
 
                         <div class="ml-auto flex flex-wrap items-center gap-2">
-                            <div class="flex items-center rounded-2xl bg-surface-control p-0.5">
-                                <For each={calendarModeOptions}>
-                                    {option => (
-                                        <button
-                                            type="button"
-                                            class={[
-                                                "cursor-pointer rounded-xl px-2.5 py-1 text-sm font-medium transition-colors",
-                                                mode() === option.mode
-                                                    ? "bg-surface-panel text-fg-strong shadow-sm"
-                                                    : "text-fg-muted hover:text-fg",
-                                            ]}
-                                            aria-pressed={
-                                                mode() === option.mode
-                                                    ? "true"
-                                                    : "false"
-                                            }
-                                            onClick={() => setMode(option.mode)}
-                                        >
-                                            {translate(
-                                                option.phrase,
-                                                undefined,
-                                            )}
-                                        </button>
-                                    )}
-                                </For>
-                            </div>
+                            <SegmentedControl<CalendarMode>
+                                options={modeOptions()}
+                                value={mode()}
+                                onChange={newMode => setMode(newMode)}
+                            />
 
                             <Show when={mode() === CalendarMode.Month}>
                                 <Button

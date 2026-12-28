@@ -26,7 +26,8 @@ export default <T,>(props: {
         if (value.length === 0) return;
 
         const option = props.options[Number(value)];
-        if (option !== undefined) props.onChange(option.value);
+        if (option !== undefined && option.value !== props.value)
+            props.onChange(option.value);
     };
 
     return (
@@ -36,7 +37,7 @@ export default <T,>(props: {
             disabled={props.disabled}
             aria-label={props.ariaLabel}
             class={[
-                "inline-flex flex-wrap items-center gap-0.5 rounded-2xl bg-surface-control p-0.5",
+                "inline-flex flex-wrap items-center gap-0.5 rounded-full bg-surface-sunken p-1",
                 props.class,
             ]}
         >
@@ -44,10 +45,27 @@ export default <T,>(props: {
                 {(option, index) => (
                     <SegmentedControl.Item
                         value={String(index())}
-                        class="relative flex cursor-pointer items-center rounded-xl px-2.5 py-1 text-sm font-medium text-fg-muted transition-colors select-none hover:text-fg data-checked:bg-surface-panel data-checked:text-fg-strong data-checked:shadow-sm data-disabled:cursor-not-allowed data-disabled:opacity-60"
+                        onPointerDown={event => {
+                            // Mouse presses commit right away, so switching
+                            // feels responsive. Touch and pen presses can turn
+                            // into a scroll gesture (in which case no click is
+                            // emitted), so they are handled on click. Keyboard
+                            // selection also goes through the native radio
+                            // input's change event.
+                            if (
+                                event.pointerType !== "mouse"
+                                || event.button !== 0
+                            )
+                                return;
+                            if (props.disabled || option.value === props.value)
+                                return;
+
+                            props.onChange(option.value);
+                        }}
+                        class="relative flex items-center rounded-full px-3.5 py-1 text-sm font-medium text-fg-muted select-none hover:text-fg data-checked:bg-surface-active data-checked:text-fg-strong data-checked:shadow-sm data-disabled:cursor-not-allowed data-disabled:opacity-60"
                     >
                         <SegmentedControl.ItemInput />
-                        <SegmentedControl.ItemLabel class="flex cursor-pointer items-center gap-1">
+                        <SegmentedControl.ItemLabel class="flex items-center gap-1">
                             {option.label}
                         </SegmentedControl.ItemLabel>
                     </SegmentedControl.Item>
