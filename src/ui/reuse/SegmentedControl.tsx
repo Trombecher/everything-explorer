@@ -1,5 +1,5 @@
 import {SegmentedControl} from "@kobalte/core/segmented-control";
-import {type Element, For} from "solid-js";
+import {type Element, createSignal, For, onSettled} from "solid-js";
 
 export type SegmentedControlOption<T> = {
     readonly value: T;
@@ -22,6 +22,14 @@ export default <T,>(props: {
         return index === -1 ? undefined : String(index);
     };
 
+    // Disable the indicator transition for the first paint so a non-first
+    // selected option does not slide in from the start when mounted.
+    const [animate, setAnimate] = createSignal(false);
+    onSettled(() => {
+        const frame = requestAnimationFrame(() => setAnimate(true));
+        return () => cancelAnimationFrame(frame);
+    });
+
     const onChange = (value: string) => {
         if (value.length === 0) return;
 
@@ -41,7 +49,14 @@ export default <T,>(props: {
                 props.class,
             ]}
         >
-            <SegmentedControl.Indicator class="pointer-events-none absolute top-0 left-0 rounded-full bg-surface-active shadow-sm transition-[transform,width] duration-200 ease-out" />
+            <SegmentedControl.Indicator
+                class={[
+                    "pointer-events-none absolute top-0 left-0 rounded-full bg-surface-active shadow-sm",
+                    animate()
+                        ? "transition-[transform,width] duration-200 ease-out"
+                        : "",
+                ]}
+            />
             <For each={props.options}>
                 {(option, index) => (
                     <SegmentedControl.Item
