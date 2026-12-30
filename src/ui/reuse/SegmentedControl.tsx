@@ -37,10 +37,11 @@ export default <T,>(props: {
             disabled={props.disabled}
             aria-label={props.ariaLabel}
             class={[
-                "inline-flex flex-wrap items-center gap-0.5 rounded-full bg-surface-sunken p-1",
+                "relative inline-flex flex-wrap items-center gap-0.5 rounded-full bg-surface-sunken p-1",
                 props.class,
             ]}
         >
+            <SegmentedControl.Indicator class="pointer-events-none absolute top-0 left-0 rounded-full bg-surface-active shadow-sm transition-[transform,width] duration-200 ease-out" />
             <For each={props.options}>
                 {(option, index) => (
                     <SegmentedControl.Item
@@ -62,7 +63,7 @@ export default <T,>(props: {
 
                             props.onChange(option.value);
                         }}
-                        class="relative flex items-center rounded-full px-3.5 py-1 text-sm font-medium text-fg-muted select-none hover:text-fg data-checked:bg-surface-active data-checked:text-fg-strong data-checked:shadow-sm data-disabled:cursor-not-allowed data-disabled:opacity-60"
+                        class="relative flex items-center rounded-full px-3.5 py-1 text-sm font-medium text-fg-muted select-none hover:text-fg data-checked:text-fg-strong data-disabled:cursor-not-allowed data-disabled:opacity-60"
                     >
                         <SegmentedControl.ItemInput />
                         <SegmentedControl.ItemLabel class="flex items-center gap-1">
