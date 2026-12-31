@@ -45,13 +45,16 @@ export default <T,>(props: {
             disabled={props.disabled}
             aria-label={props.ariaLabel}
             class={[
-                "relative inline-flex flex-wrap items-center gap-0.5 rounded-full bg-surface-sunken p-1",
+                "relative inline-flex flex-wrap items-center gap-0.5 rounded-full border border-line-subtle bg-surface-sunken p-1",
                 props.class,
             ]}
         >
             <SegmentedControl.Indicator
                 class={[
-                    "pointer-events-none absolute top-0 left-0 rounded-full bg-surface-active shadow-sm",
+                    // Kobalte positions the indicator relative to the padding
+                    // box, so offset it by the root's 1px border to line up
+                    // with the items' border-box coordinates.
+                    "pointer-events-none absolute -top-px -left-px rounded-full bg-surface-active shadow-sm",
                     animate()
                         ? "transition-[transform,width] duration-200 ease-out"
                         : "",
