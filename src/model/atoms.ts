@@ -147,6 +147,8 @@ export const Atom = {
     NodeSetUnwrapSet: {type: ObjectType.Atom, value: 2150860435707265317782695126754608091n},
     NodeMultiplyFirst: {type: ObjectType.Atom, value: 2150955291898078111384483788783842606n},
     NodeMultiplySecond: {type: ObjectType.Atom, value: 2150955291897679523990373018161137292n},
+    NodeGcdFirst: {type: ObjectType.Atom, value: 2174481685438615151510144996067548379n},
+    NodeGcdSecond: {type: ObjectType.Atom, value: 2174481685438112776856585222385884795n},
     NodeCallCallee: {type: ObjectType.Atom, value: 2150967257692765401288058191156339282n},
     NodeCallWith: {type: ObjectType.Atom, value: 2150967257692538503396115970645049110n},
     /**
