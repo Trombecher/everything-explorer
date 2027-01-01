@@ -33,7 +33,7 @@ export default () => {
     };
 
     return (
-        <div class="my-2 min-h-0 w-full min-w-0 grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 corner-superellipse">
+        <div class="my-2 min-h-0 w-full min-w-0 grow overflow-y-auto rounded-4xl border border-surface-panel-line bg-surface-panel p-4 corner-superellipse">
             <ContentColumn class="flex flex-col gap-5">
                 <div class="flex items-center gap-2">
                     <DatabaseIcon class="shrink-0" />

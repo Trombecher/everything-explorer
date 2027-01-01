@@ -13,7 +13,7 @@ export default () => {
     const translate = useTranslate();
 
     return (
-        <div class="my-2 min-h-0 w-full min-w-0 grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 corner-superellipse">
+        <div class="my-2 min-h-0 w-full min-w-0 grow overflow-y-auto rounded-4xl border border-surface-panel-line bg-surface-panel p-4 corner-superellipse">
             <ContentColumn>
                 <div class="mb-4 flex items-center gap-2">
                     <CableIcon />
@@ -29,7 +29,7 @@ export default () => {
                 <Show
                     when={workspace().connections.length > 0}
                     fallback={
-                        <div class="rounded-3xl border border-dashed border-line-strong p-6 text-center text-sm text-fg-muted">
+                        <div class="rounded-3xl border border-dashed border-surface-raised-strong-line p-6 text-center text-sm text-fg-muted">
                             {translate(Phrase.NoConnectionsYet, undefined)}
                         </div>
                     }

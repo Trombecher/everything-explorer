@@ -119,9 +119,9 @@ export default (props: {
     });
 
     return (
-        <div class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-line-subtle bg-surface-panel p-2 corner-superellipse">
+        <div class="relative flex size-full min-h-0 flex-col gap-2 rounded-4xl border border-surface-panel-line bg-surface-panel p-2 corner-superellipse">
             <KobalteButton
-                class="absolute top-2 right-2 rounded-2xl p-2 hover:bg-surface-hover"
+                class="absolute top-2 right-2 rounded-2xl p-2 hover:bg-surface-raised"
                 aria-label={translate(Phrase.CloseProperties, undefined)}
                 title={translate(Phrase.CloseProperties, undefined)}
                 onClick={() => {
@@ -309,7 +309,7 @@ const PropertiesContent = (props: {
                                             currentHistory.objects().length > 0
                                         }
                                         fallback={
-                                            <p class="rounded-2xl border border-line-subtle bg-surface-sunken p-3 text-sm text-fg-muted">
+                                            <p class="rounded-2xl border border-surface-raised-line bg-surface-raised p-3 text-sm text-fg-muted">
                                                 {translate(
                                                     Phrase.NoProperties,
                                                     undefined,

@@ -89,7 +89,7 @@ export default () => {
     });
 
     return (
-        <div class="flex size-full min-h-0 flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel px-2 pb-2 corner-superellipse">
+        <div class="flex size-full min-h-0 flex-col overflow-y-auto rounded-4xl border border-surface-panel-line bg-surface-panel px-2 pb-2 corner-superellipse">
             <div class="sticky top-0 z-10 -mx-2 shrink-0 bg-surface-panel p-2">
                 <div class="flex items-center gap-2 p-2">
                     <KeyboardIcon class="shrink-0" />
@@ -102,7 +102,7 @@ export default () => {
                     {translate(Phrase.KeybindsHint, undefined)}
                 </p>
 
-                <label class="flex items-center gap-2 rounded-2xl border border-line-subtle bg-surface-sunken px-2 focus-within:outline-2">
+                <label class="flex items-center gap-2 rounded-2xl border border-surface-raised-line bg-surface-raised px-2 focus-within:outline-2 hover:border-surface-raised-strong-line hover:bg-surface-raised-strong">
                     <SearchIcon class="shrink-0" />
                     <input
                         type="search"

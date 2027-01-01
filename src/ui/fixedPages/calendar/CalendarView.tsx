@@ -706,7 +706,7 @@ const CalendarContent = (props: {readonly client: ConnectionClient}) => {
             onDrop={drop}
         >
             <div
-                class="relative flex min-h-0 min-w-0 grow flex-col overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel corner-superellipse"
+                class="relative flex min-h-0 min-w-0 grow flex-col overflow-hidden rounded-4xl border border-surface-panel-line bg-surface-panel corner-superellipse"
                 style={{"container-type": "size"}}
             >
                 <div
@@ -716,7 +716,7 @@ const CalendarContent = (props: {readonly client: ConnectionClient}) => {
                 >
                     <div
                         ref={attachHeader}
-                        class="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line-subtle bg-surface-panel/95 px-4 py-3 backdrop-blur-md"
+                        class="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-surface-panel-line bg-surface-panel/95 px-4 py-3 backdrop-blur-md"
                     >
                         <CalendarDaysIcon class="shrink-0" />
                         <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">

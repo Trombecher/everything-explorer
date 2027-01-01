@@ -104,7 +104,7 @@ export default (props: {readonly runtime: EvaluateRuntime}) => {
     return (
         <div class="flex min-h-0 min-w-0 grow py-2">
             <div
-                class="flex min-h-0 w-full min-w-0 grow flex-col gap-3 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 corner-superellipse"
+                class="flex min-h-0 w-full min-w-0 grow flex-col gap-3 overflow-y-auto rounded-4xl border border-surface-panel-line bg-surface-panel p-4 corner-superellipse"
                 ref={element => (scrollContainer = element)}
                 tabindex={0}
                 onScroll={event => {
@@ -162,7 +162,7 @@ export default (props: {readonly runtime: EvaluateRuntime}) => {
 
                 <Show when={props.runtime.state().kind !== EvaluateState.Idle}>
                     <div
-                        class="flex flex-col gap-2 border-t border-line-subtle pt-3"
+                        class="flex flex-col gap-2 border-t border-surface-panel-line pt-3"
                         ref={element => (resultContainer = element)}
                     >
                         <h3 class="font-semibold text-fg-strong">

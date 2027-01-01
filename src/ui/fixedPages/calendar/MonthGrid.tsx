@@ -71,7 +71,7 @@ export default (props: {
             </div>
 
             <div
-                class="grid min-h-0 flex-1 grid-cols-7 gap-px overflow-hidden bg-line-subtle"
+                class="grid min-h-0 flex-1 grid-cols-7 gap-px overflow-hidden bg-surface-panel-line"
                 style={{
                     "grid-template-rows": `auto repeat(${rowCount()}, minmax(4rem, 1fr))`,
                 }}
@@ -99,7 +99,7 @@ export default (props: {
                                         ? "bg-surface-app/40"
                                         : isSelected()
                                           ? "cursor-pointer bg-primary-subtle"
-                                          : "cursor-pointer bg-surface-panel hover:bg-surface-hover",
+                                          : "cursor-pointer bg-surface-panel hover:bg-surface-raised",
                                 ]}
                                 role={
                                     cell.date === undefined

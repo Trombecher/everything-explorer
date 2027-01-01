@@ -34,7 +34,7 @@ export default (props: {
                 <h2 class="shrink-0 text-xl font-semibold">
                     {translate(Phrase.Things, undefined)}
                 </h2>
-                <label class="mx-2 flex grow items-center rounded-2xl border border-line-subtle bg-surface-sunken pl-2 focus-within:outline-2 @max-md:hidden">
+                <label class="mx-2 flex grow items-center rounded-2xl border border-surface-raised-line bg-surface-raised pl-2 focus-within:outline-2 hover:border-surface-raised-strong-line hover:bg-surface-raised-strong @max-md:hidden">
                     <SearchIcon />
                     <input
                         type="search"
@@ -55,7 +55,7 @@ export default (props: {
                     }
                     aria-label={searchToggleLabel()}
                     title={searchToggleLabel()}
-                    class="ml-auto flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-fg-muted hover:bg-surface-hover @min-md:hidden"
+                    class="ml-auto flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-fg-muted hover:bg-surface-raised @min-md:hidden"
                 >
                     <Show
                         when={props.isSearchExpanded}
@@ -86,7 +86,7 @@ export default (props: {
                 </Button>
             </div>
             <Show when={props.isSearchExpanded}>
-                <label class="mt-2 flex w-full items-center rounded-2xl border border-line-subtle bg-surface-sunken pl-2 focus-within:outline-2 @min-md:hidden">
+                <label class="mt-2 flex w-full items-center rounded-2xl border border-surface-raised-line bg-surface-raised pl-2 focus-within:outline-2 hover:border-surface-raised-strong-line hover:bg-surface-raised-strong @min-md:hidden">
                     <SearchIcon />
                     <input
                         type="search"

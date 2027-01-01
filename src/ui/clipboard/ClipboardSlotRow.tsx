@@ -26,7 +26,7 @@ export default (props: {
 
     return (
         <div
-            class="flex shrink-0 flex-col gap-1 rounded-2xl border border-line-subtle bg-surface-sunken p-2"
+            class="flex shrink-0 flex-col gap-1 rounded-2xl border border-surface-raised-line bg-surface-raised p-2"
             role="listitem"
         >
             <div class="flex items-center gap-2">
@@ -36,7 +36,7 @@ export default (props: {
                         : String(props.index() + 1)}
                 </Kbd>
                 <input
-                    class="min-w-0 grow rounded-lg bg-transparent px-1 py-0.5 font-medium text-fg-strong outline-none hover:bg-surface-hover focus:bg-surface-control"
+                    class="min-w-0 grow rounded-lg bg-transparent px-1 py-0.5 font-medium text-fg-strong outline-none hover:bg-surface-raised-strong focus:bg-surface-raised-strong"
                     value={props.slot.name}
                     aria-label={translate(Phrase.ClipboardSlotName, undefined)}
                     spellcheck="false"

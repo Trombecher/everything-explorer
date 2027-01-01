@@ -63,7 +63,7 @@ export default (props: {
                     : "w-full",
                 isActive()
                     ? "bg-primary-subtle font-medium text-primary-fg"
-                    : "hover:bg-surface-hover",
+                    : "hover:bg-surface-raised",
             ]}
             title={props.compact ? label() : undefined}
             aria-label={label()}

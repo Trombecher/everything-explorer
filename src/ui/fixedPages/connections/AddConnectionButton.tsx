@@ -74,7 +74,7 @@ export default () => {
         <>
             <DropdownMenu>
                 <DropdownMenu.Trigger
-                    class="flex rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-primary-active"
+                    class="flex rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-primary-hover"
                     disabled={workspace().isBusy()}
                 >
                     <span>{translate(Phrase.AddKnowledgeBase, undefined)}</span>
@@ -83,7 +83,7 @@ export default () => {
                     </DropdownMenu.Icon>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal>
-                    <DropdownMenu.Content class="mt-2 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
+                    <DropdownMenu.Content class="mt-2 rounded-3xl border border-surface-raised-line bg-surface-raised p-2 shadow-raised select-none">
                         <For each={entries()}>
                             {entry => (
                                 <DropdownMenu.Item

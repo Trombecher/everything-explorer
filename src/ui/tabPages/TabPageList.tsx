@@ -282,7 +282,7 @@ export default (props: {readonly compact?: boolean}) => {
                 >
                     <DropdownMenu.Trigger
                         ref={element => (addButton = element)}
-                        class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg transition select-none hover:bg-surface-hover active:scale-97 data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-surface-hover"
+                        class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg transition select-none hover:bg-surface-raised active:scale-97 data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-surface-raised"
                         disabled={workspace().isBusy()}
                         title={translate(Phrase.NewTab, undefined)}
                         aria-label={translate(Phrase.NewTab, undefined)}
@@ -290,7 +290,7 @@ export default (props: {readonly compact?: boolean}) => {
                         <PlusIcon />
                     </DropdownMenu.Trigger>
                     <DropdownMenu.Portal>
-                        <DropdownMenu.Content class="mt-2 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
+                        <DropdownMenu.Content class="mt-2 rounded-3xl border border-surface-raised-line bg-surface-raised p-2 shadow-raised select-none">
                             <DropdownMenu.Item
                                 disabled={workspace().isBusy()}
                                 onClick={openEvaluateTabPage}

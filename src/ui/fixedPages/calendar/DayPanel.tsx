@@ -150,7 +150,7 @@ export default (props: {
 
     return (
         <aside
-            class="flex min-h-0 shrink-0 flex-col overflow-hidden rounded-4xl border border-line-subtle bg-surface-panel corner-superellipse"
+            class="flex min-h-0 shrink-0 flex-col overflow-hidden rounded-4xl border border-surface-panel-line bg-surface-panel corner-superellipse"
             style={{width: `${props.width}px`}}
         >
             <div class="flex items-start justify-between gap-2 px-4 pt-4">
@@ -231,25 +231,25 @@ export default (props: {
                         </div>
                     </div>
 
-                    <div class="relative grow border-l border-line-subtle">
+                    <div class="relative grow border-l border-surface-panel-line">
                         <For each={hourLabels()}>
                             {() => (
                                 <div
-                                    class="border-t border-line-subtle"
+                                    class="border-t border-surface-panel-line"
                                     style={{
                                         height: `${TIMELINE_HOUR_HEIGHT}px`,
                                     }}
                                 />
                             )}
                         </For>
-                        <div class="absolute inset-x-0 top-full h-px bg-line-subtle" />
+                        <div class="absolute inset-x-0 top-full h-px bg-surface-panel-line" />
 
                         <For each={blocks()}>
                             {block => (
                                 <button
                                     type="button"
                                     class={[
-                                        "absolute z-10 flex cursor-pointer flex-col justify-start overflow-hidden rounded-lg border border-primary/40 bg-primary-subtle px-1.5 py-0.5 text-left text-xs text-primary-fg hover:bg-surface-hover",
+                                        "absolute z-10 flex cursor-pointer flex-col justify-start overflow-hidden rounded-lg border border-primary/40 bg-primary-subtle px-1.5 py-0.5 text-left text-xs text-primary-fg hover:bg-surface-raised",
                                         block.startsBeforeDay
                                             ? "rounded-t-none border-t-0"
                                             : undefined,

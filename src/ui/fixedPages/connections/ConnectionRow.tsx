@@ -94,7 +94,7 @@ export default (props: {readonly connection: Connection}) => {
                 "flex flex-wrap items-center gap-3 rounded-3xl border p-3 transition corner-superellipse",
                 {
                     "border-primary bg-primary-subtle": isConnected(),
-                    "border-line-subtle hover:border-line-strong":
+                    "border-surface-panel-line hover:border-surface-raised-strong-line":
                         !isConnected(),
                 },
             ]}
@@ -134,7 +134,7 @@ export default (props: {readonly connection: Connection}) => {
                     }}
                 >
                     <TextField.Input
-                        class="w-full rounded-lg bg-transparent px-1 py-0.5 text-sm font-semibold text-fg outline-none placeholder:font-normal placeholder:text-fg-subtle hover:bg-surface-hover focus:bg-surface-hover"
+                        class="w-full rounded-lg bg-transparent px-1 py-0.5 text-sm font-semibold text-fg outline-none placeholder:font-normal placeholder:text-fg-subtle hover:bg-surface-raised focus:bg-surface-raised"
                         disabled={workspace().isBusy()}
                         placeholder={translate(
                             Phrase.UnnamedConnection,

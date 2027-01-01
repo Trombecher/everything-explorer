@@ -18,7 +18,7 @@ export default () => {
 
     return (
         <Button
-            class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-hover active:scale-97"
+            class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-raised active:scale-97"
             title={translate(Phrase.ToggleSidebar, undefined)}
             aria-label={translate(Phrase.ToggleSidebar, undefined)}
             aria-expanded={layout().sidebarCollapsed ? "false" : "true"}

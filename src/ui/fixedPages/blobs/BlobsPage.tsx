@@ -52,7 +52,7 @@ const COPIED_FEEDBACK_DURATION = 2000;
 const shortId = (id: BlobId): string => id.slice(0, 12);
 
 const menuItemClass =
-    "flex cursor-pointer items-center gap-2 rounded-xl py-1 pr-3 pl-1 text-left hover:bg-surface-hover active:scale-97";
+    "flex cursor-pointer items-center gap-2 rounded-xl py-1 pr-3 pl-1 text-left hover:bg-surface-raised-strong active:scale-97";
 
 const BlobCard = (props: {
     readonly client: ConnectionClient;
@@ -168,7 +168,7 @@ const BlobCard = (props: {
 
     return (
         <div
-            class="relative aspect-square min-w-0 overflow-hidden rounded-2xl bg-surface-control"
+            class="relative aspect-square min-w-0 overflow-hidden rounded-2xl bg-surface-raised"
             title={props.blobId}
         >
             <div class="flex size-full items-center justify-center">
@@ -214,7 +214,7 @@ const BlobCard = (props: {
                     </Show>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal>
-                    <DropdownMenu.Content class="mt-2 min-w-56 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
+                    <DropdownMenu.Content class="mt-2 min-w-56 rounded-3xl border border-surface-raised-line bg-surface-raised p-2 shadow-raised select-none">
                         <DropdownMenu.Item
                             class={menuItemClass}
                             onClick={copyId}
@@ -418,7 +418,7 @@ export default () => {
         );
 
     return (
-        <div class="my-2 flex min-h-0 w-full min-w-0 grow flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 corner-superellipse">
+        <div class="my-2 flex min-h-0 w-full min-w-0 grow flex-col overflow-y-auto rounded-4xl border border-surface-panel-line bg-surface-panel p-4 corner-superellipse">
             <ContentColumn class="flex flex-col gap-4">
                 <div class="flex flex-wrap items-center gap-2">
                     <ImagesIcon />
@@ -438,7 +438,7 @@ export default () => {
                         </Button>
                         <DropdownMenu>
                             <DropdownMenu.Trigger
-                                class="flex items-center rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-primary-active"
+                                class="flex items-center rounded-xl bg-primary py-1 pr-1 pl-3 font-medium text-on-primary transition select-none hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-primary-hover"
                                 disabled={busy() || !workspace().isConnected()}
                             >
                                 <Show when={busy()} fallback={<UploadIcon />}>
@@ -450,7 +450,7 @@ export default () => {
                                 </DropdownMenu.Icon>
                             </DropdownMenu.Trigger>
                             <DropdownMenu.Portal>
-                                <DropdownMenu.Content class="mt-2 min-w-56 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
+                                <DropdownMenu.Content class="mt-2 min-w-56 rounded-3xl border border-surface-raised-line bg-surface-raised p-2 shadow-raised select-none">
                                     <DropdownMenu.Item
                                         class={menuItemClass}
                                         onClick={openFilePicker}
@@ -545,7 +545,7 @@ export default () => {
                                     <Show
                                         when={loadedBlobIds().length > 0}
                                         fallback={
-                                            <div class="rounded-3xl border border-dashed border-line-strong p-6 text-center">
+                                            <div class="rounded-3xl border border-dashed border-surface-raised-strong-line p-6 text-center">
                                                 <ImagesIcon class="mx-auto mb-2 size-8 text-fg-subtle" />
                                                 <p class="font-medium text-fg">
                                                     {translate(

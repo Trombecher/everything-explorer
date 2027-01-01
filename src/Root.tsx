@@ -63,7 +63,7 @@ const UnexpectedErrorFallback = (props: {
             <p class="max-w-prose text-fg-muted">
                 {translate(Phrase.UnexpectedErrorDescription, undefined)}
             </p>
-            <pre class="max-h-64 max-w-full overflow-auto rounded-2xl bg-surface-sunken p-3 text-left font-mono text-xs text-fg-muted">
+            <pre class="max-h-64 max-w-full overflow-auto rounded-2xl bg-surface-raised p-3 text-left font-mono text-xs text-fg-muted">
                 {String(props.error)}
             </pre>
             <div class="flex flex-wrap items-center justify-center gap-2">

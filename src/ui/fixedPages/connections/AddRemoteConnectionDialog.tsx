@@ -103,7 +103,7 @@ const Content = (props: {
                         event.preventDefault();
                         confirm();
                     }}
-                    class="block w-full rounded-2xl border border-line-subtle bg-surface-sunken px-3 py-2 font-mono text-base text-fg data-invalid:outline-2 data-invalid:outline-danger"
+                    class="block w-full rounded-2xl border border-surface-raised-line bg-surface-raised px-3 py-2 font-mono text-base text-fg hover:border-surface-raised-strong-line hover:bg-surface-raised-strong data-invalid:outline-2 data-invalid:outline-danger"
                 />
             </TextField>
 
@@ -131,13 +131,13 @@ const Content = (props: {
                         event.preventDefault();
                         confirm();
                     }}
-                    class="block w-full rounded-2xl border border-line-subtle bg-surface-sunken px-3 py-2 text-base text-fg"
+                    class="block w-full rounded-2xl border border-surface-raised-line bg-surface-raised px-3 py-2 text-base text-fg hover:border-surface-raised-strong-line hover:bg-surface-raised-strong"
                 />
             </TextField>
 
             <div class="mt-1 flex items-center gap-2">
                 <div class="grow" />
-                <Dialog.CloseButton class="cursor-pointer rounded-2xl bg-surface-control px-2 py-1 font-medium text-fg hover:bg-surface-control-hover active:scale-97">
+                <Dialog.CloseButton class="cursor-pointer rounded-2xl bg-surface-raised px-2 py-1 font-medium text-fg inset-ring inset-ring-surface-raised-line hover:bg-surface-raised-strong hover:inset-ring-surface-raised-strong-line active:scale-97">
                     {translate(Phrase.Cancel, undefined)}
                 </Dialog.CloseButton>
                 <Button
@@ -163,7 +163,7 @@ export default (props: {
             <Dialog.Overlay class="fixed inset-0 z-50 bg-scrim" />
             <Dialog.Content
                 onOpenAutoFocus={event => event.preventDefault()}
-                class="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(90vw,32rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 shadow-raised corner-superellipse"
+                class="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(90vw,32rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-4xl border border-surface-raised-line bg-surface-raised p-4 shadow-raised corner-superellipse"
             >
                 <Content
                     onAdd={props.onAdd}

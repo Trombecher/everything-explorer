@@ -215,7 +215,7 @@ export default () => {
     };
 
     return (
-        <section class="border-t border-line-subtle pt-5">
+        <section class="border-t border-surface-panel-line pt-5">
             <div class="mb-4 flex items-center gap-2">
                 <Settings2Icon />
                 <h3 class="text-lg font-semibold tracking-tight text-fg-strong">
@@ -258,7 +258,7 @@ export default () => {
                     onClick={requestChange}
                 />
             </div>
-            <div class="mt-6 border-t border-line-subtle pt-5">
+            <div class="mt-6 border-t border-surface-panel-line pt-5">
                 <h3 class="mb-3 text-lg font-semibold text-danger-fg">
                     {translate(Phrase.DangerZone, undefined)}
                 </h3>

@@ -17,14 +17,13 @@ export type SelectVariant =
     | typeof SelectVariant.SmallField;
 
 const triggerClasses: Record<SelectVariant, string> = {
-    [SelectVariant.Pill]:
-        "flex max-w-80 min-w-48 rounded-full border border-line-subtle bg-surface-sunken p-1 text-left data-expanded:bg-surface-active",
+    [SelectVariant.Pill]: "flex max-w-80 min-w-48 rounded-full p-1 text-left",
     [SelectVariant.Field]:
-        "flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-2xl border border-line-subtle bg-surface-sunken px-3 py-2 text-left text-base text-fg data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-surface-active",
+        "flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 text-left text-base text-fg data-disabled:cursor-not-allowed data-disabled:opacity-60",
     [SelectVariant.Filter]:
-        "flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-2xl border border-line-subtle bg-surface-sunken px-3 py-2 text-left text-sm text-fg data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-surface-active",
+        "flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 text-left text-sm text-fg data-disabled:cursor-not-allowed data-disabled:opacity-60",
     [SelectVariant.SmallField]:
-        "flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-line-subtle bg-surface-sunken px-2 py-1 text-left text-sm text-fg data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-surface-active",
+        "flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-left text-sm text-fg data-disabled:cursor-not-allowed data-disabled:opacity-60",
 };
 
 const valueClasses: Record<SelectVariant, string> = {
@@ -72,7 +71,7 @@ export default <T, I extends string>(props: {
                 return (
                     <Select.Item
                         item={itemProps.item}
-                        class="group flex items-center gap-2 rounded-xl px-2 py-1 select-none hover:bg-surface-hover"
+                        class="group flex items-center gap-2 rounded-xl px-2 py-1 select-none hover:bg-surface-raised-strong"
                         title={label}
                     >
                         <Select.ItemLabel class="min-w-0 truncate">
@@ -97,7 +96,10 @@ export default <T, I extends string>(props: {
                 )}
             </Show>
             <Select.Trigger
-                class={triggerClasses[variant()]}
+                class={[
+                    triggerClasses[variant()],
+                    "border border-surface-raised-line bg-surface-raised hover:enabled:border-surface-raised-strong-line hover:enabled:bg-surface-raised-strong data-expanded:border-surface-raised-strong-line data-expanded:bg-surface-raised-strong",
+                ]}
                 title={props.stringifyValue(props.value)}
                 ref={element => {
                     if (!props.autoFocus) return;
@@ -120,7 +122,7 @@ export default <T, I extends string>(props: {
             </Select.Trigger>
 
             <Select.Portal>
-                <Select.Content class="z-50 max-w-80 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
+                <Select.Content class="z-50 max-w-80 rounded-3xl border border-surface-raised-line bg-surface-raised p-2 shadow-raised select-none">
                     <Show when={props.description !== undefined}>
                         <h3 class="px-2 py-1 text-sm font-medium text-fg-muted">
                             {props.description}

@@ -14,7 +14,7 @@ export default (props: {
     return (
         <button
             type="button"
-            class="w-full truncate rounded-lg bg-primary-subtle px-1.5 py-0.5 text-left text-xs text-primary-fg hover:bg-surface-hover"
+            class="w-full truncate rounded-lg bg-primary-subtle px-1.5 py-0.5 text-left text-xs text-primary-fg hover:bg-surface-raised"
             title={props.event.title}
             onClick={event => {
                 event.stopPropagation();

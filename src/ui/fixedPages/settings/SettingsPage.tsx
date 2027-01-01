@@ -44,7 +44,7 @@ export default () => {
     );
 
     return (
-        <div class="my-2 min-h-0 w-full min-w-0 grow overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 corner-superellipse">
+        <div class="my-2 min-h-0 w-full min-w-0 grow overflow-y-auto rounded-4xl border border-surface-panel-line bg-surface-panel p-4 corner-superellipse">
             <ContentColumn>
                 <h2 class="mb-4 text-2xl font-semibold tracking-tight text-fg-strong">
                     {translate(Phrase.AppSettings, undefined)}
@@ -57,7 +57,7 @@ export default () => {
                 <ViewsSettings />
 
                 <Show when={backend.isApp()}>
-                    <div class="mt-6 border-t border-line-subtle pt-4">
+                    <div class="mt-6 border-t border-surface-panel-line pt-4">
                         <div class="flex items-start gap-4">
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm font-medium text-fg">

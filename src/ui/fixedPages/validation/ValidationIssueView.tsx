@@ -141,7 +141,7 @@ const IssueCard = (props: {
     const translate = useTranslate();
 
     return (
-        <div class="flex min-w-0 gap-3 rounded-2xl border border-line-subtle bg-surface-panel p-3">
+        <div class="flex min-w-0 gap-3 rounded-2xl border border-surface-panel-line bg-surface-panel p-3">
             <TriangleExclamationPointIcon class="mt-0.5 size-5 shrink-0 text-danger-fg" />
             <div class="flex min-w-0 grow flex-col gap-2">
                 <p class="font-medium text-fg-strong">

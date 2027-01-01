@@ -47,7 +47,7 @@ export default (props: {
                     }
                 }}
                 onBlur={commit}
-                class="block w-full rounded-full border border-line-strong bg-surface-sunken px-2 py-0.5 text-center text-fg placeholder:text-fg-subtle focus:outline-2 focus:outline-primary"
+                class="block w-full rounded-full border border-surface-raised-line bg-surface-raised px-2 py-0.5 text-center text-fg placeholder:text-fg-subtle hover:border-surface-raised-strong-line hover:bg-surface-raised-strong focus:outline-2 focus:outline-primary"
             />
         </TextField>
     );

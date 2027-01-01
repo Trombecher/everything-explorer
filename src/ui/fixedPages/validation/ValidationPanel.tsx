@@ -196,7 +196,7 @@ export default () => {
                 {progress => (
                     <div class="flex flex-col gap-1.5">
                         <div
-                            class="h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
+                            class="h-2 w-full overflow-hidden rounded-full bg-surface-raised"
                             role="progressbar"
                             aria-valuemin={0}
                             aria-valuemax={progress().total}

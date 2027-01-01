@@ -106,7 +106,7 @@ const DateTimeField = (props: {
     const translate = useTranslate();
 
     const inputClass =
-        "block w-full rounded-2xl border border-line-subtle bg-surface-sunken px-3 py-2 text-base text-fg disabled:opacity-60";
+        "block w-full rounded-2xl border border-surface-raised-line bg-surface-raised enabled:hover:border-surface-raised-strong-line enabled:hover:bg-surface-raised-strong px-3 py-2 text-base text-fg disabled:opacity-60";
 
     return (
         <fieldset class="flex flex-col gap-2">
@@ -333,7 +333,7 @@ export default (props: {
         >
             <Dialog.Portal>
                 <Dialog.Overlay class="fixed inset-0 z-50 bg-scrim" />
-                <Dialog.Content class="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(92vw,36rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 shadow-raised corner-superellipse">
+                <Dialog.Content class="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(92vw,36rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-4xl border border-surface-raised-line bg-surface-raised p-4 shadow-raised corner-superellipse">
                     <Dialog.Title class="text-2xl font-semibold text-fg-strong">
                         {translate(
                             mode.kind === EventEditorMode.Create
@@ -363,7 +363,7 @@ export default (props: {
                                 event.preventDefault();
                                 if (canSave()) void save.run();
                             }}
-                            class="block w-full rounded-2xl border border-line-subtle bg-surface-sunken px-3 py-2 text-base text-fg disabled:opacity-60"
+                            class="block w-full rounded-2xl border border-surface-raised-line bg-surface-raised px-3 py-2 text-base text-fg hover:enabled:border-surface-raised-strong-line hover:enabled:bg-surface-raised-strong disabled:opacity-60"
                         />
                         <Show when={!titleIsValid()}>
                             <p class="text-sm text-danger-fg">
@@ -439,7 +439,7 @@ export default (props: {
                         <Show
                             when={deleteCount()}
                             fallback={
-                                <div class="flex flex-col gap-2 border-t border-line-subtle pt-3">
+                                <div class="flex flex-col gap-2 border-t border-surface-raised-line pt-3">
                                     <Show when={requestDelete.error()}>
                                         {error => (
                                             <ErrorNotice
@@ -573,7 +573,7 @@ export default (props: {
                             </Button>
                         </Show>
                         <div class="grow" />
-                        <Dialog.CloseButton class="cursor-pointer rounded-2xl bg-surface-control px-2 py-1 font-medium text-fg hover:bg-surface-control-hover active:scale-97">
+                        <Dialog.CloseButton class="cursor-pointer rounded-2xl bg-surface-raised px-2 py-1 font-medium text-fg inset-ring inset-ring-surface-raised-line hover:bg-surface-raised-strong hover:inset-ring-surface-raised-strong-line active:scale-97">
                             {translate(Phrase.Cancel, undefined)}
                         </Dialog.CloseButton>
                         <Button

@@ -13,7 +13,7 @@ export default () => {
     const translate = useTranslate();
 
     return (
-        <section class="mt-6 border-t border-line-subtle pt-4">
+        <section class="mt-6 border-t border-surface-panel-line pt-4">
             <h3 class="mb-3 text-lg font-semibold text-fg-strong">
                 {translate(Phrase.Views, undefined)}
             </h3>
@@ -26,7 +26,7 @@ export default () => {
                         const entry = fixedPageRegistry[page];
 
                         return (
-                            <div class="flex items-center gap-3 rounded-3xl border border-line-subtle bg-surface-sunken p-3">
+                            <div class="flex items-center gap-3 rounded-3xl border border-surface-raised-line bg-surface-raised p-3">
                                 <Dynamic component={entry.icon} />
                                 <div class="min-w-0 flex-1">
                                     <p class="font-medium text-fg">

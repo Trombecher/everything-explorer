@@ -3,7 +3,7 @@
 @utility bg-flare {
     background-image: radial-gradient(
         70rem 45rem at 50% 100%,
-        oklch(55% 0.24 260 / 30%),
+        oklch(55% 0.24 260 / 15%),
         transparent 70%
     );
     background-repeat: no-repeat;
@@ -25,16 +25,11 @@
     /* Surfaces, from the page background up to floating layers. */
     --color-surface-app: oklch(0.97 0.0066 40.59);
     --color-surface-panel: oklch(1 0 none);
-    --color-surface-sunken: oklch(0.97 0.0066 40.59);
-    --color-surface-hover: oklch(0.95 0.0066 40.59);
-    --color-surface-active: oklch(0.9 0.0066 40.59);
-    --color-surface-control: oklch(0.92 0.0066 40.59);
-    --color-surface-control-hover: oklch(0.88 0.0066 40.59);
-    --color-surface-control-active: oklch(0.84 0.0066 40.59);
-
-    /* Separators, input borders and outlines. */
-    --color-line-subtle: oklch(0.92 0.0066 40.59);
-    --color-line-strong: oklch(0.871 0.006 40.59);
+    --color-surface-panel-line: oklch(0.92 0.0066 40.59);
+    --color-surface-raised: oklch(0.96 0.0066 40.59);
+    --color-surface-raised-line: oklch(0.9 0.0066 40.59);
+    --color-surface-raised-strong: oklch(0.91 0.0066 40.59);
+    --color-surface-raised-strong-line: oklch(0.85 0.0066 40.59);
 
     /* Text. */
     --color-fg: oklch(0.274 0.006 40.59);
@@ -46,37 +41,31 @@
        color of accent-colored text on a neutral surface. */
     --color-primary: oklch(0.623 0.214 259.815);
     --color-primary-hover: oklch(0.546 0.245 262.881);
-    --color-primary-active: oklch(0.488 0.243 264.376);
     --color-primary-fg: oklch(0.546 0.245 262.881);
     --color-primary-subtle: oklch(0.94 0.04 255);
     --color-on-primary: oklch(1 0 none);
 
     --color-danger: oklch(0.704 0.191 22.216);
     --color-danger-hover: oklch(0.637 0.237 25.331);
-    --color-danger-active: oklch(0.577 0.245 27.325);
     --color-danger-fg: oklch(0.577 0.245 27.325);
     --color-danger-subtle: oklch(0.96 0.03 25);
     --color-on-danger: oklch(0.21 0.006 40.59);
 
     --color-success: oklch(0.627 0.194 149.214);
     --color-success-hover: oklch(0.527 0.154 150.069);
-    --color-success-active: oklch(0.448 0.119 151.328);
     --color-success-fg: oklch(0.527 0.154 150.069);
     --color-success-subtle: oklch(0.962 0.044 156.743);
     --color-on-success: oklch(0.21 0.006 40.59);
 
     --color-notice: oklch(0.72 0.18 350);
     --color-notice-hover: oklch(0.65 0.21 350);
-    --color-notice-active: oklch(0.58 0.23 350);
     --color-notice-fg: oklch(0.55 0.2 350);
     --color-notice-subtle: oklch(0.96 0.04 350);
     --color-on-notice: oklch(0.21 0.006 40.59);
 
     --color-scrim: oklch(0 0 0 / 40%);
 
-    /* Elevation. Floating layers share the panel fill, so the shadow carries
-       the layer in both modes; it is tuned per mode to read on light and dark
-       panels alike. */
+    /* Floating layers pair the raised fill and border with a per-mode shadow. */
     --elevation-raised:
         0 1px 2px oklch(0.21 0.006 40.59 / 8%),
         0 2px 8px -2px oklch(0.21 0.006 40.59 / 10%),
@@ -153,17 +142,13 @@ html[data-theme="dark"] {
     /* Semantic colors. Elevation still increases with lightness, and hover
        still moves away from the surface, so these are intentionally not a
        pure lightness inversion of the light-mode values. */
-    --color-surface-app: oklch(0.15 0 none);
-    --color-surface-panel: oklch(0.2 0 none);
-    --color-surface-sunken: oklch(0.15 0 none);
-    --color-surface-hover: oklch(0.26 0 none);
-    --color-surface-active: oklch(0.3 0 none);
-    --color-surface-control: oklch(0.26 0 none);
-    --color-surface-control-hover: oklch(0.3 0 none);
-    --color-surface-control-active: oklch(0.34 0 none);
-
-    --color-line-subtle: oklch(0.26 0 none);
-    --color-line-strong: oklch(0.371 0 none);
+    --color-surface-app: oklch(0 0 none);
+    --color-surface-panel: oklch(0.15 0 none);
+    --color-surface-panel-line: oklch(0.2 0 none);
+    --color-surface-raised: oklch(0.2 0 none);
+    --color-surface-raised-line: oklch(0.26 0 none);
+    --color-surface-raised-strong: oklch(0.26 0 none);
+    --color-surface-raised-strong-line: oklch(0.32 0 none);
 
     --color-fg: oklch(0.922 0 none);
     --color-fg-strong: oklch(0.97 0 none);
@@ -176,21 +161,18 @@ html[data-theme="dark"] {
 
     --color-danger: oklch(0.637 0.237 25.331);
     --color-danger-hover: oklch(0.704 0.191 22.216);
-    --color-danger-active: oklch(0.808 0.114 19.571);
     --color-danger-fg: oklch(0.808 0.114 19.571);
     --color-danger-subtle: oklch(0.3 0.07 25);
     --color-on-danger: oklch(0.21 0 none);
 
     --color-success: oklch(0.627 0.194 149.214);
     --color-success-hover: oklch(0.723 0.192 149.579);
-    --color-success-active: oklch(0.792 0.209 151.711);
     --color-success-fg: oklch(0.792 0.209 151.711);
     --color-success-subtle: oklch(0.266 0.065 152.934);
     --color-on-success: oklch(0.21 0 none);
 
     --color-notice: oklch(0.65 0.21 350);
     --color-notice-hover: oklch(0.72 0.19 350);
-    --color-notice-active: oklch(0.8 0.15 350);
     --color-notice-fg: oklch(0.82 0.12 350);
     --color-notice-subtle: oklch(0.31 0.07 350);
     --color-on-notice: oklch(0.21 0 none);

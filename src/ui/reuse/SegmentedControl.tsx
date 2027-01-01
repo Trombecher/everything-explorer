@@ -66,14 +66,14 @@ export default <T,>(props: {
             disabled={props.disabled}
             aria-label={props.ariaLabel}
             class={[
-                "relative inline-flex flex-wrap items-center gap-0.5 rounded-full border border-line-subtle bg-surface-sunken p-1",
+                "relative inline-flex flex-wrap items-center gap-0.5 rounded-full border border-surface-raised-line bg-surface-raised p-1",
                 props.class,
             ]}
         >
             <div
                 ref={element => (indicator = element)}
                 role="presentation"
-                class="pointer-events-none absolute -top-px -left-px rounded-full bg-surface-active shadow-sm transition-[transform,width] duration-200 ease-out"
+                class="pointer-events-none absolute -top-px -left-px rounded-full bg-surface-raised-strong shadow-sm transition-[transform,width] duration-200 ease-out"
             />
             <For each={props.options}>
                 {(option, index) => (

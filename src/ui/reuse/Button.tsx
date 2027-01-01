@@ -14,11 +14,10 @@ export type ButtonSeverity =
 
 const severityClasses: Record<ButtonSeverity, string> = {
     [ButtonSeverity.Primary]:
-        "bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active",
+        "bg-primary text-on-primary hover:bg-primary-hover",
     [ButtonSeverity.Secondary]:
-        "bg-surface-control text-fg hover:bg-surface-control-hover active:bg-surface-control-active",
-    [ButtonSeverity.Danger]:
-        "bg-danger text-on-danger hover:bg-danger-hover active:bg-danger-active",
+        "bg-surface-raised text-fg inset-ring inset-ring-surface-raised-line hover:bg-surface-raised-strong hover:inset-ring-surface-raised-strong-line",
+    [ButtonSeverity.Danger]: "bg-danger text-on-danger hover:bg-danger-hover",
 };
 
 export default (
