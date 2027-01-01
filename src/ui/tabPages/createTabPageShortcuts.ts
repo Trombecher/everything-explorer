@@ -8,7 +8,7 @@ import {useCloseTabPage, useShowTabLauncher} from "./tabPageActions";
 /**
  * Installs the tab page shortcuts:
  *
- * - `Ctrl/Cmd+T` opens the tab launcher.
+ * - `Ctrl/Cmd+T` opens the new-tab popover.
  * - `Ctrl/Cmd+W` closes the current tab page; it is a no-op when the current page
  *   is not a tab page.
  *

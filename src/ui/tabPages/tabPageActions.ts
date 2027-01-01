@@ -1,11 +1,8 @@
 import {type EverythingObject, ObjectType} from "@/model";
 import {NodeType} from "@/model/nodes";
-import {
-    PageType,
-    type TabPageId,
-    TransitionType,
-    useWorkspaceState,
-} from "@/state/app";
+import {type TabPageId, TransitionType, useWorkspaceState} from "@/state/app";
+
+import {useTabPageLauncherState} from "./tabPageLauncher";
 
 /**
  * An initial expression that makes it obvious what evaluating does: `1 + 1`.
@@ -26,19 +23,18 @@ export const defaultEvaluateObject = (): EverythingObject => ({
 });
 
 /**
- * Opens the tab launcher, including from the Validation segment.
+ * Opens the new-tab popover.
+ *
+ * Does nothing while disconnected.
  */
 export const useShowTabLauncher = () => {
-    const [workspace, requestTransition] = useWorkspaceState();
+    const [workspace] = useWorkspaceState();
+    const launcher = useTabPageLauncherState();
+
     return () => {
-        void requestTransition(
-            workspace().isConnected()
-                ? {
-                      type: TransitionType.ShowPage,
-                      page: {type: PageType.Instance},
-                  }
-                : {type: TransitionType.ShowHome},
-        );
+        if (!workspace().isConnected()) return;
+
+        launcher.setOpen(true);
     };
 };
 

@@ -1,15 +1,11 @@
 import DatabaseIcon from "@lucide/solid/icons/database";
-import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
-import PlusIcon from "@lucide/solid/icons/plus";
 import {createMemo, Show} from "solid-js";
 
 import {useCurrentPage, useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {connectionPath, PageType, TransitionType} from "@/state/app";
-import Button from "@/ui/reuse/Button";
 import ContentColumn from "@/ui/reuse/ContentColumn";
 import SegmentedControl from "@/ui/reuse/SegmentedControl";
-import {useOpenEvaluateTabPage} from "@/ui/tabPages/tabPageActions";
 
 import InstanceSettings from "./InstanceSettings";
 import ValidationPanel from "./validation/ValidationPanel";
@@ -18,7 +14,6 @@ export default () => {
     const translate = useTranslate();
     const [workspace, requestTransition] = useWorkspaceState();
     const currentPage = useCurrentPage();
-    const openEvaluateTabPage = useOpenEvaluateTabPage();
     const connection = () => workspace().activeConnection();
     const showingValidation = createMemo(() => {
         const page = currentPage();
@@ -63,15 +58,6 @@ export default () => {
                             </p>
                         )}
                     </Show>
-                    <Button
-                        class="mb-6 flex items-center gap-2 px-3 py-2"
-                        disabled={workspace().isBusy()}
-                        onClick={openEvaluateTabPage}
-                    >
-                        <PlusIcon />
-                        <FlaskConicalIcon />
-                        {translate(Phrase.NewEvaluationTab, undefined)}
-                    </Button>
                     <InstanceSettings />
                 </div>
                 <Show when={showingValidation()}>

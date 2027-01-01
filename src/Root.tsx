@@ -11,6 +11,7 @@ import {
 import {createEnvironmentSync} from "@/ui/environmentSync";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createTabPageShortcuts} from "@/ui/tabPages/createTabPageShortcuts";
+import {TabPageLauncherProvider} from "@/ui/tabPages/tabPageLauncher";
 import {createTabPageLifetimes} from "@/ui/tabPages/tabPageLifetimes";
 import {workspaceEnvironment} from "@/ui/workspaceEnvironment";
 
@@ -28,7 +29,9 @@ export default (props: {readonly initialState: InitialAppStates}) => {
 
     return (
         <AppStateProvider initial={props.initialState} workspace={workspace}>
-            <AppShell />
+            <TabPageLauncherProvider>
+                <AppShell />
+            </TabPageLauncherProvider>
         </AppStateProvider>
     );
 };

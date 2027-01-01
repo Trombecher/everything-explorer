@@ -1,4 +1,5 @@
 const Tabs = Symbol();
+const NewTab = Symbol();
 const NewEvaluationTab = Symbol();
 const CloseTab = Symbol();
 const CloseOtherTabs = Symbol();
@@ -8,6 +9,7 @@ const NoOpenTabs = Symbol();
 
 export const tabPagePhrases = {
     Tabs,
+    NewTab,
     NewEvaluationTab,
     CloseTab,
     CloseOtherTabs,
@@ -18,6 +20,7 @@ export const tabPagePhrases = {
 
 export type TabPageTranslationArguments = {
     [Tabs]: undefined;
+    [NewTab]: undefined;
     [NewEvaluationTab]: undefined;
     [CloseTab]: {title: string};
     [CloseOtherTabs]: undefined;

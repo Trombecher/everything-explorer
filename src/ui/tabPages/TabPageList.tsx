@@ -1,3 +1,5 @@
+import {DropdownMenu} from "@kobalte/core/dropdown-menu";
+import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
 import PlusIcon from "@lucide/solid/icons/plus";
 import {createMemo, flush, For, Show} from "solid-js";
 
@@ -6,6 +8,7 @@ import {
     useCurrentPage,
     useTabPagesOfActiveConnection,
     useTranslate,
+    useWorkspaceState,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {tabPageIdOf, type TabPageId} from "@/state/app";
@@ -16,10 +19,11 @@ import {
     useCloseAllTabPages,
     useCloseOtherTabPages,
     useCloseTabPage,
-    useShowTabLauncher,
+    useOpenEvaluateTabPage,
     useReorderTabPage,
 } from "./tabPageActions";
 import {tabPageTabId} from "./tabPageElementIds";
+import {useTabPageLauncherState} from "./tabPageLauncher";
 import TabPageRow from "./TabPageRow";
 import {tabPageTitle} from "./tabPageTitle";
 
@@ -27,14 +31,16 @@ import {tabPageTitle} from "./tabPageTitle";
  * The tab page list of the active connection.
  *
  * The list is the only scrolling sidebar group. Its `+` button opens the
- * instance overview.
+ * new-tab popover.
  */
 export default (props: {readonly compact?: boolean}) => {
     const translate = useTranslate();
     const connectionClient = useActiveConnectionClient();
     const tabPages = useTabPagesOfActiveConnection();
     const currentPage = useCurrentPage();
-    const showTabLauncher = useShowTabLauncher();
+    const [workspace] = useWorkspaceState();
+    const launcher = useTabPageLauncherState();
+    const openEvaluateTabPage = useOpenEvaluateTabPage();
     const activateTabPage = useActivateTabPage();
     const closeTabPage = useCloseTabPage();
     const closeOtherTabPages = useCloseOtherTabPages();
@@ -270,16 +276,37 @@ export default (props: {readonly compact?: boolean}) => {
                 >
                     {translate(Phrase.Tabs, undefined)}
                 </h2>
-                <button
-                    type="button"
-                    ref={element => (addButton = element)}
-                    class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-hover active:scale-97"
-                    title={translate(Phrase.Instance, undefined)}
-                    aria-label={translate(Phrase.Instance, undefined)}
-                    onClick={showTabLauncher}
+                <DropdownMenu
+                    open={launcher.open()}
+                    onOpenChange={launcher.setOpen}
                 >
-                    <PlusIcon />
-                </button>
+                    <DropdownMenu.Trigger
+                        ref={element => (addButton = element)}
+                        class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg transition select-none hover:bg-surface-hover active:scale-97 data-disabled:cursor-not-allowed data-disabled:opacity-60 data-expanded:bg-surface-hover"
+                        disabled={workspace().isBusy()}
+                        title={translate(Phrase.NewTab, undefined)}
+                        aria-label={translate(Phrase.NewTab, undefined)}
+                    >
+                        <PlusIcon />
+                    </DropdownMenu.Trigger>
+                    <DropdownMenu.Portal>
+                        <DropdownMenu.Content class="mt-2 rounded-3xl border border-line-subtle bg-surface-panel p-2 shadow-raised select-none">
+                            <DropdownMenu.Item
+                                disabled={workspace().isBusy()}
+                                onClick={openEvaluateTabPage}
+                                class={[
+                                    "flex gap-1 rounded-xl py-1 pr-3 pl-1",
+                                    workspace().isBusy()
+                                        ? "cursor-not-allowed text-fg-subtle"
+                                        : "hover:bg-primary hover:text-on-primary active:scale-97",
+                                ]}
+                            >
+                                <FlaskConicalIcon />
+                                {translate(Phrase.NewEvaluationTab, undefined)}
+                            </DropdownMenu.Item>
+                        </DropdownMenu.Content>
+                    </DropdownMenu.Portal>
+                </DropdownMenu>
             </div>
             <Show
                 when={tabPages().length > 0}

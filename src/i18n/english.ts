@@ -292,6 +292,7 @@ export const english = {
     [Phrase.IssueRejectedByConstraint]: () =>
         "The constraint rejects this property for the object.",
     [Phrase.Tabs]: () => "Tabs",
+    [Phrase.NewTab]: () => "New tab",
     [Phrase.NewEvaluationTab]: () => "New evaluation tab",
     [Phrase.CloseTab]: ({title}) => `Close ${title}`,
     [Phrase.CloseOtherTabs]: () => "Close other tabs",

@@ -303,6 +303,7 @@ export const german = {
     [Phrase.IssueRejectedByConstraint]: () =>
         "Die Bedingung lehnt diese Eigenschaft für das Objekt ab.",
     [Phrase.Tabs]: () => "Tabs",
+    [Phrase.NewTab]: () => "Neuer Tab",
     [Phrase.NewEvaluationTab]: () => "Neuer Auswertungs-Tab",
     [Phrase.CloseTab]: ({title}) => `${title} schließen`,
     [Phrase.CloseOtherTabs]: () => "Andere Tabs schließen",
