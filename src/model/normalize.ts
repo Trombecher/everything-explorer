@@ -7,6 +7,7 @@ import {
     type EverythingObject,
 } from "./objects";
 import {ObjectType} from "./objectTypes";
+import {rationalValueOf} from "./rational";
 import {
     byteValueOf,
     canonicalSetItemsOf,
@@ -20,12 +21,13 @@ import {
  * The internal object model is structural and deliberately allows multiple
  * representations of the same value. This function picks the representation
  * that is easiest to read and edit, mirroring the specializations of the
- * backend's `Composite` model: integers, characters, bytes and text are
- * represented by their object variants instead of by their expanded composites.
- * A non-empty composite whose properties are all `contains` properties becomes
- * a canonical set, and a recognized node-shaped composite becomes a typed node.
- * The empty set is the empty composite, so both normalize to the empty
- * composite; this keeps editing it consistent with its meaning.
+ * backend's `Composite` model: integers, canonical fractions, characters, bytes
+ * and text are represented by their object variants instead of by their
+ * expanded composites. A non-empty composite whose properties are all
+ * `contains` properties becomes a canonical set, and a recognized node-shaped
+ * composite becomes a typed node. The empty set is the empty composite, so both
+ * normalize to the empty composite; this keeps editing it consistent with its
+ * meaning.
  *
  * Normalization is recursive and descends into constructions, collections,
  * typed-node child fields and `rest`. It never mutates its input. Objects that
@@ -49,6 +51,7 @@ export const normalizeObject = (object: EverythingObject): EverythingObject => {
     switch (object.type) {
         case ObjectType.Atom:
         case ObjectType.Integer:
+        case ObjectType.Fraction:
         case ObjectType.Character:
         case ObjectType.Byte:
         case ObjectType.Text:
@@ -109,7 +112,8 @@ const normalizeComposite = (
             );
         case 2:
             return (
-                textOfComposite(composite)
+                fractionOfComposite(composite)
+                ?? textOfComposite(composite)
                 ?? canonicalSetOrNormalizedComposite(composite)
             );
         case 8:
@@ -131,6 +135,24 @@ const integerOfSinglePropertyComposite = (
     const value = integerValueOf(composite);
 
     return value === undefined ? undefined : {type: ObjectType.Integer, value};
+};
+
+/**
+ * Recognizes a closed composite with canonical numerator and denominator
+ * properties.
+ */
+const fractionOfComposite = (
+    composite: EverythingComposite,
+): EverythingObject | undefined => {
+    const rational = rationalValueOf(composite);
+
+    if (rational === undefined || rational.denominator === 1n) return undefined;
+
+    return {
+        type: ObjectType.Fraction,
+        numerator: rational.numerator,
+        denominator: rational.denominator,
+    };
 };
 
 const textOfComposite = (
@@ -298,6 +320,7 @@ const normalizeNode = (node: Node): Node => {
             return normalizeRestOnlyNode(node);
         case NodeType.Plus:
         case NodeType.Times:
+        case NodeType.Gcd:
         case NodeType.Equal:
         case NodeType.Less:
         case NodeType.And:

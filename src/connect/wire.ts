@@ -1,10 +1,14 @@
 import z from "zod";
 
 import {
+    canonicalFraction,
+    construction,
     defaultObject,
     ObjectType,
     type EverythingObject as KnowledgeObject,
 } from "@/model";
+import {Atom} from "@/model/atoms";
+import {integerObject} from "@/model/integers";
 import {nodeToObject} from "@/model/nodes/encode";
 import {isNode} from "@/model/nodes/types";
 
@@ -20,12 +24,17 @@ export const decimalIntegerStringSchema = z.string().regex(/^[+-]?[0-9]+$/);
  * The JSON representation of an object, mirroring `JsonObject` in the
  * `everything_wire` crate.
  *
- * Atom ids and integer values are decimal strings because they may not fit into
- * a JavaScript number without losing precision.
+ * Atom ids, integer values, and fraction parts are decimal strings because they
+ * may not fit into a JavaScript number without losing precision.
  */
 export type JsonObject =
     | {readonly type: "atom"; readonly value: string}
     | {readonly type: "integer"; readonly value: string}
+    | {
+          readonly type: "fraction";
+          readonly numerator: string;
+          readonly denominator: string;
+      }
     | {readonly type: "character"; readonly value: string}
     | {readonly type: "byte"; readonly value: number}
     | {readonly type: "text"; readonly text: string}
@@ -43,6 +52,11 @@ export const jsonObjectSchema: z.ZodType<JsonObject> = z.lazy(() =>
         z.object({
             type: z.literal("integer"),
             value: decimalIntegerStringSchema,
+        }),
+        z.object({
+            type: z.literal("fraction"),
+            numerator: decimalIntegerStringSchema,
+            denominator: decimalIntegerStringSchema,
         }),
         z.object({type: z.literal("character"), value: z.string()}),
         z.object({
@@ -341,6 +355,30 @@ export const jsonObjectToObject = (json: JsonObject): KnowledgeObject => {
             return {type: ObjectType.Atom, value: BigInt(json.value)};
         case "integer":
             return {type: ObjectType.Integer, value: BigInt(json.value)};
+        case "fraction": {
+            const numerator = BigInt(json.numerator);
+            const denominator = BigInt(json.denominator);
+            const fraction = canonicalFraction(numerator, denominator);
+
+            if (fraction !== undefined) return fraction;
+
+            // A remote server must not be trusted to send only canonical
+            // fractions. Keep a malformed fraction as an editable composite
+            // instead of rejecting the whole response or throwing.
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(
+                        {type: ObjectType.Atom, value: Atom.Numerator.value},
+                        integerObject(numerator),
+                    ),
+                    construction(
+                        {type: ObjectType.Atom, value: Atom.Denominator.value},
+                        integerObject(denominator),
+                    ),
+                ],
+            };
+        }
         case "character":
             return {type: ObjectType.Character, value: json.value};
         case "byte":
@@ -385,6 +423,12 @@ export const objectToJsonObject = (object: KnowledgeObject): JsonObject => {
             return {type: "atom", value: object.value.toString()};
         case ObjectType.Integer:
             return {type: "integer", value: object.value.toString()};
+        case ObjectType.Fraction:
+            return {
+                type: "fraction",
+                numerator: object.numerator.toString(),
+                denominator: object.denominator.toString(),
+            };
         case ObjectType.Character:
             return {type: "character", value: object.value};
         case ObjectType.Byte:

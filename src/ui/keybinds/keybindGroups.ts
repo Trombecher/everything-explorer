@@ -85,6 +85,7 @@ export const keybindGroups: readonly KeybindGroup[] = [
         rows: [
             {chords: [["+"]], label: Phrase.KeybindInsertPlus},
             {chords: [["*"]], label: Phrase.KeybindInsertTimes},
+            {chords: [["g"]], label: Phrase.KeybindInsertGcd},
             {chords: [["="]], label: Phrase.KeybindInsertEquality},
             {chords: [["<"]], label: Phrase.KeybindInsertLessThan},
             {chords: [["&"]], label: Phrase.KeybindInsertAnd},
@@ -157,6 +158,7 @@ export const keybindGroups: readonly KeybindGroup[] = [
         rows: [
             {chords: [["l"]], label: Phrase.KeybindInsertLiteral},
             {chords: [["z"]], label: Phrase.KeybindInsertInteger},
+            {chords: [["/"], ["."]], label: Phrase.KeybindInsertFraction},
             {chords: [["a"]], label: Phrase.KeybindInsertAtom},
             {chords: [["t"]], label: Phrase.KeybindInsertText},
             {chords: [["'"]], label: Phrase.KeybindInsertCharacter},

@@ -51,6 +51,8 @@ export const iconWidthInPixels = {
     brace: 12,
     angleBracket: 12,
     blackboardZ: 24,
+    divide: 24,
+    gcd: 24,
     mapsTo: 32,
     call: 40,
     not: 24,
@@ -100,6 +102,7 @@ export const binaryOperationIconWidthInPixels: Record<
     number
 > = {
     [NodeType.Times]: iconWidthInPixels.dot,
+    [NodeType.Gcd]: iconWidthInPixels.gcd,
     [NodeType.Plus]: iconWidthInPixels.plus,
     [NodeType.Equal]: iconWidthInPixels.equals,
     [NodeType.Less]: iconWidthInPixels.lessThan,

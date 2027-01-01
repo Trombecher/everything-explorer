@@ -20,6 +20,7 @@ import {
     atomRowWidth,
     byteRowWidth,
     characterRowWidth,
+    fractionRowWidth,
     integerRowWidth,
     textRowWidth,
 } from "./scalars";
@@ -68,6 +69,7 @@ export const rowWidthOfObjectWithoutCache = (
 
         case NodeType.Plus:
         case NodeType.Times:
+        case NodeType.Gcd:
         case NodeType.Equal:
         case NodeType.Less:
         case NodeType.SetContains:
@@ -107,6 +109,8 @@ export const rowWidthOfObjectWithoutCache = (
             return atomRowWidth(options);
         case ObjectType.Integer:
             return integerRowWidth(object, options);
+        case ObjectType.Fraction:
+            return fractionRowWidth(object, options);
         case ObjectType.Text:
             return textRowWidth(object, options);
         case ObjectType.Character:

@@ -49,6 +49,8 @@ const summarizeScalar = (
     switch (object.type) {
         case ObjectType.Integer:
             return String(object.value);
+        case ObjectType.Fraction:
+            return `${object.numerator}/${object.denominator}`;
         case ObjectType.Text:
             return quotedText(object.text);
         case ObjectType.Character:
@@ -118,6 +120,14 @@ const summarize = (
                 return binary(node.first, "+", node.second);
             case NodeType.Times:
                 return binary(node.first, "*", node.second);
+            case NodeType.Gcd: {
+                const first = summarizeOperand(node.first);
+                const second = summarizeOperand(node.second);
+
+                return first === undefined || second === undefined
+                    ? undefined
+                    : `gcd(${first}, ${second})`;
+            }
             case NodeType.Equal:
                 return binary(node.first, "=", node.second);
             case NodeType.Less:

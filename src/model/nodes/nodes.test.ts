@@ -31,6 +31,7 @@ const nodes: readonly Node[] = [
     {type: NodeType.Literal, object: operand, rest},
     {type: NodeType.Plus, first: operand, second: text("second"), rest},
     {type: NodeType.Times, first: operand, second: text("second"), rest},
+    {type: NodeType.Gcd, first: operand, second: text("second"), rest},
     {type: NodeType.Equal, first: operand, second: text("second"), rest},
     {type: NodeType.Less, first: operand, second: text("second"), rest},
     {type: NodeType.SetContains, element: operand, set: text("set"), rest},

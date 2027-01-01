@@ -31,6 +31,7 @@ import UnaryOperationView from "./operations/UnaryOperationView";
 import AtomView from "./scalars/AtomView";
 import ByteView from "./scalars/ByteView";
 import CharacterView from "./scalars/CharacterView";
+import FractionView from "./scalars/FractionView";
 import IntegerView from "./scalars/IntegerView";
 import TextView from "./scalars/TextView";
 
@@ -126,6 +127,7 @@ const contentByType: Partial<
         />
     )),
     [NodeType.Times]: binaryContent(NodeType.Times),
+    [NodeType.Gcd]: binaryContent(NodeType.Gcd),
     [NodeType.Equal]: binaryContent(NodeType.Equal),
     [NodeType.Less]: binaryContent(NodeType.Less),
     [NodeType.SetContains]: binaryContent(NodeType.SetContains),
@@ -223,6 +225,9 @@ const contentByType: Partial<
     )),
     [ObjectType.Integer]: content(ObjectType.Integer, (integer, props) => (
         <IntegerView integer={integer()} setInteger={props.setObject} />
+    )),
+    [ObjectType.Fraction]: content(ObjectType.Fraction, (fraction, props) => (
+        <FractionView fraction={fraction()} setFraction={props.setObject} />
     )),
     [ObjectType.Character]: content(
         ObjectType.Character,

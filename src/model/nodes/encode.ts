@@ -27,6 +27,15 @@ export const nodeToObject = (node: Node): EverythingObject => {
                     ...node.rest,
                 ],
             };
+        case NodeType.Gcd:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeGcdFirst, node.first),
+                    construction(Atom.NodeGcdSecond, node.second),
+                    ...node.rest,
+                ],
+            };
         case NodeType.Function:
             return {
                 type: ObjectType.Composite,

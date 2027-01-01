@@ -1,4 +1,9 @@
-import {defaultObject, ObjectType, type EverythingObject} from "@/model";
+import {
+    defaultObject,
+    ObjectType,
+    type EverythingObject,
+    rationalObject,
+} from "@/model";
 import {NodeType, type Node} from "@/model/nodes";
 
 export type ObjectInsertion = {
@@ -94,6 +99,12 @@ const insertions: Readonly<Record<string, Inserter | undefined>> = {
     })),
     "*": binary(object => ({
         type: NodeType.Times,
+        first: object,
+        second: defaultObject,
+        rest: [],
+    })),
+    g: binary(object => ({
+        type: NodeType.Gcd,
         first: object,
         second: defaultObject,
         rest: [],
@@ -243,6 +254,14 @@ const insertions: Readonly<Record<string, Inserter | undefined>> = {
     s: () => ({object: {type: NodeType.FunctionSelf, depth: 0n, rest: []}}),
     z: () => ({
         object: {type: ObjectType.Integer, value: 0n},
+        focusFirstInput: true,
+    }),
+    "/": () => ({
+        object: rationalObject({numerator: 1n, denominator: 2n}),
+        focusFirstInput: true,
+    }),
+    ".": () => ({
+        object: rationalObject({numerator: 1n, denominator: 2n}),
         focusFirstInput: true,
     }),
     a: () => ({object: {type: ObjectType.Atom, value: 0n}}),

@@ -1,12 +1,7 @@
 import {Atom} from "./atoms";
 import {integerObject, integerValueOf} from "./integers";
-import type {EverythingObject} from "./objects";
+import type {EverythingObject, FractionObject} from "./objects";
 import {ObjectType} from "./objectTypes";
-
-const makeConstruction = (
-    constructor: EverythingObject,
-    value: EverythingObject,
-): EverythingObject => ({type: ObjectType.Construction, constructor, value});
 
 /**
  * An exact rational number.
@@ -22,7 +17,7 @@ export type Rational = {
 
 const absolute = (value: bigint): bigint => (value < 0n ? -value : value);
 
-const gcd = (a: bigint, b: bigint): bigint => {
+const greatestCommonDivisor = (a: bigint, b: bigint): bigint => {
     let left = absolute(a);
     let right = absolute(b);
 
@@ -36,56 +31,81 @@ const gcd = (a: bigint, b: bigint): bigint => {
 };
 
 /**
+ * Builds a canonical non-integer fraction object.
+ *
+ * Returns `undefined` unless the numerator is nonzero, the denominator is
+ * greater than one, and the two are coprime. Use {@link rationalObject} to
+ * normalize an arbitrary rational number.
+ */
+export const canonicalFraction = (
+    numerator: bigint,
+    denominator: bigint,
+): FractionObject | undefined => {
+    if (numerator === 0n || denominator <= 1n) return undefined;
+    if (greatestCommonDivisor(numerator, denominator) !== 1n) return undefined;
+
+    return {type: ObjectType.Fraction, numerator, denominator};
+};
+
+/**
  * Reads a rational number from its canonical object representation.
  *
- * An integer object is accepted directly (including the zero atom). Otherwise
- * the object must be a composite with exactly one `numerator` and one
- * `denominator` property, both integers. The denominator must be positive, the
- * numerator non-zero, and the fraction reduced. Anything else returns
- * `undefined`.
+ * An integer object (including the zero atom) is accepted directly. A canonical
+ * non-integer fraction object is accepted directly. Otherwise the object must
+ * be a closed composite with exactly one `numerator` and one `denominator`
+ * property, both integers, with a non-zero numerator, a denominator greater
+ * than one, and a reduced fraction. Anything else returns `undefined`.
  */
 export const rationalValueOf = (
     object: EverythingObject,
 ): Rational | undefined => {
+    if (object.type === ObjectType.Fraction) {
+        return {numerator: object.numerator, denominator: object.denominator};
+    }
+
     const integer = integerValueOf(object);
     if (integer !== undefined) {
         return {numerator: integer, denominator: 1n};
     }
 
     if (object.type !== ObjectType.Composite) return undefined;
+    if (object.properties.length !== 2) return undefined;
 
     let numerator: bigint | undefined;
     let denominator: bigint | undefined;
-    let numeratorCount = 0;
-    let denominatorCount = 0;
 
     for (const property of object.properties) {
-        if (property.type !== ObjectType.Construction) continue;
-        if (property.constructor.type !== ObjectType.Atom) continue;
+        if (property.type !== ObjectType.Construction) return undefined;
+        if (property.constructor.type !== ObjectType.Atom) return undefined;
 
         if (property.constructor.value === Atom.Numerator.value) {
+            if (numerator !== undefined) return undefined;
+
             numerator = integerValueOf(property.value);
-            numeratorCount += 1;
+            if (numerator === undefined) return undefined;
             continue;
         }
 
         if (property.constructor.value === Atom.Denominator.value) {
-            denominator = integerValueOf(property.value);
-            denominatorCount += 1;
-        }
-    }
+            if (denominator !== undefined) return undefined;
 
-    if (
-        numeratorCount !== 1
-        || denominatorCount !== 1
-        || numerator === undefined
-        || denominator === undefined
-    ) {
+            denominator = integerValueOf(property.value);
+            if (denominator === undefined) return undefined;
+            continue;
+        }
+
         return undefined;
     }
 
-    if (denominator <= 0n || numerator === 0n) return undefined;
-    if (gcd(numerator, denominator) !== 1n) return undefined;
+    if (
+        numerator === undefined
+        || denominator === undefined
+        || numerator === 0n
+        || denominator <= 1n
+        || greatestCommonDivisor(numerator, denominator) !== 1n
+    ) {
+        return undefined;
+    }
 
     return {numerator, denominator};
 };
@@ -108,7 +128,7 @@ const normalizedRational = (value: Rational): Rational => {
         denominator = -denominator;
     }
 
-    const divisor = gcd(numerator, denominator);
+    const divisor = greatestCommonDivisor(numerator, denominator);
 
     return {numerator: numerator / divisor, denominator: denominator / divisor};
 };
@@ -118,6 +138,7 @@ const normalizedRational = (value: Rational): Rational => {
  *
  * The sign is normalized into the numerator, the fraction is reduced, and an
  * integral result is represented as an integer object (zero as the zero atom).
+ * A non-integer result is a specialized fraction object.
  */
 export const rationalObject = (value: Rational): EverythingObject => {
     const {numerator, denominator} = normalizedRational(value);
@@ -125,13 +146,20 @@ export const rationalObject = (value: Rational): EverythingObject => {
     if (numerator === 0n) return Atom.Zero;
     if (denominator === 1n) return integerObject(numerator);
 
-    return {
-        type: ObjectType.Composite,
-        properties: [
-            makeConstruction(Atom.Numerator, integerObject(numerator)),
-            makeConstruction(Atom.Denominator, integerObject(denominator)),
-        ],
-    };
+    return {type: ObjectType.Fraction, numerator, denominator};
+};
+
+/**
+ * Builds the canonical object representation of a rational number from its
+ * numerator and denominator, or returns `undefined` for a zero denominator.
+ */
+export const rationalObjectOf = (
+    numerator: bigint,
+    denominator: bigint,
+): EverythingObject | undefined => {
+    if (denominator === 0n) return undefined;
+
+    return rationalObject({numerator, denominator});
 };
 
 /**
@@ -148,6 +176,24 @@ export const compareRational = (a: Rational, b: Rational): -1 | 0 | 1 => {
 };
 
 /**
+ * The sum `a + b` as a rational number.
+ */
+export const addRational = (a: Rational, b: Rational): Rational =>
+    normalizedRational({
+        numerator: a.numerator * b.denominator + b.numerator * a.denominator,
+        denominator: a.denominator * b.denominator,
+    });
+
+/**
+ * The product `a * b` as a rational number.
+ */
+export const multiplyRational = (a: Rational, b: Rational): Rational =>
+    normalizedRational({
+        numerator: a.numerator * b.numerator,
+        denominator: a.denominator * b.denominator,
+    });
+
+/**
  * The difference `a - b` as a rational number.
  */
 export const subtractRational = (a: Rational, b: Rational): Rational =>
@@ -155,6 +201,50 @@ export const subtractRational = (a: Rational, b: Rational): Rational =>
         numerator: a.numerator * b.denominator - b.numerator * a.denominator,
         denominator: a.denominator * b.denominator,
     });
+
+/**
+ * Formats a rational number in its canonical fraction notation.
+ */
+export const formatRational = (value: Rational): string =>
+    `${value.numerator}/${value.denominator}`;
+
+const DECIMAL_PATTERN = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/;
+const FRACTION_PATTERN = /^([+-]?\d+)\s*\/\s*([+-]?\d+)$/;
+
+/**
+ * Parses a rational number from a decimal such as `1.3` or a fraction such as
+ * `13/10`. Returns `undefined` for malformed input or a zero denominator.
+ */
+export const parseRationalText = (text: string): Rational | undefined => {
+    const trimmed = text.trim();
+
+    const fraction = FRACTION_PATTERN.exec(trimmed);
+    if (fraction !== null) {
+        const numeratorText = fraction[1];
+        const denominatorText = fraction[2];
+
+        if (numeratorText === undefined || denominatorText === undefined) {
+            return undefined;
+        }
+
+        const numerator = BigInt(numeratorText);
+        const denominator = BigInt(denominatorText);
+        if (denominator === 0n) return undefined;
+
+        return normalizedRational({numerator, denominator});
+    }
+
+    const decimal = DECIMAL_PATTERN.exec(trimmed);
+    if (decimal === null) return undefined;
+
+    const sign = decimal[1] === "-" ? "-" : "";
+    const whole = decimal[2] ?? "0";
+    const fractionDigits = decimal[3] ?? decimal[4] ?? "";
+    const numerator = BigInt(`${sign}${whole}${fractionDigits}`);
+    const denominator = 10n ** BigInt(fractionDigits.length);
+
+    return normalizedRational({numerator, denominator});
+};
 
 /**
  * Converts a rational to a `number` at a display boundary.

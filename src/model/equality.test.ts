@@ -187,6 +187,24 @@ describe("objectsEqual raw and specialized representations", () => {
         expect(objectsEqual(integer(1n), atom(1n))).toBe(false);
     });
 
+    it("equates a canonical fraction composite with its fraction", () => {
+        const rawFraction = composite(
+            construction(Atom.Numerator, integer(1n)),
+            construction(Atom.Denominator, integer(2n)),
+        );
+        const specialized = {
+            type: ObjectType.Fraction,
+            numerator: 1n,
+            denominator: 2n,
+        } as const;
+
+        expect(objectsEqual(rawFraction, specialized)).toBe(true);
+        expect(objectsEqual(specialized, rawFraction)).toBe(true);
+        expect(objectRepresentationsEqual(rawFraction, specialized)).toBe(
+            false,
+        );
+    });
+
     it("equates a code point composite with its character", () => {
         const rawCharacter = composite(
             construction(Atom.CodePoint, integer(0x61n)),

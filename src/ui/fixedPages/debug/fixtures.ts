@@ -9,9 +9,10 @@ import {NodeType} from "@/model/nodes";
  * constructions, and values.
  *
  * The last group, "Raw and specialized counterparts", cuts across the color
- * categories: it pairs deliberately raw composites with their integer, typed
- * node, and canonical-set counterparts so that the difference between an
- * unnormalized object and its recognized representation stays visible.
+ * categories: it pairs deliberately raw composites with their integer,
+ * fraction, typed node, and canonical-set counterparts so that the difference
+ * between an unnormalized object and its recognized representation stays
+ * visible.
  *
  * When adding a fixture for a new node, sort it into the group matching its
  * category in `objectViewColorCategory` (`objectViewAppearance.ts`) instead of
@@ -66,6 +67,12 @@ export const createInitialObject2 = (): EverythingObject => ({
             type: NodeType.Times,
             first: {type: ObjectType.Integer, value: 6n},
             second: {type: ObjectType.Integer, value: 7n},
+            rest: [],
+        },
+        {
+            type: NodeType.Gcd,
+            first: {type: ObjectType.Integer, value: 48n},
+            second: {type: ObjectType.Integer, value: 18n},
             rest: [],
         },
         {
@@ -373,8 +380,23 @@ export const createInitialObject2 = (): EverythingObject => ({
             ],
         },
         {type: ObjectType.Set, items: [{type: ObjectType.Integer, value: 1n}]},
+        {
+            type: ObjectType.Composite,
+            properties: [
+                construction(Atom.Numerator, {
+                    type: ObjectType.Integer,
+                    value: 1n,
+                }),
+                construction(Atom.Denominator, {
+                    type: ObjectType.Integer,
+                    value: 2n,
+                }),
+            ],
+        },
+        {type: ObjectType.Fraction, numerator: 1n, denominator: 2n},
 
         // Values
+        {type: ObjectType.Fraction, numerator: 3n, denominator: 2n},
         {type: ObjectType.Character, value: "a"},
         {type: ObjectType.Character, value: "\n"},
         {type: ObjectType.Byte, value: 0xa5},

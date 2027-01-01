@@ -1074,7 +1074,7 @@ dependencies = [
 [[package]]
 name = "everything"
 version = "0.1.0"
-source = "git+https://github.com/Trombecher/everything?rev=304d9651258b9302a8b3f2f07150354f9e75c22a#304d9651258b9302a8b3f2f07150354f9e75c22a"
+source = "git+https://github.com/Trombecher/everything?rev=93589951dd3de903c1fe88b9bb9544cc520aec0a#93589951dd3de903c1fe88b9bb9544cc520aec0a"
 dependencies = [
  "arcstr",
  "imbl",
@@ -1087,7 +1087,7 @@ dependencies = [
 [[package]]
 name = "everything_blobs"
 version = "0.1.0"
-source = "git+https://github.com/Trombecher/everything?rev=304d9651258b9302a8b3f2f07150354f9e75c22a#304d9651258b9302a8b3f2f07150354f9e75c22a"
+source = "git+https://github.com/Trombecher/everything?rev=93589951dd3de903c1fe88b9bb9544cc520aec0a#93589951dd3de903c1fe88b9bb9544cc520aec0a"
 dependencies = [
  "blake3",
  "fallible-iterator",
@@ -1098,7 +1098,7 @@ dependencies = [
 [[package]]
 name = "everything_db"
 version = "0.1.0"
-source = "git+https://github.com/Trombecher/everything?rev=304d9651258b9302a8b3f2f07150354f9e75c22a#304d9651258b9302a8b3f2f07150354f9e75c22a"
+source = "git+https://github.com/Trombecher/everything?rev=93589951dd3de903c1fe88b9bb9544cc520aec0a#93589951dd3de903c1fe88b9bb9544cc520aec0a"
 dependencies = [
  "blake3",
  "everything",
@@ -1112,7 +1112,7 @@ dependencies = [
 [[package]]
 name = "everything_dsl"
 version = "0.1.0"
-source = "git+https://github.com/Trombecher/everything?rev=304d9651258b9302a8b3f2f07150354f9e75c22a#304d9651258b9302a8b3f2f07150354f9e75c22a"
+source = "git+https://github.com/Trombecher/everything?rev=93589951dd3de903c1fe88b9bb9544cc520aec0a#93589951dd3de903c1fe88b9bb9544cc520aec0a"
 dependencies = [
  "everything",
  "thiserror 2.0.21",
@@ -1145,7 +1145,7 @@ dependencies = [
 [[package]]
 name = "everything_server"
 version = "0.1.0"
-source = "git+https://github.com/Trombecher/everything?rev=304d9651258b9302a8b3f2f07150354f9e75c22a#304d9651258b9302a8b3f2f07150354f9e75c22a"
+source = "git+https://github.com/Trombecher/everything?rev=93589951dd3de903c1fe88b9bb9544cc520aec0a#93589951dd3de903c1fe88b9bb9544cc520aec0a"
 dependencies = [
  "axum",
  "everything",
@@ -1166,7 +1166,7 @@ dependencies = [
 [[package]]
 name = "everything_wire"
 version = "0.1.0"
-source = "git+https://github.com/Trombecher/everything?rev=304d9651258b9302a8b3f2f07150354f9e75c22a#304d9651258b9302a8b3f2f07150354f9e75c22a"
+source = "git+https://github.com/Trombecher/everything?rev=93589951dd3de903c1fe88b9bb9544cc520aec0a#93589951dd3de903c1fe88b9bb9544cc520aec0a"
 dependencies = [
  "everything",
  "everything_blobs",

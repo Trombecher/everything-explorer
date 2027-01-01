@@ -18,6 +18,7 @@ describe("storedObjectSchema", () => {
     it.each([
         {type: "atom", value: "123"},
         {type: "integer", value: "-7"},
+        {type: "fraction", numerator: "-1", denominator: "2"},
         {type: "character", value: "a"},
         {type: "byte", value: 0},
         {type: "byte", value: 255},
@@ -76,6 +77,10 @@ describe("storedObjectToObject", () => {
         [
             {type: "integer", value: "-7"},
             {type: ObjectType.Integer, value: -7n},
+        ],
+        [
+            {type: "fraction", numerator: "-1", denominator: "2"},
+            {type: ObjectType.Fraction, numerator: -1n, denominator: 2n},
         ],
         [
             {type: "character", value: "a"},
@@ -215,6 +220,25 @@ describe("objectToStoredObject", () => {
         expect(
             objectToStoredObject({type: ObjectType.Integer, value: 0n}),
         ).toEqual({type: "integer", value: "0"});
+    });
+
+    it("stores fractions with their canonical parts", () => {
+        const stored = objectToStoredObject({
+            type: ObjectType.Fraction,
+            numerator: -1n,
+            denominator: 2n,
+        });
+
+        expect(stored).toEqual({
+            type: "fraction",
+            numerator: "-1",
+            denominator: "2",
+        });
+        expect(storedObjectToObject(stored)).toEqual({
+            type: ObjectType.Fraction,
+            numerator: -1n,
+            denominator: 2n,
+        });
     });
 });
 

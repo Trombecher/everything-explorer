@@ -6,6 +6,7 @@ export namespace NodeType {
     export const Plus = Symbol("NodeType.Plus");
     export const Literal = Symbol("NodeType.Literal");
     export const Times = Symbol("NodeType.Times");
+    export const Gcd = Symbol("NodeType.Gcd");
     export const Equal = Symbol("NodeType.Equal");
     export const Less = Symbol("NodeType.Less");
     export const SetContains = Symbol("NodeType.SetContains");
@@ -64,6 +65,13 @@ export type NodeType = Node["type"];
 
 export type TimesNode = {
     readonly type: typeof NodeType.Times;
+    readonly first: EverythingObject;
+    readonly second: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
+export type GcdNode = {
+    readonly type: typeof NodeType.Gcd;
     readonly first: EverythingObject;
     readonly second: EverythingObject;
     readonly rest: readonly EverythingObject[];
@@ -400,6 +408,7 @@ export type Node =
     | PlusNode
     | LiteralNode
     | TimesNode
+    | GcdNode
     | EqualNode
     | LessNode
     | SetContainsNode
@@ -460,6 +469,7 @@ const nodeTypeMarkers = {
     [NodeType.Plus]: true,
     [NodeType.Literal]: true,
     [NodeType.Times]: true,
+    [NodeType.Gcd]: true,
     [NodeType.Equal]: true,
     [NodeType.Less]: true,
     [NodeType.SetContains]: true,

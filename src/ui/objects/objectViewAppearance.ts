@@ -82,6 +82,7 @@ export const objectViewColorCategory = (
 
         case NodeType.Plus:
         case NodeType.Times:
+        case NodeType.Gcd:
         case NodeType.Less:
         case NodeType.Equal:
         case NodeType.SetCount:
@@ -147,6 +148,7 @@ export const objectViewColorCategory = (
 
         case ObjectType.Text:
         case ObjectType.Integer:
+        case ObjectType.Fraction:
         case ObjectType.Byte:
         case ObjectType.Character:
             return ObjectViewColorCategory.Values;
@@ -179,6 +181,7 @@ export const objectInColumnModeIsItemsCenter = (
     switch (objectType) {
         case NodeType.Plus:
         case NodeType.Times:
+        case NodeType.Gcd:
         case NodeType.Equal:
         case NodeType.Less:
         case NodeType.SetContains:

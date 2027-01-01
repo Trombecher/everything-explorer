@@ -103,6 +103,28 @@ export const objectToNode = (
         }
     }
 
+    some = singleAtomPropertyValue(object, Atom.NodeGcdFirst.value);
+    if (some) {
+        const second = singleAtomPropertyValue(
+            object,
+            Atom.NodeGcdSecond.value,
+        );
+
+        if (second) {
+            if (finalNode) return NotANode;
+
+            finalNode = {
+                type: NodeType.Gcd,
+                first: some,
+                second,
+                rest: withoutAtomConstructors(object.properties, [
+                    Atom.NodeGcdFirst.value,
+                    Atom.NodeGcdSecond.value,
+                ]),
+            };
+        }
+    }
+
     some = singleAtomPropertyValue(object, Atom.NodeAndFirst.value);
     if (some) {
         const second = singleAtomPropertyValue(

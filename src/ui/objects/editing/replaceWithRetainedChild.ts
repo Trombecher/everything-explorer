@@ -34,6 +34,8 @@ export const replaceWithRetainedChild = (
             return object.object;
         case NodeType.Plus:
             return object.first;
+        case NodeType.Gcd:
+            return object.first;
         case NodeType.Times:
             // Multiplication has no child that preserves its meaning, so
             // deleting the object removes it (as it did before the outcome was

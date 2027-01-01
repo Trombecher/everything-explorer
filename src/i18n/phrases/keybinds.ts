@@ -30,6 +30,7 @@ const KeybindCloseTab = Symbol();
 
 const KeybindInsertPlus = Symbol();
 const KeybindInsertTimes = Symbol();
+const KeybindInsertGcd = Symbol();
 const KeybindInsertEquality = Symbol();
 const KeybindInsertLessThan = Symbol();
 const KeybindInsertAnd = Symbol();
@@ -77,6 +78,7 @@ const KeybindInsertParameter = Symbol();
 const KeybindInsertSelf = Symbol();
 const KeybindInsertLiteral = Symbol();
 const KeybindInsertInteger = Symbol();
+const KeybindInsertFraction = Symbol();
 const KeybindInsertAtom = Symbol();
 const KeybindInsertText = Symbol();
 const KeybindInsertCharacter = Symbol();
@@ -113,6 +115,7 @@ export const keybindPhrases = {
     KeybindCloseTab,
     KeybindInsertPlus,
     KeybindInsertTimes,
+    KeybindInsertGcd,
     KeybindInsertEquality,
     KeybindInsertLessThan,
     KeybindInsertAnd,
@@ -160,6 +163,7 @@ export const keybindPhrases = {
     KeybindInsertSelf,
     KeybindInsertLiteral,
     KeybindInsertInteger,
+    KeybindInsertFraction,
     KeybindInsertAtom,
     KeybindInsertText,
     KeybindInsertCharacter,
@@ -197,6 +201,7 @@ export type KeybindTranslationArguments = {
     [KeybindCloseTab]: undefined;
     [KeybindInsertPlus]: undefined;
     [KeybindInsertTimes]: undefined;
+    [KeybindInsertGcd]: undefined;
     [KeybindInsertEquality]: undefined;
     [KeybindInsertLessThan]: undefined;
     [KeybindInsertAnd]: undefined;
@@ -244,6 +249,7 @@ export type KeybindTranslationArguments = {
     [KeybindInsertSelf]: undefined;
     [KeybindInsertLiteral]: undefined;
     [KeybindInsertInteger]: undefined;
+    [KeybindInsertFraction]: undefined;
     [KeybindInsertAtom]: undefined;
     [KeybindInsertText]: undefined;
     [KeybindInsertCharacter]: undefined;

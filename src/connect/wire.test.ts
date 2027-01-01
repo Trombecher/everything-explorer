@@ -53,6 +53,7 @@ describe("jsonObjectSchema", () => {
         const samples: readonly JsonObject[] = [
             {type: "atom", value: "1"},
             {type: "integer", value: "-2"},
+            {type: "fraction", numerator: "-1", denominator: "2"},
             {type: "character", value: "a"},
             {type: "byte", value: 0},
             {type: "text", text: "hello"},
@@ -115,6 +116,20 @@ describe("jsonObjectSchema", () => {
         expect(accepts(jsonObjectSchema, {type: "integer", value: " 1"})).toBe(
             false,
         );
+        expect(
+            accepts(jsonObjectSchema, {
+                type: "fraction",
+                numerator: "1",
+                denominator: "0",
+            }),
+        ).toBe(true);
+        expect(
+            accepts(jsonObjectSchema, {
+                type: "fraction",
+                numerator: "1",
+                denominator: 2,
+            }),
+        ).toBe(false);
     });
 });
 
@@ -128,6 +143,13 @@ describe("jsonObjectToObject", () => {
             type: ObjectType.Integer,
             value: -7n,
         });
+        expect(
+            jsonObjectToObject({
+                type: "fraction",
+                numerator: "-1",
+                denominator: "2",
+            }),
+        ).toEqual({type: ObjectType.Fraction, numerator: -1n, denominator: 2n});
         expect(jsonObjectToObject({type: "character", value: "a"})).toEqual({
             type: ObjectType.Character,
             value: "a",
@@ -195,6 +217,16 @@ describe("jsonObjectToObject", () => {
         expect(jsonObjectToObject({type: "set", items: []})).toEqual(
             defaultObject,
         );
+    });
+
+    it("keeps a malformed fraction from a remote server editable as a composite", () => {
+        const decoded = jsonObjectToObject({
+            type: "fraction",
+            numerator: "2",
+            denominator: "4",
+        });
+
+        expect(decoded.type).toBe(ObjectType.Composite);
     });
 });
 
@@ -285,6 +317,13 @@ describe("objectToJsonObject", () => {
             type: "set",
             items: [],
         });
+        expect(
+            objectToJsonObject({
+                type: ObjectType.Fraction,
+                numerator: -1n,
+                denominator: 2n,
+            }),
+        ).toEqual({type: "fraction", numerator: "-1", denominator: "2"});
     });
 
     it("round-trips integer zero exactly", () => {

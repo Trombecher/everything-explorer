@@ -3,6 +3,7 @@ import {isNode} from "./nodes/types";
 import type {EverythingObject} from "./objects";
 import {setItemsToCompositeProperties} from "./objects";
 import {ObjectType} from "./objectTypes";
+import {rationalValueOf} from "./rational";
 import {
     byteValueOf,
     characterValueOf,
@@ -92,6 +93,7 @@ const collectionPropertiesOf = (
  *   through the lowered children;
  * - The zero atom equals integer zero, and integer composites equal their integer
  *   objects;
+ * - A canonical fraction composite equals its specialized fraction object;
  * - Character, text, and byte composites equal their specialized objects,
  *   including an invalid multi-character character object comparing by its
  *   fallback value;
@@ -118,6 +120,17 @@ export const objectsEqual = (
 
     const integer = compareScalars(integerValueOf(left), integerValueOf(right));
     if (integer !== undefined) return integer;
+
+    const leftRational = rationalValueOf(left);
+    const rightRational = rationalValueOf(right);
+    if (leftRational !== undefined || rightRational !== undefined) {
+        return (
+            leftRational !== undefined
+            && rightRational !== undefined
+            && leftRational.numerator === rightRational.numerator
+            && leftRational.denominator === rightRational.denominator
+        );
+    }
 
     const character = compareScalars(
         characterValueOf(left),
@@ -161,6 +174,9 @@ export const objectsEqual = (
             return (
                 right.type === ObjectType.Integer && left.value === right.value
             );
+        // The rational comparison above handles every canonical fraction.
+        case ObjectType.Fraction:
+            return false;
         case ObjectType.Character:
             return (
                 right.type === ObjectType.Character
@@ -226,6 +242,12 @@ export const objectRepresentationsEqual = (
         case ObjectType.Integer:
             return (
                 right.type === ObjectType.Integer && left.value === right.value
+            );
+        case ObjectType.Fraction:
+            return (
+                right.type === ObjectType.Fraction
+                && left.numerator === right.numerator
+                && left.denominator === right.denominator
             );
         case ObjectType.Character:
             return (

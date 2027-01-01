@@ -231,4 +231,12 @@ export const Atom = {
      * Denominator in a fraction.
      */
     Denominator: {type: ObjectType.Atom, value: 2170709907418312990524200060941600479n},
+    /**
+     * The atom-defined predicate recognizing rational numbers.
+     */
+    IsRational: {type: ObjectType.Atom, value: 2174521751427470087814917678271475215n},
+    /**
+     * The atom-defined predicate recognizing canonical non-integer rationals.
+     */
+    IsNonIntegerRational: {type: ObjectType.Atom, value: 2174521751426994541102859336559450678n},
 } as const satisfies Record<string, Atom>;

@@ -142,6 +142,34 @@ describe("normalizeObject", () => {
         expect(normalizeObject(negative)).toBe(negative);
     });
 
+    it("recognizes canonical fractions", () => {
+        expect(
+            normalizeObject(
+                composite(
+                    construction(Atom.Numerator, integer(1n)),
+                    construction(Atom.Denominator, integer(2n)),
+                ),
+            ),
+        ).toEqual({type: ObjectType.Fraction, numerator: 1n, denominator: 2n});
+        expect(
+            normalizeObject(
+                composite(
+                    construction(Atom.Numerator, integer(-3n)),
+                    construction(Atom.Denominator, integer(2n)),
+                ),
+            ),
+        ).toEqual({type: ObjectType.Fraction, numerator: -3n, denominator: 2n});
+    });
+
+    it("keeps non-canonical fraction composites raw", () => {
+        const nonCanonical = composite(
+            construction(Atom.Numerator, integer(2n)),
+            construction(Atom.Denominator, integer(4n)),
+        );
+
+        expect(normalizeObject(nonCanonical)).toBe(nonCanonical);
+    });
+
     it("recognizes text from list item and tail", () => {
         expect(
             normalizeObject(

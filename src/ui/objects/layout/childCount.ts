@@ -7,6 +7,7 @@ export const childCountOfObject = (object: EverythingObject): number => {
         case ObjectType.Byte:
         case ObjectType.Character:
         case ObjectType.Integer:
+        case ObjectType.Fraction:
         case ObjectType.Text:
         case NodeType.FunctionSelf:
         case NodeType.Parameter:
@@ -39,6 +40,7 @@ export const childCountOfObject = (object: EverythingObject): number => {
         case ObjectType.Construction:
         case NodeType.Plus:
         case NodeType.Times:
+        case NodeType.Gcd:
         case NodeType.Equal:
         case NodeType.Less:
         case NodeType.SetContains:

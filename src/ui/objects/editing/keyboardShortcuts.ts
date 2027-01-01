@@ -142,6 +142,7 @@ export const handleKeyDown = (options: {
         } else if (
             options.object.type === ObjectType.Atom
             || options.object.type === ObjectType.Integer
+            || options.object.type === ObjectType.Fraction
             || options.object.type === ObjectType.Text
             || options.object.type === ObjectType.Character
             || options.object.type === ObjectType.Byte

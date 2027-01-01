@@ -41,6 +41,16 @@ describe("tabPageTitle scalars", () => {
         expect(tabPageTitle(integer(-12n))).toBe("-12");
     });
 
+    it("formats fractions", () => {
+        expect(
+            tabPageTitle({
+                type: ObjectType.Fraction,
+                numerator: -3n,
+                denominator: 2n,
+            }),
+        ).toBe("-3/2");
+    });
+
     it("quotes text and collapses whitespace", () => {
         expect(tabPageTitle(text("hello"))).toBe('"hello"');
         expect(tabPageTitle(text(" a\n\tb  "))).toBe('"a b"');
@@ -99,6 +109,15 @@ describe("tabPageTitle operators", () => {
                 rest: [],
             },
             "1 * 2",
+        ],
+        [
+            {
+                type: NodeType.Gcd,
+                first: integer(48n),
+                second: integer(18n),
+                rest: [],
+            },
+            "gcd(48, 18)",
         ],
         [
             {

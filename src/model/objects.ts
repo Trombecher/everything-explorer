@@ -29,6 +29,18 @@ export type IntegerObject = {
     readonly value: bigint;
 };
 
+/**
+ * A canonical non-integer rational number.
+ *
+ * The numerator is never zero, the denominator is greater than one, and the two
+ * are coprime. Integers and zero use their own canonical representations.
+ */
+export type FractionObject = {
+    readonly type: typeof ObjectType.Fraction;
+    readonly numerator: bigint;
+    readonly denominator: bigint;
+};
+
 export type CharacterObject = {
     readonly type: typeof ObjectType.Character;
     readonly value: string;
@@ -55,6 +67,7 @@ export type EverythingObject =
     | Construction
     | TextObject
     | IntegerObject
+    | FractionObject
     | CharacterObject
     | ByteObject
     | Node;

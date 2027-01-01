@@ -1,14 +1,22 @@
 import z from "zod";
 
-import {defaultObject, ObjectType, type EverythingObject} from "@/model";
+import {
+    canonicalFraction,
+    construction,
+    defaultObject,
+    ObjectType,
+    type EverythingObject,
+} from "@/model";
+import {Atom} from "@/model/atoms";
+import {integerObject} from "@/model/integers";
 import {nodeToObject} from "@/model/nodes/encode";
 import {isNode} from "@/model/nodes/types";
 
 /**
  * The JSON representation of an object in the stored app state.
  *
- * Atom ids and integer values are decimal strings because they may not fit into
- * a JavaScript number without losing precision.
+ * Atom ids, integer values, and fraction parts are decimal strings because they
+ * may not fit into a JavaScript number without losing precision.
  *
  * This is deliberately separate from the HTTP wire representation: the stored
  * representation must round-trip every object exactly, including integer zero.
@@ -16,6 +24,11 @@ import {isNode} from "@/model/nodes/types";
 export type StoredObject =
     | {readonly type: "atom"; readonly value: string}
     | {readonly type: "integer"; readonly value: string}
+    | {
+          readonly type: "fraction";
+          readonly numerator: string;
+          readonly denominator: string;
+      }
     | {readonly type: "character"; readonly value: string}
     | {readonly type: "byte"; readonly value: number}
     | {readonly type: "text"; readonly text: string}
@@ -36,6 +49,11 @@ export const storedObjectSchema: z.ZodType<StoredObject> = z.lazy(() =>
         z.object({
             type: z.literal("integer"),
             value: decimalIntegerStringSchema,
+        }),
+        z.object({
+            type: z.literal("fraction"),
+            numerator: decimalIntegerStringSchema,
+            denominator: decimalIntegerStringSchema,
         }),
         z.object({type: z.literal("character"), value: z.string()}),
         z.object({
@@ -77,6 +95,27 @@ export const storedObjectToObject = (
             return {type: ObjectType.Atom, value: BigInt(stored.value)};
         case "integer":
             return {type: ObjectType.Integer, value: BigInt(stored.value)};
+        case "fraction": {
+            const numerator = BigInt(stored.numerator);
+            const denominator = BigInt(stored.denominator);
+            const fraction = canonicalFraction(numerator, denominator);
+
+            if (fraction !== undefined) return fraction;
+
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(
+                        {type: ObjectType.Atom, value: Atom.Numerator.value},
+                        integerObject(numerator),
+                    ),
+                    construction(
+                        {type: ObjectType.Atom, value: Atom.Denominator.value},
+                        integerObject(denominator),
+                    ),
+                ],
+            };
+        }
         case "character":
             return {type: ObjectType.Character, value: stored.value};
         case "byte":
@@ -132,6 +171,12 @@ export const objectToStoredObject = (
             return {type: "atom", value: object.value.toString()};
         case ObjectType.Integer:
             return {type: "integer", value: object.value.toString()};
+        case ObjectType.Fraction:
+            return {
+                type: "fraction",
+                numerator: object.numerator.toString(),
+                denominator: object.denominator.toString(),
+            };
         case ObjectType.Character:
             return {type: "character", value: object.value};
         case ObjectType.Byte:

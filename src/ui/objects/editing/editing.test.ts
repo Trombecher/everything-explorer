@@ -61,6 +61,7 @@ const retainedCases: readonly [Node, EverythingObject][] = [
     ],
     [{type: NodeType.Literal, object: operand, rest}, operand],
     [{type: NodeType.Plus, first: operand, second, rest}, operand],
+    [{type: NodeType.Gcd, first: operand, second, rest}, operand],
     [{type: NodeType.Equal, first: operand, second, rest}, operand],
     [{type: NodeType.Less, first: operand, second, rest}, operand],
     [{type: NodeType.And, first: operand, second, rest}, operand],
@@ -216,6 +217,7 @@ describe("insertObjectForShortcut", () => {
         "n",
         "d",
         "*",
+        "g",
         "H",
         "i",
         "F",
@@ -255,6 +257,8 @@ describe("insertObjectForShortcut", () => {
         "p",
         "s",
         "z",
+        "/",
+        ".",
         "a",
         "t",
         "'",
@@ -324,6 +328,12 @@ describe("insertObjectForShortcut", () => {
             true,
         );
         expect(insertObjectForShortcut("x", operand)?.focusFirstInput).toBe(
+            true,
+        );
+        expect(insertObjectForShortcut("/", operand)?.focusFirstInput).toBe(
+            true,
+        );
+        expect(insertObjectForShortcut(".", operand)?.focusFirstInput).toBe(
             true,
         );
         expect(insertObjectForShortcut("t", operand)?.focusFirstInput).toBe(

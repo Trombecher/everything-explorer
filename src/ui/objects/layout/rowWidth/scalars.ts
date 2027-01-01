@@ -1,5 +1,7 @@
 import {
     type CharacterObject,
+    formatRational,
+    type FractionObject,
     type IntegerObject,
     type TextObject,
 } from "@/model";
@@ -22,6 +24,23 @@ export const integerRowWidth = (
             iconWidthInPixels.blackboardZ,
             measureText(String(integer.value))
                 + options.objectView.integerInputPaddingX,
+        ],
+        options,
+    );
+
+export const fractionRowWidth = (
+    fraction: FractionObject,
+    options: LayoutOptions,
+): number =>
+    rowLayoutWidth(
+        [
+            iconWidthInPixels.divide,
+            measureText(
+                formatRational({
+                    numerator: fraction.numerator,
+                    denominator: fraction.denominator,
+                }),
+            ) + options.objectView.integerInputPaddingX,
         ],
         options,
     );

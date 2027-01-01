@@ -23,6 +23,7 @@ import {
     type PlusNode,
     type QueryConstructionValuesNode,
     type SetDifferenceNode,
+    type GcdNode,
     type TimesNode,
     type SetUnionNode,
     type XorNode,
@@ -33,6 +34,7 @@ import CallIcon from "../../icons/functions/CallIcon";
 import ElementOfIcon from "../../icons/math/ElementOfIcon";
 import ExistsIcon from "../../icons/math/ExistsIcon";
 import ForAllIcon from "../../icons/math/ForAllIcon";
+import GcdIcon from "../../icons/math/GcdIcon";
 import IntersectionIcon from "../../icons/math/IntersectionIcon";
 import LessThanIcon from "../../icons/math/LessThanIcon";
 import SetDifferenceIcon from "../../icons/math/SetDifferenceIcon";
@@ -55,6 +57,7 @@ import ColonIcon from "../../icons/syntax/ColonIcon";
  */
 export type BinaryOperation =
     | TimesNode
+    | GcdNode
     | PlusNode
     | EqualNode
     | LessNode
@@ -77,6 +80,7 @@ export type BinaryOperation =
 
 export const binaryOperationIcon = {
     [NodeType.Times]: DotIcon,
+    [NodeType.Gcd]: GcdIcon,
     [NodeType.Plus]: PlusIcon,
     [NodeType.Equal]: EqualIcon,
     [NodeType.Less]: LessThanIcon,
@@ -119,6 +123,7 @@ export const firstOf = (operation: BinaryOperation) => {
     switch (operation.type) {
         case NodeType.Plus:
         case NodeType.Times:
+        case NodeType.Gcd:
         case NodeType.Equal:
         case NodeType.Less:
         case NodeType.And:
@@ -152,6 +157,7 @@ export const secondOf = (operation: BinaryOperation) => {
     switch (operation.type) {
         case NodeType.Plus:
         case NodeType.Times:
+        case NodeType.Gcd:
         case NodeType.Equal:
         case NodeType.Less:
         case NodeType.And:
@@ -191,6 +197,7 @@ export const withFirst = (
     switch (operation.type) {
         case NodeType.Plus:
         case NodeType.Times:
+        case NodeType.Gcd:
         case NodeType.Equal:
         case NodeType.Less:
         case NodeType.And:
@@ -226,6 +233,7 @@ export const withSecond = (
 ) => {
     switch (operation.type) {
         case NodeType.Times:
+        case NodeType.Gcd:
         case NodeType.Plus:
         case NodeType.Equal:
         case NodeType.Less:
