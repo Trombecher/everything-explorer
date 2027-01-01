@@ -1,4 +1,4 @@
-import {createSignal, createStore, onSettled} from "solid-js";
+import {createMemo, createSignal, createStore, onSettled} from "solid-js";
 import type {ParentComponent} from "solid-js";
 
 import {BrowserLanguageContext, detectBrowserLanguage} from "./browserLanguage";
@@ -31,7 +31,13 @@ export const AppStateProvider: ParentComponent<{
     // and tab page transitions. The controller owns its signal and setter (the
     // signal keeps the value unproxied, so the `ConnectionClient` identity used
     // by validation and caches stays intact and the tab page runtimes inside it
-    // keep their signal identity); this provider only forwards the handle.
+    // keep their signal identity).
+    // Share these memos so selecting a thing doesn't rerun two workspace
+    // subscriptions for every atom name in the list and property editor.
+    const workspace = () => props.workspace[0]();
+    const client = createMemo(() => workspace().connectionClient);
+    const busy = createMemo(() => workspace().isBusy());
+
     const [preferences, setPreferences] = createStore(
         props.initial.preferences ?? defaultPreferences(),
     );
@@ -83,7 +89,7 @@ export const AppStateProvider: ParentComponent<{
     });
 
     return (
-        <WorkspaceStateContext value={props.workspace}>
+        <WorkspaceStateContext value={{handle: props.workspace, client, busy}}>
             <PreferencesStateContext
                 value={[() => preferences, setPreferences]}
             >

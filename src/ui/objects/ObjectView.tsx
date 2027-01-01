@@ -79,12 +79,12 @@ export const ObjectView = (props: {
 
     const viewOptions = () => layoutOptions.objectView;
 
+    // Child layouts can read their parent's width more than once. Cache it
+    // at each level so those reads don't multiply down a nested expression.
+    const widthBudget = createMemo(() => props.widthBudgetInPixels);
+
     const layoutMode = createMemo(() =>
-        calculateLayoutModeOfObject(
-            props.object,
-            props.widthBudgetInPixels,
-            layoutOptions,
-        ),
+        calculateLayoutModeOfObject(props.object, widthBudget(), layoutOptions),
     );
 
     return (
@@ -166,9 +166,7 @@ export const ObjectView = (props: {
                 path={props.path}
                 setObject={props.setObject}
                 widthBudgetInPixels={
-                    layoutMode() === LayoutMode.Row
-                        ? Infinity
-                        : props.widthBudgetInPixels
+                    layoutMode() === LayoutMode.Row ? Infinity : widthBudget()
                 }
                 layoutMode={layoutMode()}
             />

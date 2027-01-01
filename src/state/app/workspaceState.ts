@@ -1,4 +1,4 @@
-import {createContext, createMemo, useContext} from "solid-js";
+import {type Accessor, createContext, createMemo, useContext} from "solid-js";
 
 import type {ConnectionClient} from "@/connect";
 import type {EverythingObject} from "@/model";
@@ -1159,9 +1159,13 @@ export const isCurrentPageError = (
  * The controller owns the underlying signal and is its only writer, so a
  * consumer can never replace the workspace with a hand-built value.
  */
-export const WorkspaceStateContext = createContext<WorkspaceHandle>();
+export const WorkspaceStateContext = createContext<{
+    readonly handle: WorkspaceHandle;
+    readonly client: Accessor<ConnectionClient | undefined>;
+    readonly busy: Accessor<boolean>;
+}>();
 
-export const useWorkspaceState = () => useContext(WorkspaceStateContext);
+export const useWorkspaceState = () => useContext(WorkspaceStateContext).handle;
 
 /**
  * The connection lifecycle activity that is currently in flight.
@@ -1178,11 +1182,7 @@ export const useWorkspaceActivity = () => {
 /**
  * Whether a connection lifecycle transition is in flight.
  */
-export const useIsWorkspaceBusy = () => {
-    const [workspace] = useWorkspaceState();
-
-    return createMemo(() => workspace().isBusy());
-};
+export const useIsWorkspaceBusy = () => useContext(WorkspaceStateContext).busy;
 
 /**
  * The page that is currently shown. This is a field of the workspace state; the
@@ -1200,11 +1200,8 @@ export const useCurrentPage = () => {
  * Kept as its own memo so readers that only care about the client identity do
  * not re-run for unrelated workspace transitions.
  */
-export const useActiveConnectionClient = () => {
-    const [workspace] = useWorkspaceState();
-
-    return createMemo(() => workspace().connectionClient);
-};
+export const useActiveConnectionClient = () =>
+    useContext(WorkspaceStateContext).client;
 
 /**
  * The id of the active connection, or `undefined` while disconnected.
