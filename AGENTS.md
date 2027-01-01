@@ -138,6 +138,16 @@ environment, so do not add tests that need jsdom/browser APIs or that render
 components. After changing code, `nub run fix` still covers formatting,
 typechecking, and linting, including test files.
 
+### Development server lifecycle
+
+Never assume any server is already running. By default, start the servers you
+need for development or testing yourself. Check that each one is ready before
+using it and keep track of which processes you started.
+
+When you finish, stop every server you started, even if a test failed, unless
+the user explicitly asks you to leave it running. Leave pre-existing servers
+alone unless the user explicitly asks you to stop them.
+
 ### Headless knowledge server
 
 The knowledge server lives in the Everything repository at
@@ -157,19 +167,15 @@ cargo run -p everything_server -- \
     /tmp/opencode/test.everything --create --base --port 3000
 ```
 
-Then run `nub run dev`, open `http://localhost:1420`, add a remote connection to
-`http://localhost:3000`, and test the UI. `--base` seeds base knowledge into a
-new or empty knowledge base, `--base-with-names` seeds the larger base that also
-names the built-in atoms, and `--port 0` assigns an OS port (the actual URL is
-printed).
+`--base` seeds base knowledge into a new or empty knowledge base.
+`--base-with-names` also names the built-in atoms. If port 3000 is in use,
+pass `--port 0` to let the OS choose a free port. The server prints its URL.
 
 ### Testing via browser skill
 
-You can test the frontend code by using a browser skill if possible. You can run
-the frontend headlessly with `nub run dev` and go to `http://localhost:1420`.
-For tasks that involve UI which needs an active connection to a knowledge base,
-I have already started the frondend dev server by hand by starting the tauri
-app, so you don't need to start the frontend yourself; it is already running.
-You can go to the connections tab and add a **remote** connection to
-`http://localhost:3000` (the knowledge server) (if there isn't already) one and
-connect to that. Then you can explore the knowledge base (UI) if you need to.
+Run `nub run dev` from the Everything Explorer repository root and open
+`http://localhost:1420` with a browser skill if available. Tauri is optional.
+
+If the UI needs an active knowledge base, also start the standalone knowledge
+server as described above. In Connections, add or select a **remote** connection
+to the URL printed by that server and connect to it.
