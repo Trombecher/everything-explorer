@@ -168,8 +168,8 @@ cargo run -p everything_server -- \
 ```
 
 `--base` seeds base knowledge into a new or empty knowledge base.
-`--base-with-names` also names the built-in atoms. If port 3000 is in use,
-pass `--port 0` to let the OS choose a free port. The server prints its URL.
+`--base-with-names` also names the built-in atoms. If port 3000 is in use, pass
+`--port 0` to let the OS choose a free port. The server prints its URL.
 
 ### Testing via browser skill
 
