@@ -1,5 +1,5 @@
-import {SegmentedControl} from "@kobalte/core/segmented-control";
-import {type Element, createSignal, For, onSettled} from "solid-js";
+import {RadioGroup} from "@kobalte/core/radio-group";
+import {type Element, createEffect, For} from "solid-js";
 
 export type SegmentedControlOption<T> = {
     readonly value: T;
@@ -22,13 +22,33 @@ export default <T,>(props: {
         return index === -1 ? undefined : String(index);
     };
 
-    // Disable the indicator transition for the first paint so a non-first
-    // selected option does not slide in from the start when mounted.
-    const [animate, setAnimate] = createSignal(false);
-    onSettled(() => {
-        const frame = requestAnimationFrame(() => setAnimate(true));
-        return () => cancelAnimationFrame(frame);
-    });
+    // Kobalte's SegmentedControl reads the initial value outside a tracking
+    // scope. Use its underlying radio group and track the selection here.
+    let indicator!: HTMLDivElement;
+    createEffect(
+        () => idForValue(props.value),
+        id => {
+            const root = indicator.parentElement;
+            const item = root?.querySelector<HTMLElement>(
+                `[data-segment="${id}"]`,
+            );
+            indicator.hidden = !item;
+            if (!root || !item) return;
+
+            const position = () => {
+                const bounds = root.getBoundingClientRect();
+                const rect = item.getBoundingClientRect();
+                indicator.style.width = `${rect.width}px`;
+                indicator.style.height = `${rect.height}px`;
+                indicator.style.transform = `translate(${rect.left - bounds.left}px, ${rect.top - bounds.top}px)`;
+            };
+            position();
+            const observer = new ResizeObserver(position);
+            observer.observe(root);
+            observer.observe(item);
+            return () => observer.disconnect();
+        },
+    );
 
     const onChange = (value: string) => {
         if (value.length === 0) return;
@@ -39,7 +59,8 @@ export default <T,>(props: {
     };
 
     return (
-        <SegmentedControl
+        <RadioGroup
+            orientation="horizontal"
             value={idForValue(props.value)}
             onChange={onChange}
             disabled={props.disabled}
@@ -49,21 +70,16 @@ export default <T,>(props: {
                 props.class,
             ]}
         >
-            <SegmentedControl.Indicator
-                class={[
-                    // Kobalte positions the indicator relative to the padding
-                    // box, so offset it by the root's 1px border to line up
-                    // with the items' border-box coordinates.
-                    "pointer-events-none absolute -top-px -left-px rounded-full bg-surface-active shadow-sm",
-                    animate()
-                        ? "transition-[transform,width] duration-200 ease-out"
-                        : "",
-                ]}
+            <div
+                ref={element => (indicator = element)}
+                role="presentation"
+                class="pointer-events-none absolute -top-px -left-px rounded-full bg-surface-active shadow-sm transition-[transform,width] duration-200 ease-out"
             />
             <For each={props.options}>
                 {(option, index) => (
-                    <SegmentedControl.Item
+                    <RadioGroup.Item
                         value={String(index())}
+                        data-segment={index()}
                         onPointerDown={event => {
                             // Mouse presses commit right away, so switching
                             // feels responsive. Touch and pen presses can turn
@@ -83,13 +99,13 @@ export default <T,>(props: {
                         }}
                         class="relative flex items-center rounded-full px-3.5 py-1 text-sm font-medium text-fg-muted select-none hover:text-fg data-checked:text-fg-strong data-disabled:cursor-not-allowed data-disabled:opacity-60"
                     >
-                        <SegmentedControl.ItemInput />
-                        <SegmentedControl.ItemLabel class="flex items-center gap-1">
+                        <RadioGroup.ItemInput />
+                        <RadioGroup.ItemLabel class="flex items-center gap-1">
                             {option.label}
-                        </SegmentedControl.ItemLabel>
-                    </SegmentedControl.Item>
+                        </RadioGroup.ItemLabel>
+                    </RadioGroup.Item>
                 )}
             </For>
-        </SegmentedControl>
+        </RadioGroup>
     );
 };

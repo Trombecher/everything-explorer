@@ -1225,7 +1225,12 @@ export const useActiveConnectionId = () => {
 export const useTabPagesOfActiveConnection = () => {
     const [workspace] = useWorkspaceState();
 
-    return createMemo<readonly OpenTabPage[]>(() =>
-        workspace().tabPagesForActiveConnection(),
+    return createMemo<readonly OpenTabPage[]>(
+        () => workspace().tabPagesForActiveConnection(),
+        {
+            equals: (previous, next) =>
+                previous.length === next.length
+                && previous.every((page, index) => page === next[index]),
+        },
     );
 };
