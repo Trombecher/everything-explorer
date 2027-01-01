@@ -19,7 +19,6 @@ import {
 import {Phrase} from "@/i18n/phrases";
 import {type ValidationProgress, ValidationStatus} from "@/state/app";
 import Button from "@/ui/reuse/Button";
-import ContentColumn from "@/ui/reuse/ContentColumn";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
 import {assertNever} from "@/util";
 
@@ -164,93 +163,105 @@ export default () => {
     };
 
     return (
-        <div class="my-2 flex min-h-0 w-full min-w-0 grow flex-col overflow-y-auto rounded-4xl border border-line-subtle bg-surface-panel p-4 corner-superellipse">
-            <ContentColumn class="flex flex-col gap-4">
-                <div class="flex items-center gap-2">
-                    <ShieldCheckIcon />
-                    <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
-                        {translate(Phrase.Validation, undefined)}
-                    </h2>
-                </div>
+        <div class="flex flex-col gap-4">
+            <p class="text-fg-muted">
+                {translate(Phrase.ValidationDescription, undefined)}
+            </p>
 
-                <p class="text-fg-muted">
-                    {translate(Phrase.ValidationDescription, undefined)}
-                </p>
-
-                <div class="flex items-center gap-2">
-                    <Button
-                        class="flex items-center gap-0.5"
-                        disabled={
+            <div class="flex items-center gap-2">
+                <Button
+                    class="flex items-center gap-0.5"
+                    disabled={
+                        validating()
+                        || workspace().isBusy()
+                        || !workspace().isConnected()
+                    }
+                    onClick={() => void validate()}
+                >
+                    <Show when={validating()} fallback={<ShieldCheckIcon />}>
+                        <LoaderCircleIcon class="animate-spin" />
+                    </Show>
+                    <span class="pr-1">
+                        {translate(
                             validating()
-                            || workspace().isBusy()
-                            || !workspace().isConnected()
-                        }
-                        onClick={() => void validate()}
-                    >
-                        <Show
-                            when={validating()}
-                            fallback={<ShieldCheckIcon />}
+                                ? Phrase.ValidatingKnowledge
+                                : Phrase.ValidateKnowledge,
+                            undefined,
+                        )}
+                    </span>
+                </Button>
+            </div>
+
+            <Show when={validating() ? progress() : undefined}>
+                {progress => (
+                    <div class="flex flex-col gap-1.5">
+                        <div
+                            class="h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={progress().total}
+                            aria-valuenow={progress().validated}
                         >
-                            <LoaderCircleIcon class="animate-spin" />
-                        </Show>
-                        <span class="pr-1">
-                            {translate(
-                                validating()
-                                    ? Phrase.ValidatingKnowledge
-                                    : Phrase.ValidateKnowledge,
-                                undefined,
-                            )}
-                        </span>
-                    </Button>
-                </div>
-
-                <Show when={validating() ? progress() : undefined}>
-                    {progress => (
-                        <div class="flex flex-col gap-1.5">
                             <div
-                                class="h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
-                                role="progressbar"
-                                aria-valuemin={0}
-                                aria-valuemax={progress().total}
-                                aria-valuenow={progress().validated}
-                            >
-                                <div
-                                    class="h-full rounded-full bg-primary transition-[width] duration-150"
-                                    style={{
-                                        width: `${progressPercentage(progress())}%`,
-                                    }}
-                                />
-                            </div>
-                            <p class="text-sm text-fg-muted">
-                                {translate(Phrase.ValidationProgress, {
-                                    validated: progress().validated,
-                                    total: progress().total,
-                                })}
-                            </p>
+                                class="h-full rounded-full bg-primary transition-[width] duration-150"
+                                style={{
+                                    width: `${progressPercentage(progress())}%`,
+                                }}
+                            />
                         </div>
-                    )}
-                </Show>
+                        <p class="text-sm text-fg-muted">
+                            {translate(Phrase.ValidationProgress, {
+                                validated: progress().validated,
+                                total: progress().total,
+                            })}
+                        </p>
+                    </div>
+                )}
+            </Show>
 
-                <Show when={transportError()}>
-                    {failure => (
-                        <ErrorNotice
-                            error={requestFailureDetail(failure())}
-                            title={Phrase.ValidationFailed}
-                        />
-                    )}
-                </Show>
+            <Show when={transportError()}>
+                {failure => (
+                    <ErrorNotice
+                        error={requestFailureDetail(failure())}
+                        title={Phrase.ValidationFailed}
+                    />
+                )}
+            </Show>
 
-                <Show when={result()} keyed>
-                    {result => (
-                        <>
-                            <Show when={validResult(result)}>
-                                {valid => (
-                                    <div class="flex items-start gap-3 rounded-3xl border border-success bg-success-subtle p-4">
-                                        <CircleCheckBigIcon class="mt-0.5 size-5 shrink-0 text-success-fg" />
+            <Show when={result()} keyed>
+                {result => (
+                    <>
+                        <Show when={validResult(result)}>
+                            {valid => (
+                                <div class="flex items-start gap-3 rounded-3xl border border-success bg-success-subtle p-4">
+                                    <CircleCheckBigIcon class="mt-0.5 size-5 shrink-0 text-success-fg" />
+                                    <div class="min-w-0">
+                                        <p class="font-medium text-success-fg">
+                                            {translate(
+                                                Phrase.KnowledgeIsValid,
+                                                undefined,
+                                            )}
+                                        </p>
+                                        <p class="mt-1 text-sm text-fg-muted">
+                                            {translate(
+                                                Phrase.ValidationStatementCount,
+                                                {count: valid().statementCount},
+                                            )}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+                        </Show>
+
+                        <Show when={invalidResult(result)}>
+                            {invalid => (
+                                <div class="flex flex-col gap-3 rounded-3xl border border-danger bg-danger-subtle p-4">
+                                    <div class="flex items-start gap-3">
+                                        <TriangleExclamationPointIcon class="mt-0.5 size-5 shrink-0 text-danger-fg" />
                                         <div class="min-w-0">
-                                            <p class="font-medium text-success-fg">
+                                            <p class="font-medium text-danger-fg">
                                                 {translate(
-                                                    Phrase.KnowledgeIsValid,
+                                                    Phrase.KnowledgeIsInvalid,
                                                     undefined,
                                                 )}
                                             </p>
@@ -258,50 +269,23 @@ export default () => {
                                                 {translate(
                                                     Phrase.ValidationStatementCount,
                                                     {
-                                                        count: valid()
+                                                        count: invalid()
                                                             .statementCount,
                                                     },
                                                 )}
                                             </p>
                                         </div>
                                     </div>
-                                )}
-                            </Show>
-
-                            <Show when={invalidResult(result)}>
-                                {invalid => (
-                                    <div class="flex flex-col gap-3 rounded-3xl border border-danger bg-danger-subtle p-4">
-                                        <div class="flex items-start gap-3">
-                                            <TriangleExclamationPointIcon class="mt-0.5 size-5 shrink-0 text-danger-fg" />
-                                            <div class="min-w-0">
-                                                <p class="font-medium text-danger-fg">
-                                                    {translate(
-                                                        Phrase.KnowledgeIsInvalid,
-                                                        undefined,
-                                                    )}
-                                                </p>
-                                                <p class="mt-1 text-sm text-fg-muted">
-                                                    {translate(
-                                                        Phrase.ValidationStatementCount,
-                                                        {
-                                                            count: invalid()
-                                                                .statementCount,
-                                                        },
-                                                    )}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <ValidationIssueView
-                                            issue={invalid().error}
-                                            addStatement={addStatement}
-                                        />
-                                    </div>
-                                )}
-                            </Show>
-                        </>
-                    )}
-                </Show>
-            </ContentColumn>
+                                    <ValidationIssueView
+                                        issue={invalid().error}
+                                        addStatement={addStatement}
+                                    />
+                                </div>
+                            )}
+                        </Show>
+                    </>
+                )}
+            </Show>
         </div>
     );
 };

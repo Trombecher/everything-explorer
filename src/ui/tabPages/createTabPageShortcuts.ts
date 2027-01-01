@@ -1,14 +1,14 @@
 import {onSettled} from "solid-js";
 
-import {useCurrentPage, useWorkspaceState} from "@/context";
-import {TransitionType, tabPageIdOf} from "@/state/app";
+import {useCurrentPage} from "@/context";
+import {tabPageIdOf} from "@/state/app";
 
-import {useCloseTabPage} from "./tabPageActions";
+import {useCloseTabPage, useShowTabLauncher} from "./tabPageActions";
 
 /**
  * Installs the tab page shortcuts:
  *
- * - `Ctrl/Cmd+T` shows Home, the launcher for new tab pages.
+ * - `Ctrl/Cmd+T` opens the tab launcher.
  * - `Ctrl/Cmd+W` closes the current tab page; it is a no-op when the current page
  *   is not a tab page.
  *
@@ -17,7 +17,7 @@ import {useCloseTabPage} from "./tabPageActions";
  * also has a mouse path, so the app does not depend on these chords.
  */
 export const createTabPageShortcuts = () => {
-    const [, requestTransition] = useWorkspaceState();
+    const showTabLauncher = useShowTabLauncher();
     const closeTabPage = useCloseTabPage();
     const currentPage = useCurrentPage();
 
@@ -34,7 +34,7 @@ export const createTabPageShortcuts = () => {
             switch (event.code) {
                 case "KeyT":
                     event.preventDefault();
-                    void requestTransition({type: TransitionType.ShowHome});
+                    showTabLauncher();
                     return;
                 case "KeyW": {
                     const id = tabPageIdOf(currentPage());

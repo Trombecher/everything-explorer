@@ -136,14 +136,13 @@ export type FixedPage =
     | {
           readonly type:
               | typeof PageType.Home
-              | typeof PageType.Validation
               | typeof PageType.Blobs
-              | typeof PageType.InstanceProperties
               | typeof PageType.Calendar
               | typeof PageType.Connections
               | typeof PageType.AppSettings
               | typeof PageType.Debug;
       }
+    | {readonly type: typeof PageType.Instance; readonly validation?: true}
     | {readonly type: typeof PageType.Things; readonly searchText: string};
 
 /**
@@ -169,8 +168,13 @@ export const tabPageIdOf = (page: Page): TabPageId | undefined =>
  */
 const homePage: FixedPage = {type: PageType.Home};
 
+const instancePage: FixedPage = {type: PageType.Instance};
+
 const sameFixedPage = (a: FixedPage, b: FixedPage): boolean => {
     if (a.type !== b.type) return false;
+
+    if (a.type === PageType.Instance && b.type === PageType.Instance)
+        return a.validation === b.validation;
 
     if (a.type === PageType.Things && b.type === PageType.Things) {
         return a.searchText === b.searchText;
@@ -621,8 +625,8 @@ export class Workspace {
      * Closes a tab page.
      *
      * Closing the current tab page activates its right neighbour, otherwise its
-     * left one. Closing the last tab page of the active connection shows Home,
-     * matching the shortcut and the tab list.
+     * left one. Closing the last tab page of the active connection shows
+     * Instance, matching the shortcut and the tab list.
      */
     public withClosedTabPage(id: TabPageId): Workspace {
         const page = this.tabPageById(id);
@@ -655,7 +659,7 @@ export class Workspace {
 
         if (currentClosed) {
             if (neighbour === undefined) {
-                currentPage = homePage;
+                currentPage = instancePage;
             } else {
                 activeTabPageByConnection = {
                     ...activeTabPageByConnection,
@@ -664,9 +668,9 @@ export class Workspace {
                 currentPage = tabPage(neighbour.id);
             }
         } else if (isActiveConnection && lastOfConnection) {
-            // The tab list's close action shows Home after the last tab of the
+            // The tab list's close action shows Instance after the last tab of the
             // active connection is gone, even when that tab was not current.
-            currentPage = homePage;
+            currentPage = instancePage;
         }
 
         return new Workspace(
@@ -717,7 +721,7 @@ export class Workspace {
     }
 
     /**
-     * Closes every tab page of a connection and shows Home when it is the
+     * Closes every tab page of a connection and shows Instance when it is the
      * active connection.
      */
     public withClosedTabPages(connectionId: ConnectionId): Workspace {
@@ -747,7 +751,7 @@ export class Workspace {
             this.connectionClient,
             openTabPages,
             activeTabPageByConnection,
-            isActiveConnection ? homePage : this.currentPage,
+            isActiveConnection ? instancePage : this.currentPage,
             this.activity,
         );
     }

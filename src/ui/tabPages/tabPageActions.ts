@@ -1,6 +1,11 @@
 import {type EverythingObject, ObjectType} from "@/model";
 import {NodeType} from "@/model/nodes";
-import {type TabPageId, TransitionType, useWorkspaceState} from "@/state/app";
+import {
+    PageType,
+    type TabPageId,
+    TransitionType,
+    useWorkspaceState,
+} from "@/state/app";
 
 /**
  * An initial expression that makes it obvious what evaluating does: `1 + 1`.
@@ -19,6 +24,23 @@ export const defaultEvaluateObject = (): EverythingObject => ({
     },
     rest: [],
 });
+
+/**
+ * Opens the tab launcher, including from the Validation segment.
+ */
+export const useShowTabLauncher = () => {
+    const [workspace, requestTransition] = useWorkspaceState();
+    return () => {
+        void requestTransition(
+            workspace().isConnected()
+                ? {
+                      type: TransitionType.ShowPage,
+                      page: {type: PageType.Instance},
+                  }
+                : {type: TransitionType.ShowHome},
+        );
+    };
+};
 
 /**
  * Opens and shows a new evaluate tab page for the active connection.
@@ -40,8 +62,8 @@ export const useOpenEvaluateTabPage = () => {
  * Closes a tab page.
  *
  * Closing the current tab page activates its right neighbour, otherwise its
- * left one. Closing the last tab page of the connection shows `Home`. The tab
- * page lifetime helper disposes the runtime when it leaves the workspace.
+ * left one. Closing the last tab page of the connection shows `Instance`. The
+ * tab page lifetime helper disposes the runtime when it leaves the workspace.
  */
 export const useCloseTabPage = () => {
     const [, requestTransition] = useWorkspaceState();
@@ -85,7 +107,7 @@ export const useCloseOtherTabPages = () => {
 };
 
 /**
- * Closes every tab page of the active connection and shows `Home`.
+ * Closes every tab page of the active connection and shows `Instance`.
  *
  * Tab pages of other connections are never touched.
  */

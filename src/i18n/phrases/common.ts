@@ -8,6 +8,9 @@ const AddingBaseKnowledgeWithNames = Symbol();
 const ClearKnowledge = Symbol();
 const ClearingKnowledge = Symbol();
 const Greeting = Symbol();
+const Instance = Symbol();
+const Overview = Symbol();
+const DangerZone = Symbol();
 const InstanceProperties = Symbol();
 const Add = Symbol();
 const Cancel = Symbol();
@@ -42,6 +45,9 @@ export const commonPhrases = {
     ClearKnowledge,
     ClearingKnowledge,
     Greeting,
+    Instance,
+    Overview,
+    DangerZone,
     InstanceProperties,
     Add,
     Cancel,
@@ -77,6 +83,9 @@ export type CommonTranslationArguments = {
     [ClearKnowledge]: undefined;
     [ClearingKnowledge]: undefined;
     [Greeting]: {forName: string};
+    [Instance]: undefined;
+    [Overview]: undefined;
+    [DangerZone]: undefined;
     [InstanceProperties]: undefined;
     [Add]: undefined;
     [Cancel]: undefined;

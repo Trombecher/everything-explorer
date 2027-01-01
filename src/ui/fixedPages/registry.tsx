@@ -1,12 +1,11 @@
 import BugIcon from "@lucide/solid/icons/bug";
 import CableIcon from "@lucide/solid/icons/cable";
 import CalendarDaysIcon from "@lucide/solid/icons/calendar-days";
+import DatabaseIcon from "@lucide/solid/icons/database";
 import HouseIcon from "@lucide/solid/icons/house";
 import ImagesIcon from "@lucide/solid/icons/images";
 import LayoutGridIcon from "@lucide/solid/icons/layout-grid";
 import SettingsIcon from "@lucide/solid/icons/settings";
-import Settings2Icon from "@lucide/solid/icons/settings-2";
-import ShieldCheckIcon from "@lucide/solid/icons/shield-check";
 import {type Component, lazy} from "solid-js";
 
 import {Phrase} from "@/i18n/phrases";
@@ -16,10 +15,9 @@ import BlobsPage from "./blobs/BlobsPage";
 import ConnectionsPage from "./connections/ConnectionsPage";
 import DebugPage from "./debug/DebugPage";
 import HomePage from "./HomePage";
-import InstancePropertiesPage from "./InstancePropertiesPage";
+import InstancePage from "./InstancePage";
 import SettingsPage from "./settings/SettingsPage";
 import ThingsPage from "./things/ThingsPage";
-import ValidationPage from "./validation/ValidationPage";
 
 type FixedPageIcon = Component<{readonly class?: string}>;
 
@@ -57,20 +55,15 @@ export const fixedPageRegistry: Record<FixedPageType, FixedPageRegistryEntry> =
             icon: LayoutGridIcon,
             component: ThingsPage,
         },
-        [PageType.Validation]: {
-            phrase: Phrase.Validation,
-            icon: ShieldCheckIcon,
-            component: ValidationPage,
-        },
         [PageType.Blobs]: {
             phrase: Phrase.Blobs,
             icon: ImagesIcon,
             component: BlobsPage,
         },
-        [PageType.InstanceProperties]: {
-            phrase: Phrase.InstanceProperties,
-            icon: Settings2Icon,
-            component: InstancePropertiesPage,
+        [PageType.Instance]: {
+            phrase: Phrase.Instance,
+            icon: DatabaseIcon,
+            component: InstancePage,
         },
         [PageType.Calendar]: {
             phrase: Phrase.Calendar,

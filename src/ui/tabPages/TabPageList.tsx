@@ -6,10 +6,9 @@ import {
     useCurrentPage,
     useTabPagesOfActiveConnection,
     useTranslate,
-    useWorkspaceState,
 } from "@/context";
 import {Phrase} from "@/i18n/phrases";
-import {TransitionType, tabPageIdOf, type TabPageId} from "@/state/app";
+import {tabPageIdOf, type TabPageId} from "@/state/app";
 import {formatAtomNames} from "@/ui/objects/atoms/formatAtomNames";
 
 import {
@@ -17,6 +16,7 @@ import {
     useCloseAllTabPages,
     useCloseOtherTabPages,
     useCloseTabPage,
+    useShowTabLauncher,
     useReorderTabPage,
 } from "./tabPageActions";
 import {tabPageTabId} from "./tabPageElementIds";
@@ -26,15 +26,15 @@ import {tabPageTitle} from "./tabPageTitle";
 /**
  * The tab page list of the active connection.
  *
- * The list is the only scrolling sidebar group. Its `+` button shows `Home`,
- * which is both the landing page and the launcher for new tab pages.
+ * The list is the only scrolling sidebar group. Its `+` button opens the
+ * instance overview.
  */
 export default (props: {readonly compact?: boolean}) => {
     const translate = useTranslate();
     const connectionClient = useActiveConnectionClient();
     const tabPages = useTabPagesOfActiveConnection();
     const currentPage = useCurrentPage();
-    const [, requestTransition] = useWorkspaceState();
+    const showTabLauncher = useShowTabLauncher();
     const activateTabPage = useActivateTabPage();
     const closeTabPage = useCloseTabPage();
     const closeOtherTabPages = useCloseOtherTabPages();
@@ -274,11 +274,9 @@ export default (props: {readonly compact?: boolean}) => {
                     type="button"
                     ref={element => (addButton = element)}
                     class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-hover active:scale-97"
-                    title={translate(Phrase.Home, undefined)}
-                    aria-label={translate(Phrase.Home, undefined)}
-                    onClick={() => {
-                        void requestTransition({type: TransitionType.ShowHome});
-                    }}
+                    title={translate(Phrase.Instance, undefined)}
+                    aria-label={translate(Phrase.Instance, undefined)}
+                    onClick={showTabLauncher}
                 >
                     <PlusIcon />
                 </button>

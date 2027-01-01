@@ -6,6 +6,7 @@ import {Match, Show, Switch} from "solid-js";
 import {useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {
+    connectionPath,
     type Connection,
     type ConnectionId,
     LocalConnection,
@@ -21,11 +22,6 @@ import {
     transitionFailure,
 } from "@/ui/workspaceTransitions";
 import {assertNever} from "@/util";
-
-const connectionPath = (connection: Connection) =>
-    connection instanceof LocalConnection
-        ? connection.filePath
-        : connection.url;
 
 namespace RowOperation {
     export const Connect = Symbol();

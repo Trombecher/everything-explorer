@@ -345,9 +345,8 @@ describe("Workspace.restore", () => {
 describe("fixed page navigation", () => {
     it.each<FixedPageType>([
         PageType.Things,
-        PageType.Validation,
         PageType.Blobs,
-        PageType.InstanceProperties,
+        PageType.Instance,
     ])("rejects a connection-requiring page while disconnected", page => {
         expect(Workspace.empty().withCurrentPage(fixed(page))).toBe(
             ConnectionRequired,
@@ -363,6 +362,28 @@ describe("fixed page navigation", () => {
         const workspace = check(show(Workspace.empty(), page));
 
         expect(workspace.currentPage).toEqual(fixed(page));
+    });
+
+    it("switches between the instance overview and validation", () => {
+        const workspace = connect(
+            Workspace.restore([A], undefined, []),
+            idA,
+            clientA(),
+        );
+        const overview = show(workspace, PageType.Instance);
+        const validation = overview.withCurrentPage({
+            type: PageType.Instance,
+            validation: true,
+        });
+        if (isCurrentPageError(validation))
+            throw new Error("expected workspace");
+        expect(validation.currentPage).toEqual({
+            type: PageType.Instance,
+            validation: true,
+        });
+        expect(show(validation, PageType.Instance).currentPage).toEqual(
+            fixed(PageType.Instance),
+        );
     });
 
     it("clears the active connection's remembered tab page", () => {
@@ -690,7 +711,7 @@ describe("tab page lifecycle", () => {
         expect(expressionsOf(closed)).toEqual(["one", "two"]);
     });
 
-    it("closing the only tab of the active connection shows Home", () => {
+    it("closing the only tab of the active connection shows Instance", () => {
         const page = newTab(idA, text("one"), "tab-one");
         const workspace = check(
             showTab(
@@ -705,10 +726,10 @@ describe("tab page lifecycle", () => {
         const closed = check(workspace.withClosedTabPage(page.id));
 
         expect(closed.openTabPages).toEqual([]);
-        expect(closed.currentPage).toEqual(fixed(PageType.Home));
+        expect(closed.currentPage).toEqual(fixed(PageType.Instance));
     });
 
-    it("closing the last tab while another page is current shows Home", () => {
+    it("closing the last tab while another page is current shows Instance", () => {
         const first = newTab(idA, text("one"), "tab-one");
         const second = newTab(idA, text("two"), "tab-two");
         const workspace = check(
@@ -727,7 +748,7 @@ describe("tab page lifecycle", () => {
         expect(expressionsOf(afterFirst)).toEqual(["two"]);
 
         const afterSecond = check(afterFirst.withClosedTabPage(second.id));
-        expect(afterSecond.currentPage).toEqual(fixed(PageType.Home));
+        expect(afterSecond.currentPage).toEqual(fixed(PageType.Instance));
     });
 
     it("closes the other tabs of the tab page's connection only", () => {
@@ -768,7 +789,7 @@ describe("tab page lifecycle", () => {
 
         const closedActive = check(workspace.withClosedTabPages(idA));
         expect(expressionsOf(closedActive)).toEqual(["b"]);
-        expect(closedActive.currentPage).toEqual(fixed(PageType.Home));
+        expect(closedActive.currentPage).toEqual(fixed(PageType.Instance));
 
         const closedInactive = check(workspace.withClosedTabPages(idB));
         expect(expressionsOf(closedInactive)).toEqual(["a"]);

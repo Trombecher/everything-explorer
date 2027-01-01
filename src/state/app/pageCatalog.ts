@@ -8,9 +8,8 @@
 export namespace PageType {
     export const Home = Symbol("PageType.Home");
     export const Things = Symbol("PageType.Things");
-    export const Validation = Symbol("PageType.Validation");
     export const Blobs = Symbol("PageType.Blobs");
-    export const InstanceProperties = Symbol("PageType.InstanceProperties");
+    export const Instance = Symbol("PageType.Instance");
     export const Calendar = Symbol("PageType.Calendar");
     export const Connections = Symbol("PageType.Connections");
     export const AppSettings = Symbol("PageType.AppSettings");
@@ -21,9 +20,8 @@ export namespace PageType {
 export type PageType =
     | typeof PageType.Home
     | typeof PageType.Things
-    | typeof PageType.Validation
     | typeof PageType.Blobs
-    | typeof PageType.InstanceProperties
+    | typeof PageType.Instance
     | typeof PageType.Calendar
     | typeof PageType.Connections
     | typeof PageType.AppSettings
@@ -47,10 +45,9 @@ export type FixedPageDescriptor = {
 
 export const fixedPageOrder: readonly FixedPageType[] = [
     PageType.Home,
+    PageType.Instance,
     PageType.Things,
-    PageType.Validation,
     PageType.Blobs,
-    PageType.InstanceProperties,
     PageType.Calendar,
     PageType.Connections,
     PageType.AppSettings,
@@ -70,21 +67,15 @@ export const fixedPageDescriptors = {
         requiresConnection: true,
         optional: false,
     },
-    [PageType.Validation]: {
-        page: PageType.Validation,
-        id: "validation",
-        requiresConnection: true,
-        optional: false,
-    },
     [PageType.Blobs]: {
         page: PageType.Blobs,
         id: "blobs",
         requiresConnection: true,
         optional: false,
     },
-    [PageType.InstanceProperties]: {
-        page: PageType.InstanceProperties,
-        id: "instance-properties",
+    [PageType.Instance]: {
+        page: PageType.Instance,
+        id: "instance",
         requiresConnection: true,
         optional: false,
     },

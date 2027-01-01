@@ -58,3 +58,8 @@ export const isLocalConnection = (
 export const isRemoteConnection = (
     connection: Connection,
 ): connection is RemoteConnection => connection instanceof RemoteConnection;
+
+export const connectionPath = (connection: Connection) =>
+    connection instanceof LocalConnection
+        ? connection.filePath
+        : connection.url;

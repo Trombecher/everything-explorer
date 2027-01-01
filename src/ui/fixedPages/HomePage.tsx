@@ -1,7 +1,5 @@
 import CableIcon from "@lucide/solid/icons/cable";
 import ChevronRightIcon from "@lucide/solid/icons/chevron-right";
-import FlaskConicalIcon from "@lucide/solid/icons/flask-conical";
-import PlusIcon from "@lucide/solid/icons/plus";
 import UnplugIcon from "@lucide/solid/icons/unplug";
 import {createMemo, Loading, Show} from "solid-js";
 
@@ -9,7 +7,6 @@ import * as backend from "@/backend/api";
 import {useTranslate, useWorkspaceState} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {PageType, TransitionType, type TransitionFailure} from "@/state/app";
-import {useOpenEvaluateTabPage} from "@/ui/tabPages/tabPageActions";
 import {
     describeTransitionFailure,
     transitionFailure,
@@ -33,7 +30,6 @@ const isUserNameUnavailable = (value: string | symbol): value is symbol =>
 export default () => {
     const translate = useTranslate();
     const [workspace, requestTransition] = useWorkspaceState();
-    const openEvaluateTabPage = useOpenEvaluateTabPage();
 
     const userName = createMemo<
         string | undefined | typeof UserNameUnavailable
@@ -151,22 +147,6 @@ export default () => {
                     <ChevronRightIcon class="shrink-0" />
                 </Button>
             </div>
-
-            <Show when={isConnected()}>
-                <div class="w-full max-w-xl">
-                    <Button
-                        class="flex w-full items-center justify-center gap-2 p-4 text-base leading-tight"
-                        severity={ButtonSeverity.Secondary}
-                        onClick={() => openEvaluateTabPage()}
-                    >
-                        <PlusIcon class="shrink-0" />
-                        <FlaskConicalIcon class="shrink-0" />
-                        <span>
-                            {translate(Phrase.NewEvaluationTab, undefined)}
-                        </span>
-                    </Button>
-                </div>
-            </Show>
 
             <Show when={connectionAction.error()}>
                 {message => (
