@@ -16,6 +16,7 @@
 
 @theme {
     --font-sans: "Inter", "Inter Variable", system-ui;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
     /* Semantic colors. UI code should use these instead of the raw palette so
        that switching modes never requires a `dark:` variant. The values are
@@ -364,7 +365,7 @@ html[data-theme="dark"] {
 }
 
 .doc-markdown code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.875em;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-raised-line);
