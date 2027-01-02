@@ -35,18 +35,46 @@ export default <T,>(props: {
             indicator.hidden = !item;
             if (!root || !item) return;
 
+            const items = Array.from(
+                root.querySelectorAll<HTMLElement>("[data-segment]"),
+            );
             const position = () => {
                 const bounds = root.getBoundingClientRect();
                 const rect = item.getBoundingClientRect();
                 indicator.style.width = `${rect.width}px`;
                 indicator.style.height = `${rect.height}px`;
                 indicator.style.transform = `translate(${rect.left - bounds.left}px, ${rect.top - bounds.top}px)`;
+
+                // Inline controls stay pill-shaped, while wrapped ones use the
+                // app's ordinary corner rounding so they do not turn oval.
+                const firstTop = items[0]?.getBoundingClientRect().top;
+                const wrapped =
+                    firstTop !== undefined
+                    && items.some(
+                        element =>
+                            Math.abs(
+                                element.getBoundingClientRect().top - firstTop,
+                            ) > 0.5,
+                    );
+                if (wrapped) root.dataset.multiline = "";
+                else delete root.dataset.multiline;
             };
             position();
+            // Enable transitions only after the initial position has painted,
+            // otherwise the indicator slides in from the top-left corner.
+            const readyFrame =
+                indicator.dataset.ready === undefined
+                    ? requestAnimationFrame(() => {
+                          indicator.dataset.ready = "";
+                      })
+                    : undefined;
             const observer = new ResizeObserver(position);
             observer.observe(root);
-            observer.observe(item);
-            return () => observer.disconnect();
+            for (const element of items) observer.observe(element);
+            return () => {
+                observer.disconnect();
+                if (readyFrame !== undefined) cancelAnimationFrame(readyFrame);
+            };
         },
     );
 
@@ -66,14 +94,14 @@ export default <T,>(props: {
             disabled={props.disabled}
             aria-label={props.ariaLabel}
             class={[
-                "relative inline-flex flex-wrap items-center gap-0.5 rounded-full border border-surface-raised-line bg-surface-raised p-1",
+                "relative inline-flex flex-wrap items-center gap-0.5 rounded-full border border-surface-raised-line bg-surface-raised p-1 data-multiline:rounded-2xl",
                 props.class,
             ]}
         >
             <div
                 ref={element => (indicator = element)}
                 role="presentation"
-                class="pointer-events-none absolute -top-px -left-px rounded-full bg-surface-raised-strong shadow-sm transition-[transform,width] duration-200 ease-out"
+                class="pointer-events-none absolute -top-px -left-px rounded-full bg-surface-raised-strong shadow-sm transition-none data-ready:transition-[transform,width] data-ready:duration-200 data-ready:ease-out"
             />
             <For each={props.options}>
                 {(option, index) => (
