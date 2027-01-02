@@ -37,6 +37,8 @@ const KeybindInsertAnd = Symbol();
 const KeybindInsertOr = Symbol();
 const KeybindInsertXor = Symbol();
 const KeybindInsertNot = Symbol();
+const KeybindInsertNegation = Symbol();
+const KeybindInsertReciprocal = Symbol();
 const KeybindInsertSetCount = Symbol();
 const KeybindInsertListLength = Symbol();
 const KeybindInsertHasProperty = Symbol();
@@ -122,6 +124,8 @@ export const keybindPhrases = {
     KeybindInsertOr,
     KeybindInsertXor,
     KeybindInsertNot,
+    KeybindInsertNegation,
+    KeybindInsertReciprocal,
     KeybindInsertSetCount,
     KeybindInsertListLength,
     KeybindInsertHasProperty,
@@ -208,6 +212,8 @@ export type KeybindTranslationArguments = {
     [KeybindInsertOr]: undefined;
     [KeybindInsertXor]: undefined;
     [KeybindInsertNot]: undefined;
+    [KeybindInsertNegation]: undefined;
+    [KeybindInsertReciprocal]: undefined;
     [KeybindInsertSetCount]: undefined;
     [KeybindInsertListLength]: undefined;
     [KeybindInsertHasProperty]: undefined;

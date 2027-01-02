@@ -171,6 +171,11 @@ describe("tabPageTitle operators", () => {
     it("formats unary prefix operators", () => {
         const cases: readonly [EverythingObject, string][] = [
             [{type: NodeType.Not, operand: integer(1n), rest: []}, "!1"],
+            [{type: NodeType.Negation, operand: integer(1n), rest: []}, "-1"],
+            [
+                {type: NodeType.Reciprocal, operand: integer(2n), rest: []},
+                "reciprocal(2)",
+            ],
             [
                 {type: NodeType.SetCount, inner: integer(1n), rest: []},
                 "setCount 1",

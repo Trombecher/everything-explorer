@@ -83,6 +83,8 @@ export const objectViewColorCategory = (
         case NodeType.Plus:
         case NodeType.Times:
         case NodeType.Gcd:
+        case NodeType.Negation:
+        case NodeType.Reciprocal:
         case NodeType.Less:
         case NodeType.Equal:
         case NodeType.SetCount:

@@ -174,6 +174,16 @@ const insertions: Readonly<Record<string, Inserter | undefined>> = {
         selectChild: 1,
     }),
     "!": unary(object => ({type: NodeType.Not, operand: object, rest: []})),
+    "-": unary(object => ({
+        type: NodeType.Negation,
+        operand: object,
+        rest: [],
+    })),
+    R: unary(object => ({
+        type: NodeType.Reciprocal,
+        operand: object,
+        rest: [],
+    })),
     C: unary(object => ({type: NodeType.SetCount, inner: object, rest: []})),
     L: unary(object => ({type: NodeType.ListLength, inner: object, rest: []})),
     q: unary(object => ({

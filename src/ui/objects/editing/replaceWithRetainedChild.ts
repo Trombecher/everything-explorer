@@ -52,6 +52,8 @@ export const replaceWithRetainedChild = (
         case NodeType.Xor:
             return object.first;
         case NodeType.Not:
+        case NodeType.Negation:
+        case NodeType.Reciprocal:
             return object.operand;
         case NodeType.SetCount:
         case NodeType.ListLength:

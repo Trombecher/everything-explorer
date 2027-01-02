@@ -17,7 +17,9 @@ export const childCountOfObject = (object: EverythingObject): number => {
         case NodeType.SetCount:
         case NodeType.HasASetItem:
         case NodeType.ListLength:
+        case NodeType.Negation:
         case NodeType.Not:
+        case NodeType.Reciprocal:
         case NodeType.QueryAtomsWithConstructor:
         case NodeType.QueryAtomsWithProperty:
         case NodeType.QueryConstructions:

@@ -16,8 +16,10 @@ import {
     type IsNodeNode,
     type IsTextNode,
     type ListLengthNode,
+    type NegationNode,
     type NotNode,
     type PropertiesOfNode,
+    type ReciprocalNode,
     type QueryAtomsWithConstructorNode,
     type QueryAtomsWithPropertyNode,
     type QueryConstructionsNode,
@@ -30,7 +32,9 @@ import IsAtomIcon from "../../icons/atoms/IsAtomIcon";
 import ConstructionConstructorIcon from "../../icons/constructions/ConstructionConstructorIcon";
 import ConstructionValueIcon from "../../icons/constructions/ConstructionValueIcon";
 import IsConstructionIcon from "../../icons/constructions/IsConstructionIcon";
+import NegationIcon from "../../icons/math/NegationIcon";
 import NotIcon from "../../icons/math/NotIcon";
+import ReciprocalIcon from "../../icons/math/ReciprocalIcon";
 import HasASetItemIcon from "../../icons/query/HasASetItemIcon";
 import QueryConstructionsIcon from "../../icons/query/QueryConstructionsIcon";
 import SearchValuesIcon from "../../icons/query/SearchValuesIcon";
@@ -65,11 +69,13 @@ export type UnaryOperation =
     | IsNodeNode
     | IsCanonicalListNode
     | ListLengthNode
+    | NegationNode
     | NotNode
     | QueryAtomsWithConstructorNode
     | QueryAtomsWithPropertyNode
     | QueryConstructionsNode
     | PropertiesOfNode
+    | ReciprocalNode
     | SetUnwrapNode;
 
 export const unaryOperationIcon = {
@@ -88,11 +94,13 @@ export const unaryOperationIcon = {
     [NodeType.IsNode]: IsNodeIcon,
     [NodeType.IsCanonicalList]: IsCanonicalListIcon,
     [NodeType.ListLength]: ListLengthIcon,
+    [NodeType.Negation]: NegationIcon,
     [NodeType.Not]: NotIcon,
     [NodeType.QueryAtomsWithConstructor]: AtomsWithConstructorIcon,
     [NodeType.QueryAtomsWithProperty]: AtomsWithPropertyIcon,
     [NodeType.QueryConstructions]: QueryConstructionsIcon,
     [NodeType.PropertiesOf]: SearchValuesIcon,
+    [NodeType.Reciprocal]: ReciprocalIcon,
     [NodeType.SetUnwrap]: UnwrapIcon,
 };
 
@@ -128,7 +136,9 @@ export const operandOf = (operation: UnaryOperation): EverythingObject => {
             return operation.inner;
         case NodeType.ListLength:
             return operation.inner;
+        case NodeType.Negation:
         case NodeType.Not:
+        case NodeType.Reciprocal:
             return operation.operand;
         case NodeType.QueryAtomsWithConstructor:
             return operation.constructor;
@@ -178,7 +188,9 @@ export const withOperand = (
             return {...operation, inner: operand};
         case NodeType.ListLength:
             return {...operation, inner: operand};
+        case NodeType.Negation:
         case NodeType.Not:
+        case NodeType.Reciprocal:
             return {...operation, operand};
         case NodeType.QueryAtomsWithConstructor:
             return {...operation, constructor: operand};

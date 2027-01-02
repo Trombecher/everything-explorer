@@ -68,6 +68,8 @@ const retainedCases: readonly [Node, EverythingObject][] = [
     [{type: NodeType.Or, first: operand, second, rest}, operand],
     [{type: NodeType.Xor, first: operand, second, rest}, operand],
     [{type: NodeType.Not, operand, rest}, operand],
+    [{type: NodeType.Negation, operand, rest}, operand],
+    [{type: NodeType.Reciprocal, operand, rest}, operand],
     [{type: NodeType.SetCount, inner: operand, rest}, operand],
     [{type: NodeType.ListLength, inner: operand, rest}, operand],
     [{type: NodeType.QueryAtomsWithProperty, property: operand, rest}, operand],
@@ -229,6 +231,8 @@ describe("insertObjectForShortcut", () => {
         "c",
         " ",
         "!",
+        "-",
+        "R",
         "C",
         "L",
         "q",
@@ -427,6 +431,16 @@ describe("typed node insertion", () => {
         });
         expect(insertObjectForShortcut("!", operand)?.object).toEqual({
             type: NodeType.Not,
+            operand,
+            rest: [],
+        });
+        expect(insertObjectForShortcut("-", operand)?.object).toEqual({
+            type: NodeType.Negation,
+            operand,
+            rest: [],
+        });
+        expect(insertObjectForShortcut("R", operand)?.object).toEqual({
+            type: NodeType.Reciprocal,
             operand,
             rest: [],
         });

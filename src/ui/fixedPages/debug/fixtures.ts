@@ -70,6 +70,16 @@ export const createInitialObject2 = (): EverythingObject => ({
             rest: [],
         },
         {
+            type: NodeType.Negation,
+            operand: {type: ObjectType.Integer, value: 42n},
+            rest: [],
+        },
+        {
+            type: NodeType.Reciprocal,
+            operand: {type: ObjectType.Integer, value: 2n},
+            rest: [],
+        },
+        {
             type: NodeType.Gcd,
             first: {type: ObjectType.Integer, value: 48n},
             second: {type: ObjectType.Integer, value: 18n},

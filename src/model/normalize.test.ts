@@ -408,6 +408,23 @@ describe("normalizeObject recursion", () => {
     });
 });
 
+describe("normalizeObject negation", () => {
+    it("turns a multiply node by a negative one literal into a negation", () => {
+        const times = {
+            type: NodeType.Times,
+            first: {type: NodeType.Literal, object: integer(-1n), rest: []},
+            second: integer(42n),
+            rest: [],
+        } as const;
+
+        expect(normalizeObject(times)).toEqual({
+            type: NodeType.Negation,
+            operand: integer(42n),
+            rest: [],
+        });
+    });
+});
+
 describe("normalizeObject malformed node shapes", () => {
     it("keeps composites with two node patterns", () => {
         const object = composite(

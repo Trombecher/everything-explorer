@@ -39,6 +39,8 @@ const nodes: readonly Node[] = [
     {type: NodeType.Or, first: operand, second: text("second"), rest},
     {type: NodeType.Xor, first: operand, second: text("second"), rest},
     {type: NodeType.Not, operand, rest},
+    {type: NodeType.Negation, operand, rest},
+    {type: NodeType.Reciprocal, operand, rest},
     {type: NodeType.SetCount, inner: operand, rest},
     {type: NodeType.ListLength, inner: operand, rest},
     {type: NodeType.SetUnion, first: operand, second: text("second"), rest},
@@ -202,6 +204,29 @@ describe("objectToNode", () => {
             type: NodeType.Literal,
             object: text("value"),
             rest: [extra],
+        });
+    });
+});
+
+describe("objectToNode negation", () => {
+    it("recognizes a multiply node by a negative one literal", () => {
+        const raw = composite(
+            construction(
+                Atom.NodeMultiplyFirst,
+                composite(
+                    construction(Atom.NodeLiteral, {
+                        type: ObjectType.Integer,
+                        value: -1n,
+                    }),
+                ),
+            ),
+            construction(Atom.NodeMultiplySecond, text("x")),
+        );
+
+        expect(objectToNode(raw)).toEqual({
+            type: NodeType.Negation,
+            operand: text("x"),
+            rest: [],
         });
     });
 });

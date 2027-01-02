@@ -131,6 +131,27 @@ export const nodeToObject = (node: Node): EverythingObject => {
                     ...node.rest,
                 ],
             };
+        case NodeType.Negation:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeMultiplyFirst, {
+                        type: NodeType.Literal,
+                        object: integerObject(-1n),
+                        rest: [],
+                    }),
+                    construction(Atom.NodeMultiplySecond, node.operand),
+                    ...node.rest,
+                ],
+            };
+        case NodeType.Reciprocal:
+            return {
+                type: ObjectType.Composite,
+                properties: [
+                    construction(Atom.NodeReciprocal, node.operand),
+                    ...node.rest,
+                ],
+            };
         case NodeType.SetCount:
             return {
                 type: ObjectType.Composite,

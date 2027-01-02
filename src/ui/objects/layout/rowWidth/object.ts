@@ -59,11 +59,13 @@ export const rowWidthOfObjectWithoutCache = (
         case NodeType.IsNode:
         case NodeType.IsCanonicalList:
         case NodeType.ListLength:
+        case NodeType.Negation:
         case NodeType.Not:
         case NodeType.QueryAtomsWithConstructor:
         case NodeType.QueryAtomsWithProperty:
         case NodeType.QueryConstructions:
         case NodeType.PropertiesOf:
+        case NodeType.Reciprocal:
         case NodeType.SetUnwrap:
             return unaryOperationRowWidth(object, options, objectWidthInPixels);
 

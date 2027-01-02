@@ -92,6 +92,8 @@ export const keybindGroups: readonly KeybindGroup[] = [
             {chords: [["|"]], label: Phrase.KeybindInsertOr},
             {chords: [["X"]], label: Phrase.KeybindInsertXor},
             {chords: [["!"]], label: Phrase.KeybindInsertNot},
+            {chords: [["-"]], label: Phrase.KeybindInsertNegation},
+            {chords: [["R"]], label: Phrase.KeybindInsertReciprocal},
             {chords: [["C"]], label: Phrase.KeybindInsertSetCount},
             {chords: [["L"]], label: Phrase.KeybindInsertListLength},
             {chords: [["H"]], label: Phrase.KeybindInsertHasProperty},

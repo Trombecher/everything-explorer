@@ -122,6 +122,10 @@ export const Atom = {
     NodeXorFirst: {type: ObjectType.Atom, value: 2148623998771243099015849175301884477n},
     NodeXorSecond: {type: ObjectType.Atom, value: 2150546556818362149014272809860190195n},
     NodeNot: {type: ObjectType.Atom, value: 2148624004488096373987985726200830300n},
+    /**
+     * The property holding the operand of a reciprocal node.
+     */
+    NodeReciprocal: {type: ObjectType.Atom, value: 2174727426115413900014264263244922642n},
     NodeFunctionSelf: {type: ObjectType.Atom, value: 2148624013653182105587583289980365332n},
     NodeAddFirst: {type: ObjectType.Atom, value: 2148566534810416742677953060919673357n},
     NodeAddSecond: {type: ObjectType.Atom, value: 2148566534810416742677953060919673358n},

@@ -305,6 +305,12 @@ const normalizeSetPredicateNode = <
         : {...node, set, predicate, rest};
 };
 
+const isNegativeOneLiteralNode = (object: EverythingObject): boolean => {
+    if (object.type !== NodeType.Literal) return false;
+
+    return object.rest.length === 0 && integerValueOf(object.object) === -1n;
+};
+
 const normalizeNode = (node: Node): Node => {
     switch (node.type) {
         case NodeType.Function: {
@@ -319,7 +325,6 @@ const normalizeNode = (node: Node): Node => {
         case NodeType.Parameter:
             return normalizeRestOnlyNode(node);
         case NodeType.Plus:
-        case NodeType.Times:
         case NodeType.Gcd:
         case NodeType.Equal:
         case NodeType.Less:
@@ -330,6 +335,19 @@ const normalizeNode = (node: Node): Node => {
         case NodeType.SetIntersection:
         case NodeType.SetDifference:
             return normalizeFirstSecondNode(node);
+        case NodeType.Times: {
+            const normalized = normalizeFirstSecondNode(node);
+
+            if (isNegativeOneLiteralNode(normalized.first)) {
+                return {
+                    type: NodeType.Negation,
+                    operand: normalized.second,
+                    rest: normalized.rest,
+                };
+            }
+
+            return normalized;
+        }
         case NodeType.Literal: {
             const object = normalizeObject(node.object);
             const rest = normalizeChildren(node.rest);
@@ -349,7 +367,9 @@ const normalizeNode = (node: Node): Node => {
                 ? node
                 : {...node, element, set, rest};
         }
-        case NodeType.Not: {
+        case NodeType.Not:
+        case NodeType.Negation:
+        case NodeType.Reciprocal: {
             const operand = normalizeObject(node.operand);
             const rest = normalizeChildren(node.rest);
 

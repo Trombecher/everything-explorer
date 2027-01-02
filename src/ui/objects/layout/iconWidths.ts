@@ -55,7 +55,9 @@ export const iconWidthInPixels = {
     gcd: 24,
     mapsTo: 32,
     call: 40,
+    negation: 24,
     not: 24,
+    reciprocal: 24,
     check: 24,
     lessThan: 24,
     functionSelf: 24,
@@ -85,12 +87,14 @@ export const unaryOperationIconWidthInPixels: Record<
     [NodeType.IsNode]: iconWidthInPixels.isNode,
     [NodeType.IsCanonicalList]: iconWidthInPixels.isCanonicalList,
     [NodeType.ListLength]: iconWidthInPixels.listLength,
+    [NodeType.Negation]: iconWidthInPixels.negation,
     [NodeType.Not]: iconWidthInPixels.not,
     [NodeType.QueryAtomsWithConstructor]:
         iconWidthInPixels.atomsWithConstructor,
     [NodeType.QueryAtomsWithProperty]: iconWidthInPixels.atomsWithProperty,
     [NodeType.QueryConstructions]: iconWidthInPixels.queryConstructions,
     [NodeType.PropertiesOf]: iconWidthInPixels.propertiesOf,
+    [NodeType.Reciprocal]: iconWidthInPixels.reciprocal,
     [NodeType.SetUnwrap]: iconWidthInPixels.unwrap,
 };
 

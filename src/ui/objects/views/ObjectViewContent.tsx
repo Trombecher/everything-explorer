@@ -135,6 +135,8 @@ const contentByType: Partial<
     [NodeType.Or]: binaryContent(NodeType.Or),
     [NodeType.Xor]: binaryContent(NodeType.Xor),
     [NodeType.Not]: unaryContent(NodeType.Not),
+    [NodeType.Negation]: unaryContent(NodeType.Negation),
+    [NodeType.Reciprocal]: unaryContent(NodeType.Reciprocal),
     [NodeType.SetCount]: content(NodeType.SetCount, (node, props) => (
         <CountObjectView
             node={node()}

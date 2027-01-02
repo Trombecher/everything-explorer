@@ -140,6 +140,10 @@ const summarize = (
                 return binary(node.first, "xor", node.second);
             case NodeType.Not:
                 return unary(node.operand, inner => `!${inner}`);
+            case NodeType.Negation:
+                return unary(node.operand, inner => `-${inner}`);
+            case NodeType.Reciprocal:
+                return unary(node.operand, inner => `reciprocal(${inner})`);
             case NodeType.SetCount:
                 return unary(node.inner, inner => `setCount ${inner}`);
             case NodeType.ListLength:

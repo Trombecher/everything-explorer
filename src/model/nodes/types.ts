@@ -14,6 +14,8 @@ export namespace NodeType {
     export const Or = Symbol("NodeType.Or");
     export const Xor = Symbol("NodeType.Xor");
     export const Not = Symbol("NodeType.Not");
+    export const Negation = Symbol("NodeType.Negation");
+    export const Reciprocal = Symbol("NodeType.Reciprocal");
     export const SetCount = Symbol("NodeType.SetCount");
     export const ListLength = Symbol("NodeType.ListLength");
     export const SetUnion = Symbol("NodeType.SetUnion");
@@ -147,6 +149,18 @@ export type XorNode = {
 
 export type NotNode = {
     readonly type: typeof NodeType.Not;
+    readonly operand: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
+export type NegationNode = {
+    readonly type: typeof NodeType.Negation;
+    readonly operand: EverythingObject;
+    readonly rest: readonly EverythingObject[];
+};
+
+export type ReciprocalNode = {
+    readonly type: typeof NodeType.Reciprocal;
     readonly operand: EverythingObject;
     readonly rest: readonly EverythingObject[];
 };
@@ -416,6 +430,8 @@ export type Node =
     | OrNode
     | XorNode
     | NotNode
+    | NegationNode
+    | ReciprocalNode
     | SetCountNode
     | ListLengthNode
     | SetUnionNode
@@ -477,6 +493,8 @@ const nodeTypeMarkers = {
     [NodeType.Or]: true,
     [NodeType.Xor]: true,
     [NodeType.Not]: true,
+    [NodeType.Negation]: true,
+    [NodeType.Reciprocal]: true,
     [NodeType.SetCount]: true,
     [NodeType.ListLength]: true,
     [NodeType.SetUnion]: true,

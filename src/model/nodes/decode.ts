@@ -91,15 +91,14 @@ export const objectToNode = (
         if (second) {
             if (finalNode) return NotANode;
 
-            finalNode = {
-                type: NodeType.Times,
-                first: some,
-                second,
-                rest: withoutAtomConstructors(object.properties, [
-                    Atom.NodeMultiplyFirst.value,
-                    Atom.NodeMultiplySecond.value,
-                ]),
-            };
+            const rest = withoutAtomConstructors(object.properties, [
+                Atom.NodeMultiplyFirst.value,
+                Atom.NodeMultiplySecond.value,
+            ]);
+
+            finalNode = isNegativeOneLiteral(some)
+                ? {type: NodeType.Negation, operand: second, rest}
+                : {type: NodeType.Times, first: some, second, rest};
         }
     }
 
@@ -197,6 +196,19 @@ export const objectToNode = (
             operand: some,
             rest: withoutAtomConstructors(object.properties, [
                 Atom.NodeNot.value,
+            ]),
+        };
+    }
+
+    some = singleAtomPropertyValue(object, Atom.NodeReciprocal.value);
+    if (some) {
+        if (finalNode) return NotANode;
+
+        finalNode = {
+            type: NodeType.Reciprocal,
+            operand: some,
+            rest: withoutAtomConstructors(object.properties, [
+                Atom.NodeReciprocal.value,
             ]),
         };
     }
@@ -909,6 +921,30 @@ export const objectToNode = (
     }
 
     return finalNode ?? NotANode;
+};
+
+/**
+ * Returns `true` iff the object is exactly a literal node holding `-1`.
+ *
+ * A negation is the multiply node whose first child is this literal, matching
+ * the backend printer's recognition of unary minus.
+ */
+const isNegativeOneLiteral = (object: EverythingObject): boolean => {
+    if (object.type === NodeType.Literal) {
+        return (
+            object.rest.length === 0 && integerValueOf(object.object) === -1n
+        );
+    }
+
+    if (object.type !== ObjectType.Composite) return false;
+    if (object.properties.length !== 1) return false;
+
+    const property = object.properties[0];
+    if (property?.type !== ObjectType.Construction) return false;
+    if (property.constructor.type !== ObjectType.Atom) return false;
+    if (property.constructor.value !== Atom.NodeLiteral.value) return false;
+
+    return integerValueOf(property.value) === -1n;
 };
 
 const withoutAtomConstructors = (
