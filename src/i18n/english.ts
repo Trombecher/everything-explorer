@@ -383,4 +383,13 @@ export const english = {
         "Enter a valid date and time for both the start and the end.",
     [Phrase.CalendarEventEndBeforeStart]: () =>
         "The event must not end before it starts.",
+    [Phrase.Documentation]: () => "Documentation",
+    [Phrase.DocumentationIntroduction]: () => "Introduction",
+    [Phrase.DocumentationGuide]: () => "Guide",
+    [Phrase.DocumentationSpecifications]: () => "Specifications",
+    [Phrase.DocumentationAgent]: () => "Agent Reference",
+    [Phrase.DocumentationDesign]: () => "Design Notes",
+    [Phrase.DocumentationOther]: () => "Other",
+    [Phrase.DocumentationOpenLinkFailed]: () => "The link could not be opened.",
+    [Phrase.DocumentationEmpty]: () => "No documentation is bundled.",
 } as const satisfies TranslationTable;

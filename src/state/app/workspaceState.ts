@@ -136,6 +136,7 @@ export type FixedPage =
     | {
           readonly type:
               | typeof PageType.Home
+              | typeof PageType.Documentation
               | typeof PageType.Blobs
               | typeof PageType.Calendar
               | typeof PageType.Connections

@@ -1,3 +1,4 @@
+import BookOpenIcon from "@lucide/solid/icons/book-open";
 import BugIcon from "@lucide/solid/icons/bug";
 import CableIcon from "@lucide/solid/icons/cable";
 import CalendarDaysIcon from "@lucide/solid/icons/calendar-days";
@@ -25,8 +26,8 @@ type FixedPageIcon = Component<{readonly class?: string}>;
  * Metadata for one fixed page: its label, sidebar icon, component and optional
  * settings description.
  *
- * The calendar is the only lazy entry, so its domain code is not part of the
- * initial bundle.
+ * The calendar and documentation pages are lazy entries, so their domain code
+ * (including the bundled documentation) is not part of the initial bundle.
  */
 export type FixedPageRegistryEntry = {
     readonly phrase: Phrase;
@@ -40,8 +41,10 @@ export type FixedPageRegistryEntry = {
 };
 
 const loadCalendarView = () => import("./calendar/CalendarView");
+const loadDocsPage = () => import("./docs/DocsPage");
 
 const CalendarView = lazy(loadCalendarView);
+const DocsPage = lazy(loadDocsPage);
 
 export const fixedPageRegistry: Record<FixedPageType, FixedPageRegistryEntry> =
     {
@@ -49,6 +52,12 @@ export const fixedPageRegistry: Record<FixedPageType, FixedPageRegistryEntry> =
             phrase: Phrase.Home,
             icon: HouseIcon,
             component: HomePage,
+        },
+        [PageType.Documentation]: {
+            phrase: Phrase.Documentation,
+            icon: BookOpenIcon,
+            component: DocsPage,
+            preload: loadDocsPage,
         },
         [PageType.Things]: {
             phrase: Phrase.Things,

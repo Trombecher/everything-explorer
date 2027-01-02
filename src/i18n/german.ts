@@ -399,4 +399,14 @@ export const german = {
         "Gib für Beginn und Ende ein gültiges Datum und eine gültige Uhrzeit ein.",
     [Phrase.CalendarEventEndBeforeStart]: () =>
         "Der Termin darf nicht vor seinem Beginn enden.",
+    [Phrase.Documentation]: () => "Dokumentation",
+    [Phrase.DocumentationIntroduction]: () => "Einführung",
+    [Phrase.DocumentationGuide]: () => "Leitfaden",
+    [Phrase.DocumentationSpecifications]: () => "Spezifikationen",
+    [Phrase.DocumentationAgent]: () => "Agent-Referenz",
+    [Phrase.DocumentationDesign]: () => "Design-Notizen",
+    [Phrase.DocumentationOther]: () => "Sonstiges",
+    [Phrase.DocumentationOpenLinkFailed]: () =>
+        "Der Link konnte nicht geöffnet werden.",
+    [Phrase.DocumentationEmpty]: () => "Es ist keine Dokumentation enthalten.",
 } as const satisfies TranslationTable;

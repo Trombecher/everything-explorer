@@ -9,6 +9,7 @@ import {
     connectionPhrases,
     type ConnectionTranslationArguments,
 } from "./connections";
+import {docsPhrases, type DocsTranslationArguments} from "./docs";
 import {evaluatePhrases, type EvaluateTranslationArguments} from "./evaluate";
 import {keybindPhrases, type KeybindTranslationArguments} from "./keybinds";
 import {objectsPhrases, type ObjectsTranslationArguments} from "./objects";
@@ -23,6 +24,7 @@ import {
 const phrases = {
     ...commonPhrases,
     ...connectionPhrases,
+    ...docsPhrases,
     ...blobPhrases,
     ...calendarPhrases,
     ...thingsPhrases,
@@ -46,6 +48,7 @@ export namespace Phrase {
     export type TranslationArguments = RequireArgsForEveryPhrase<
         CommonTranslationArguments
             & ConnectionTranslationArguments
+            & DocsTranslationArguments
             & BlobsTranslationArguments
             & CalendarTranslationArguments
             & ThingsTranslationArguments

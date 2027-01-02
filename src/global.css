@@ -266,3 +266,160 @@ html[data-theme="dark"] {
     background-color: var(--color-primary);
     color: var(--color-on-primary);
 }
+
+/* Rendered user-facing documentation. The HTML comes from `marked`, so these
+   selectors style plain markdown elements instead of utility classes. */
+.doc-markdown {
+    color: var(--color-fg);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.doc-markdown > :first-child {
+    margin-top: 0;
+}
+
+.doc-markdown > :last-child {
+    margin-bottom: 0;
+}
+
+.doc-markdown h1,
+.doc-markdown h2,
+.doc-markdown h3,
+.doc-markdown h4 {
+    color: var(--color-fg-strong);
+    font-weight: 600;
+    line-height: 1.25;
+    scroll-margin-top: 1rem;
+}
+
+.doc-markdown h1 {
+    font-size: 1.875rem;
+    margin: 0 0 1rem;
+}
+
+.doc-markdown h2 {
+    font-size: 1.5rem;
+    margin: 1.75rem 0 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--color-surface-panel-line);
+}
+
+.doc-markdown h3 {
+    font-size: 1.2rem;
+    margin: 1.4rem 0 0.5rem;
+}
+
+.doc-markdown h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+}
+
+.doc-markdown p {
+    margin: 0.75rem 0;
+}
+
+.doc-markdown a {
+    color: var(--color-primary-fg);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.doc-markdown a:hover {
+    color: var(--color-primary);
+}
+
+.doc-markdown strong {
+    color: var(--color-fg-strong);
+    font-weight: 600;
+}
+
+.doc-markdown ul,
+.doc-markdown ol {
+    margin: 0.75rem 0;
+    padding-left: 1.5rem;
+}
+
+.doc-markdown ul {
+    list-style: disc;
+}
+
+.doc-markdown ol {
+    list-style: decimal;
+}
+
+.doc-markdown li {
+    margin: 0.25rem 0;
+}
+
+.doc-markdown li > p {
+    margin: 0.25rem 0;
+}
+
+.doc-markdown blockquote {
+    margin: 1rem 0;
+    border-left: 3px solid var(--color-surface-raised-strong-line);
+    padding-left: 0.75rem;
+    color: var(--color-fg-muted);
+}
+
+.doc-markdown code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875em;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-surface-raised-line);
+    border-radius: 0.35rem;
+    padding: 0.1rem 0.3rem;
+}
+
+.doc-markdown pre {
+    margin: 1rem 0;
+    overflow-x: auto;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-surface-raised-line);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+}
+
+.doc-markdown pre code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-size: 0.85rem;
+    line-height: 1.55;
+}
+
+.doc-markdown table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+}
+
+.doc-markdown th,
+.doc-markdown td {
+    border: 1px solid var(--color-surface-raised-line);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.doc-markdown th {
+    background: var(--color-surface-raised);
+    color: var(--color-fg-strong);
+    font-weight: 600;
+}
+
+.doc-markdown hr {
+    border: 0;
+    border-top: 1px solid var(--color-surface-panel-line);
+    margin: 1.5rem 0;
+}
+
+.doc-markdown img {
+    max-width: 100%;
+    height: auto;
+}

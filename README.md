@@ -16,9 +16,11 @@ way to work with it.
   including paged lazy results.
 - **Validation** – validate the complete knowledge base and inspect structural
   diagnostics for invalid statements.
-- **Connections** – create or open local knowledge bases, or connect to remote
+- **Connections** - create or open local knowledge bases, or connect to remote
   knowledge servers over HTTP.
-- **Theming & i18n** – light and dark mode with English and German UI.
+- **Documentation** - read the bundled Everything guides, specifications, agent
+  reference, and design notes.
+- **Theming & i18n** - light and dark mode with English and German UI.
 
 The application is in early development.
 

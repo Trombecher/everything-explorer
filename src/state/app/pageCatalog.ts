@@ -7,6 +7,7 @@
  */
 export namespace PageType {
     export const Home = Symbol("PageType.Home");
+    export const Documentation = Symbol("PageType.Documentation");
     export const Things = Symbol("PageType.Things");
     export const Blobs = Symbol("PageType.Blobs");
     export const Instance = Symbol("PageType.Instance");
@@ -19,6 +20,7 @@ export namespace PageType {
 
 export type PageType =
     | typeof PageType.Home
+    | typeof PageType.Documentation
     | typeof PageType.Things
     | typeof PageType.Blobs
     | typeof PageType.Instance
@@ -45,6 +47,7 @@ export type FixedPageDescriptor = {
 
 export const fixedPageOrder: readonly FixedPageType[] = [
     PageType.Home,
+    PageType.Documentation,
     PageType.Instance,
     PageType.Things,
     PageType.Blobs,
@@ -58,6 +61,12 @@ export const fixedPageDescriptors = {
     [PageType.Home]: {
         page: PageType.Home,
         id: "home",
+        requiresConnection: false,
+        optional: false,
+    },
+    [PageType.Documentation]: {
+        page: PageType.Documentation,
+        id: "documentation",
         requiresConnection: false,
         optional: false,
     },
