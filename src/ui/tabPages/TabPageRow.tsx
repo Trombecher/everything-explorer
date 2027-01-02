@@ -181,7 +181,7 @@ export default (props: {
                 </button>
             </ContextMenu.Trigger>
             <ContextMenu.Portal>
-                <ContextMenu.Content class="min-w-56 rounded-3xl border border-surface-raised-line bg-surface-raised p-2 shadow-raised select-none">
+                <ContextMenu.Content class="z-50 min-w-56 rounded-3xl border border-surface-raised-line bg-surface-raised p-2 shadow-raised select-none">
                     <ContextMenu.Item
                         class={menuItemClass}
                         onClick={() => props.onCloseOthers()}

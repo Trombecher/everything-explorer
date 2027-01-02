@@ -290,7 +290,7 @@ export default (props: {readonly compact?: boolean}) => {
                         <PlusIcon />
                     </DropdownMenu.Trigger>
                     <DropdownMenu.Portal>
-                        <DropdownMenu.Content class="mt-2 rounded-3xl border border-surface-raised-line bg-surface-raised p-2 shadow-raised select-none">
+                        <DropdownMenu.Content class="z-50 mt-2 rounded-3xl border border-surface-raised-line bg-surface-raised p-2 shadow-raised select-none">
                             <DropdownMenu.Item
                                 disabled={workspace().isBusy()}
                                 onClick={openEvaluateTabPage}
