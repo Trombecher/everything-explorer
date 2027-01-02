@@ -4,6 +4,7 @@ import {Phrase} from "./phrases";
 export const german = {
     [Phrase.AppSettings]: () => "App Einstellungen",
     [Phrase.ToggleSidebar]: () => "Seitenleiste umschalten",
+    [Phrase.Close]: () => "Schließen",
     [Phrase.Compact]: () => "Komprimieren",
     [Phrase.AddBaseKnowledge]: () => "Basiswissen hinzufügen",
     [Phrase.AddingBaseKnowledge]: () => "Basiswissen wird hinzugefügt...",

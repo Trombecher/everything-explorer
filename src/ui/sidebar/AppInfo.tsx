@@ -1,3 +1,5 @@
+import {Button} from "@kobalte/core/button";
+import XIcon from "@lucide/solid/icons/x";
 import {Show} from "solid-js";
 
 import * as backend from "@/backend/api";
@@ -6,7 +8,10 @@ import {Phrase} from "@/i18n/phrases";
 
 import SideBarToggle from "./SideBarToggle";
 
-export default (props: {readonly compact?: boolean}) => {
+export default (props: {
+    readonly compact?: boolean;
+    readonly onClose?: () => void;
+}) => {
     const translate = useTranslate();
 
     return (
@@ -38,7 +43,16 @@ export default (props: {readonly compact?: boolean}) => {
                             </Show>
                         </div>
                     </div>
-                    <SideBarToggle />
+                    <Show when={props.onClose} fallback={<SideBarToggle />}>
+                        <Button
+                            class="flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-raised active:scale-97"
+                            title={translate(Phrase.Close, undefined)}
+                            aria-label={translate(Phrase.Close, undefined)}
+                            onClick={() => props.onClose?.()}
+                        >
+                            <XIcon />
+                        </Button>
+                    </Show>
                 </div>
             </Show>
         </div>

@@ -3,6 +3,7 @@ export {
     useActiveConnectionId,
     useBrowserLanguage,
     useClipboardState,
+    useCompactLayout,
     useCurrentPage,
     useIsWorkspaceBusy,
     useLanguage,

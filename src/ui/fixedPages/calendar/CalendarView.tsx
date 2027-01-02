@@ -24,6 +24,7 @@ import {requestFailureDetail} from "@/connect/errors";
 import {createSerialWriteQueue} from "@/connect/serialWriteQueue";
 import {
     useActiveConnectionClient,
+    useCompactLayout,
     useIsWorkspaceBusy,
     useLanguage,
     useLayoutState,
@@ -33,6 +34,7 @@ import {
 import {Language} from "@/i18n";
 import {Phrase} from "@/i18n/phrases";
 import {InvalidPanelWidth, TransitionType} from "@/state/app";
+import CompactPanel from "@/ui/compact/CompactPanel";
 import Button, {ButtonSeverity} from "@/ui/reuse/Button";
 import {createAsyncAction} from "@/ui/reuse/createAsyncAction";
 import ErrorNotice from "@/ui/reuse/ErrorNotice";
@@ -151,7 +153,7 @@ const MalformedPanel = (props: {
                     </p>
                 </div>
             </div>
-            <ul class="flex list-disc flex-col gap-1 pl-9 text-sm text-fg-muted">
+            <ul class="flex list-disc flex-col gap-1 pl-9 text-sm wrap-anywhere text-fg-muted">
                 <For each={props.malformed}>
                     {item => (
                         <li>
@@ -180,6 +182,7 @@ const CalendarContent = (props: {readonly client: ConnectionClient}) => {
     const isWorkspaceBusy = useIsWorkspaceBusy();
     const [, requestTransition] = useWorkspaceState();
     const [layout, setLayout] = useLayoutState();
+    const compact = useCompactLayout();
 
     const {setContainer, maximumDayPanelWidth} = createDayPanelResize();
 
@@ -716,7 +719,7 @@ const CalendarContent = (props: {readonly client: ConnectionClient}) => {
                 >
                     <div
                         ref={attachHeader}
-                        class="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-surface-panel-line bg-surface-panel/95 px-4 py-3 backdrop-blur-md"
+                        class="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-surface-panel-line bg-surface-panel/95 px-3 py-2 backdrop-blur-md sm:px-4 sm:py-3"
                     >
                         <CalendarDaysIcon class="shrink-0" />
                         <h2 class="text-2xl font-semibold tracking-tight text-fg-strong">
@@ -746,7 +749,7 @@ const CalendarContent = (props: {readonly client: ConnectionClient}) => {
                                 >
                                     <ChevronLeftIcon />
                                 </Button>
-                                <p class="min-w-44 px-1 text-center font-medium text-fg">
+                                <p class="min-w-32 px-1 text-center font-medium text-fg sm:min-w-44">
                                     {visibleMonthLabel()}
                                 </p>
                                 <Button
@@ -797,10 +800,18 @@ const CalendarContent = (props: {readonly client: ConnectionClient}) => {
                                     severity={ButtonSeverity.Secondary}
                                     class="flex items-center gap-0.5"
                                     disabled={!canImport()}
+                                    title={translate(
+                                        Phrase.CalendarIcsImport,
+                                        undefined,
+                                    )}
+                                    aria-label={translate(
+                                        Phrase.CalendarIcsImport,
+                                        undefined,
+                                    )}
                                     onClick={() => fileInput?.click()}
                                 >
                                     <UploadIcon />
-                                    <span class="pr-1">
+                                    <span class="pr-1 max-sm:hidden">
                                         {translate(
                                             Phrase.CalendarIcsImport,
                                             undefined,
@@ -827,10 +838,18 @@ const CalendarContent = (props: {readonly client: ConnectionClient}) => {
                                 <Button
                                     class="flex items-center gap-0.5"
                                     disabled={!canEdit()}
+                                    title={translate(
+                                        Phrase.CalendarNewEvent,
+                                        undefined,
+                                    )}
+                                    aria-label={translate(
+                                        Phrase.CalendarNewEvent,
+                                        undefined,
+                                    )}
                                     onClick={() => openNewEvent()}
                                 >
                                     <CalendarPlusIcon />
-                                    <span class="pr-1">
+                                    <span class="pr-1 max-sm:hidden">
                                         {translate(
                                             Phrase.CalendarNewEvent,
                                             undefined,
@@ -1028,7 +1047,35 @@ const CalendarContent = (props: {readonly client: ConnectionClient}) => {
 
             <Show when={dayPanelDay()} keyed>
                 {day => (
-                    <>
+                    <Show
+                        when={!compact()}
+                        fallback={
+                            <CompactPanel
+                                open
+                                onOpenChange={open => {
+                                    if (!open) setSelectedDay(undefined);
+                                }}
+                                side="end"
+                                label={translate(
+                                    Phrase.CalendarDayPanelTitle,
+                                    undefined,
+                                )}
+                                class="w-[min(28rem,calc(100vw-1rem))] p-2"
+                            >
+                                <DayPanel
+                                    date={day}
+                                    locale={locale()}
+                                    events={eventsForDay(day)}
+                                    canCreate={canEdit()}
+                                    onClose={() => setSelectedDay(undefined)}
+                                    onOpenEvent={openEvent}
+                                    onNewEvent={selected =>
+                                        openNewEvent(selected)
+                                    }
+                                />
+                            </CompactPanel>
+                        }
+                    >
                         {/*
                          * Negative margin makes the separator occupy the
                          * `gap-3` between the panels instead of adding to it.
@@ -1073,7 +1120,7 @@ const CalendarContent = (props: {readonly client: ConnectionClient}) => {
                             onOpenEvent={openEvent}
                             onNewEvent={selected => openNewEvent(selected)}
                         />
-                    </>
+                    </Show>
                 )}
             </Show>
 

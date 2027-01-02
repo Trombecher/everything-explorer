@@ -56,6 +56,7 @@ export default (props: {
 
     return (
         <Button
+            data-sidebar-navigation=""
             class={[
                 "flex touch-manipulation gap-2 rounded-3xl p-2 text-left transition-transform duration-75 ease-in-out select-none corner-superellipse active:scale-97",
                 props.compact

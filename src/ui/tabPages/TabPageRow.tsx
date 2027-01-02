@@ -132,6 +132,7 @@ export default (props: {
                 <button
                     type="button"
                     role="tab"
+                    data-sidebar-navigation=""
                     id={tabPageTabId(props.id)}
                     aria-selected={props.active ? "true" : "false"}
                     aria-controls={tabPagePaneId(props.id)}

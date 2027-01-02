@@ -3,6 +3,7 @@ import type {ParentComponent} from "solid-js";
 
 import {BrowserLanguageContext, detectBrowserLanguage} from "./browserLanguage";
 import {Clipboard, ClipboardStateContext} from "./clipboardState";
+import {CompactLayoutContext, compactLayoutMediaQuery} from "./compactLayout";
 import type {InitialAppStates} from "./initialStates";
 import {PanelLayout, LayoutStateContext} from "./layoutState";
 import {defaultPreferences, PreferencesStateContext} from "./preferencesState";
@@ -67,6 +68,31 @@ export const AppStateProvider: ParentComponent<{
         systemThemeOf(systemThemeMediaQueryList),
     );
 
+    const compactLayoutMediaQueryList = window.matchMedia(
+        compactLayoutMediaQuery,
+    );
+    const [compactLayout, setCompactLayout] = createSignal(
+        compactLayoutMediaQueryList.matches,
+    );
+
+    onSettled(() => {
+        const updateCompactLayout = () => {
+            setCompactLayout(compactLayoutMediaQueryList.matches);
+        };
+
+        compactLayoutMediaQueryList.addEventListener(
+            "change",
+            updateCompactLayout,
+        );
+
+        return () => {
+            compactLayoutMediaQueryList.removeEventListener(
+                "change",
+                updateCompactLayout,
+            );
+        };
+    });
+
     onSettled(() => {
         const updateBrowserLanguage = () => {
             setBrowserLanguage(detectBrowserLanguage());
@@ -106,7 +132,9 @@ export const AppStateProvider: ParentComponent<{
                                 <LayoutStateContext
                                     value={[() => layout, setLayout]}
                                 >
-                                    {props.children}
+                                    <CompactLayoutContext value={compactLayout}>
+                                        {props.children}
+                                    </CompactLayoutContext>
                                 </LayoutStateContext>
                             </ClipboardStateContext>
                         </ValidationStateContext>

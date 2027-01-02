@@ -113,7 +113,7 @@ const DateTimeField = (props: {
             <legend class="mb-1 text-base font-medium text-fg">
                 {translate(props.label, undefined)}
             </legend>
-            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <label class="flex flex-col gap-1 text-sm text-fg-muted">
                     {translate(Phrase.CalendarEventDate, undefined)}
                     <input

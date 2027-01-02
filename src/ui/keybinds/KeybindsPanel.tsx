@@ -1,5 +1,7 @@
+import {Button} from "@kobalte/core/button";
 import KeyboardIcon from "@lucide/solid/icons/keyboard";
 import SearchIcon from "@lucide/solid/icons/search";
+import XIcon from "@lucide/solid/icons/x";
 import Fuse from "fuse.js";
 import {createMemo, createSignal, For, Show} from "solid-js";
 
@@ -43,7 +45,7 @@ const KeybindRowView = (props: {readonly row: KeybindRow}) => {
     );
 };
 
-export default () => {
+export default (props: {readonly onClose?: () => void}) => {
     const translate = useTranslate();
     const [searchQuery, setSearchQuery] = createSignal("");
 
@@ -93,9 +95,19 @@ export default () => {
             <div class="sticky top-0 z-10 -mx-2 shrink-0 bg-surface-panel p-2">
                 <div class="flex items-center gap-2 p-2">
                     <KeyboardIcon class="shrink-0" />
-                    <h2 class="text-xl font-semibold text-fg-strong">
+                    <h2 class="min-w-0 truncate text-xl font-semibold text-fg-strong">
                         {translate(Phrase.Keybinds, undefined)}
                     </h2>
+                    <Show when={props.onClose}>
+                        <Button
+                            class="ml-auto flex shrink-0 cursor-pointer items-center justify-center rounded-2xl p-2 text-fg hover:bg-surface-raised active:scale-97"
+                            title={translate(Phrase.Close, undefined)}
+                            aria-label={translate(Phrase.Close, undefined)}
+                            onClick={() => props.onClose?.()}
+                        >
+                            <XIcon />
+                        </Button>
+                    </Show>
                 </div>
 
                 <p class="px-2 pb-2 text-xs leading-relaxed text-fg-muted">

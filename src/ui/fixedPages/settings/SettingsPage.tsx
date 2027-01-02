@@ -49,7 +49,7 @@ export default () => {
                 <h2 class="mb-4 text-2xl font-semibold tracking-tight text-fg-strong">
                     {translate(Phrase.AppSettings, undefined)}
                 </h2>
-                <div class="grid grid-cols-2 items-center gap-4">
+                <div class="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
                     <LanguageSelector />
                     <ThemeSelector />
                 </div>
@@ -58,7 +58,7 @@ export default () => {
 
                 <Show when={backend.isApp()}>
                     <div class="mt-6 border-t border-surface-panel-line pt-4">
-                        <div class="flex items-start gap-4">
+                        <div class="flex flex-wrap items-start gap-4">
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm font-medium text-fg">
                                     {translate(

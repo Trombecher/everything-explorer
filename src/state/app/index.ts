@@ -1,5 +1,6 @@
 export * from "./browserLanguage";
 export * from "./clipboardState";
+export * from "./compactLayout";
 export * from "./connection";
 export * from "./evaluateRuntime";
 export * from "./initialStates";

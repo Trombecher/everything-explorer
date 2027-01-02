@@ -4,6 +4,7 @@ import {Phrase} from "./phrases";
 export const english = {
     [Phrase.AppSettings]: () => "App Settings",
     [Phrase.ToggleSidebar]: () => "Toggle sidebar",
+    [Phrase.Close]: () => "Close",
     [Phrase.Compact]: () => "Compact",
     [Phrase.AddBaseKnowledge]: () => "Add base knowledge",
     [Phrase.AddingBaseKnowledge]: () => "Adding base knowledge...",

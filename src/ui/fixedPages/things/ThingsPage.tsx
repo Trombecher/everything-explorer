@@ -2,10 +2,16 @@ import RefreshCwIcon from "@lucide/solid/icons/refresh-cw";
 import {createMemo, createSignal, For, Loading, refresh, Show} from "solid-js";
 
 import {isRequestFailure, requestFailureDetail} from "@/connect/errors";
-import {useLayoutState, useTranslate, useWorkspaceState} from "@/context";
+import {
+    useCompactLayout,
+    useLayoutState,
+    useTranslate,
+    useWorkspaceState,
+} from "@/context";
 import {Phrase} from "@/i18n/phrases";
 import {generateAtomId, type Atom} from "@/model/atoms";
 import {InvalidPanelWidth, TransitionType} from "@/state/app";
+import CompactPanel from "@/ui/compact/CompactPanel";
 import Button from "@/ui/reuse/Button";
 import ResizeSeparator from "@/ui/reuse/ResizeSeparator";
 
@@ -22,6 +28,7 @@ import ThingsToolbar from "./ThingsToolbar";
 export default () => {
     const [workspace, requestTransition] = useWorkspaceState();
     const [layout, setLayout] = useLayoutState();
+    const compact = useCompactLayout();
     const searchValue = createMemo(() => workspace().atomSearchText());
     const translate = useTranslate();
 
@@ -161,7 +168,28 @@ export default () => {
             </div>
             <Show when={selectedAtom()}>
                 {atom => (
-                    <>
+                    <Show
+                        when={!compact()}
+                        fallback={
+                            <CompactPanel
+                                open
+                                onOpenChange={open => {
+                                    if (!open) selectAtom(undefined);
+                                }}
+                                side="end"
+                                label={translate(
+                                    Phrase.PropertiesOf,
+                                    undefined,
+                                )}
+                                class="w-[min(28rem,calc(100vw-1rem))] p-2"
+                            >
+                                <PropertiesPanel
+                                    selectedAtom={atom()}
+                                    close={() => selectAtom(undefined)}
+                                />
+                            </CompactPanel>
+                        }
+                    >
                         {/*
                          * Negative margin makes the separator occupy the
                          * `gap-2` between the panels instead of adding to it.
@@ -205,7 +233,7 @@ export default () => {
                                 close={() => selectAtom(undefined)}
                             />
                         </div>
-                    </>
+                    </Show>
                 )}
             </Show>
         </div>

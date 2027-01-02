@@ -44,7 +44,7 @@ const NOW_REFRESH_MS = 5 * 60 * 1000;
 export default (props: {
     readonly date: Date;
     readonly locale: string;
-    readonly width: number;
+    readonly width?: number;
     readonly events: readonly CalendarEvent[];
     readonly canCreate: boolean;
     readonly onClose: () => void;
@@ -150,8 +150,15 @@ export default (props: {
 
     return (
         <aside
-            class="flex min-h-0 shrink-0 flex-col overflow-hidden rounded-4xl border border-surface-panel-line bg-surface-panel corner-superellipse"
-            style={{width: `${props.width}px`}}
+            class={[
+                "flex min-h-0 shrink-0 flex-col overflow-hidden rounded-4xl border border-surface-panel-line bg-surface-panel corner-superellipse",
+                props.width === undefined ? "w-full" : undefined,
+            ]}
+            style={
+                props.width === undefined
+                    ? undefined
+                    : {width: `${props.width}px`}
+            }
         >
             <div class="flex items-start justify-between gap-2 px-4 pt-4">
                 <div class="min-w-0">

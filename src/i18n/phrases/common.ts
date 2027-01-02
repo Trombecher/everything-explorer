@@ -1,5 +1,6 @@
 const AppSettings = Symbol();
 const ToggleSidebar = Symbol();
+const Close = Symbol();
 const Compact = Symbol();
 const AddBaseKnowledge = Symbol();
 const AddingBaseKnowledge = Symbol();
@@ -37,6 +38,7 @@ const SidePanel = Symbol();
 export const commonPhrases = {
     AppSettings,
     ToggleSidebar,
+    Close,
     Compact,
     AddBaseKnowledge,
     AddingBaseKnowledge,
@@ -75,6 +77,7 @@ export const commonPhrases = {
 export type CommonTranslationArguments = {
     [AppSettings]: undefined;
     [ToggleSidebar]: undefined;
+    [Close]: undefined;
     [Compact]: undefined;
     [AddBaseKnowledge]: undefined;
     [AddingBaseKnowledge]: undefined;

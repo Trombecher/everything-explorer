@@ -83,7 +83,7 @@ export default (props: {
                 </div>
             </div>
 
-            <ul class="flex list-disc flex-col gap-1 pl-9 text-sm text-fg-muted">
+            <ul class="flex list-disc flex-col gap-1 pl-9 text-sm wrap-anywhere text-fg-muted">
                 <For each={props.model.issues}>
                     {issue => {
                         const sentence = sentenceForIssue(issue);

@@ -121,7 +121,7 @@ export default (props: {readonly connection: Connection}) => {
                 </span>
             </div>
 
-            <div class="flex min-w-0 flex-1 flex-col">
+            <div class="flex min-w-32 flex-1 flex-col">
                 <TextField
                     class="min-w-0"
                     value={props.connection.name}
@@ -151,47 +151,49 @@ export default (props: {readonly connection: Connection}) => {
                 </p>
             </div>
 
-            <Show when={isConnected()}>
-                <span class="flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap text-primary-fg">
-                    <span class="size-1.5 rounded-full bg-primary" />
-                    {translate(Phrase.Connected, undefined)}
-                </span>
-            </Show>
+            <div class="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+                <Show when={isConnected()}>
+                    <span class="flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap text-primary-fg">
+                        <span class="size-1.5 rounded-full bg-primary" />
+                        {translate(Phrase.Connected, undefined)}
+                    </span>
+                </Show>
 
-            <Button
-                class="shrink-0 text-sm"
-                severity={
-                    isConnected()
-                        ? ButtonSeverity.Danger
-                        : ButtonSeverity.Primary
-                }
-                onClick={() => {
-                    const operation = isConnected()
-                        ? RowOperation.Disconnect
-                        : RowOperation.Connect;
+                <Button
+                    class="shrink-0 text-sm"
+                    severity={
+                        isConnected()
+                            ? ButtonSeverity.Danger
+                            : ButtonSeverity.Primary
+                    }
+                    onClick={() => {
+                        const operation = isConnected()
+                            ? RowOperation.Disconnect
+                            : RowOperation.Connect;
 
-                    void rowAction.run(operation, props.connection.id);
-                }}
-                disabled={workspace().isBusy() || rowAction.pending()}
-            >
-                <span class="px-2">
-                    {translate(
-                        isConnected() ? Phrase.Disconnect : Phrase.Connect,
-                        undefined,
-                    )}
-                </span>
-            </Button>
+                        void rowAction.run(operation, props.connection.id);
+                    }}
+                    disabled={workspace().isBusy() || rowAction.pending()}
+                >
+                    <span class="px-2">
+                        {translate(
+                            isConnected() ? Phrase.Disconnect : Phrase.Connect,
+                            undefined,
+                        )}
+                    </span>
+                </Button>
 
-            <DeleteButton
-                label={Phrase.DeleteConnection}
-                onClick={() => {
-                    void rowAction.run(
-                        RowOperation.Remove,
-                        props.connection.id,
-                    );
-                }}
-                disabled={workspace().isBusy() || rowAction.pending()}
-            />
+                <DeleteButton
+                    label={Phrase.DeleteConnection}
+                    onClick={() => {
+                        void rowAction.run(
+                            RowOperation.Remove,
+                            props.connection.id,
+                        );
+                    }}
+                    disabled={workspace().isBusy() || rowAction.pending()}
+                />
+            </div>
 
             <Show when={rowAction.error()}>
                 {message => (
