@@ -106,7 +106,7 @@ export default <T,>(props: {
                 {(option, index) => (
                     <label
                         data-segment={index()}
-                        class="relative flex cursor-pointer items-center rounded-full px-3.5 py-1 text-sm font-medium text-fg-muted transition-colors select-none hover:text-fg has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-primary data-checked:text-fg-strong data-disabled:cursor-not-allowed data-disabled:opacity-60"
+                        class="relative flex cursor-default items-center rounded-full px-3.5 py-1 text-sm font-medium text-fg-muted transition-colors select-none hover:text-fg has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-primary data-checked:text-fg-strong data-disabled:cursor-not-allowed data-disabled:opacity-60"
                         data-checked={
                             props.value === option.value ? "" : undefined
                         }
